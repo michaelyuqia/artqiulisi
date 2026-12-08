@@ -114,3 +114,37 @@ a.record:hover h3,.press h3 a:hover{color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){
   .art-card h3,.series-card h3,.hero-link{transition:color .17s ease,background-color .17s ease}
 }
+
+.catalogue-intro{border-bottom:1px solid var(--line)}
+.source-page{margin-top:16px;font-size:.82rem}
+.catalogue-index{padding-bottom:60px}
+.catalogue-chapter{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(26px,5vw,76px);padding-block:38px;border-top:1px solid var(--line)}
+.chapter-cover{display:block;align-self:start;background:#eeece5;padding:12px}
+.chapter-cover img{width:100%;height:auto;max-height:350px;object-fit:contain}
+.page-index{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.page-index a{display:grid;grid-template-columns:2.5em 1fr auto;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.page-index a:hover{color:var(--accent);text-decoration:underline}
+.page-index span:first-child{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem}
+.catalogue-reader{padding-bottom:58px}
+.catalogue-pages{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px;padding:14px 0;border-block:1px solid var(--line)}
+.catalogue-pages>*{justify-self:start}
+.catalogue-pages>:nth-child(2){justify-self:center}
+.catalogue-pages>:last-child{justify-self:end}
+.catalogue-reader figure{margin:22px 0 24px;background:#eeece5;padding:clamp(10px,2vw,26px)}
+.catalogue-reader figure img{width:100%;height:auto;max-height:900px;object-fit:contain}
+.catalogue-reader figcaption{margin-top:10px;text-align:right;font-size:.82rem}
+.catalogue-text{border-block:1px solid var(--line);padding:13px 0;margin-bottom:28px}
+.catalogue-text summary{cursor:pointer;font-weight:600}
+.catalogue-text div{max-width:85ch;padding-top:12px}
+.catalogue-text p{white-space:pre-line;margin:0 0 .8em}
+.reader-related{margin:28px 0 42px}
+.reader-related h2{font-size:1.65rem}
+@media(max-width:760px){
+  .catalogue-chapter{grid-template-columns:1fr;gap:19px;padding-block:29px}
+  .chapter-cover img{max-height:250px}
+  .catalogue-pages{font-size:.8rem}
+  .catalogue-pages .arrow{gap:3px}
+}
+.work-groups{display:flex;flex-wrap:wrap;gap:12px 25px;padding-block:13px;border-block:1px solid var(--line);font-weight:550}
+.work-groups a{text-decoration:none}
+.work-groups a:hover{text-decoration:underline}

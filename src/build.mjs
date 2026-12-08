@@ -2,6 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+import { catalogueSections, spreads } from './brochure.mjs';
 import { bilingual, exhibition as localExhibition, series as localSeries, works as localWorks, exhibitionWorks as localExhibitionWorks, articles as localArticles } from './catalogue.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -53,13 +54,15 @@ const save = async (path, body) => {
 
 const labels = {
   '/series/': t('Series','系列'), '/works/': t('Works','作品'), '/exhibitions/': t('Exhibitions','展览'),
-  '/editions/': t('Editions','陶瓷版次'), '/journal/': t('Press','媒体'), '/about/': t('About','关于'),
+  '/catalogue/': t('Catalogue','图册'), '/editions/': t('Editions','陶瓷版次'), '/journal/': t('Press','媒体'), '/about/': t('About','关于'),
 };
 const medium = { ceramic: t('Contemporary ceramic','当代陶瓷'), oil: t('Oil painting','油画'), ink: t('Ink painting','水墨') };
 const workPath = (item) => '/works/' + item.id + '/';
 const seriesPath = (item) => '/series/' + item.id + '/';
 const exhibitPath = (item) => '/exhibitions/' + item.id + '/';
 const editionPath = (item) => '/editions/' + item.id + '/';
+const spreadPath = (item) => '/catalogue/' + item.slug + '/';
+const spreadFor = (number) => spreads.find(spread => spread.number === number);
 
 for (const lang of ['en', 'zh']) {
   const choose = (value) => typeof value === 'object' ? value?.[lang] || value?.en || value?.zh || '' : value || '';
@@ -68,7 +71,7 @@ for (const lang of ['en', 'zh']) {
   const txt = (value) => esc(choose(value));
   const arrow = (path, name, classes = 'arrow') => '<a class="' + classes + '" href="' + link(path) + '">' + esc(name) + ' <span aria-hidden="true">↗</span></a>';
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
-  const artName = (item) => choose(item.title) || (item.seriesId && series.find(entry => entry.id === item.seriesId) ? choose(series.find(entry => entry.id === item.seriesId).title) + ' · ' : '') + l('Work ', '作品 ') + String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
+  const artName = (item) => (item.titleStatus === 'untitled-in-catalogue' ? l('Untitled ceramic work','图册未题名陶瓷作品') : choose(item.title)) || (item.seriesId && series.find(entry => entry.id === item.seriesId) ? choose(series.find(entry => entry.id === item.seriesId).title) + ' · ' : '') + l('Work ', '作品 ') + String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
   const workImage = (item, eager = false) => {
     const src = safeImage(item.image);
     if (!src) return '';
@@ -96,6 +99,10 @@ for (const lang of ['en', 'zh']) {
     pages++;
   };
 
+  const sourcePage = number => {
+    const spread = spreadFor(number);
+    return spread ? '<p class="source-page">' + arrow(spreadPath(spread),l('Studio catalogue · PDF page ','工作室图册 · PDF 第 ') + number + l('',' 页')) + '</p>' : '';
+  };
   const workFacts = item => [item.year, choose(medium[item.medium]), item.size].filter(Boolean).join(' · ');
   const workCard = item => '<article><a class="art-card" href="' + link(workPath(item)) + '">' + media(item) +
     '<div class="card-caption"><div><h3>' + esc(artName(item)) + '</h3><p>' + esc(workFacts(item)) +
@@ -122,28 +129,78 @@ for (const lang of ['en', 'zh']) {
     series.map(seriesCard).join('') + '</div></section>';
   const pressFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('From the press','媒体选读') +
     '</h2>' + arrow('/journal/',l('View press archive','查看媒体档案')) + '</div>' + sourceRows(articles.slice(0,2)) + '</section>';
-  await page('/', l('Home','首页'), hero + selection + exhibitionFeature + seriesFeature + pressFeature);
+  const catalogueFeature = '<section class="wrap section selected catalogue-intro"><div class="section-heading"><h2>' +
+    l('Studio catalogue','工作室图册') + '</h2>' + arrow('/catalogue/',l('Read the illustrated catalogue','阅读完整图册')) +
+    '</div><p>' + l('Ceramics, oil and ink paintings, the artist’s studios, and photographs of cultural exchanges.','收录陶瓷、油画与水墨作品，以及艺术馆、工作室和文化交流活动的影像。') +
+    '</p></section>';
+  await page('/', l('Home','首页'), hero + selection + exhibitionFeature + seriesFeature + catalogueFeature + pressFeature);
   await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + series.map(seriesCard).join('') + '</div>' + '</section>');
   for (const item of series) {
     const related = works.filter(w=>!w.draft && w.seriesId === item.id);
-    await page(seriesPath(item),choose(item.title),heading(l('Series','系列'),choose(item.title),choose(item.description)) + '<section class="wrap section">' + media(item) + (related.length ? rows(related,workPath,artName,w=>String(w.year || '')) : '') + (item.page ? '<p class="muted">' + l('Studio catalogue, PDF page ','工作室图册 PDF 页码 ') + esc(item.page) + '</p>' : '') + arrow('/works/',l('Browse the works archive','浏览作品档案')) + '</section>');
+    await page(seriesPath(item),choose(item.title),heading(l('Series','系列'),choose(item.title),choose(item.description)) + '<section class="wrap section">' + media(item) + (related.length ? rows(related,workPath,artName,w=>String(w.year || '')) : '') + sourcePage(item.page) + arrow('/works/',l('Browse the works archive','浏览作品档案')) + '</section>');
   }
   const publicWorks = works.filter(item => !item.draft);
   const illustratedWorks = publicWorks.filter(item => safeImage(item.image));
   const otherWorks = publicWorks.filter(item => !safeImage(item.image));
-  await page('/works/',l('Works archive','作品档案'),heading(l('The collection','作品目录'),l('Works archive','作品档案'),l('Selected records from the studio’s contemporary ceramic art catalogue.','选录自工作室的当代陶瓷艺术图册。')) +
-    '<section class="wrap section"><div class="art-grid">' + illustratedWorks.map(workCard).join('') + '</div></section>' +
+  const workGroups = [
+    { id:'ceramic', title:t('Ceramics','陶瓷'), items:illustratedWorks.filter(item => item.medium === 'ceramic') },
+    { id:'oil', title:t('Oil paintings','油画'), items:illustratedWorks.filter(item => item.medium === 'oil') },
+    { id:'ink', title:t('Ink paintings','水墨'), items:illustratedWorks.filter(item => item.medium === 'ink') },
+    { id:'other', title:t('Other media','其他媒材'), items:illustratedWorks.filter(item => !medium[item.medium]) },
+  ].filter(group => group.items.length);
+  const groupNavigation = '<nav class="wrap work-groups" aria-label="' + l('Works by medium','按媒材浏览') + '">' +
+    workGroups.map(group => '<a href="#' + group.id + '">' + txt(group.title) + '</a>').join('') + '</nav>';
+  await page('/works/',l('Works archive','作品档案'),heading(l('The collection','作品目录'),l('Works archive','作品档案'),l('Works documented in the studio catalogue.','收录工作室图册中的作品。')) +
+    groupNavigation + workGroups.map(group => '<section id="' + group.id + '" class="wrap section"><h2>' + txt(group.title) +
+    '</h2><div class="art-grid">' + group.items.map(workCard).join('') + '</div></section>').join('') +
     (otherWorks.length ? '<section class="wrap section"><h2>' + l('Further catalogue records','其他图册作品') +
     '</h2>' + rows(otherWorks,workPath,artName,workFacts) + '</section>' : ''));
   for (const item of works) {
     const shown = exhibitions.filter(e => item.exhibitionId === e.id || (e.workIds || []).includes(item.id));
     const group = series.find(s=>s.id === item.seriesId);
     const related = editions.filter(e=>e.workId === item.id);
-    const details = [['Artist','艺术家','Qiuli Si 司秋利'],['Catalogue ID','档案编号',item.id.toUpperCase()],['Year','年份',item.year],['Medium','媒材',choose(medium[item.medium])],['Dimensions','尺寸',item.size]]
+    const details = [['Artist','艺术家',choose(item.artistCredit) || 'Qiuli Si 司秋利'],['Catalogue ID','档案编号',item.id.toUpperCase()],['Year','年份',item.year],['Medium','媒材',choose(medium[item.medium])],['Dimensions','尺寸',item.size]]
       .filter(([,,value])=>value).map(([en,zh,value])=>'<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
-    await page(workPath(item),artName(item),heading(item.id.toUpperCase(),artName(item),item.draft ? l('Exhibition record in preparation','参展资料正在整理') : '') + '<section class="wrap section object"><div>' + media(item) + (item.description ? '<p class="deck">' + txt(item.description) + '</p>' : '') + (item.page ? '<p class="muted">' + l('Source: studio catalogue, PDF page ','来源：工作室图册，PDF 第 ') + esc(item.page) + l('.',' 页。') + '</p>' : '') + (group ? arrow(seriesPath(group),choose(group.title)) : '') + (item.id === 'qs-c-007' ? '<p><a href="https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml">' + l('Related coverage · Sina News','相关报道 · 新浪新闻') + '</a></p>' : '') + '</div><div><dl class="credits">' + details + '</dl>' + shown.map(e=>'<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') + (related.length ? rows(related,editionPath,e=>choose(e.title),e=>choose(e.description)) : '') + '</div></section>',{noindex:item.draft});
+    await page(workPath(item),artName(item),heading(item.id.toUpperCase(),artName(item),item.draft ? l('Exhibition record in preparation','参展资料正在整理') : '') + '<section class="wrap section object"><div>' + media(item) + (item.description ? '<p class="deck">' + txt(item.description) + '</p>' : '') + sourcePage(item.page) + (group ? arrow(seriesPath(group),choose(group.title)) : '') + (item.id === 'qs-c-007' ? '<p><a href="https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml">' + l('Related coverage · Sina News','相关报道 · 新浪新闻') + '</a></p>' : '') + '</div><div><dl class="credits">' + details + '</dl>' + shown.map(e=>'<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') + (related.length ? rows(related,editionPath,e=>choose(e.title),e=>choose(e.description)) : '') + '</div></section>',{noindex:item.draft});
     const qrPath = '/w/' + item.id + '/';
     await page(qrPath,artName(item),'<div class="intro wrap"><h1>' + esc(artName(item)) + '</h1>' + arrow(workPath(item),l('Open the work record','打开作品档案')) + '</div><script>location.replace(' + JSON.stringify(link(workPath(item))) + ' + location.search + location.hash)</script>',{noindex:true});
+  }
+  const spreadMenu = catalogueSections.map(section => {
+    const cover = spreadFor(section.cover);
+    const sectionPages = spreads.filter(item => item.number >= section.from && item.number <= section.to);
+    return '<section class="catalogue-chapter"><a class="chapter-cover" href="' + link(spreadPath(cover)) +
+      '"><img loading="lazy" src="' + cover.image + '" width="' + cover.width + '" height="' + cover.height +
+      '" alt="' + txt(cover.title) + '"></a><div><h2>' + txt(section.title) +
+      '</h2><ol class="page-index">' + sectionPages.map(item => '<li><a href="' + link(spreadPath(item)) +
+      '"><span>' + String(item.number).padStart(2,'0') + '</span>' + txt(item.title) + '<span aria-hidden="true">↗</span></a></li>').join('') +
+      '</ol></div></section>';
+  }).join('');
+  await page('/catalogue/',l('Studio catalogue','工作室图册'),
+    heading(l('Studio publication','工作室出版物'),l('Contemporary Ceramic Art','司秋利 · 当代陶瓷艺术'),
+      l('Browse the original illustrated catalogue, with its photographs, artwork captions and bilingual text.','浏览原始图册中的照片、作品图注和中英文字。')) +
+    '<div class="wrap catalogue-index">' + spreadMenu + '</div>');
+  for (const [index, item] of spreads.entries()) {
+    const previous = spreads[index - 1];
+    const next = spreads[index + 1];
+    const objects = works.filter(work => !work.draft && work.page === item.number);
+    const chapterSeries = series.filter(group => group.page === item.number);
+    const navigation = '<nav class="catalogue-pages" aria-label="' + l('Catalogue pages','图册翻页') + '">' +
+      (previous ? arrow(spreadPath(previous),l('Previous page','上一页')) : '<span></span>') +
+      arrow('/catalogue/',l('Contents','目录')) + (next ? arrow(spreadPath(next),l('Next page','下一页')) : '<span></span>') + '</nav>';
+    const text = item.blocks.map(block => '<p lang="' + (/\p{Script=Han}/u.test(block) ? 'zh-Hans' : 'en') + '">' + esc(block) + '</p>').join('');
+    await page(spreadPath(item),choose(item.title),
+      heading(l('Studio catalogue · PDF page ','工作室图册 · PDF 第 ') + item.number + l('',' 页'),choose(item.title)) +
+      '<section class="wrap catalogue-reader">' + navigation +
+      '<figure><a href="' + item.image + '" aria-label="' + l('Open full-size catalogue page','打开大图') + '">' +
+      '<img fetchpriority="high" src="' + item.image + '" width="' + item.width + '" height="' + item.height + '" alt="' + txt(item.title) +
+      '"></a><figcaption><a href="' + item.image + '">' + l('Open full-size image','打开大图') + '</a></figcaption></figure>' +
+      (text ? '<details class="catalogue-text"><summary>' + l('Text and captions as printed','图册原文与图注') +
+      '</summary><div>' + text + '</div></details>' : '') +
+      (objects.length ? '<div class="reader-related"><h2>' + l('Works on this page','本页作品') + '</h2>' +
+      rows(objects,workPath,artName,workFacts) + '</div>' : '') +
+      (chapterSeries.length ? '<div class="reader-related"><h2>' + l('Series on this page','本页系列') + '</h2>' +
+      rows(chapterSeries,seriesPath,group=>choose(group.title),group=>choose(group.description)) + '</div>' : '') +
+      navigation + '</section>');
   }
   await page('/exhibitions/',l('Exhibitions','展览'),heading(l('The exhibition programme','展览计划'),l('Exhibitions','展览')) + '<section class="wrap section">' + rows(exhibitions,exhibitPath,e=>choose(e.title),e=>choose(e.date)) + '<h2>' + l('From the archive','往期展览报道') + '</h2>' + sourceRows(articles.filter(a=>a.date === '2026-09-17')) + '</section>');
   for (const item of exhibitions) {

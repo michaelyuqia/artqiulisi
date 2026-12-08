@@ -16,6 +16,8 @@ const work = (id, en, zh, year, size, page, options = {}) => ({
   medium: 'ceramic', ...options,
 });
 
+const artwork = (name, options = {}) => ({ image: '/artworks/' + name + '.webp', ...options });
+
 export const series = [
   {
     id: 'wind-and-snow', title: bilingual('Wind and Snow Night Series in Space', '太空中的风花雪夜系列'),
@@ -30,6 +32,12 @@ export const series = [
     page: 16, year: 2019, size: '240 × 120 cm',
     image: '/artworks/roaring-waves.webp',
     imageAlt: bilingual('A vertical ceramic relief with blue and white waves and orange accents', '蓝白浪纹间带橙色点缀的竖幅陶瓷浮雕'),
+  },
+  {
+    id: 'passion-and-power', title: bilingual('Passion and Power Series', '激情与力量系列'),
+    description: bilingual('An ink series documented in the studio catalogue.', '工作室图册收录的水墨作品系列。'),
+    page: 21, year: 2018, size: '100 × 100 cm',
+    image: '/artworks/passion-and-power.webp',
   },
 ];
 
@@ -53,11 +61,42 @@ export const works = [
     ),
   }),
   work('005', 'Colorful', '缤纷', 2018, '400 × 250 cm', 13, { image: '/artworks/colorful.webp', imageAlt: bilingual('Colorful, a vertically oriented ceramic panel with copper tones, cream and blue glaze', '《缤纷》，由铜色、乳白色与蓝色釉面组成的竖幅瓷板') }),
-  work('006', 'Heaven and Earth', '天地玄黄', 2017, '100 × 100 cm', 15),
-  work('007', 'Kindheartedness', '仁爱', 2019, '380 × 180 cm', 2),
-  work('008', 'Stone from Space', '天坑', 2018, '120 × 240 cm', 10),
-  work('009', 'Hot Love', '火热的爱情', 2014, '200 × 200 cm', 17, { medium: 'oil' }),
-  work('010', 'Buddha Light', '佛光普照', 2017, '136 × 60 cm', 19, { medium: 'ink' }),
+  work('006', 'Heaven and Earth', '天地玄黄', 2017, '100 × 100 cm', 15, artwork('heaven-and-earth', {
+    description: bilingual('The catalogue relates heaven and earth to the cycles of yin and yang.', '天地玄黄，阴阳之变，天地之道。'),
+  })),
+  work('007', 'Kindheartedness', '仁爱', 2019, '380 × 180 cm', 2, artwork('kindheartedness')),
+  work('008', 'Stone from Space', '天坑', 2018, '120 × 240 cm', 10, artwork('stone-from-space')),
+  work('009', 'Hot Love', '火热的爱情', 2014, '200 × 200 cm', 17, artwork('hot-love', { medium: 'oil' })),
+  work('010', 'Buddha Light', '佛光普照', 2017, '136 × 60 cm', 19, artwork('buddha-light', { medium: 'ink' })),
+  work('011', 'Jiao', '蛟', 2019, '300 × 150 cm', 9, artwork('jiao')),
+  work('012', 'Rong', '容', 2019, '300 × 150 cm', 9, artwork('rong')),
+  work('013', null, null, 2023, '141 × 220 cm', 12, artwork('ceramic-2023-large', { titleStatus: 'untitled-in-catalogue' })),
+  work('014', null, null, 2023, '56 × 95 cm', 13, artwork('ceramic-2023-upper', { titleStatus: 'untitled-in-catalogue' })),
+  work('015', null, null, 2023, '56 × 95 cm', 13, artwork('ceramic-2023-lower', { titleStatus: 'untitled-in-catalogue' })),
+  work('016', 'Scenic View of Rivers and Mountains', '江山胜景图', 2022, '870 × 280 cm', 14, artwork('river-and-mountains', {
+    artistCredit: bilingual('Qiuli Si and four collaborators, as credited in the studio catalogue', '司秋利与四位合作者，据工作室图册'),
+    description: bilingual(
+      'The studio catalogue records this monumental panel as a commission from the Jingdezhen government, made by Qiuli Si with four collaborators. It depicts the work installed in the Great Hall of the People.',
+      '据工作室图册，司秋利受景德镇政府委托，与四位合作者共同创作巨型瓷板画《江山胜景图》。图册记录了作品在人民大会堂的陈列。',
+    ),
+  })),
+  work('017', 'Heaven and Earth Are Moved', '天地动容', 2017, '100 × 100 cm', 15, artwork('heaven-and-earth-moved', {
+    description: bilingual('In the catalogue, the artist connects the feeling of love with the response of heaven and earth.', '爱之情意，天地动容。'),
+  })),
+  work('018', 'Reinvent Yourself as a Butterfly', '化茧成蝶', 2019, null, 16, artwork('butterfly', {
+    description: bilingual('The printed dimensions contain inconsistent units and are available on the source page.', '图册所列尺寸单位不一致，原始标注见对应图册页。'),
+  })),
+  work('019', 'Respect for Life', '尊重生命', 2014, '200 × 300 cm', 17, artwork('respect-for-life', { medium: 'oil' })),
+  work('020', 'Impression', '印像', 2018, '100 × 50 cm', 18, artwork('impression', { medium: 'oil' })),
+  work('021', 'Magic Love', '魔恋', 2010, '100 × 80 cm', 18, artwork('magic-love', { medium: 'oil' })),
+  work('022', 'Human Origins', '人类起猿', 2017, '136 × 60 cm', 19, artwork('human-origins', { medium: 'ink' })),
+  work('023', 'Asking the Way', '问道', 2017, '136 × 68 cm', 20, artwork('asking-the-way', {
+    medium: 'ink',
+    description: bilingual('The catalogue describes the work as a reflection on the way of nature, expressed between black and white.', '黑白之间，天地有道，道法自然。'),
+  })),
+  work('024', 'Emei', '峨嵋宝光', 2017, '136 × 60 cm', 20, artwork('emei', { medium: 'ink' })),
+  work('025', 'Devil’s Kiss', '魔鬼的吻', 2017, '65 × 65 cm', 21, artwork('devils-kiss', { medium: 'ink' })),
+  work('026', 'Space and Time', '时空之象', 2017, '136 × 60 cm', 21, artwork('space-and-time', { medium: 'ink' })),
 ];
 
 export const exhibitionWorks = Array.from({ length: 5 }, (_, i) => ({
