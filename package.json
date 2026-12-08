@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "scripts": {
+    "build": "node src/build.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Bilingual Qiuli Si Studio exhibition and catalogue",
+  "name": "artqiulisi",
+  "private": true
+}
