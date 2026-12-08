@@ -373,6 +373,15 @@ for (const lang of ['en', 'zh']) {
     const body = item.sections.map(section => '<section class="editorial-section"><div class="editorial-prose"><h2>' +
       txt(section.title) + '</h2><p>' + txt(section.body) + '</p></div>' +
       (section.image ? figure(section.image) : '') + '</section>').join('');
+    const excerpt = item.excerpt ? '<figure class="editorial-prose editorial-excerpt"><blockquote lang="' +
+      esc(item.excerpt.language) + '">' + esc(item.excerpt.text) + '</blockquote><figcaption>' +
+      (lang === 'en' && item.excerpt.translation ? esc(item.excerpt.translation) + ' · ' : '') +
+      '<a href="' + esc(item.sources[0].url) + '">' + txt(item.sources[0].name) + '</a></figcaption></figure>' : '';
+    const gallery = item.gallery?.length ? '<section class="editorial-gallery"><h2 class="editorial-prose">' +
+      l('Images from the original coverage','原文图像') + '</h2><div class="editorial-gallery-grid">' +
+      item.gallery.map(picture => '<figure class="editorial-figure"><a href="' +
+        esc(safeImage(picture.src)) + '">' + storyImage(picture) + '</a><figcaption>' +
+        txt(picture.caption) + '</figcaption></figure>').join('') + '</div></section>' : '';
     const links = item.links?.length ? '<section class="editorial-prose editorial-links"><h2>' +
       l('Explore the studio archive','浏览工作室档案') + '</h2><ul>' + item.links.map(([path,label]) =>
       '<li>' + arrow(path,choose(label)) + '</li>').join('') + '</ul></section>' : '';
@@ -390,7 +399,7 @@ for (const lang of ['en', 'zh']) {
       l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a></nav><p class="kicker">' +
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
       '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time>' + originalCoverage + '</header>' +
-      figure(item.hero,true) + facts + body + links + sources + '</article>' +
+      figure(item.hero,true) + facts + body + excerpt + gallery + links + sources + '</article>' +
       '<section class="wrap section editorial-more"><h2>' + l('More from the journal','更多专题') + '</h2>' +
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
   }

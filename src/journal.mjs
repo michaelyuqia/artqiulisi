@@ -13,6 +13,10 @@ const coinAnnouncement = source('Numismática Visual · Issue announcement','Num
 const culture = source('Sina Collectibles · Songzhuang festival programme','新浪收藏 · 宋庄文化艺术节展讯','https://collection.sina.cn/yejie/2019-09-30/detail-iicezzrq9336931.d.html','为国庆献礼：艺术之光十一届中国宋庄艺术节将举行','zh-Hans');
 const jingdezhen = source('Huayu Fashion Commentary, via Sohu','华娱时尚点评 · 搜狐','https://www.sohu.com/a/275299603_100126774','陶瓷世界的诗人 ——访著名瓷板画艺术家司秋利','zh-Hans');
 const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml','当代陶瓷艺术创始人司秋利作品北京艺博会引发关注','zh-Hans');
+const sinaVaticanImage = (file,en,zh) => picture('https://n.sinaimg.cn/spider20230317/'+file+'.png',
+  en+' · Xin Shixian, via Sina News',zh+' · 新视线，新浪新闻刊载');
+const coinImage = (file,en,zh) => picture('https://www.numismatica-visual.es/wp-content/uploads/2022/10/'+file+'.jpg',
+  en+' · Numismática Visual',zh+' · Numismática Visual');
 
 export const stories = [
   {
@@ -48,6 +52,10 @@ export const stories = [
     title:t('Qiuli Si receives LABA Biennial recognition','司秋利获LABA双年展艺术荣誉'),
     description:t('The Los Angeles Beverly Arts festival named the ceramic artist a 2024 Blue-Chip Artist at a Beverly Hills ceremony.','洛杉矶比佛利艺术双年展国际艺术节在比佛利山庄举行活动，向陶瓷艺术家司秋利颁发2024年度Blue-Chip Artist荣誉。'),
     hero:picture('https://static.wixstatic.com/media/c11f9d_7fb7e404fe8e46bf88c69925d18ab7f6~mv2.png','Qiuli Si with guests at the Beverly Hills event. John R. Invina / The Beverly Arts.','司秋利与比佛利山庄活动嘉宾。John R. Invina 摄，The Beverly Arts 刊载。'),
+    gallery:[
+      picture('https://static.wixstatic.com/media/c11f9d_85f111242ba546cba96a9eb86c997942~mv2.png','Qiuli Si presents his work to the luncheon guests · John R. Invina / The Beverly Arts','司秋利向午宴嘉宾展示作品 · John R. Invina 摄，The Beverly Arts 刊载'),
+      picture('https://static.wixstatic.com/media/c11f9d_4d8526845bb947169a8a3e85abf78e70~mv2.jpg','Karen Cantrell speaks at the award ceremony · John R. Invina / The Beverly Arts','Karen Cantrell在颁奖仪式上发言 · John R. Invina 摄，The Beverly Arts 刊载'),
+    ],
     sections:[
       part('The Beverly Hills ceremony','比佛利山庄颁奖现场',
         'The Beverly Arts dates the ceremony to 14 August 2024 at the Beverly Hilton. At the Circa 55 luncheon, Si showed his work and thanked the festival and its guests. Festival co-chair Karen Cantrell, LABA chairman Todd Williamson and founder Joey Zhou hosted the event. The account says more than 20 members of the judging panel approved the award.',
@@ -62,7 +70,19 @@ export const stories = [
     id:'kindheartedness-vatican-archive', date:'2023-03-17', category:t('From the archive','档案故事'),
     title:t('Kindheartedness and the Vatican Museums collection','《仁爱》与梵蒂冈博物馆收藏'),
     description:t('Sina News reported that the Vatican Museums added Qiuli Si’s ceramic relief Kindheartedness to its permanent collection in 2019. Its coverage also documents the artist’s 2022 visit.','新浪新闻报道，梵蒂冈博物馆于2019年将司秋利的陶瓷浮雕《仁爱》纳入永久收藏。报道还记录了艺术家2022年的梵蒂冈之行。'),
-    hero:catalogue('/artworks/kindheartedness.webp','Kindheartedness, 2019','《仁爱》，2019年'),
+    hero:sinaVaticanImage('679/w633h846/20230317/993e-16e9dcbce599b26e70c71898e23396e0','Kindheartedness, 380 × 180 cm, as pictured in the original article','新浪原文所载《仁爱》，380 × 180 厘米'),
+    excerpt:{language:'zh-Hans',text:'作品《仁爱》希望传达的元素理念是将人们团结起来、带来和平',translation:'The report describes unity and peace as the work’s central idea.'},
+    gallery:[
+      sinaVaticanImage('365/w699h466/20230317/3374-ddf732a4efc5998d7904b68bb301d9ba','The artist’s 2022 visit to sign collection paperwork','2022年赴梵蒂冈签署收藏文件'),
+      sinaVaticanImage('408/w715h493/20230317/544c-05a04a4cd5e3ae533902c2f941025854','Collection certificate reproduced in the report','报道所刊收藏证书'),
+      sinaVaticanImage('690/w612h878/20230317/d66a-189f94ea52a92fd74536d7c1603b62ad','Letter of thanks reproduced in the report','报道所刊感谢信'),
+      sinaVaticanImage('654/w622h832/20230317/48a6-3a14089ba76d68ad03b008c79dcab02c','Si’s interview with Vatican media in the Sistine Chapel','司秋利在西斯廷教堂接受梵蒂冈媒体采访'),
+      sinaVaticanImage('418/w696h522/20230317/c542-cd2eaa5a318630c66435c10604c15c67','Qiuli Si signs collection paperwork in Italy','司秋利在意大利签署收藏文件'),
+      sinaVaticanImage('419/w695h524/20230317/157f-af19f3d748d5e1f46dce34de2e693b73','Signing with the Vatican Museums delegation, as described in the report','报道称，司秋利与梵蒂冈博物馆代表共同签署文件'),
+      sinaVaticanImage('664/w633h831/20230317/ecd1-96e8f61832fecdaed7ab93d0499712b9','The 2022 commemorative issue illustrated in the report','报道所刊2022年纪念币图像'),
+      sinaVaticanImage('418/w697h521/20230317/28cf-6a2c13a8f0a6ac6dc45008698b746cb2','Qiuli Si with Paolo Nicolini, as identified by the report','报道标注为司秋利与Paolo Nicolini的合影'),
+      sinaVaticanImage('422/w698h524/20230317/feb7-98bf2b5f724d945e9191d2d390850ad7','Qiuli Si with the founder of EDI, as identified by the report','报道标注为司秋利与EDI创办人的合影'),
+    ],
     sections:[
       part('The collection and the Vatican visit','入藏与梵蒂冈之行',
         'The March 2023 report, credited by Sina News to Xin Shixian, relates the acquisition to the wider attention Si’s ceramic panels received following the 2018 Jingdezhen expo. It dates the collection decision to 2019 and shows Si in Italy in 2022 signing paperwork related to the collection. The accompanying images include a collection certificate, a letter of thanks and an interview with Vatican media in the Sistine Chapel.',
@@ -73,6 +93,9 @@ export const stories = [
       part('The work’s theme','作品主题',
         'The report describes the relief as an appeal to solidarity and peace through compassion. It situates the work within Si’s effort to bring sculpted forms, painted colour and ceramic surface texture together on a single panel.',
         '报道将这件浮雕的主题概括为用仁爱促进团结与和平，也将作品放在司秋利探索瓷板语言的背景下，介绍他如何在同一块瓷板上结合立体塑形、绘画色彩与陶瓷肌理。'),
+      part('From painting to large-scale ceramics','从绘画到巨幅陶瓷',
+        'Sina’s profile traces Si’s background as a painter in Beijing and the ceramic research team he formed in 2015. It describes the team’s experiments with materials and shaping methods, including a panel measuring 8.7 × 2.8 metres and 16 mm thick. The report also connects Kindheartedness with a 2022 Vatican commemorative release and reproduces an image of the issue.',
+        '新浪刊文回顾了司秋利在北京从事绘画以及2015年组建陶瓷研发团队的经历，并介绍团队对材料和塑形方法的探索，其中包括一块长8.7米、宽2.8米、厚16毫米的瓷板。报道也将《仁爱》与梵蒂冈2022年的纪念发行联系起来，并刊载相关图像。'),
     ],
     links:[['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
     sources:[sinaVatican],
@@ -81,14 +104,15 @@ export const stories = [
     id:'anima-mundi-coin', date:'2022', category:t('Design and objects','设计与物件'),
     title:t('Anima Mundi and the Vatican’s five-euro issue','Anima Mundi与梵蒂冈五欧元纪念币'),
     description:t('Numismatic sources trace the imagery of a 2022 Vatican commemorative issue to a work by Qiuli Si.','钱币资料将梵蒂冈2022年一枚纪念币的图像灵感追溯至司秋利的作品。'),
-    hero:catalogue('/catalogue/details/studio-introduction-02.webp','Medal reproduced in the studio catalogue','工作室图册封面所载纪念章'),
+    hero:coinImage('va5','Reverse of the 2022 Vatican five-euro coin','2022年梵蒂冈五欧元纪念币背面'),
+    gallery:[coinImage('va52','Obverse showing the coat of arms of Pope Francis','纪念币正面的教宗方济各纹章')],
     sections:[
       part('The source of the imagery','图案的灵感来源',
         'Numista and Numismática Visual both identify Qiuli Si’s Anima Mundi as the inspiration for the Vatican City five-euro issue. The design is associated with Laudato Si’ and a theme of harmony in creation.',
         'Numista与Numismática Visual均将司秋利的Anima Mundi列为梵蒂冈五欧元纪念币的图案灵感。相关设计联系到《愿祢受赞颂》所讨论的受造世界及其和谐。'),
       part('Reading the record','查阅图像记录',
-        'Numista lists the collector’s coin as 32 mm across, with 18 g of .925 silver and a proof mintage of 4,300. Its obverse carries Pope Francis’s coat of arms. Numismática Visual notes that the reverse includes the opening words of the Canticle of the Creatures. Numista shows both sides of the five-euro issue. The photograph above is from the studio’s separate medal record.',
-        'Numista记载，这枚精制纪念币直径32毫米，以925银制成，重18克，发行量4,300枚。正面为教宗方济各的纹章。Numismática Visual指出，背面刻有《受造物颂歌》的起首语。钱币双面图像可在Numista查看。上图来自工作室的独立纪念章档案。'),
+        'Numista lists the collector’s coin as 32 mm across, with 18 g of .925 silver and a proof mintage of 4,300. Its obverse carries Pope Francis’s coat of arms. Numismática Visual notes that the reverse includes the opening words of the Canticle of the Creatures.',
+        'Numista记载，这枚精制纪念币直径32毫米，以925银制成，重18克，发行量4,300枚。正面为教宗方济各的纹章。Numismática Visual指出，背面刻有《受造物颂歌》的起首语。'),
     ],
     links:[['/catalogue/vatican-archive/',t('Explore the studio documents','浏览工作室文献')]],
     sources:[coinAnnouncement,numista],
@@ -114,6 +138,7 @@ export const stories = [
     title:t('Contemporary ceramics at the Songzhuang Arts Festival','宋庄文化艺术节上的当代陶瓷'),
     description:t('The 2019 festival programme listed a Qiuli Si contemporary ceramics exhibition at the artist’s venue in Songzhuang.','2019年宋庄文化艺术节展讯将司秋利当代陶瓷艺术展列入活动安排。'),
     hero:catalogue('/catalogue/details/beijing-museum-09.webp','Aerial view of the Beijing Museum of Contemporary Ceramics','北京当代陶瓷艺术馆鸟瞰'),
+    gallery:[picture('https://k.sinaimg.cn/n/collect/transform/492/w550h742/20190930/80be-ifffquq2932810.jpg/w700d1q75cms.jpg?by=cms_fixed_width','Poster for the 2019 Songzhuang Cultural Arts Festival · Sina Collectibles','2019年宋庄文化艺术节海报 · 新浪收藏')],
     sections:[
       part('A local festival programme','艺术区的展览安排',
         'The published programme gives 5–13 October for the 11th Songzhuang Cultural Arts Festival in Tongzhou, Beijing. The organizers drew together 14 institutions for a programme about art’s role in society. Sina’s listing names Si’s own contemporary ceramics museum as the host of his exhibition, alongside ink painting, regional artists’ exhibitions and documentary displays elsewhere in the district.',
@@ -146,6 +171,11 @@ export const stories = [
     title:t('Ceramic relief at the Beijing Art Expo','北京艺术博览会上的陶瓷浮雕'),
     description:t('A 2018 fair report highlighted Si’s use of porcelain panels as a surface for painting and sculptural relief.','2018年的艺博会报道关注了司秋利如何在瓷板上结合绘画与浮雕。'),
     hero:catalogue('/artworks/dragon-and-phoenix.webp','Dragon and Phoenix, a 2018 studio catalogue reference','《龙凤呈祥》，2018年工作室图册作品'),
+    gallery:[
+      picture('https://n.sinaimg.cn/collect/transform/483/w550h733/20180918/qR1A-hiixpup0701367.jpg','An interview with the artist’s representative at the fair · Sina Collectibles','记者在艺博会现场采访艺术家经纪人 · 新浪收藏'),
+      picture('https://n.sinaimg.cn/collect/transform/300/w550h550/20180918/xHey-hikxxna2417677.jpg','The ceramic panel blossoming rose, 50 × 50 cm · Sina Collectibles','瓷板画《绽放的玫瑰》，50 × 50 厘米 · 新浪收藏'),
+      picture('https://n.sinaimg.cn/collect/transform/300/w550h550/20180918/bwSc-hikxxna2417697.jpg','The ceramic panel transformation into a butterfly, 100 × 100 cm · Sina Collectibles','瓷板画《化茧成蝶》，100 × 100 厘米 · 新浪收藏'),
+    ],
     sections:[
       part('Showing porcelain at the fair','艺博会上的瓷板作品',
         'Sina Collectibles reported on Si’s presentation at the 21st Beijing Art Expo, held at the China International Exhibition Center. The report singles out the panel 福寿齐天, in which Si used ceramic slurry to write the character 寿, meaning longevity. It also reports that one American collector acquired two original works and five ceramic-panel derivatives for a combined RMB 1.673 million at the fair.',

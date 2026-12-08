@@ -188,6 +188,15 @@ a.record:hover h3,.press h3 a:hover{color:var(--accent)}
 .editorial-section .editorial-prose>p{font:1.2rem/1.78 var(--serif)}
 .editorial-section h2,.editorial-links h2,.editorial-sources h2{font-size:clamp(1.75rem,3.4vw,2.65rem);margin-bottom:10px}
 .editorial-section .editorial-figure{margin-top:28px}
+.editorial-excerpt{margin-block:28px;padding:6px 0 6px 20px;border-inline-start:2px solid var(--accent)}
+.editorial-excerpt blockquote{margin:0;font:1.35rem/1.55 var(--serif)}
+.editorial-excerpt figcaption{margin-top:7px;color:var(--muted);font-size:.82rem}
+.editorial-gallery{max-width:980px;margin:42px auto}
+.editorial-gallery h2{margin-bottom:20px;font-size:clamp(1.75rem,3.4vw,2.65rem)}
+.editorial-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.editorial-gallery-grid .editorial-figure{margin:0}
+.editorial-gallery-grid .editorial-figure img{aspect-ratio:4/3}
+@media(max-width:620px){.editorial-gallery-grid{grid-template-columns:1fr}}
 .editorial-links,.editorial-sources{border-top:1px solid var(--line);padding:20px 0;margin-bottom:10px}
 .editorial-links ul,.editorial-sources ol{margin:0;padding-left:19px}
 .editorial-links li,.editorial-sources li{margin:6px 0}
