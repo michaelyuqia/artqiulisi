@@ -363,43 +363,53 @@ for (const lang of ['en', 'zh']) {
       l('Exhibition features, interviews and coverage of Qiuli Si’s work.','司秋利的展览专题、访谈与媒体报道。')) +
     '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
     '<section class="wrap section"><h2>' + l('More stories','更多专题') + '</h2>' + storyCards(journalFeatures) + '</section>');
-  const figure = (picture, eager = false) => '<figure class="editorial-figure">' + storyImage(picture,eager) +
-    '<figcaption>' + txt(picture.caption) + '</figcaption></figure>';
+  const figure = (picture, eager = false) => '<figure class="editorial-figure"><a href="' +
+    esc(safeImage(picture.src)) + '">' + storyImage(picture,eager) + '</a><figcaption>' +
+    txt(picture.caption) + '</figcaption></figure>';
   for (const item of stories) {
     const parent = item.place === 'exhibitions' ? '/exhibitions/' : '/journal/';
     const parentLabel = item.place === 'exhibitions' ? l('Exhibitions','展览') : l('Journal & Press','故事与媒体');
     const facts = item.facts ? '<dl class="story-facts">' + item.facts.map(([key,value]) =>
       '<div><dt>' + txt(key) + '</dt><dd>' + txt(value) + '</dd></div>').join('') + '</dl>' : '';
-    const body = item.sections.map(section => '<section class="editorial-section"><div class="editorial-prose"><h2>' +
+    const hasGallery = Boolean(item.gallery?.length);
+    const sectionId = index => 'story-section-' + (index + 1);
+    const contents = '<nav class="editorial-prose editorial-contents" aria-label="' +
+      l('In this article','本文目录') + '"><p>' + l('In this article','本文目录') + '</p><ul>' +
+      item.sections.map((section,index) => '<li><a href="#' + sectionId(index) + '">' + txt(section.title) + '</a></li>').join('') +
+      (hasGallery ? '<li><a href="#story-images">' + l('Photo gallery','图片集') + '</a></li>' : '') +
+      '<li><a href="#story-sources">' + l('Original sources','原文与参考来源') + '</a></li></ul></nav>';
+    const body = item.sections.map((section,index) => '<section class="editorial-section" id="' + sectionId(index) +
+      '"><div class="editorial-prose"><h2>' +
       txt(section.title) + '</h2><p>' + txt(section.body) + '</p></div>' +
       (section.image ? figure(section.image) : '') + '</section>').join('');
     const excerpt = item.excerpt ? '<figure class="editorial-prose editorial-excerpt"><blockquote lang="' +
       esc(item.excerpt.language) + '">' + esc(item.excerpt.text) + '</blockquote><figcaption>' +
       (lang === 'en' && item.excerpt.translation ? esc(item.excerpt.translation) + ' · ' : '') +
       '<a href="' + esc(item.sources[0].url) + '">' + txt(item.sources[0].name) + '</a></figcaption></figure>' : '';
-    const gallery = item.gallery?.length ? '<section class="editorial-gallery"><h2 class="editorial-prose">' +
+    const gallery = hasGallery ? '<section id="story-images" class="editorial-gallery"><h2 class="editorial-prose">' +
       l('Images from the original coverage','原文图像') + '</h2><div class="editorial-gallery-grid">' +
-      item.gallery.map(picture => '<figure class="editorial-figure"><a href="' +
-        esc(safeImage(picture.src)) + '">' + storyImage(picture) + '</a><figcaption>' +
-        txt(picture.caption) + '</figcaption></figure>').join('') + '</div></section>' : '';
+      item.gallery.map(picture => figure(picture)).join('') + '</div></section>' : '';
     const links = item.links?.length ? '<section class="editorial-prose editorial-links"><h2>' +
       l('Explore the studio archive','浏览工作室档案') + '</h2><ul>' + item.links.map(([path,label]) =>
       '<li>' + arrow(path,choose(label)) + '</li>').join('') + '</ul></section>' : '';
-    const sources = '<section class="editorial-prose editorial-sources"><h2>' + l('Sources','资料来源') + '</h2><ol>' +
+    const headline = source => source.headline ?
+      '<cite lang="' + esc(source.language) + '">' + esc(source.headline) + '</cite>' : '';
+    const sources = '<section id="story-sources" class="editorial-prose editorial-sources"><h2>' +
+      l('Original sources','原文与参考来源') + '</h2><ul>' +
       item.sources.map(source => '<li><a href="' + esc(source.url) + '">' + txt(source.name) +
-        ' <span aria-hidden="true">↗</span></a></li>').join('') + '</ol></section>';
+        ' <span aria-hidden="true">↗</span></a>' + headline(source) +
+        (source.note ? '<p>' + txt(source.note) + '</p>' : '') + '</li>').join('') + '</ul></section>';
     const original = item.sources[0];
     const originalCoverage = '<div class="editorial-original"><a class="arrow" href="' + esc(original.url) + '">' +
       l('Read the original','阅读原文') + ' <span aria-hidden="true">↗</span></a><span>' +
-      txt(original.name) + '</span>' + (original.headline ?
-        '<cite lang="' + esc(original.language) + '">' + esc(original.headline) + '</cite>' : '') + '</div>';
+      txt(original.name) + '</span>' + headline(original) + '</div>';
     const relatedStories = stories.filter(story => story.id !== item.id).slice(0,3);
     await page(storyPath(item),choose(item.title),
       '<article class="editorial-story wrap"><header class="editorial-prose editorial-header"><nav aria-label="' +
       l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a></nav><p class="kicker">' +
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
       '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time>' + originalCoverage + '</header>' +
-      figure(item.hero,true) + facts + body + excerpt + gallery + links + sources + '</article>' +
+      figure(item.hero,true) + facts + contents + body + excerpt + gallery + links + sources + '</article>' +
       '<section class="wrap section editorial-more"><h2>' + l('More from the journal','更多专题') + '</h2>' +
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
   }

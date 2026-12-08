@@ -1,6 +1,7 @@
 import { bilingual as t } from './catalogue.mjs';
 
 const source = (name, nameZh, url, headline, language) => ({ name:t(name,nameZh),url,headline,language });
+const annotated = (reference,en,zh) => ({ ...reference,note:t(en,zh) });
 const picture = (src, en, zh) => ({ src, caption:t(en,zh) });
 const part = (en,zh,bodyEn,bodyZh,image) => ({title:t(en,zh),body:t(bodyEn,bodyZh),image});
 const catalogue = (image,en,zh) => picture(image,en+' · Studio catalogue',zh+' · 工作室图册');
@@ -17,6 +18,9 @@ const sinaVaticanImage = (file,en,zh) => picture('https://n.sinaimg.cn/spider202
   en+' · Xin Shixian, via Sina News',zh+' · 新视线，新浪新闻刊载');
 const coinImage = (file,en,zh) => picture('https://www.numismatica-visual.es/wp-content/uploads/2022/10/'+file+'.jpg',
   en+' · Numismática Visual',zh+' · Numismática Visual');
+
+const labaImage = (file,en,zh) => picture('https://static.wixstatic.com/media/c11f9d_'+file,
+  en+' · John R. Invina / The Beverly Arts',zh+' · John R. Invina 摄，The Beverly Arts 刊载');
 
 export const stories = [
   {
@@ -45,26 +49,45 @@ export const stories = [
         '工作室图册提供了另一种近看的方式。随着视线落到局部，凸起的轮廓和釉料形成的色块，会重新组织对整幅瓷板的理解。下方可继续浏览相关系列与单件作品档案。'),
     ],
     links:[['/series/wind-and-snow/',t('Wind and Snow Night Series in Space','太空中的风花雪夜系列')],['/works/qs-c-001/',t('Infinite · work record','无极 · 作品档案')]],
-    sources:[cns,source('China News Service · Reprint on Sohu','中国新闻网 · 搜狐转载','https://www.sohu.com/a/1077373416_123753'),tai,source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6')],
+    sources:[
+      annotated(cns,'Wang Ji’s opening report covers the panels’ scale and Du Xiyun’s account of viewing them in person.','王笈的开幕报道介绍瓷板尺度及杜曦云对现场观看的解读。'),
+      annotated(source('China News Service · Reprint on Sohu','中国新闻网 · 搜狐转载','https://www.sohu.com/a/1077373416_123753'),'A second place to read the same report in Chinese and see its two installation photographs.','可阅读同一报道的中文转载及两张展览照片。'),
+      annotated(tai,'A listing for the exhibition at Tai Art Museum.','上海泰美术馆本次展览的展讯。'),
+      annotated(source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6'),'A ceramics studio’s overview focusing on the challenges of large-format porcelain.','陶艺工作室对展览及巨幅瓷板工艺难点的综述。'),
+    ],
   },
   {
     id:'laba-biennial-2024', date:'2024-08-14', category:t('Recognition','艺术荣誉'),
     title:t('Qiuli Si receives LABA Biennial recognition','司秋利获LABA双年展艺术荣誉'),
     description:t('The Los Angeles Beverly Arts festival named the ceramic artist a 2024 Blue-Chip Artist at a Beverly Hills ceremony.','洛杉矶比佛利艺术双年展国际艺术节在比佛利山庄举行活动，向陶瓷艺术家司秋利颁发2024年度Blue-Chip Artist荣誉。'),
-    hero:picture('https://static.wixstatic.com/media/c11f9d_7fb7e404fe8e46bf88c69925d18ab7f6~mv2.png','Qiuli Si with guests at the Beverly Hills event. John R. Invina / The Beverly Arts.','司秋利与比佛利山庄活动嘉宾。John R. Invina 摄，The Beverly Arts 刊载。'),
+    hero:labaImage('7fb7e404fe8e46bf88c69925d18ab7f6~mv2.png','Qiuli Si with hosts and guests at The Beverly Hilton','司秋利与主办方及嘉宾在比佛利希尔顿酒店合影'),
+    facts:[
+      [t('Award','奖项'),t('2024 LABA Blue-Chip Artist','2024年度LABA Blue-Chip Artist')],
+      [t('Venue','地点'),t('The Beverly Hilton, Beverly Hills','比佛利山庄比佛利希尔顿酒店')],
+      [t('Ceremony','颁奖日期'),t('14 August 2024','2024年8月14日')],
+    ],
     gallery:[
-      picture('https://static.wixstatic.com/media/c11f9d_85f111242ba546cba96a9eb86c997942~mv2.png','Qiuli Si presents his work to the luncheon guests · John R. Invina / The Beverly Arts','司秋利向午宴嘉宾展示作品 · John R. Invina 摄，The Beverly Arts 刊载'),
-      picture('https://static.wixstatic.com/media/c11f9d_4d8526845bb947169a8a3e85abf78e70~mv2.jpg','Karen Cantrell speaks at the award ceremony · John R. Invina / The Beverly Arts','Karen Cantrell在颁奖仪式上发言 · John R. Invina 摄，The Beverly Arts 刊载'),
+      labaImage('4d8526845bb947169a8a3e85abf78e70~mv2.jpg','Festival co-chair Karen Cantrell addresses the room','艺术节联合主席Karen Cantrell在现场发言'),
+      labaImage('7e0b9110eb6542349059ef6893c2644e~mv2.png','Festival founder Joey Zhou speaks about Si’s work','艺术节创办人周正介绍司秋利的创作'),
+      labaImage('db62fb4e2eaf4121a3cc2e72c7cb827e~mv2.jpg','Joey Zhou, musician Chris Mann and Qiuli Si','周正、音乐人Chris Mann与司秋利'),
+      labaImage('6388397f71634c268ec855895ee68a35~mv2.png','Si with Douglas Ivanovich, Harrison Engle, Issa Ababseh, Chris Gialanella and Todd Williamson','司秋利与Douglas Ivanovich、Harrison Engle、Issa Ababseh、Chris Gialanella及Todd Williamson'),
+      labaImage('c3e8f3b216044a6d88fd88741cbfb2e9~mv2.png','Si with members of the festival organizing committee','司秋利与艺术节组委会成员合影'),
     ],
     sections:[
-      part('The Beverly Hills ceremony','比佛利山庄颁奖现场',
-        'The Beverly Arts dates the ceremony to 14 August 2024 at the Beverly Hilton. At the Circa 55 luncheon, Si showed his work and thanked the festival and its guests. Festival co-chair Karen Cantrell, LABA chairman Todd Williamson and founder Joey Zhou hosted the event. The account says more than 20 members of the judging panel approved the award.',
-        '据The Beverly Arts报道，活动于2024年8月14日在比佛利希尔顿酒店举行。在Circa 55餐厅举行的午宴上，司秋利展示作品并向艺术节及到场嘉宾致谢。活动由艺术节联合主席Karen Cantrell、LABA主席Todd Williamson及创办人周正共同主持。报道称，该奖项获20余名评委表决通过。'),
-      part('The practice behind the recognition','荣誉背后的创作',
-        'The announcement highlights Si’s experiments with very large porcelain panels and cites his 2018 presentation in Jingdezhen as part of the background to the award. The Beverly Arts credits its account to a press release written by Monica Matulich of PR Hollywood.',
-        '报道重点提及司秋利对巨幅瓷板的探索，并回顾他在2018年景德镇陶博会上的展出。The Beverly Arts注明，文章依据PR Hollywood的Monica Matulich撰写的新闻稿。'),
+      part('The award ceremony','颁奖现场',
+        'The Beverly Arts reports that LABA honoured Si at a luncheon at Circa 55, the restaurant at The Beverly Hilton. Karen Cantrell, Todd Williamson and Joey Zhou hosted the event. The report says more than 20 judges approved the award. Si presented examples of his work and thanked the organizers and guests.',
+        '据The Beverly Arts报道，LABA在比佛利希尔顿酒店的Circa 55餐厅举行午宴及颁奖活动，由Karen Cantrell、Todd Williamson和周正共同主持。报道称，奖项获20余名评委表决通过。司秋利展示作品，并向主办方与来宾致谢。',
+        labaImage('85f111242ba546cba96a9eb86c997942~mv2.png','Qiuli Si presents his work to the luncheon guests','司秋利向午宴嘉宾展示作品')),
+      part('From Jingdezhen to the Vatican','从景德镇到梵蒂冈',
+        'The award coverage traces Si’s ceramic research back to 2015 and highlights a porcelain panel measuring 8.7 × 2.8 metres and just 16 mm thick. It recalls his 2018 exhibition in Jingdezhen and the Vatican collection of the work the report calls Benevolence, listed as Kindheartedness in the studio catalogue.',
+        '获奖报道回顾司秋利自2015年以来的陶瓷研发，提到一块长8.7米、宽2.8米、厚仅16毫米的瓷板。报道也回顾其2018年景德镇展出及作品《仁爱》入藏梵蒂冈的经过，并以Benevolence指称这件作品。',
+        labaImage('cb1bc958f20f448792f281a5464f521f~mv2.png','A display at the luncheon showing Si’s Vatican visit and artwork','午宴现场展板上的梵蒂冈访问及作品图像')),
+      part('Guests and organizers','到场嘉宾与主办方',
+        'The photographs also record guests from art, film and music, including collector Homeria Goldstein, filmmaker Harrison Engle, curator Issa Ababseh and singer Chris Mann. The Beverly Arts credits the announcement to a release prepared by Monica Matulich of PR Hollywood.',
+        '照片还记录了来自艺术、电影和音乐领域的嘉宾，包括收藏家Homeria Goldstein、电影人Harrison Engle、策展人Issa Ababseh及歌手Chris Mann。The Beverly Arts注明，文章依据PR Hollywood的Monica Matulich撰写的新闻稿。'),
     ],
-    links:[['/works/',t('Browse the works archive','浏览作品档案')]],sources:[labanews],
+    links:[['/journal/kindheartedness-vatican-archive/',t('Kindheartedness and the Vatican Museums','《仁爱》与梵蒂冈博物馆')],['/journal/jingdezhen-ceramics-expo-2018/',t('The Jingdezhen interview','景德镇访谈')]],
+    sources:[annotated(labanews,'The award announcement includes the hosts and guests, a profile of the artist and eight photographs by John R. Invina.','获奖报道介绍了主办方、到场嘉宾及艺术家的创作，并刊有John R. Invina拍摄的八张照片。')],
   },
   {
     id:'kindheartedness-vatican-archive', date:'2023-03-17', category:t('From the archive','档案故事'),
@@ -98,7 +121,7 @@ export const stories = [
         '新浪刊文回顾了司秋利在北京从事绘画以及2015年组建陶瓷研发团队的经历，并介绍团队对材料和塑形方法的探索，其中包括一块长8.7米、宽2.8米、厚16毫米的瓷板。报道也将《仁爱》与梵蒂冈2022年的纪念发行联系起来，并刊载相关图像。'),
     ],
     links:[['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
-    sources:[sinaVatican],
+    sources:[annotated(sinaVatican,'The report covers the 2019 collection, the 2022 visit and the documents and photographs reproduced on this page.','原文报道2019年作品入藏、2022年的访问，以及本页所载相关文献与照片。')],
   },
   {
     id:'anima-mundi-coin', date:'2022', category:t('Design and objects','设计与物件'),
@@ -115,7 +138,10 @@ export const stories = [
         'Numista记载，这枚精制纪念币直径32毫米，以925银制成，重18克，发行量4,300枚。正面为教宗方济各的纹章。Numismática Visual指出，背面刻有《受造物颂歌》的起首语。'),
     ],
     links:[['/catalogue/vatican-archive/',t('Explore the studio documents','浏览工作室文献')]],
-    sources:[coinAnnouncement,numista],
+    sources:[
+      annotated(coinAnnouncement,'Spanish-language announcement with the release schedule, design and images of both faces.','西班牙语发行报道，含发行时间、设计说明及正反面图像。'),
+      annotated(numista,'Catalogue record with the coin’s metal, size, weight, inscriptions and mintage.','钱币目录条目，记载材质、尺寸、重量、铭文及发行量。'),
+    ],
   },
   {
     id:'maryland-cultural-exchange-2020', date:'2020-09', category:t('Cultural exchange','文化交流'),
@@ -131,7 +157,8 @@ export const stories = [
         '工作室图册将这次捐赠编入文化交流和公益活动记录。独立照片及图册图注可在档案页浏览。'),
     ],
     links:[['/catalogue/peace-and-medical-donations/',t('View the photographs','查看档案照片')]],
-    sources:[source('NextShark · Ryan General','NextShark · Ryan General','https://nextshark.com/chinese-american-community-aryland-ppe-donation','Chinese American Community Provides 100,000 Face Masks in One of Maryland’s Largest Donations','en')],
+    sources:[annotated(source('NextShark · Ryan General','NextShark · Ryan General','https://nextshark.com/chinese-american-community-aryland-ppe-donation','Chinese American Community Provides 100,000 Face Masks in One of Maryland’s Largest Donations','en'),
+      'Ryan General’s reporting names the community partners and reproduces the governor’s statement about the donation.','Ryan General的报道列出参与社团，并刊载马里兰州州长办公室对捐赠的声明。')],
   },
   {
     id:'songzhuang-arts-festival-2019', date:'2019-10-05', category:t('Festival programme','艺术节档案'),
@@ -148,13 +175,14 @@ export const stories = [
         '工作室图册记录了艺术馆的场地、展厅与入口，为了解展讯所列展馆提供了影像资料。'),
     ],
     links:[['/catalogue/beijing-museum/',t('Explore the Beijing museum archive','浏览北京艺术馆档案')]],
-    sources:[culture],
+    sources:[annotated(culture,'The complete festival programme and its list of participating venues and exhibitions.','完整艺术节展讯，列出各参展场馆与展览。')],
   },
   {
     id:'jingdezhen-ceramics-expo-2018', date:'2018-11-14', category:t('Interview','访谈'),
     title:t('Painting with fire: a 2018 interview from Jingdezhen','以火作画：景德镇的一篇2018年访谈'),
     description:t('At the Jingdezhen International Ceramics Expo, Si reflected on what firing adds to a painted image.','在景德镇国际陶瓷博览会期间，司秋利谈及窑火如何参与绘画创作。'),
     hero:catalogue('/artworks/infinite.webp','Infinite, a large ceramic panel from 2018','《无极》，2018年大尺幅陶瓷作品'),
+    gallery:[picture('https://i2.chinanews.com/simg/2018/181018/89910600.jpg','Opening of the 2018 Jingdezhen International Ceramics Expo · Jiang Tao / China News Service','2018年景德镇国际陶瓷博览会开幕 · 姜涛 摄，中国新闻网刊载')],
     sections:[
       part('Ceramics as a painted surface','瓷板作为绘画表面',
         'In the interview published on Sohu, Si discusses how he adapted brushwork and splashed ink to ceramic panels. He describes high-temperature firing as part of the act of painting, with molten material introducing variations in colour and surface. The interview traces his shift toward ceramics to his desire for a more durable medium and recounts the trial and error of developing large panels.',
@@ -164,7 +192,11 @@ export const stories = [
         '报道特别提到在景德镇国际会展中心展出的一幅5.2 × 2.6米瓷板。上图《无极》取自工作室图册，作为司秋利同年大尺幅创作的参考。'),
     ],
     links:[['/works/qs-c-001/',t('Read the record for Infinite','查阅《无极》档案')],['/catalogue/jingdezhen-studio/',t('Jingdezhen studio archive','景德镇工作室档案')]],
-    sources:[jingdezhen,source('Yidao Academy, via Sohu · On ceramic technique','艺道书院 · 当代陶瓷艺术的创新','https://www.sohu.com/a/257941043_713703')],
+    sources:[
+      annotated(jingdezhen,'The original interview includes Si’s remarks about high-temperature firing and the 5.2 × 2.6 metre panel at the fair.','原访谈收录司秋利对高温烧制的看法，并介绍陶博会上的5.2 × 2.6米瓷板。'),
+      annotated(source('Yidao Academy, via Sohu · On ceramic technique','艺道书院 · 当代陶瓷艺术的创新','https://www.sohu.com/a/257941043_713703'),'A separate profile about the development of his ceramic techniques.','另一篇介绍其陶瓷技法发展经过的报道。'),
+      annotated(source('China News Service · Jingdezhen expo photo report','中国新闻网 · 景德镇陶博会图集','https://www.chinanews.com/tp/2018/10-18/8653386.shtml'),'Jiang Tao’s photographs of the opening and other booths at the same fair.','姜涛拍摄的同届陶博会开幕及其他展位。'),
+    ],
   },
   {
     id:'beijing-art-expo-2018', date:'2018-09-18', category:t('Art fair','艺博会'),
@@ -185,6 +217,6 @@ export const stories = [
         '工作室图册提供了同期其他作品的近看视角。《龙凤呈祥》的金橙色浮雕在钴蓝釉面上清晰可见，可作为理解报道所述工艺的图册参考。'),
     ],
     links:[['/works/qs-c-004/',t('Dragon and Phoenix · work record','龙凤呈祥 · 作品档案')]],
-    sources:[expo],
+    sources:[annotated(expo,'Fair coverage with works shown, a reported sale and photographs of several ceramic panels.','艺博会报道，包含参展作品、成交报道及多件瓷板画照片。')],
   },
 ];
