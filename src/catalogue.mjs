@@ -21,11 +21,15 @@ export const series = [
     id: 'wind-and-snow', title: bilingual('Wind and Snow Night Series in Space', '太空中的风花雪夜系列'),
     description: bilingual('The studio catalogue introduces this series through the imagery of weather and the expanse of space.', '工作室图册借风雪与宇宙空间的意象引出这个系列。'),
     page: 15, year: 2018, size: '420 × 210 cm',
+    image: '/artworks/wind-and-snow.webp',
+    imageAlt: bilingual('A vertical ceramic relief with washes of blue, pink and red', '蓝、粉、红色相间的竖幅陶瓷浮雕'),
   },
   {
     id: 'roaring-waves', title: bilingual('Roaring Waves Series', '狂澜系列'),
     description: bilingual('Recorded in the studio catalogue as a series of ceramic works.', '工作室图册收录的陶瓷作品系列。'),
     page: 16, year: 2019, size: '240 × 120 cm',
+    image: '/artworks/roaring-waves.webp',
+    imageAlt: bilingual('A vertical ceramic relief with blue and white waves and orange accents', '蓝白浪纹间带橙色点缀的竖幅陶瓷浮雕'),
   },
 ];
 
@@ -40,7 +44,14 @@ export const works = [
   }),
   work('002', 'Reincarnation', '轮回', 2019, '230 × 230 cm', 8, { image: '/artworks/reincarnation.webp', imageAlt: bilingual('Reincarnation, a round blue ceramic relief with red and yellow forms', '《轮回》，蓝色圆形陶瓷浮雕，带有红色和黄色形体') }),
   work('003', 'Spirit', '灵', 2022, '237 × 187 cm', 8, { image: '/artworks/spirit.webp', imageAlt: bilingual('Spirit, a ceramic panel with raised red curves over a purple and metallic surface', '《灵》，紫色与金属色肌理上有红色弧形浮雕') }),
-  work('004', 'Dragon and Phoenix', '龙凤呈祥', 2018, '120 × 240 cm', 11),
+  work('004', 'Dragon and Phoenix', '龙凤呈祥', 2018, '120 × 240 cm', 11, {
+    image: '/artworks/dragon-and-phoenix.webp',
+    imageAlt: bilingual('Gold and orange relief forms spread across a deep blue ceramic panel', '深蓝色瓷板上铺展的金色与橙色浮雕'),
+    description: bilingual(
+      'Gold and orange relief rises from a deep blue glaze. The studio catalogue records the ceramic panel at 120 × 240 cm and dates it to 2018.',
+      '金橙色浮雕从深蓝釉面上隆起。工作室图册记载，这件瓷板作品创作于 2018 年，尺寸为 120 × 240 厘米。',
+    ),
+  }),
   work('005', 'Colorful', '缤纷', 2018, '400 × 250 cm', 13, { image: '/artworks/colorful.webp', imageAlt: bilingual('Colorful, a vertically oriented ceramic panel with copper tones, cream and blue glaze', '《缤纷》，由铜色、乳白色与蓝色釉面组成的竖幅瓷板') }),
   work('006', 'Heaven and Earth', '天地玄黄', 2017, '100 × 100 cm', 15),
   work('007', 'Kindheartedness', '仁爱', 2019, '380 × 180 cm', 2),

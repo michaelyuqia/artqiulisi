@@ -36,8 +36,8 @@ const exhibitions = combine('exhibition', [localExhibition]);
 const exhibition = exhibitions.find(item => item.id === 'baker-house');
 const editions = combine('edition', []);
 const articles = localArticles;
-const featuredWork = works.find(item => item.id === 'qs-c-001');
-const selectedWorks = ['qs-c-003', 'qs-c-002', 'qs-c-005']
+const featuredWork = works.find(item => item.id === 'qs-c-004');
+const selectedWorks = ['qs-c-001', 'qs-c-003', 'qs-c-002', 'qs-c-005']
   .map(id => works.find(item => item.id === id))
   .filter(item => item && !item.draft && safeImage(item.image));
 
@@ -87,7 +87,7 @@ for (const lang of ['en', 'zh']) {
   const rows = (items, path, name, meta) => '<div class="records">' + items.map(item => '<a class="record" href="' + link(path(item)) + '">' + media(item) + '<div><h3>' + esc(name(item)) + '</h3><p>' + esc(meta(item)) + '</p></div><span aria-hidden="true">↗</span></a>').join('') + '</div>';
   const sourceRows = (items) => '<div class="records">' + items.map(a => '<article class="record press"><div><p class="kicker">' + esc(l(a.publisher,a.publisherZh)) + ' · ' + esc(a.date) + '</p><h3><a href="' + esc(a.url) + '">' + txt(a.title) + '</a></h3><p>' + txt(a.description) + '</p></div><a class="arrow icon" href="' + esc(a.url) + '" aria-label="' + esc(l('Open article','阅读原文') + ': ' + choose(a.title)) + '">↗</a></article>').join('') + '</div>';
   const layout = (path, title, body, { noindex = false } = {}) => {
-    const nav = Object.entries(labels).filter(([section]) => section !== '/works/').map(([section,name]) => '<a href="' + link(section) + '"' + (path.startsWith(section) ? ' aria-current="page"' : '') + '>' + txt(name) + '</a>').join('');
+    const nav = Object.entries(labels).map(([section,name]) => '<a href="' + link(section) + '"' + (path.startsWith(section) ? ' aria-current="page"' : '') + '>' + txt(name) + '</a>').join('');
     const navLang = (lang === 'en' ? '/zh' : '') + path;
     return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + l('The work, exhibitions, and archive of contemporary ceramic artist Qiuli Si.','当代陶瓷艺术家司秋利的作品与展览档案。') + '"><link rel="canonical" href="' + origin + link(path) + '"><link rel="alternate" hreflang="en" href="' + origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path + '"><link rel="stylesheet" href="/studio.css">' + (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' + l('Skip to content','跳至正文') + '</a><header class="header"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><nav aria-label="' + l('Main navigation','主导航') + '">' + nav + '</nav><a class="language" href="' + navLang + '" lang="' + (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a></header><main id="main">' + body + '</main><footer class="footer"><div class="wrap"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><p>' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><div class="footer-links">' + arrow('/works/',l('Works archive','作品档案')) + (credit(exhibition) ? arrow('/about/#contact',l('Contact','联系')) : '') + '</div></div></footer></body></html>';
   };
@@ -97,31 +97,44 @@ for (const lang of ['en', 'zh']) {
   };
 
   const workFacts = item => [item.year, choose(medium[item.medium]), item.size].filter(Boolean).join(' · ');
-  const hero = '<section class="object-hero">' +
-    '<div class="object-hero-copy"><p class="kicker">' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p>' +
-    '<h1>' + l('Qiuli Si','司秋利') + '</h1><p class="hero-deck">' +
-    l('Painting and relief on a monumental ceramic surface.', '在大尺度瓷板上，让绘画与浮雕相遇。') + '</p>' +
-    arrow(workPath(featuredWork),l('Explore Infinite','细看《无极》')) + '</div>' +
+  const workCard = item => '<article><a class="art-card" href="' + link(workPath(item)) + '">' + media(item) +
+    '<div class="card-caption"><div><h3>' + esc(artName(item)) + '</h3><p>' + esc(workFacts(item)) +
+    '</p></div><span aria-hidden="true">↗</span></div></a></article>';
+  const seriesCard = item => '<article><a class="series-card" href="' + link(seriesPath(item)) + '">' +
+    media(item) + '<div class="card-caption"><div><h3>' + txt(item.title) + '</h3><p>' +
+    txt(item.description) + '</p></div><span aria-hidden="true">↗</span></div></a></article>';
+  const hero = '<section class="object-hero"><div class="hero-layout wrap">' +
+    '<div class="object-hero-copy"><h1>' + l('Qiuli Si','司秋利') + '</h1><p class="hero-deck">' +
+    l('Contemporary ceramic art','当代陶瓷艺术') + '</p>' +
+    arrow('/works/',l('Explore the works','浏览作品'),'hero-link') + '</div>' +
     '<figure><a href="' + link(workPath(featuredWork)) + '">' + workImage(featuredWork,true) + '</a>' +
-    '<figcaption><span>' + esc(artName(featuredWork)) + '</span><span>' + esc([featuredWork.year, featuredWork.size].filter(Boolean).join(' · ')) + '</span></figcaption></figure></section>';
+    '<figcaption><a href="' + link(workPath(featuredWork)) + '">' + esc(artName(featuredWork)) + '</a><span>' +
+    esc(workFacts(featuredWork)) + '</span></figcaption></figure></div></section>';
   const selection = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Selected works','作品选览') +
-    '</h2>' + arrow('/works/',l('View the works archive','查看作品档案')) + '</div><div class="art-grid">' +
-    selectedWorks.map(item => '<article><a href="' + link(workPath(item)) + '">' + media(item) + '<h3>' + esc(artName(item)) +
-      '</h3><p>' + esc(workFacts(item)) + '</p></a></article>').join('') + '</div></section>';
-  const exhibitionFeature = '<section class="wrap feature"><div class="section-heading"><p class="kicker">' +
-    l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2><p>' + txt(exhibition.date) + ' · ' + esc(exhibition.location) +
-    '</p>' + arrow(exhibitPath(exhibition),l('Exhibition details','展览详情')) + '</div><div class="feature-note"><p>' + txt(exhibition.description) + '</p></div></section>';
-  const seriesFeature = '<section class="wrap section"><div class="section-heading"><h2>' + l('Explore by series','从系列开始') +
-    '</h2></div>' + rows(series,seriesPath,item=>choose(item.title),item=>String(item.year || '')) + '</section>';
-  const pressFeature = '<section class="wrap section"><div class="section-heading"><h2>' + l('Selected press','媒体选读') +
-    '</h2></div>' + sourceRows(articles.slice(0,2)) + '<p>' + arrow('/journal/',l('Read the press archive','查看媒体档案')) + '</p></section>';
+    '</h2>' + arrow('/works/',l('View all works','查看全部作品')) + '</div><div class="art-grid">' +
+    selectedWorks.map(workCard).join('') + '</div></section>';
+  const exhibitionFeature = '<section class="exhibition-band"><div class="wrap feature"><div class="section-heading"><p class="kicker">' +
+    l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2></div><div class="feature-note"><p class="exhibition-date">' +
+    txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
+    arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) + '</div></div></section>';
+  const seriesFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
+    '</h2>' + arrow('/series/',l('View all series','查看全部系列')) + '</div><div class="series-grid">' +
+    series.map(seriesCard).join('') + '</div></section>';
+  const pressFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('From the press','媒体选读') +
+    '</h2>' + arrow('/journal/',l('View press archive','查看媒体档案')) + '</div>' + sourceRows(articles.slice(0,2)) + '</section>';
   await page('/', l('Home','首页'), hero + selection + exhibitionFeature + seriesFeature + pressFeature);
-  await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + rows(series,seriesPath,s=>choose(s.title),s=>choose(s.description)) + '</section>');
+  await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + series.map(seriesCard).join('') + '</div>' + '</section>');
   for (const item of series) {
     const related = works.filter(w=>!w.draft && w.seriesId === item.id);
     await page(seriesPath(item),choose(item.title),heading(l('Series','系列'),choose(item.title),choose(item.description)) + '<section class="wrap section">' + media(item) + (related.length ? rows(related,workPath,artName,w=>String(w.year || '')) : '') + (item.page ? '<p class="muted">' + l('Studio catalogue, PDF page ','工作室图册 PDF 页码 ') + esc(item.page) + '</p>' : '') + arrow('/works/',l('Browse the works archive','浏览作品档案')) + '</section>');
   }
-  await page('/works/',l('Works archive','作品档案'),heading(l('The collection','馆藏目录'),l('Works archive','作品档案'),l('Selected records from the studio’s contemporary ceramic art catalogue.','选录自工作室的当代陶瓷艺术图册。')) + '<section class="wrap section">' + rows(works.filter(w=>!w.draft),workPath,artName,w=>[w.year,choose(medium[w.medium]),w.size].filter(Boolean).join(' · ')) + '</section>');
+  const publicWorks = works.filter(item => !item.draft);
+  const illustratedWorks = publicWorks.filter(item => safeImage(item.image));
+  const otherWorks = publicWorks.filter(item => !safeImage(item.image));
+  await page('/works/',l('Works archive','作品档案'),heading(l('The collection','作品目录'),l('Works archive','作品档案'),l('Selected records from the studio’s contemporary ceramic art catalogue.','选录自工作室的当代陶瓷艺术图册。')) +
+    '<section class="wrap section"><div class="art-grid">' + illustratedWorks.map(workCard).join('') + '</div></section>' +
+    (otherWorks.length ? '<section class="wrap section"><h2>' + l('Further catalogue records','其他图册作品') +
+    '</h2>' + rows(otherWorks,workPath,artName,workFacts) + '</section>' : ''));
   for (const item of works) {
     const shown = exhibitions.filter(e => item.exhibitionId === e.id || (e.workIds || []).includes(item.id));
     const group = series.find(s=>s.id === item.seriesId);
