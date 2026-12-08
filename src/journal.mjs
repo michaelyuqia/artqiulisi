@@ -8,7 +8,8 @@ const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','
 const tai = source('Oui Art · Shanghai exhibition listings','Oui Art · 上海展讯','https://weibo.com/2/detail/5346395604390739');
 const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival','Qiuli Si Named 2024 LABA Blue-Chip Artist by the LABA Biennial International Art Festival','en');
 const sinaVatican = source('Sina News · Xin Shixian','新浪新闻 · 新视线','https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml','当代陶瓷艺术家司秋利的陶瓷艺术作品《仁爱》被梵蒂冈博物馆收藏','zh-Hans');
-const numista = source('Numista · 2022 Vatican five-euro issue','Numista · 2022年梵蒂冈五欧元纪念币','https://en.numista.com/346316','5 Euros – Francis “Laudato Si’’ Seventh Anima Mundi','en');
+const numista = source('Numista · 2022 Vatican five-euro issue','Numista · 2022年梵蒂冈五欧元纪念币','https://en.numista.com/346316');
+const coinAnnouncement = source('Numismática Visual · Issue announcement','Numismática Visual · 发行报道','https://www.numismatica-visual.es/2022/10/emision-sorpresa-de-una-nueva-moneda-euro-de-vaticano/','Emisión sorpresa de una nueva moneda euro de Vaticano','es');
 const culture = source('Sina Collectibles · Songzhuang festival programme','新浪收藏 · 宋庄文化艺术节展讯','https://collection.sina.cn/yejie/2019-09-30/detail-iicezzrq9336931.d.html','为国庆献礼：艺术之光十一届中国宋庄艺术节将举行','zh-Hans');
 const jingdezhen = source('Huayu Fashion Commentary, via Sohu','华娱时尚点评 · 搜狐','https://www.sohu.com/a/275299603_100126774','陶瓷世界的诗人 ——访著名瓷板画艺术家司秋利','zh-Hans');
 const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml','当代陶瓷艺术创始人司秋利作品北京艺博会引发关注','zh-Hans');
@@ -90,7 +91,7 @@ export const stories = [
         'Numista记载，这枚精制纪念币直径32毫米，以925银制成，重18克，发行量4,300枚。正面为教宗方济各的纹章。Numismática Visual指出，背面刻有《受造物颂歌》的起首语。钱币双面图像可在Numista查看。上图来自工作室的独立纪念章档案。'),
     ],
     links:[['/catalogue/vatican-archive/',t('Explore the studio documents','浏览工作室文献')]],
-    sources:[numista,source('Numismática Visual · Issue announcement','Numismática Visual · 发行报道','https://www.numismatica-visual.es/2022/10/emision-sorpresa-de-una-nueva-moneda-euro-de-vaticano/')],
+    sources:[coinAnnouncement,numista],
   },
   {
     id:'maryland-cultural-exchange-2020', date:'2020-09', category:t('Cultural exchange','文化交流'),
@@ -106,10 +107,7 @@ export const stories = [
         '工作室图册将这次捐赠编入文化交流和公益活动记录。独立照片及图册图注可在档案页浏览。'),
     ],
     links:[['/catalogue/peace-and-medical-donations/',t('View the photographs','查看档案照片')]],
-    sources:[
-      source('Organization of Chinese American Women · September 2020 newsletter','美华妇女会 · 2020年9月通讯','https://www.ocaw-svc.org/docs/ocaw_enewsletter_sep_20.pdf#page=5','Chinese American Leaders Donate 100,000 KN-95 Masks and 3,000 Bottles of Hand Sanitizer to the State of Maryland and Montgomery County','en'),
-      source('NextShark · Ryan General','NextShark · Ryan General','https://nextshark.com/chinese-american-community-aryland-ppe-donation'),
-    ],
+    sources:[source('NextShark · Ryan General','NextShark · Ryan General','https://nextshark.com/chinese-american-community-aryland-ppe-donation','Chinese American Community Provides 100,000 Face Masks in One of Maryland’s Largest Donations','en')],
   },
   {
     id:'songzhuang-arts-festival-2019', date:'2019-10-05', category:t('Festival programme','艺术节档案'),
