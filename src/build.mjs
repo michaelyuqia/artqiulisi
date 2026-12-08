@@ -1,5 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { bilingual, exhibition as localExhibition, series as localSeries, works as localWorks, exhibitionWorks as localExhibitionWorks, articles as localArticles } from './catalogue.mjs';
 
@@ -42,7 +43,7 @@ await cp(new URL('public/', root), output, { recursive: true });
 let pages = 0;
 const save = async (path, body) => {
   const dest = new URL(path.replace(/^\//, ''), output);
-  await mkdir(dirname(dest.pathname.replaceAll('%20', ' ')), { recursive: true });
+  await mkdir(dirname(fileURLToPath(dest)), { recursive: true });
   await writeFile(dest, body);
 };
 
@@ -116,3 +117,4 @@ for (const work of works) {
 }
 await cp(new URL('404/index.html', output), new URL('404.html', output));
 console.log('Built ' + pages + ' pages and ' + works.length + ' QR images.');
+console.log('Supabase published entries loaded: ' + remote.size);
