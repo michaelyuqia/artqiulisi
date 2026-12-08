@@ -2,7 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
-import { stories } from './journal.mjs';
+import { bakerHouseAnnouncement, stories } from './journal.mjs';
 import { catalogueSections, spreads, subjectGroups } from './brochure.mjs';
 import subjects from './brochure-details.json' with { type: 'json' };
 import { bilingual, exhibition as localExhibition, series as localSeries, works as localWorks, exhibitionWorks as localExhibitionWorks } from './catalogue.mjs';
@@ -76,6 +76,21 @@ for (const lang of ['en', 'zh']) {
   const txt = (value) => esc(choose(value));
   const arrow = (path, name, classes = 'arrow') => '<a class="' + classes + '" href="' + link(path) + '">' + esc(name) + ' <span aria-hidden="true">↗</span></a>';
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
+  const announcementPath = '/journal/baker-house-announcement/';
+  const announcementLabel = l('Baker House · Video announcement','Baker House · 视频公告');
+  const announcementLink = () => arrow(announcementPath,l('Watch the Baker House announcement','观看 Baker House 公告'));
+  const announcementPlayer = () => '<iframe src="' + esc(bakerHouseAnnouncement.url + 'embed/') +
+    '" title="' + esc(announcementLabel) + '" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+  const announcementMedia = (showTitle = true) =>
+    '<section id="baker-house-video" class="wrap section partner-video"><div class="partner-video-copy">' +
+    (showTitle ? '<p class="kicker">' + esc(announcementLabel) + '</p><h2>' + txt(bakerHouseAnnouncement.title) + '</h2>' : '') +
+    '<p>' + txt(bakerHouseAnnouncement.caption) + '</p><a class="arrow" href="' + esc(bakerHouseAnnouncement.url) + '">' +
+    l('Watch on Instagram · @baker_house1921','在 Instagram 观看 · @baker_house1921') +
+    ' <span aria-hidden="true">↗</span></a></div>' + announcementPlayer() + '</section>';
+  const announcementFeature = () => '<section class="wrap section"><article class="partner-spotlight">' +
+    '<span class="partner-play" aria-hidden="true"></span><div><p class="kicker">' + esc(announcementLabel) +
+    '</p><h2>' + txt(bakerHouseAnnouncement.title) + '</h2><p>' + txt(bakerHouseAnnouncement.description) +
+    '</p>' + announcementLink() + '</div></article></section>';
   const artName = (item) => (item.titleStatus === 'untitled-in-catalogue' ? l('Untitled ceramic work','图册未题名陶瓷作品') : choose(item.title)) || (item.seriesId && series.find(entry => entry.id === item.seriesId) ? choose(series.find(entry => entry.id === item.seriesId).title) + ' · ' : '') + l('Work ', '作品 ') + String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
   const workImage = (item, eager = false) => {
     const src = safeImage(item.image);
@@ -197,7 +212,8 @@ for (const lang of ['en', 'zh']) {
   const exhibitionFeature = '<section class="exhibition-band"><div class="wrap feature"><div class="section-heading"><p class="kicker">' +
     l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2></div><div class="feature-note"><p class="exhibition-date">' +
     txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
-    arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) + '</div></div></section>';
+    '<div class="exhibition-actions">' + arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) +
+    announcementLink() + '</div></div></div></section>';
   const seriesFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
     '</h2>' + arrow('/series/',l('View all series','查看全部系列')) + '</div><div class="series-grid">' +
     series.map(seriesCard).join('') + '</div></section>';
@@ -350,7 +366,8 @@ for (const lang of ['en', 'zh']) {
     '</section>');
   for (const item of exhibitions) {
     const checklist = works.filter(w=>(w.exhibitionId === item.id || (item.workIds || []).includes(w.id)) && !w.draft);
-    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap ' + (credit(item) ? 'feature' : 'section') + '"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '</div>' + credit(item) + '</section>');
+    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap ' + (credit(item) ? 'feature' : 'section') + '"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '</div>' + credit(item) + '</section>' +
+      (item.id === 'baker-house' ? announcementMedia() : ''));
   }
   await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) + (editions.length ? '<section class="wrap section">' + rows(editions,editionPath,e=>choose(e.title),e=>choose(e.description)) + '</section>' : ''));
   for (const item of editions) {
@@ -361,8 +378,13 @@ for (const lang of ['en', 'zh']) {
   await page('/journal/',l('Journal & Press','故事与媒体'),
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Journal & Press','故事与媒体'),
       l('Exhibition features, interviews and coverage of Qiuli Si’s work.','司秋利的展览专题、访谈与媒体报道。')) +
-    '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
+    announcementFeature() + '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
     '<section class="wrap section"><h2>' + l('More stories','更多专题') + '</h2>' + storyCards(journalFeatures) + '</section>');
+  await page(announcementPath,choose(bakerHouseAnnouncement.title),
+    heading(announcementLabel,choose(bakerHouseAnnouncement.title),choose(bakerHouseAnnouncement.description)) +
+    announcementMedia(false) + '<section class="wrap section">' +
+    arrow(exhibitPath(exhibition),l('Explore the Baker House exhibition','查看 Baker House 展览')) + '</section>',
+    {description:choose(bakerHouseAnnouncement.description)});
   const figure = (picture, eager = false) => '<figure class="editorial-figure"><a href="' +
     esc(safeImage(picture.src)) + '">' + storyImage(picture,eager) + '</a><figcaption>' +
     txt(picture.caption) + '</figcaption></figure>';

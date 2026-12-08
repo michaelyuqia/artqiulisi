@@ -22,6 +22,19 @@ const coinImage = (file,en,zh) => picture('https://www.numismatica-visual.es/wp-
 const labaImage = (file,en,zh) => picture('https://static.wixstatic.com/media/c11f9d_'+file,
   en+' · John R. Invina / The Beverly Arts',zh+' · John R. Invina 摄，The Beverly Arts 刊载');
 
+export const bakerHouseAnnouncement = {
+  url:'https://www.instagram.com/reel/Dgs069PI1dO/',
+  title:t('Baker House announces its 2027 art presentation','Baker House 公布2027年艺术展出计划'),
+  description:t(
+    'In a video from its official Instagram account, Baker House announced plans to bring art from China to Ithaca in early 2027.',
+    'Baker House 在其官方 Instagram 发布视频，宣布计划于2027年初将来自中国的艺术作品带到伊萨卡展出。',
+  ),
+  caption:t(
+    'Baker House described the planned presentation in its Instagram post as bringing $25 million worth of art from China.',
+    'Baker House 在 Instagram 帖文中表示，计划展出的中国艺术作品价值共计2,500万美元。',
+  ),
+};
+
 export const stories = [
   {
     id:'shanghai-tai-art-museum', place:'exhibitions', date:'2026-09-16', category:t('Exhibition','展览纪实'),
