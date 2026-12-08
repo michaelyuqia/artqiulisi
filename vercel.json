@@ -3,5 +3,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/press/", "destination": "/journal/", "permanent": true },
+    { "source": "/zh/press/", "destination": "/zh/journal/", "permanent": true }
+  ]
 }
