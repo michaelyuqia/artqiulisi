@@ -9,7 +9,14 @@ import { bilingual, exhibition as localExhibition, series as localSeries, works 
 
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
-const origin = new URL(process.env.SITE_URL || 'https://artqiulisi.vercel.app').origin;
+const origin = new URL(process.env.SITE_URL || 'https://qiulisistudio.vercel.app').origin;
+const inquiriesPath = '/inquiries/';
+const studioContact = {
+  name:'Michael (Qia) Yu',
+  email:'yuqia5888@gmail.com',
+  phone:'+17133841169',
+  phoneLabel:'+1 (713) 384-1169',
+};
 const t = bilingual;
 const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 const safeImage = (value) => typeof value === 'string' && (/^https:\/\//.test(value) || /^\/(?!\/)/.test(value)) ? value : '';
@@ -57,6 +64,7 @@ const save = async (path, body) => {
 const labels = {
   '/works/': t('Works','作品'), '/exhibitions/': t('Exhibitions','展览'),
   '/journal/': t('Journal & Press','故事与媒体'), '/catalogue/': t('Catalogue','图册'), '/about/': t('About','关于'),
+  [inquiriesPath]: t('Inquiries','联系咨询'),
 };
 const medium = { ceramic: t('Contemporary ceramic','当代陶瓷'), oil: t('Oil painting','油画'), ink: t('Ink painting','水墨') };
 const workPath = (item) => '/works/' + item.id + '/';
@@ -75,6 +83,9 @@ for (const lang of ['en', 'zh']) {
   const link = (path) => (lang === 'zh' ? '/zh' : '') + path;
   const txt = (value) => esc(choose(value));
   const arrow = (path, name, classes = 'arrow') => '<a class="' + classes + '" href="' + link(path) + '">' + esc(name) + ' <span aria-hidden="true">↗</span></a>';
+  const inquiryEmail = (subject = '') => 'mailto:' + studioContact.email +
+    (subject ? '?subject=' + encodeURIComponent(subject) : '');
+  const inquiryLink = () => arrow(inquiriesPath,l('Contact the studio','联系工作室'));
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
   const announcementPath = '/journal/baker-house-announcement/';
   const announcementLabel = l('Baker House · Video announcement','Baker House · 视频公告');
@@ -130,7 +141,7 @@ for (const lang of ['en', 'zh']) {
   const layout = (path, title, body, { noindex = false, description } = {}) => {
     const nav = Object.entries(labels).map(([section,name]) => '<a href="' + link(section) + '"' + (path.startsWith(section) ? ' aria-current="page"' : '') + '>' + txt(name) + '</a>').join('');
     const navLang = (lang === 'en' ? '/zh' : '') + path;
-    return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + esc(description || l('The work, exhibitions, and archive of contemporary ceramic artist Qiuli Si.','当代陶瓷艺术家司秋利的作品与展览档案。')) + '"><link rel="canonical" href="' + origin + link(path) + '"><link rel="alternate" hreflang="en" href="' + origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path + '"><link rel="stylesheet" href="/studio.css">' + (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' + l('Skip to content','跳至正文') + '</a><header class="header"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><nav aria-label="' + l('Main navigation','主导航') + '">' + nav + '</nav><a class="language" href="' + navLang + '" lang="' + (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a></header><main id="main">' + body + '</main><footer class="footer"><div class="wrap"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><p>' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><div class="footer-links">' + arrow('/series/',l('Series','系列')) + arrow('/editions/',l('Editions','陶瓷版次')) + (credit(exhibition) ? arrow('/about/#contact',l('Contact','联系')) : '') + '</div></div></footer></body></html>';
+    return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + esc(description || l('The work, exhibitions, and archive of contemporary ceramic artist Qiuli Si.','当代陶瓷艺术家司秋利的作品与展览档案。')) + '"><link rel="canonical" href="' + origin + link(path) + '"><link rel="alternate" hreflang="en" href="' + origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path + '"><link rel="stylesheet" href="/studio.css">' + (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' + l('Skip to content','跳至正文') + '</a><header class="header"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><nav aria-label="' + l('Main navigation','主导航') + '">' + nav + '</nav><a class="language" href="' + navLang + '" lang="' + (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a></header><main id="main">' + body + '</main><footer class="footer"><div class="wrap"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><p>' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><div class="footer-links">' + arrow('/series/',l('Series','系列')) + arrow('/editions/',l('Editions','陶瓷版次')) + arrow(inquiriesPath,l('Inquiries','联系咨询')) + '</div></div></footer></body></html>';
   };
   const page = async (path, title, body, options) => {
     await save(link(path) + 'index.html', layout(path, title, body, options));
@@ -213,7 +224,7 @@ for (const lang of ['en', 'zh']) {
     l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2></div><div class="feature-note"><p class="exhibition-date">' +
     txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
     '<div class="exhibition-actions">' + arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) +
-    announcementLink() + '</div></div></div></section>';
+    announcementLink() + inquiryLink() + '</div></div></div></section>';
   const seriesFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
     '</h2>' + arrow('/series/',l('View all series','查看全部系列')) + '</div><div class="series-grid">' +
     series.map(seriesCard).join('') + '</div></section>';
@@ -260,7 +271,11 @@ for (const lang of ['en', 'zh']) {
     const details = [['Artist','艺术家',choose(item.artistCredit) || 'Qiuli Si 司秋利'],['Catalogue ID','档案编号',item.id.toUpperCase()],['Year','年份',item.year],['Medium','媒材',choose(medium[item.medium])],['Dimensions','尺寸',item.size]]
       .filter(([,,value])=>value).map(([en,zh,value])=>'<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
     await page(workPath(item),artName(item),heading(item.id.toUpperCase(),artName(item),item.draft ? l('Exhibition record in preparation','参展资料正在整理') : '') + '<section class="wrap section object"><div>' + media(item) + (item.description ? '<p class="deck">' + txt(item.description) + '</p>' : '') + sourcePage(item.page) + (item.id === 'qs-c-001' ?
-      '<p class="source-page">' + arrow('/catalogue/infinite-detail/',l('View the glaze and relief detail','查看釉色与浮雕局部')) + '</p>' : '') + (group ? arrow(seriesPath(group),choose(group.title)) : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' + arrow('/journal/kindheartedness-vatican-archive/',l('Read the archive story','阅读档案专题')) + '</p>' : '') + '</div><div><dl class="credits">' + details + '</dl>' + shown.map(e=>'<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') + (related.length ? rows(related,editionPath,e=>choose(e.title),e=>choose(e.description)) : '') + '</div></section>',{noindex:item.draft});
+      '<p class="source-page">' + arrow('/catalogue/infinite-detail/',l('View the glaze and relief detail','查看釉色与浮雕局部')) + '</p>' : '') + (group ? arrow(seriesPath(group),choose(group.title)) : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' + arrow('/journal/kindheartedness-vatican-archive/',l('Read the archive story','阅读档案专题')) + '</p>' : '') + '</div><div><dl class="credits">' + details + '</dl>' +
+      (!item.draft ? '<p class="work-exhibition"><a class="arrow" href="' +
+        esc(inquiryEmail(l('Artwork inquiry: ','作品咨询：') + artName(item) + ' (' + item.id.toUpperCase() + ')')) + '">' +
+        l('Inquire about this work','咨询此作品') + ' <span aria-hidden="true">↗</span></a></p>' : '') +
+      shown.map(e=>'<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') + (related.length ? rows(related,editionPath,e=>choose(e.title),e=>choose(e.description)) : '') + '</div></section>',{noindex:item.draft});
     const qrPath = '/w/' + item.id + '/';
     await page(qrPath,artName(item),'<div class="intro wrap"><h1>' + esc(artName(item)) + '</h1>' + arrow(workPath(item),l('Open the work record','打开作品档案')) + '</div><script>location.replace(' + JSON.stringify(link(workPath(item))) + ' + location.search + location.hash)</script>',{noindex:true});
   }
@@ -366,7 +381,7 @@ for (const lang of ['en', 'zh']) {
     '</section>');
   for (const item of exhibitions) {
     const checklist = works.filter(w=>(w.exhibitionId === item.id || (item.workIds || []).includes(w.id)) && !w.draft);
-    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap ' + (credit(item) ? 'feature' : 'section') + '"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '</div>' + credit(item) + '</section>' +
+    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap ' + (credit(item) ? 'feature' : 'section') + '"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '<p class="source-page">' + inquiryLink() + '</p></div>' + credit(item) + '</section>' +
       (item.id === 'baker-house' ? announcementMedia() : ''));
   }
   await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) + (editions.length ? '<section class="wrap section">' + rows(editions,editionPath,e=>choose(e.title),e=>choose(e.description)) + '</section>' : ''));
@@ -436,7 +451,25 @@ for (const lang of ['en', 'zh']) {
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
   }
   await page('/about/',l('About Qiuli Si','关于司秋利'),heading(l('The artist','艺术家'),l('Qiuli Si','司秋利'),l('Contemporary ceramic artist · Born in Beijing, 1968','当代陶瓷艺术家 · 1968 年出生于北京')) + '<section class="wrap feature"><div><p class="deck">' + l('Qiuli Si works where painting and sculpture meet. His large ceramic panels combine raised forms, glaze and the changes that appear during firing. Their scale invites the viewer to move between the full composition and the texture of the surface.', '司秋利的创作结合绘画与雕塑。在大尺度瓷板上，浮雕、釉色与窑火留下的痕迹共同构成画面。观众可以在完整构图与表面肌理之间来回观看。') + '</p><p>' + l('The studio catalogue documents exhibition and working spaces in Songzhuang, Beijing, and Jingdezhen. In September 2026, Shanghai’s Tai Art Museum opened an exhibition of his monumental ceramics curated by Du Xiyun.', '工作室图册记录了位于北京宋庄和景德镇的展陈与工作空间。2026 年 9 月，由杜曦云策划的司秋利巨幅陶瓷作品展在上海泰美术馆开幕。') + '</p><p>' + arrow('/catalogue/artist-biography/',l('Read the studio biography','阅读图册艺术家简介')) + '</p><p>' +
-    arrow('/journal/',l('Press and published references','媒体与出版资料')) + '</p></div>' + (credit(exhibition) ? '<div id="contact">' + credit(exhibition) + '</div>' : '') + '</section>');
+    arrow('/journal/',l('Press and published references','媒体与出版资料')) + '</p><p id="contact">' + inquiryLink() + '</p></div>' +
+    (credit(exhibition) ? '<div>' + credit(exhibition) + '</div>' : '') + '</section>');
+  const inquiryTopics = [
+    [l('Artwork and editions','作品与版次'),l('Ask about a work, availability or ceramic editions.','咨询作品、收藏机会或陶瓷版次。')],
+    [l('Exhibitions and institutions','展览与机构合作'),l('Discuss exhibitions, loans or institutional collaborations.','洽谈展览、借展或机构合作。')],
+    [l('Press and interviews','媒体与访谈'),l('Request an interview, press information or images.','联系采访、媒体资料或图片使用。')],
+  ];
+  await page(inquiriesPath,l('Inquiries','联系咨询'),
+    heading(l('Qiuli Si Studio','司秋利工作室'),l('Inquiries','联系咨询'),
+      l('Reach out about artworks, exhibitions, institutional collaborations, or press.','欢迎联系工作室，咨询作品、展览、机构合作或媒体事宜。')) +
+    '<section class="wrap section inquiry-layout"><div class="inquiry-contact"><p class="kicker">' +
+    l('Studio contact','工作室联系人') + '</p><h2>' + esc(studioContact.name) + '</h2><dl>' +
+    '<div><dt>' + l('Email','电子邮件') + '</dt><dd><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
+    '</a></dd></div><div><dt>' + l('Phone','电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
+    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div><div class="inquiry-topics"><h2>' +
+    l('What can we help with?','请选择咨询事项') + '</h2><ul>' +
+    inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +
+      esc(topic) + '</strong><span>' + esc(description) + '</span></span><span aria-hidden="true">↗</span></a></li>').join('') +
+    '</ul></div></section>');
   await page('/404/',l('Page not found','页面未找到'),heading('404',l('Page not found','页面未找到')) + '<section class="wrap section">' + arrow('/',l('Return home','返回首页')) + '</section>',{noindex:true});
 }
 
