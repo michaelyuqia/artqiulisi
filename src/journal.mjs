@@ -1,17 +1,17 @@
 import { bilingual as t } from './catalogue.mjs';
 
-const source = (name, nameZh, url) => ({ name:t(name,nameZh),url });
+const source = (name, nameZh, url, headline, language) => ({ name:t(name,nameZh),url,headline,language });
 const picture = (src, en, zh) => ({ src, caption:t(en,zh) });
 const part = (en,zh,bodyEn,bodyZh,image) => ({title:t(en,zh),body:t(bodyEn,bodyZh),image});
 const catalogue = (image,en,zh) => picture(image,en+' · Studio catalogue',zh+' · 工作室图册');
-const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml');
+const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml','司秋利巨幅陶瓷作品在上海展出','zh-Hans');
 const tai = source('Oui Art · Shanghai exhibition listings','Oui Art · 上海展讯','https://weibo.com/2/detail/5346395604390739');
-const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival');
-const sinaVatican = source('Sina News · Kindheartedness coverage','新浪新闻 · 《仁爱》报道','https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml');
-const numista = source('Numista · 2022 Vatican five-euro issue','Numista · 2022年梵蒂冈五欧元纪念币','https://en.numista.com/346316');
-const culture = source('Sina Collectibles · Songzhuang festival programme','新浪收藏 · 宋庄文化艺术节展讯','https://collection.sina.cn/yejie/2019-09-30/detail-iicezzrq9336931.d.html');
-const jingdezhen = source('Sohu · 2018 interview','搜狐 · 2018年访谈','https://www.sohu.com/a/275299603_100126774');
-const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml');
+const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival','Qiuli Si Named 2024 LABA Blue-Chip Artist by the LABA Biennial International Art Festival','en');
+const sinaVatican = source('Sina News · Xin Shixian','新浪新闻 · 新视线','https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml','当代陶瓷艺术家司秋利的陶瓷艺术作品《仁爱》被梵蒂冈博物馆收藏','zh-Hans');
+const numista = source('Numista · 2022 Vatican five-euro issue','Numista · 2022年梵蒂冈五欧元纪念币','https://en.numista.com/346316','5 Euros – Francis “Laudato Si’’ Seventh Anima Mundi','en');
+const culture = source('Sina Collectibles · Songzhuang festival programme','新浪收藏 · 宋庄文化艺术节展讯','https://collection.sina.cn/yejie/2019-09-30/detail-iicezzrq9336931.d.html','为国庆献礼：艺术之光十一届中国宋庄艺术节将举行','zh-Hans');
+const jingdezhen = source('Huayu Fashion Commentary, via Sohu','华娱时尚点评 · 搜狐','https://www.sohu.com/a/275299603_100126774','陶瓷世界的诗人 ——访著名瓷板画艺术家司秋利','zh-Hans');
+const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml','当代陶瓷艺术创始人司秋利作品北京艺博会引发关注','zh-Hans');
 
 export const stories = [
   {
@@ -28,16 +28,19 @@ export const stories = [
       part('A room-sized canvas','走进巨幅瓷板',
         'Viewed across the gallery, the panels read as broad fields of colour. Up close, the same surfaces break into ridges, changes in glaze and smaller passages of colour. Du Xiyun organized the exhibition around this shift in distance, making the movement of the viewer part of the experience.',
         '远看，瓷板上的色域和走势构成整体。走近以后，视线才会停在隆起的浮雕、釉色的变化与细碎的色点上。杜曦云以尺度为线索策划展览，让观众的移动成为观看的一部分。'),
+      part('Weight and scale in the gallery','展厅中的重量与尺度',
+        'In Wang Ji’s report for China News Service, curator Du Xiyun contrasted the ease of resizing digital images with the physical presence of a ceramic panel. He emphasized its weight and the irreversibility of firing, alongside the chance effects that make individual surfaces difficult to reproduce.',
+        '在中国新闻网记者王笈的报道中，策展人杜曦云将屏幕图像的随意缩放与瓷板的实体感相对照。他谈到作品的重量、烧制的不可逆，以及窑变带来的偶然效果，这些都使作品表面难以被原样复制。'),
       part('What the kiln leaves behind','窑火留下的痕迹',
-        'In this practice, firing changes the image. Heat alters the relationship between the relief, the glaze and the ceramic body. The gallery brought together more than a decade of work in which Si brought this material process to the scale of architecture. China News Service reported a panel reaching 8.8 × 2.8 metres.',
-        '在司秋利的创作中，烧制也在改变画面。高温让浮雕、釉料与瓷胎发生变化。展览集中呈现了他十余年来将这种材料语言推向建筑尺度的实践。中国新闻网报道，其中巨幅瓷板达8.8 × 2.8米。',
+        'In this practice, firing changes the image. Heat alters the relationship between the relief, the glaze and the ceramic body. The report describes temperature, firing time, shrinkage and cracking as contributors to the finished surface. China News Service reported a panel reaching 8.8 × 2.8 metres.',
+        '在司秋利的创作中，烧制也在改变画面。高温让浮雕、釉料与瓷胎发生变化。报道介绍了温度、烧制时长、收缩与裂隙如何共同塑造最终的表面。中国新闻网报道，其中巨幅瓷板达8.8 × 2.8米。',
         picture('https://i2.chinanews.com.cn/simg/ypt/2026/260917/47357b3e-3cfe-4334-a87a-7a38fbffe74f_zsite.jpg','A ceramic panel in the Shanghai installation. Photograph by Wang Ji, China News Service.','上海展览现场的一件瓷板作品。中国新闻网记者王笈摄。')),
       part('From the gallery to the catalogue','从现场到作品档案',
         'The studio catalogue takes the same close-looking approach. Its images document how a raised contour or a pool of glaze can change the way a viewer reads a large panel. Explore the series and individual records below for a closer view.',
         '工作室图册提供了另一种近看的方式。随着视线落到局部，凸起的轮廓和釉料形成的色块，会重新组织对整幅瓷板的理解。下方可继续浏览相关系列与单件作品档案。'),
     ],
     links:[['/series/wind-and-snow/',t('Wind and Snow Night Series in Space','太空中的风花雪夜系列')],['/works/qs-c-001/',t('Infinite · work record','无极 · 作品档案')]],
-    sources:[cns,tai,source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6')],
+    sources:[cns,source('China News Service · Reprint on Sohu','中国新闻网 · 搜狐转载','https://www.sohu.com/a/1077373416_123753'),tai,source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6')],
   },
   {
     id:'laba-biennial-2024', date:'2024-08-14', category:t('Recognition','艺术荣誉'),
@@ -46,26 +49,29 @@ export const stories = [
     hero:picture('https://static.wixstatic.com/media/c11f9d_7fb7e404fe8e46bf88c69925d18ab7f6~mv2.png','Qiuli Si with guests at the Beverly Hills event. John R. Invina / The Beverly Arts.','司秋利与比佛利山庄活动嘉宾。John R. Invina 摄，The Beverly Arts 刊载。'),
     sections:[
       part('The Beverly Hills ceremony','比佛利山庄颁奖现场',
-        'The Beverly Arts dates the ceremony to 14 August 2024 at the Beverly Hilton. Its report records an artist talk and a luncheon attended by festival organizers and guests, including festival founder Joey Zhou.',
-        '据The Beverly Arts报道，活动于2024年8月14日在比佛利希尔顿酒店举行。报道记录了司秋利的致辞，以及艺术节创办人周正和其他主办方及嘉宾参加的午宴。'),
+        'The Beverly Arts dates the ceremony to 14 August 2024 at the Beverly Hilton. At the Circa 55 luncheon, Si showed his work and thanked the festival and its guests. Festival co-chair Karen Cantrell, LABA chairman Todd Williamson and founder Joey Zhou hosted the event. The account says more than 20 members of the judging panel approved the award.',
+        '据The Beverly Arts报道，活动于2024年8月14日在比佛利希尔顿酒店举行。在Circa 55餐厅举行的午宴上，司秋利展示作品并向艺术节及到场嘉宾致谢。活动由艺术节联合主席Karen Cantrell、LABA主席Todd Williamson及创办人周正共同主持。报道称，该奖项获20余名评委表决通过。'),
       part('The practice behind the recognition','荣誉背后的创作',
-        'The report places particular emphasis on large-format ceramic work. The studio catalogue offers a way to see that practice up close, from the outline of a panel to the relief across its surface.',
-        '报道重点提及大尺幅陶瓷创作。工作室图册则提供了近看的入口，从瓷板的整体轮廓到表面的浮雕细节，都可以逐一浏览。'),
+        'The announcement highlights Si’s experiments with very large porcelain panels and cites his 2018 presentation in Jingdezhen as part of the background to the award. The Beverly Arts credits its account to a press release written by Monica Matulich of PR Hollywood.',
+        '报道重点提及司秋利对巨幅瓷板的探索，并回顾他在2018年景德镇陶博会上的展出。The Beverly Arts注明，文章依据PR Hollywood的Monica Matulich撰写的新闻稿。'),
     ],
     links:[['/works/',t('Browse the works archive','浏览作品档案')]],sources:[labanews],
   },
   {
     id:'kindheartedness-vatican-archive', date:'2023-03-17', category:t('From the archive','档案故事'),
-    title:t('Kindheartedness in the studio archive','《仁爱》与工作室档案'),
-    description:t('A monumental ceramic relief, the artist’s Vatican visit and the papers reproduced in the studio catalogue.','从一件大型陶瓷浮雕出发，重访司秋利的梵蒂冈访问与工作室图册收录的文献。'),
+    title:t('Kindheartedness and the Vatican Museums collection','《仁爱》与梵蒂冈博物馆收藏'),
+    description:t('Sina News reported that the Vatican Museums added Qiuli Si’s ceramic relief Kindheartedness to its permanent collection in 2019. Its coverage also documents the artist’s 2022 visit.','新浪新闻报道，梵蒂冈博物馆于2019年将司秋利的陶瓷浮雕《仁爱》纳入永久收藏。报道还记录了艺术家2022年的梵蒂冈之行。'),
     hero:catalogue('/artworks/kindheartedness.webp','Kindheartedness, 2019','《仁爱》，2019年'),
     sections:[
+      part('The collection and the Vatican visit','入藏与梵蒂冈之行',
+        'The March 2023 report, credited by Sina News to Xin Shixian, relates the acquisition to the wider attention Si’s ceramic panels received following the 2018 Jingdezhen expo. It dates the collection decision to 2019 and shows Si in Italy in 2022 signing paperwork related to the collection. The accompanying images include a collection certificate, a letter of thanks and an interview with Vatican media in the Sistine Chapel.',
+        '这篇由新浪新闻刊载、署名来源为新视线的2023年3月报道，将作品入藏置于司秋利瓷板画在2018年景德镇陶博会受到关注的背景下。报道称，《仁爱》于2019年入藏，并刊有司秋利2022年在意大利签署相关文件的照片。随文图像还包括收藏证书、感谢信，以及他在西斯廷教堂接受梵蒂冈媒体采访的画面。'),
       part('The catalogue record','图册中的作品',
         'The studio catalogue identifies Kindheartedness as a 2019 ceramic work, measuring 380 × 180 cm. The photograph shows a vertical relief whose warm passages stand out against a deep blue ground.',
         '工作室图册将《仁爱》记录为2019年陶瓷作品，尺寸为380 × 180厘米。图中作品为竖幅浮雕，暖色在深蓝底色上尤为醒目。'),
-      part('Photographs and documents','照片与文献',
-        'The 2023 Sina News report illustrates the work and reproduces paperwork connected with the Vatican visit. The studio’s digitized archive makes the photographs and documents available individually, with their source-page captions.',
-        '新浪新闻2023年的报道刊有作品照片及梵蒂冈访问相关文书。工作室数字档案将相关照片与文献逐项整理，并保留原图册出处。'),
+      part('The work’s theme','作品主题',
+        'The report describes the relief as an appeal to solidarity and peace through compassion. It situates the work within Si’s effort to bring sculpted forms, painted colour and ceramic surface texture together on a single panel.',
+        '报道将这件浮雕的主题概括为用仁爱促进团结与和平，也将作品放在司秋利探索瓷板语言的背景下，介绍他如何在同一块瓷板上结合立体塑形、绘画色彩与陶瓷肌理。'),
     ],
     links:[['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
     sources:[sinaVatican],
@@ -80,8 +86,8 @@ export const stories = [
         'Numista and Numismática Visual both identify Qiuli Si’s Anima Mundi as the inspiration for the Vatican City five-euro issue. The design is associated with Laudato Si’ and a theme of harmony in creation.',
         'Numista与Numismática Visual均将司秋利的Anima Mundi列为梵蒂冈五欧元纪念币的图案灵感。相关设计联系到《愿祢受赞颂》所讨论的受造世界及其和谐。'),
       part('Reading the record','查阅图像记录',
-        'The studio catalogue reproduces a medal on its cover. For views of the specific five-euro issue and its catalogue specifications, see the linked numismatic record below.',
-        '工作室图册封面收录了一枚纪念章图像。五欧元纪念币的双面图像与详细规格可见下方钱币目录。'),
+        'Numista lists the collector’s coin as 32 mm across, with 18 g of .925 silver and a proof mintage of 4,300. Its obverse carries Pope Francis’s coat of arms. Numismática Visual notes that the reverse includes the opening words of the Canticle of the Creatures. Numista shows both sides of the five-euro issue. The photograph above is from the studio’s separate medal record.',
+        'Numista记载，这枚精制纪念币直径32毫米，以925银制成，重18克，发行量4,300枚。正面为教宗方济各的纹章。Numismática Visual指出，背面刻有《受造物颂歌》的起首语。钱币双面图像可在Numista查看。上图来自工作室的独立纪念章档案。'),
     ],
     links:[['/catalogue/vatican-archive/',t('Explore the studio documents','浏览工作室文献')]],
     sources:[numista,source('Numismática Visual · Issue announcement','Numismática Visual · 发行报道','https://www.numismatica-visual.es/2022/10/emision-sorpresa-de-una-nueva-moneda-euro-de-vaticano/')],
@@ -89,18 +95,21 @@ export const stories = [
   {
     id:'maryland-cultural-exchange-2020', date:'2020-09', category:t('Cultural exchange','文化交流'),
     title:t('A studio contribution to relief efforts in Maryland','工作室参与马里兰州医疗物资援助'),
-    description:t('A community newsletter and the studio archive record a 2020 donation of medical supplies.','社区通讯和工作室档案都记录了2020年的医疗物资捐赠。'),
+    description:t('Qiuli Si worked with Karina Hou and community groups on a July 2020 donation of 100,000 KN95 masks and 3,000 bottles of hand sanitizer to Maryland and Montgomery County.','2020年7月，司秋利与Karina Hou及当地社团合作，向马里兰州和蒙哥马利县捐赠10万只KN95口罩及3,000瓶免洗手消毒液。'),
     hero:catalogue('/catalogue/details/peace-and-medical-donations-03.webp','Photograph from the Maryland donation record','马里兰州捐赠记录照片'),
     sections:[
       part('A collaboration across communities','跨社区协作',
-        'The Organization of Chinese American Women’s September 2020 newsletter records the museum’s participation in a medical-supplies donation effort in Maryland alongside community partners. Its issue also includes a short profile of Si and the museum in Songzhuang.',
-        '美华妇女会2020年9月通讯记录了司秋利当代陶瓷艺术馆与社区伙伴共同参与马里兰州医疗物资捐赠的情况，同期还刊载了司秋利及宋庄艺术馆的简短介绍。'),
+        'The Organization of Chinese American Women’s September newsletter records that Hou and local community leaders presented the supplies on July 10 for frontline pandemic response. It names the museum among the participating organizations and describes their work to source and ship supplies. NextShark’s coverage also records the involvement of local health officials and community organizations.',
+        '美华妇女会2020年9月通讯记载，Karina Hou与当地社区代表于7月10日交接物资，用于疫情一线防护。通讯将司秋利当代陶瓷艺术馆列为参与机构之一，并回顾物资的采购及跨境运输。NextShark的报道也记录了当地卫生部门及社区机构的参与。'),
       part('The studio’s photographic record','工作室的影像记录',
         'The studio catalogue brings this episode into its wider record of cultural and charitable activity. Individual photographs and source captions are available in the archive.',
         '工作室图册将这次捐赠编入文化交流和公益活动记录。独立照片及图册图注可在档案页浏览。'),
     ],
     links:[['/catalogue/peace-and-medical-donations/',t('View the photographs','查看档案照片')]],
-    sources:[source('Organization of Chinese American Women · September 2020 newsletter','美华妇女会 · 2020年9月通讯','https://www.ocaw-svc.org/docs/ocaw_enewsletter_sep_20.pdf')],
+    sources:[
+      source('Organization of Chinese American Women · September 2020 newsletter','美华妇女会 · 2020年9月通讯','https://www.ocaw-svc.org/docs/ocaw_enewsletter_sep_20.pdf#page=5','Chinese American Leaders Donate 100,000 KN-95 Masks and 3,000 Bottles of Hand Sanitizer to the State of Maryland and Montgomery County','en'),
+      source('NextShark · Ryan General','NextShark · Ryan General','https://nextshark.com/chinese-american-community-aryland-ppe-donation'),
+    ],
   },
   {
     id:'songzhuang-arts-festival-2019', date:'2019-10-05', category:t('Festival programme','艺术节档案'),
@@ -109,8 +118,8 @@ export const stories = [
     hero:catalogue('/catalogue/details/beijing-museum-09.webp','Aerial view of the Beijing Museum of Contemporary Ceramics','北京当代陶瓷艺术馆鸟瞰'),
     sections:[
       part('A local festival programme','艺术区的展览安排',
-        'The published programme gives 5–13 October for the 11th Songzhuang Cultural Arts Festival in Tongzhou, Beijing. It places the ceramics exhibition among presentations at art venues across the district.',
-        '公开展讯显示，第十一届宋庄文化艺术节于10月5日至13日在北京通州宋庄举行。司秋利当代陶瓷艺术展与艺术区多家场馆的展览共同列入该届活动安排。'),
+        'The published programme gives 5–13 October for the 11th Songzhuang Cultural Arts Festival in Tongzhou, Beijing. The organizers drew together 14 institutions for a programme about art’s role in society. Sina’s listing names Si’s own contemporary ceramics museum as the host of his exhibition, alongside ink painting, regional artists’ exhibitions and documentary displays elsewhere in the district.',
+        '公开展讯显示，第十一届宋庄文化艺术节于10月5日至13日在北京通州宋庄举行。本届艺术节围绕艺术参与社会建设展开，共有14家艺术机构参与。新浪展讯列明，司秋利当代陶瓷艺术展由其当代陶瓷馆呈现，同期其他场馆也安排了水墨、本土艺术家作品及文献展。'),
       part('The venue in the studio archive','图册里的展馆',
         'The studio catalogue documents the museum grounds, exhibitions rooms and entrance. Those photographs provide context for the venue listed in the festival programme.',
         '工作室图册记录了艺术馆的场地、展厅与入口，为了解展讯所列展馆提供了影像资料。'),
@@ -125,11 +134,11 @@ export const stories = [
     hero:catalogue('/artworks/infinite.webp','Infinite, a large ceramic panel from 2018','《无极》，2018年大尺幅陶瓷作品'),
     sections:[
       part('Ceramics as a painted surface','瓷板作为绘画表面',
-        'The interview links Si’s ceramic work to the gestures of ink painting. It also describes the role of high heat in changing colour and texture after the artist has formed and painted the surface.',
-        '访谈将司秋利的陶瓷创作与水墨绘画的动作联系起来。艺术家完成塑形与绘制后，高温仍会继续改变色彩和肌理。'),
+        'In the interview published on Sohu, Si discusses how he adapted brushwork and splashed ink to ceramic panels. He describes high-temperature firing as part of the act of painting, with molten material introducing variations in colour and surface. The interview traces his shift toward ceramics to his desire for a more durable medium and recounts the trial and error of developing large panels.',
+        '在搜狐刊载的访谈中，司秋利谈到自己如何在陶瓷表面运用水墨的用笔与泼墨手法。他将高温烧制视为绘画过程的一部分，熔融材料会在窑内改变色彩及表面肌理。报道将他转向陶瓷与追求更长久的绘画媒材相联系，也回顾了研发大幅瓷板时的反复试验。'),
       part('Scale at the expo','博览会上的尺度',
-        'The article describes a large panel shown at the Jingdezhen fair. Infinite, illustrated above, is a separate reference from the studio catalogue and offers an example of Si’s large-format work from the same year.',
-        '访谈记载了景德镇陶博会上展出的大幅瓷板。上图《无极》取自工作室图册，作为司秋利同年大尺幅创作的参考。'),
+        'The article singles out a 5.2 × 2.6 metre panel at the Jingdezhen International Convention and Exhibition Center. Infinite, illustrated above, is a separate reference from the studio catalogue and offers an example of Si’s large-format work from the same year.',
+        '报道特别提到在景德镇国际会展中心展出的一幅5.2 × 2.6米瓷板。上图《无极》取自工作室图册，作为司秋利同年大尺幅创作的参考。'),
     ],
     links:[['/works/qs-c-001/',t('Read the record for Infinite','查阅《无极》档案')],['/catalogue/jingdezhen-studio/',t('Jingdezhen studio archive','景德镇工作室档案')]],
     sources:[jingdezhen,source('Yidao Academy, via Sohu · On ceramic technique','艺道书院 · 当代陶瓷艺术的创新','https://www.sohu.com/a/257941043_713703')],
@@ -141,8 +150,8 @@ export const stories = [
     hero:catalogue('/artworks/dragon-and-phoenix.webp','Dragon and Phoenix, a 2018 studio catalogue reference','《龙凤呈祥》，2018年工作室图册作品'),
     sections:[
       part('Showing porcelain at the fair','艺博会上的瓷板作品',
-        'Sina Collectibles reported on Si’s presentation at the 21st Beijing Art Expo, held at the China International Exhibition Center. Its account describes work built up with ceramic slurry, an approach that gives the painted surface added volume.',
-        '新浪收藏报道了司秋利在中国国际展览中心举办的第21届北京艺术博览会上的作品。报道提到，他用陶瓷料浆在瓷板上堆叠塑形，为画面增加体积。'),
+        'Sina Collectibles reported on Si’s presentation at the 21st Beijing Art Expo, held at the China International Exhibition Center. The report singles out the panel 福寿齐天, in which Si used ceramic slurry to write the character 寿, meaning longevity. It also reports that one American collector acquired two original works and five ceramic-panel derivatives for a combined RMB 1.673 million at the fair.',
+        '新浪收藏报道了司秋利在中国国际展览中心举办的第21届北京艺术博览会上的作品。报道特别介绍了《福寿齐天》，司秋利以陶瓷料浆书写“寿”字，将书法与立体塑形结合起来。报道还称，一位美国藏家在展会上以合计167.3万元人民币购藏了两件原作和五件瓷板衍生作品。'),
       part('Looking closely at relief','细看堆雕与釉色',
         'The studio catalogue supplies a close view of other works from the period. In Dragon and Phoenix, the gold-toned ridges are visible against a cobalt field. The image is a catalogue reference for the technique described in the fair report.',
         '工作室图册提供了同期其他作品的近看视角。《龙凤呈祥》的金橙色浮雕在钴蓝釉面上清晰可见，可作为理解报道所述工艺的图册参考。'),

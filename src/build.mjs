@@ -379,12 +379,17 @@ for (const lang of ['en', 'zh']) {
     const sources = '<section class="editorial-prose editorial-sources"><h2>' + l('Sources','资料来源') + '</h2><ol>' +
       item.sources.map(source => '<li><a href="' + esc(source.url) + '">' + txt(source.name) +
         ' <span aria-hidden="true">↗</span></a></li>').join('') + '</ol></section>';
+    const original = item.sources[0];
+    const originalCoverage = '<div class="editorial-original"><a class="arrow" href="' + esc(original.url) + '">' +
+      l('Read the original','阅读原文') + ' <span aria-hidden="true">↗</span></a><span>' +
+      txt(original.name) + '</span>' + (original.headline ?
+        '<cite lang="' + esc(original.language) + '">' + esc(original.headline) + '</cite>' : '') + '</div>';
     const relatedStories = stories.filter(story => story.id !== item.id).slice(0,3);
     await page(storyPath(item),choose(item.title),
       '<article class="editorial-story wrap"><header class="editorial-prose editorial-header"><nav aria-label="' +
       l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a></nav><p class="kicker">' +
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
-      '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></header>' +
+      '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time>' + originalCoverage + '</header>' +
       figure(item.hero,true) + facts + body + links + sources + '</article>' +
       '<section class="wrap section editorial-more"><h2>' + l('More from the journal','更多专题') + '</h2>' +
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
