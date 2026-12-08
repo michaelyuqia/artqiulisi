@@ -103,36 +103,3 @@ export const exhibitionWorks = Array.from({ length: 5 }, (_, i) => ({
   id: 'qs-w-' + String(i + 1).padStart(4, '0'), title: null, titleStatus: 'pending',
   sequence: i + 1, exhibitionId: exhibition.id, medium: 'ceramic', draft: true,
 }));
-
-export const articles = [
-  {
-    date: '2026-09-17', publisher: 'China News Service', publisherZh: '中国新闻网', type: 'Exhibition coverage', typeZh: '展览报道',
-    title: bilingual('Qiuli Si’s monumental ceramics in Shanghai', '司秋利巨幅陶瓷作品在上海展出'),
-    description: bilingual('Coverage of the exhibition at Shanghai’s Tai Art Museum, curated by Du Xiyun, and the relationship between scale, firing and surface.', '报道上海泰美术馆展览《丈量之火》，由杜曦云策划，聚焦作品尺度、烧制与表面肌理。'),
-    url: 'https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml',
-  },
-  {
-    date: '2024', publisher: 'The Beverly Arts', publisherZh: 'The Beverly Arts', type: 'Recognition', typeZh: '艺术荣誉',
-    title: bilingual('LABA Biennial recognition', 'LABA 双年展相关报道'),
-    description: bilingual('The Beverly Arts reports the artist’s 2024 recognition by the LABA Biennial International Art Festival.', 'The Beverly Arts 记录司秋利获得 2024 年 LABA 双年展国际艺术节的相关荣誉。'),
-    url: 'https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival',
-  },
-  {
-    date: '2023-03-17', publisher: 'Sina News', publisherZh: '新浪新闻', type: 'Media coverage', typeZh: '媒体报道',
-    title: bilingual('A report on Kindheartedness', '《仁爱》相关报道'),
-    description: bilingual('This report includes images of the work and reproductions of documents concerning the Vatican visit. The studio archive records the work under its Chinese catalogue title.', '报道附有作品图及梵蒂冈访问相关文书影像。工作室档案按图册中的中文原名编录该作品。'),
-    url: 'https://news.sina.com.cn/sx/2023-03-17/detail-imymenky4610406.shtml',
-  },
-  {
-    date: '2022', publisher: 'Numista', publisherZh: 'Numista 钱币目录', type: 'Numismatic reference', typeZh: '钱币目录',
-    title: bilingual('The Anima Mundi commemorative issue', 'Anima Mundi 纪念币资料'),
-    description: bilingual('The numismatic catalogue identifies Si’s Anima Mundi as the inspiration for a Vatican City five-euro commemorative issue.', '该钱币目录将司秋利的 Anima Mundi 列为梵蒂冈五欧元纪念币的图案灵感来源。'),
-    url: 'https://en.numista.com/346316',
-  },
-  {
-    date: '2018-09-18', publisher: 'Sina Collectibles', publisherZh: '新浪收藏', type: 'Art fair coverage', typeZh: '艺博会报道',
-    title: bilingual('Ceramic work at the Beijing Art Expo', '司秋利作品亮相北京艺术博览会'),
-    description: bilingual('An early report on Si’s porcelain panels at the 21st Beijing Art Expo and his use of sculptural relief on the ceramic surface.', '记录司秋利在第 21 届北京艺术博览会展出的瓷板作品，以及作品的陶瓷浮雕与塑形手法。'),
-    url: 'https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml',
-  },
-];
