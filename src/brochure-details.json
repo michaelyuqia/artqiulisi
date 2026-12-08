@@ -1,0 +1,1399 @@
+[
+  {
+    "slug": "studio-introduction",
+    "page": 1,
+    "title": {
+      "en": "Studio introduction",
+      "zh": "工作室简介"
+    },
+    "description": {
+      "en": "The brochure introduces Qiuli Si’s contemporary ceramics and the studio’s approach to cultural exchange.",
+      "zh": "图册介绍司秋利的当代陶瓷创作与工作室的文化交流理念。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/studio-introduction-01.webp",
+        "width": 1301,
+        "height": 866,
+        "title": {
+          "en": "Vatican Museums visit, December 2019",
+          "zh": "2019年12月到访梵蒂冈博物馆"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/studio-introduction-02.webp",
+        "width": 318,
+        "height": 317,
+        "title": {
+          "en": "Medal reproduced on the cover",
+          "zh": "图册封面所载纪念章"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "artist-biography",
+    "page": 3,
+    "title": {
+      "en": "Artist biography",
+      "zh": "艺术家简介"
+    },
+    "description": {
+      "en": "The studio biography traces Qiuli Si’s work in painting, sculptural relief and the development of large ceramic panels.",
+      "zh": "工作室图册回顾司秋利的绘画、陶瓷浮雕及大尺幅瓷板创作。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/artist-biography-01.webp",
+        "width": 1041,
+        "height": 1300,
+        "title": {
+          "en": "Qiuli Si at the Vatican",
+          "zh": "司秋利在梵蒂冈"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "vatican-archive",
+    "page": 4,
+    "title": {
+      "en": "Vatican visit and documents",
+      "zh": "梵蒂冈访问与文献"
+    },
+    "description": {
+      "en": "Photographs and documents reproduced in the studio brochure. The individual captions identify what the brochure records.",
+      "zh": "此处展出工作室图册收录的照片与文献。各页图注标明图册记载的内容。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/vatican-archive-01.webp",
+        "width": 940,
+        "height": 702,
+        "title": {
+          "en": "Qiuli Si with Paolo Nicolini",
+          "zh": "司秋利与保罗·尼克里尼"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mr.Si qiuli and Paolo Nicolini,director of the Vatican Museums",
+          "zh": "司秋利先生与梵蒂冈博物馆馆长保罗·尼克里尼"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/vatican-archive-02.webp",
+        "width": 939,
+        "height": 702,
+        "title": {
+          "en": "Qiuli Si with Professor Deli",
+          "zh": "司秋利与德里教授"
+        },
+        "description": {
+          "en": "The original brochure identifies Professor Deli as the founder of EDI.",
+          "zh": "图册将德里教授介绍为EDI创始人。"
+        },
+        "printedCaption": {
+          "en": "Mr. Si Qiuli and EDI founder Prof. Deli",
+          "zh": "司秋利先生与EDI 创始人德里教授"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/vatican-archive-03.webp",
+        "width": 940,
+        "height": 705,
+        "title": {
+          "en": "Document signing with the Vatican Museums delegation",
+          "zh": "与梵蒂冈博物馆代表团签署文件"
+        },
+        "description": {
+          "en": "The brochure connects this signing with both a collection certificate and papers concerning the commemorative coin.",
+          "zh": "图册将此次签署与收藏证书及纪念币相关文件联系起来。"
+        },
+        "printedCaption": {
+          "en": "The Director of the Vatican Museums led a tem from the Ministry of Culture to",
+          "zh": "梵蒂冈博物馆馆长带领文化部团队与司秋利先生签署作品收藏证书和纪念币发行文件"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/vatican-archive-04.webp",
+        "width": 939,
+        "height": 706,
+        "title": {
+          "en": "Signing of the collection certificate in Italy",
+          "zh": "在意大利签署收藏证书"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mr.Si qiuli was in Italy to sign the collection certificate",
+          "zh": "司秋利先生在意大利签署收藏证书"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/vatican-archive-05.webp",
+        "width": 1301,
+        "height": 906,
+        "title": {
+          "en": "Vatican Museums certificate reproduced in the brochure",
+          "zh": "图册所载梵蒂冈博物馆证书"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Vatican Museum collection certificate",
+          "zh": "梵蒂冈博物馆收藏证书"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/vatican-archive-06.webp",
+        "width": 863,
+        "height": 1220,
+        "title": {
+          "en": "Letter reproduced in the brochure",
+          "zh": "图册所载信函"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/vatican-archive-07.webp",
+        "width": 863,
+        "height": 1220,
+        "title": {
+          "en": "Document concerning the inspiration for Kindheartedness",
+          "zh": "《仁爱》创作灵感相关文献"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mr. Siqiuli spoke to Pope Francis about the inspiration and significance of Love",
+          "zh": "司秋利先生向方济各教皇阐述作品《仁爱》的创作灵感和意义"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "beijing-museum",
+    "page": 5,
+    "title": {
+      "en": "Beijing Museum of Contemporary Ceramics",
+      "zh": "北京当代陶瓷艺术馆"
+    },
+    "description": {
+      "en": "The studio brochure dates the museum’s opening to August 2011 in Songzhuang, Tongzhou, Beijing. It documents exhibition spaces and the studio’s work with large porcelain panels.",
+      "zh": "据图册，艺术馆于2011年8月在北京通州宋庄成立。图册记录了展陈空间及工作室对大型瓷板的研发与创作。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/beijing-museum-01.webp",
+        "width": 617,
+        "height": 411,
+        "title": {
+          "en": "Museum arrival area",
+          "zh": "展馆前厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/beijing-museum-02.webp",
+        "width": 617,
+        "height": 411,
+        "title": {
+          "en": "Museum entrance and exterior",
+          "zh": "展馆前厅与入口"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/beijing-museum-03.webp",
+        "width": 617,
+        "height": 411,
+        "title": {
+          "en": "Exhibition corridor",
+          "zh": "展厅走廊"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/beijing-museum-04.webp",
+        "width": 617,
+        "height": 411,
+        "title": {
+          "en": "Interior exhibition gallery",
+          "zh": "室内展厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/beijing-museum-05.webp",
+        "width": 617,
+        "height": 903,
+        "title": {
+          "en": "Tea and reception area",
+          "zh": "茶歇区"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/beijing-museum-06.webp",
+        "width": 617,
+        "height": 340,
+        "title": {
+          "en": "Exhibition gallery, first view",
+          "zh": "展厅（一）"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/beijing-museum-07.webp",
+        "width": 617,
+        "height": 337,
+        "title": {
+          "en": "Exhibition gallery, second view",
+          "zh": "展厅（二）"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/beijing-museum-08.webp",
+        "width": 623,
+        "height": 337,
+        "title": {
+          "en": "Exhibition gallery, third view",
+          "zh": "展厅（三）"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/beijing-museum-09.webp",
+        "width": 1301,
+        "height": 637,
+        "title": {
+          "en": "Aerial view of the Beijing museum",
+          "zh": "北京当代陶瓷艺术馆鸟瞰"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-10",
+        "image": "/catalogue/details/beijing-museum-10.webp",
+        "width": 1301,
+        "height": 631,
+        "title": {
+          "en": "Museum gates",
+          "zh": "艺术馆大门"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-11",
+        "image": "/catalogue/details/beijing-museum-11.webp",
+        "width": 1301,
+        "height": 577,
+        "title": {
+          "en": "Museum building",
+          "zh": "艺术馆展馆"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "jingdezhen-studio",
+    "page": 6,
+    "title": {
+      "en": "Jingdezhen Ceramic Art Studio",
+      "zh": "景德镇陶瓷艺术工作室"
+    },
+    "description": {
+      "en": "The brochure dates the opening of the Jingdezhen venue to August 2020, in the Yishan ceramics workshop district. Photographs document its exhibition spaces, production studio and kiln.",
+      "zh": "据图册，景德镇展馆于2020年8月在邑山陶瓷智造工坊成立。照片记录了展厅、创作室与窑炉。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/jingdezhen-studio-01.webp",
+        "width": 1301,
+        "height": 905,
+        "title": {
+          "en": "Jingdezhen studio entrance",
+          "zh": "景德镇工作室入口"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/jingdezhen-studio-02.webp",
+        "width": 1301,
+        "height": 732,
+        "title": {
+          "en": "Exhibition hall",
+          "zh": "展厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/jingdezhen-studio-03.webp",
+        "width": 669,
+        "height": 501,
+        "title": {
+          "en": "Entrance hall",
+          "zh": "前厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/jingdezhen-studio-04.webp",
+        "width": 673,
+        "height": 504,
+        "title": {
+          "en": "Reception room",
+          "zh": "会客厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/jingdezhen-studio-05.webp",
+        "width": 1301,
+        "height": 905,
+        "title": {
+          "en": "Honours wall",
+          "zh": "荣誉墙"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/jingdezhen-studio-06.webp",
+        "width": 826,
+        "height": 618,
+        "title": {
+          "en": "Lounge",
+          "zh": "休闲区"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/jingdezhen-studio-07.webp",
+        "width": 819,
+        "height": 615,
+        "title": {
+          "en": "Front hall",
+          "zh": "前厅"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/jingdezhen-studio-08.webp",
+        "width": 829,
+        "height": 483,
+        "title": {
+          "en": "Production studio",
+          "zh": "创作室"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/jingdezhen-studio-09.webp",
+        "width": 822,
+        "height": 483,
+        "title": {
+          "en": "Kiln",
+          "zh": "窑炉"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "infinite-detail",
+    "page": 7,
+    "title": {
+      "en": "Infinite · surface detail",
+      "zh": "无极 · 局部"
+    },
+    "description": {
+      "en": "The brochure pairs the full view of Infinite with a close-up of its glaze and relief.",
+      "zh": "工作室图册同时收录《无极》的全景，以及釉色与浮雕的局部。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/infinite-detail-01.webp",
+        "width": 587,
+        "height": 868,
+        "title": {
+          "en": "Glaze and relief detail of Infinite",
+          "zh": "《无极》的釉色与浮雕局部"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "friendship-forest",
+    "page": 22,
+    "title": {
+      "en": "World Peace and Friendship Forest",
+      "zh": "世界和平友谊林"
+    },
+    "description": {
+      "en": "An archival photograph from the brochure’s Action for Peace section.",
+      "zh": "图册“为和平付诸行动”部分收录的档案照片。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/friendship-forest-01.webp",
+        "width": 1300,
+        "height": 925,
+        "title": {
+          "en": "Handprint markers in the Friendship Forest",
+          "zh": "友谊林中的手印纪念牌"
+        },
+        "description": null,
+        "printedCaption": null
+      }
+    ]
+  },
+  {
+    "slug": "action-for-peace-1",
+    "page": 23,
+    "title": {
+      "en": "First Action for Peace event",
+      "zh": "第一届为和平付诸行动"
+    },
+    "description": {
+      "en": "Photographs and captions from the studio’s record of this event.",
+      "zh": "照片与图注来自工作室图册的活动记录。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/action-for-peace-1-01.webp",
+        "width": 1301,
+        "height": 790,
+        "title": {
+          "en": "Delegates gather at the peace monument",
+          "zh": "各国使节在和平石碑前合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats group photo in front of the peace stone of first peace activity",
+          "zh": "第一届和平活动各国使节在和平石碑前合影"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/action-for-peace-1-02.webp",
+        "width": 776,
+        "height": 568,
+        "title": {
+          "en": "Qiuli Si and delegates celebrate together",
+          "zh": "司秋利与各国使节共同庆祝"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The funder of peace activity - Mr. Qiuli Si and the diplomats co- celebrate the activity",
+          "zh": "和平活动发起人—司秋利先生和各国使节共同庆祝活动"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/action-for-peace-1-03.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Adding soil around newly planted trees",
+          "zh": "为友谊林的树木填土"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Fill the trees of Friendship Forest with soil",
+          "zh": "为友谊林的树木填土"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/action-for-peace-1-04.webp",
+        "width": 776,
+        "height": 568,
+        "title": {
+          "en": "Group photograph by the friendship trees",
+          "zh": "在种植好的友谊林树前合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Take a group photo in front of the planted Friendship Forest tree",
+          "zh": "在种植好的友谊林树前合影"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/action-for-peace-1-05.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Calligraphy demonstration",
+          "zh": "互动环节观看书法"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Interactive session watching calligraphy",
+          "zh": "互动环节观看书法"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/action-for-peace-1-06.webp",
+        "width": 1301,
+        "height": 792,
+        "title": {
+          "en": "Delegates with clay handprints",
+          "zh": "各国使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats’ handprint mud of first peace activity",
+          "zh": "第一届和平活动各国使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/action-for-peace-1-07.webp",
+        "width": 777,
+        "height": 568,
+        "title": {
+          "en": "Hungarian delegate plants a friendship tree",
+          "zh": "匈牙利使节种植和平友谊树"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Hungarian diplomat plants the tree of peace and friendship",
+          "zh": "匈牙利使节种植和平友谊树"
+        }
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/action-for-peace-1-08.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Slovak delegate with a Chinese dragon",
+          "zh": "斯洛伐克使节和中国龙留影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Slovak diplomat takes photo with Chinese dragon",
+          "zh": "斯洛伐克使节和中国龙留影"
+        }
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/action-for-peace-1-09.webp",
+        "width": 777,
+        "height": 568,
+        "title": {
+          "en": "Lion dance",
+          "zh": "舞狮"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Lion dance",
+          "zh": "舞狮"
+        }
+      },
+      {
+        "slug": "item-10",
+        "image": "/catalogue/details/action-for-peace-1-10.webp",
+        "width": 797,
+        "height": 574,
+        "title": {
+          "en": "Yemeni delegate makes a clay handprint",
+          "zh": "也门使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Yemeni diplomat makes handprint mud",
+          "zh": "也门使节印手印泥"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "action-for-peace-2",
+    "page": 24,
+    "title": {
+      "en": "Second Action for Peace event",
+      "zh": "第二届为和平付诸行动"
+    },
+    "description": {
+      "en": "Photographs and captions from the studio’s record of this event.",
+      "zh": "照片与图注来自工作室图册的活动记录。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/action-for-peace-2-01.webp",
+        "width": 1301,
+        "height": 870,
+        "title": {
+          "en": "Fireworks at the peace event",
+          "zh": "和平活动现场燃放烟花"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Peace Activity-Fireworks",
+          "zh": "和平活动—燃放烟花"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/action-for-peace-2-02.webp",
+        "width": 777,
+        "height": 568,
+        "title": {
+          "en": "Qiuli Si greets the Swedish delegate",
+          "zh": "司秋利与瑞典使节握手"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mr. Siqiuli shook hands warmly with the Swedish envoy",
+          "zh": "司秋利先生与瑞典使节亲切握手"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/action-for-peace-2-03.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Opening ceremony",
+          "zh": "开幕式现场"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "On site of the opening ceremony",
+          "zh": "开幕式现场"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/action-for-peace-2-04.webp",
+        "width": 776,
+        "height": 568,
+        "title": {
+          "en": "Dinner at the event",
+          "zh": "晚宴现场"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Dinner venue",
+          "zh": "晚宴现场"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/action-for-peace-2-05.webp",
+        "width": 800,
+        "height": 568,
+        "title": {
+          "en": "Delegates with their clay handprints",
+          "zh": "第二届和平活动各国使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats’ handprint mud of second peace activity",
+          "zh": "第二届和平活动各国使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/action-for-peace-2-06.webp",
+        "width": 1301,
+        "height": 867,
+        "title": {
+          "en": "Delegates release peace doves",
+          "zh": "各国使节放飞和平鸽"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats fly away peace doves at second peace activity",
+          "zh": "第二届和平活动各国使节放飞和平鸽"
+        }
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/action-for-peace-2-07.webp",
+        "width": 777,
+        "height": 568,
+        "title": {
+          "en": "Earth Art Center leaders with delegates",
+          "zh": "大地艺术中心领导与使节合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Group photo of leaders and envoys of the Earth Art Center",
+          "zh": "大地艺术中心领导与使节合影"
+        }
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/action-for-peace-2-08.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Earth Art Center delegation photograph",
+          "zh": "大地艺术中心领导与使节合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Group photo of leaders and envoys of the Earth Art Center",
+          "zh": "大地艺术中心领导与使节合影"
+        }
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/action-for-peace-2-09.webp",
+        "width": 777,
+        "height": 568,
+        "title": {
+          "en": "Kazakh delegate makes a clay handprint",
+          "zh": "哈萨克斯坦使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Kazakhstan diplomat makes handprint mud",
+          "zh": "哈萨克斯坦使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-10",
+        "image": "/catalogue/details/action-for-peace-2-10.webp",
+        "width": 797,
+        "height": 568,
+        "title": {
+          "en": "Cameroonian delegate plants a friendship tree",
+          "zh": "喀麦隆使节种植和平友谊树"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Cameroonian diplomat plants the tree of peace and friendship",
+          "zh": "喀麦隆使节种植和平友谊树"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "action-for-peace-3",
+    "page": 25,
+    "title": {
+      "en": "Third Action for Peace event",
+      "zh": "第三届为和平付诸行动"
+    },
+    "description": {
+      "en": "Photographs and captions from the studio’s record of this event.",
+      "zh": "照片与图注来自工作室图册的活动记录。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/action-for-peace-3-01.webp",
+        "width": 1301,
+        "height": 846,
+        "title": {
+          "en": "Release of the peace doves",
+          "zh": "放飞和平鸽的瞬间"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The moment of releasing the dove of peace",
+          "zh": "放飞和平鸽的瞬间"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/action-for-peace-3-02.webp",
+        "width": 817,
+        "height": 582,
+        "title": {
+          "en": "Conversation before guests are seated",
+          "zh": "就坐前的短暂交流"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Short communication before sitting down",
+          "zh": "就坐前的短暂交流"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/action-for-peace-3-03.webp",
+        "width": 801,
+        "height": 582,
+        "title": {
+          "en": "Delegates sign in",
+          "zh": "使节签到"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Ambassador Sign-in",
+          "zh": "使节签到"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/action-for-peace-3-04.webp",
+        "width": 800,
+        "height": 582,
+        "title": {
+          "en": "Guests in conversation",
+          "zh": "亲切交谈"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "have a cordial talk with sb",
+          "zh": "亲切交谈"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/action-for-peace-3-05.webp",
+        "width": 817,
+        "height": 582,
+        "title": {
+          "en": "Guests exchange contact information",
+          "zh": "互换联系方式"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Exchange contact information",
+          "zh": "互换联系方式"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/action-for-peace-3-06.webp",
+        "width": 772,
+        "height": 563,
+        "title": {
+          "en": "Organizers present gifts to delegates",
+          "zh": "主办方领导向使节赠送礼品"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The organizer will guide the envoy to give gifts",
+          "zh": "主办方领导向使节赠送礼品"
+        }
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/action-for-peace-3-07.webp",
+        "width": 789,
+        "height": 562,
+        "title": {
+          "en": "Delegates make clay handprints",
+          "zh": "第三届和平活动各国使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats’ handprint mud of third peace activity",
+          "zh": "第三届和平活动各国使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/action-for-peace-3-08.webp",
+        "width": 771,
+        "height": 562,
+        "title": {
+          "en": "Guests at the ceremony",
+          "zh": "活动现场（一）"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Activity site",
+          "zh": "活动现场"
+        }
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/action-for-peace-3-09.webp",
+        "width": 789,
+        "height": 562,
+        "title": {
+          "en": "Delegates on stage",
+          "zh": "活动现场（二）"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Activity site",
+          "zh": "活动现场"
+        }
+      },
+      {
+        "slug": "item-10",
+        "image": "/catalogue/details/action-for-peace-3-10.webp",
+        "width": 1301,
+        "height": 935,
+        "title": {
+          "en": "Group photograph before the fireworks",
+          "zh": "焰火前合影留念"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Take a group photo in front of the fireworks as a souvenir",
+          "zh": "焰火前合影留念"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "action-for-peace-4",
+    "page": 26,
+    "title": {
+      "en": "Fourth Action for Peace event",
+      "zh": "第四届为和平付诸行动"
+    },
+    "description": {
+      "en": "Photographs and captions from the studio’s record of this event.",
+      "zh": "照片与图注来自工作室图册的活动记录。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/action-for-peace-4-01.webp",
+        "width": 1301,
+        "height": 851,
+        "title": {
+          "en": "Delegates release peace doves",
+          "zh": "各国使节放飞和平鸽"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats fly away peace doves at fourth peace activity",
+          "zh": "第四届和平活动各国使节放飞和平鸽"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/action-for-peace-4-02.webp",
+        "width": 764,
+        "height": 586,
+        "title": {
+          "en": "Group photograph by the friendship tree",
+          "zh": "和平友谊之树前合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Group photo in front of the peaceful friendship tree",
+          "zh": "和平友谊之树前合影"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/action-for-peace-4-03.webp",
+        "width": 764,
+        "height": 586,
+        "title": {
+          "en": "A speech by the Namibian delegate",
+          "zh": "纳米比亚使节发言"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomat of Namibia delivers a speech",
+          "zh": "纳米比亚使节发言"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/action-for-peace-4-04.webp",
+        "width": 761,
+        "height": 580,
+        "title": {
+          "en": "Delegates with their clay handprints",
+          "zh": "第四届和平活动各国使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats’ handprint mud of fourth peace activity",
+          "zh": "第四届和平活动各国使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/action-for-peace-4-05.webp",
+        "width": 764,
+        "height": 586,
+        "title": {
+          "en": "Russian delegate makes a clay handprint",
+          "zh": "俄罗斯使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Russian diplomat makes handprint mud",
+          "zh": "俄罗斯使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/action-for-peace-4-06.webp",
+        "width": 1301,
+        "height": 852,
+        "title": {
+          "en": "Delegates write messages of peace",
+          "zh": "各国使节写下和平寄语"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Diplomats leave peace messages",
+          "zh": "各国使节写下和平寄语"
+        }
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/action-for-peace-4-07.webp",
+        "width": 761,
+        "height": 579,
+        "title": {
+          "en": "Peace badges",
+          "zh": "佩戴和平徽章"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Wear peace badge",
+          "zh": "配戴和平徽章"
+        }
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/action-for-peace-4-08.webp",
+        "width": 764,
+        "height": 579,
+        "title": {
+          "en": "Chinese paper-cutting demonstration",
+          "zh": "中国剪纸文化的传播"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The spread of Chinese paper-cut culture",
+          "zh": "中国剪纸文化的传播"
+        }
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/action-for-peace-4-09.webp",
+        "width": 764,
+        "height": 580,
+        "title": {
+          "en": "Equatorial Guinean delegate makes a clay handprint",
+          "zh": "赤道几内亚使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Equatorial Guinea diplomat makes handprint mud",
+          "zh": "赤道几内亚使节印手印泥"
+        }
+      },
+      {
+        "slug": "item-10",
+        "image": "/catalogue/details/action-for-peace-4-10.webp",
+        "width": 764,
+        "height": 580,
+        "title": {
+          "en": "Surinamese delegate makes a clay handprint",
+          "zh": "苏里南使节印手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Surinam diplomat makes handprint mud",
+          "zh": "苏里南使节印手印泥"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "past-cultural-events",
+    "page": 27,
+    "title": {
+      "en": "Past cultural events",
+      "zh": "历届活动剪影"
+    },
+    "description": {
+      "en": "Photographs and captions from the studio’s record of this event.",
+      "zh": "照片与图注来自工作室图册的活动记录。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/past-cultural-events-01.webp",
+        "width": 1301,
+        "height": 617,
+        "title": {
+          "en": "Mexican cultural delegation listens to guqin music",
+          "zh": "墨西哥文化官聆听古琴"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mexican cultural counsellors take part in peace activities and listen to guqin music",
+          "zh": "墨西哥文化官参加和平活动聆听古琴"
+        }
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/past-cultural-events-02.webp",
+        "width": 943,
+        "height": 622,
+        "title": {
+          "en": "Ecuadorian counsellor at the peace event",
+          "zh": "厄瓜多尔参赞参加和平活动"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The Ecuadorian counsellor participated in peace activities",
+          "zh": "厄瓜多尔参赞参加和平活动"
+        }
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/past-cultural-events-03.webp",
+        "width": 949,
+        "height": 625,
+        "title": {
+          "en": "Tongan ambassador visits the pavilion",
+          "zh": "汤加大使到访展馆"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Tongan ambassador visited the pavilion for peace activities",
+          "zh": "汤加大使到访展馆参加和平活动"
+        }
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/past-cultural-events-04.webp",
+        "width": 946,
+        "height": 622,
+        "title": {
+          "en": "Luxembourg ambassador with a clay handprint",
+          "zh": "卢森堡大使手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The Luxembourg ambassador's hand was imprinted",
+          "zh": "卢森堡大使手印泥"
+        }
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/past-cultural-events-05.webp",
+        "width": 950,
+        "height": 626,
+        "title": {
+          "en": "Vatican Museums representative with a clay handprint",
+          "zh": "梵蒂冈博物馆代表为和平活动按下手印泥"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The head of the Vatican Museums has laid the groundwork for peace",
+          "zh": "梵蒂冈博物馆馆长为和平活动按下手印泥"
+        }
+      },
+      {
+        "slug": "item-06",
+        "image": "/catalogue/details/past-cultural-events-06.webp",
+        "width": 1301,
+        "height": 965,
+        "title": {
+          "en": "Overseas Chinese Artists Association presentation",
+          "zh": "海外华人美术家协会顾问聘任"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Mr. Si Qiuli is honored as Consultant by Overseas Chinese Artists Association",
+          "zh": "司秋利先生受聘于海外华人美术家协会顾问"
+        }
+      },
+      {
+        "slug": "item-07",
+        "image": "/catalogue/details/past-cultural-events-07.webp",
+        "width": 1301,
+        "height": 763,
+        "title": {
+          "en": "Fleurie wine society gathering",
+          "zh": "弗留里葡萄酒公爵会"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "The Duke of floriury",
+          "zh": "弗留里葡萄酒公爵会"
+        }
+      },
+      {
+        "slug": "item-08",
+        "image": "/catalogue/details/past-cultural-events-08.webp",
+        "width": 716,
+        "height": 615,
+        "title": {
+          "en": "Friendship tree presented to Liberia",
+          "zh": "赠送和平友谊树给利比里亚"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Sending gift of peace and friendship tree to Liberia",
+          "zh": "赠送和平友谊树给利比里亚"
+        }
+      },
+      {
+        "slug": "item-09",
+        "image": "/catalogue/details/past-cultural-events-09.webp",
+        "width": 721,
+        "height": 617,
+        "title": {
+          "en": "Photograph with Neil Bush",
+          "zh": "与尼尔·布什合影"
+        },
+        "description": null,
+        "printedCaption": {
+          "en": "Photo with Neil bush",
+          "zh": "与尼尔·布什合影"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "peace-and-medical-donations",
+    "page": 28,
+    "title": {
+      "en": "Peace initiatives and medical donations",
+      "zh": "和平活动与医疗物资捐赠"
+    },
+    "description": {
+      "en": "The closing section documents the Peace Garden launch and a May 2020 donation of medical supplies to hospitals in Maryland, as reported in the brochure.",
+      "zh": "图册末章记录了和平园启动活动，以及图册所载2020年5月向美国马里兰州医院捐赠医疗物资的情况。"
+    },
+    "items": [
+      {
+        "slug": "item-01",
+        "image": "/catalogue/details/peace-and-medical-donations-01.webp",
+        "width": 1300,
+        "height": 981,
+        "title": {
+          "en": "Peace Garden launch press event",
+          "zh": "和平园启动相关记者会"
+        },
+        "description": null,
+        "printedCaption": null
+      },
+      {
+        "slug": "item-02",
+        "image": "/catalogue/details/peace-and-medical-donations-02.webp",
+        "width": 965,
+        "height": 1301,
+        "title": {
+          "en": "Visit at the Peace Garden launch",
+          "zh": "到访和平园启动仪式"
+        },
+        "description": {
+          "en": "The brochure identifies the visitor as a granddaughter of General Claire Lee Chennault.",
+          "zh": "图册说明到访者为陈纳德将军的外孙女。"
+        },
+        "printedCaption": null
+      },
+      {
+        "slug": "item-03",
+        "image": "/catalogue/details/peace-and-medical-donations-03.webp",
+        "width": 1301,
+        "height": 987,
+        "title": {
+          "en": "Medical supplies donation in Maryland, May 2020",
+          "zh": "2020年5月向马里兰州医院捐赠医疗物资"
+        },
+        "description": {
+          "en": "According to the studio brochure, the donation to Maryland hospitals included 160,000 KN95 masks.",
+          "zh": "据工作室图册，向马里兰州医院捐赠的物资包括16万只KN95口罩。"
+        },
+        "printedCaption": null
+      },
+      {
+        "slug": "item-04",
+        "image": "/catalogue/details/peace-and-medical-donations-04.webp",
+        "width": 1122,
+        "height": 842,
+        "title": {
+          "en": "Donated medical supplies, first view",
+          "zh": "捐赠医疗物资（一）"
+        },
+        "description": {
+          "en": "The catalogue caption identifies the pictured supplies as KN95 masks.",
+          "zh": "图册图注标明所示物资为KN95口罩。"
+        },
+        "printedCaption": null
+      },
+      {
+        "slug": "item-05",
+        "image": "/catalogue/details/peace-and-medical-donations-05.webp",
+        "width": 1095,
+        "height": 842,
+        "title": {
+          "en": "Donated medical supplies, second view",
+          "zh": "捐赠医疗物资（二）"
+        },
+        "description": {
+          "en": "The catalogue caption identifies the pictured supplies as KN95 masks.",
+          "zh": "图册图注标明所示物资为KN95口罩。"
+        },
+        "printedCaption": null
+      }
+    ]
+  }
+]

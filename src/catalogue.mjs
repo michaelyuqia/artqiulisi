@@ -36,7 +36,7 @@ export const series = [
   {
     id: 'passion-and-power', title: bilingual('Passion and Power Series', '激情与力量系列'),
     description: bilingual('An ink series documented in the studio catalogue.', '工作室图册收录的水墨作品系列。'),
-    page: 21, year: 2018, size: '100 × 100 cm',
+    page: 21, year: 2018, size: '100 × 100 cm', medium: 'ink',
     image: '/artworks/passion-and-power.webp',
   },
 ];

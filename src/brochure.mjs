@@ -43,3 +43,9 @@ export const catalogueSections = [
   { title:t('Oil and ink paintings','油画与水墨'), from:17, to:21, cover:19 },
   { title:t('Peace and cultural exchange','和平与文化交流'), from:22, to:28, cover:22 },
 ];
+
+export const subjectGroups = [
+  { title:t('Artist and archives','艺术家与档案'), subjects:['artist-biography','studio-introduction','vatican-archive'] },
+  { title:t('Museum and studio','艺术馆与工作室'), subjects:['beijing-museum','jingdezhen-studio'] },
+  { title:t('Peace and cultural exchange','和平与文化交流'), subjects:['friendship-forest','action-for-peace-1','action-for-peace-2','action-for-peace-3','action-for-peace-4','past-cultural-events','peace-and-medical-donations'] },
+];
