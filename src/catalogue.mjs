@@ -9,12 +9,11 @@ export const exhibition = {
     'Five works are planned for this presentation in Ithaca. The checklist and visitor details will follow as the installation is finalized.',
     '本次伊萨卡展览计划呈现五件作品。待布展安排确定后，将公布参展清单与参观信息。',
   ),
-  contact: 'Michael (Qia) Yu',
-  credits: ['Michael (Qia) Yu'],
 };
 
-const work = (id, en, zh, year, size, page, medium = 'ceramic') => ({
-  id: 'qs-c-' + id, title: bilingual(en, zh), titleStatus: 'catalogue', year, size, page, medium,
+const work = (id, en, zh, year, size, page, options = {}) => ({
+  id: 'qs-c-' + id, title: bilingual(en, zh), titleStatus: 'catalogue', year, size, page,
+  medium: 'ceramic', ...options,
 });
 
 export const series = [
@@ -31,16 +30,23 @@ export const series = [
 ];
 
 export const works = [
-  work('001', 'Infinite', '无极', 2018, '270 × 530 cm', 7),
-  work('002', 'Reincarnation', '轮回', 2019, '230 × 230 cm', 8),
-  work('003', 'Spirit', '灵', 2022, '237 × 187 cm', 8),
+  work('001', 'Infinite', '无极', 2018, '270 × 530 cm', 7, {
+    image: '/artworks/infinite.webp',
+    imageAlt: bilingual('Infinite, a wide framed ceramic panel with cobalt blue, red and orange glazes', '《无极》，一件带框的宽幅瓷板作品，釉色以钴蓝、红色和橙色为主'),
+    description: bilingual(
+      'At more than five metres wide, Infinite asks to be taken in from a distance and then revisited at close range. The studio catalogue describes the work in terms of wonder at the natural world and the expanse of the universe.',
+      '《无极》宽逾五米。远观可读整体，走近则能看见瓷板表面的起伏。工作室图册将这件作品与对自然的敬畏及对宇宙的想象联系起来。',
+    ),
+  }),
+  work('002', 'Reincarnation', '轮回', 2019, '230 × 230 cm', 8, { image: '/artworks/reincarnation.webp', imageAlt: bilingual('Reincarnation, a round blue ceramic relief with red and yellow forms', '《轮回》，蓝色圆形陶瓷浮雕，带有红色和黄色形体') }),
+  work('003', 'Spirit', '灵', 2022, '237 × 187 cm', 8, { image: '/artworks/spirit.webp', imageAlt: bilingual('Spirit, a ceramic panel with raised red curves over a purple and metallic surface', '《灵》，紫色与金属色肌理上有红色弧形浮雕') }),
   work('004', 'Dragon and Phoenix', '龙凤呈祥', 2018, '120 × 240 cm', 11),
-  work('005', 'Colorful', '缤纷', 2018, '400 × 250 cm', 13),
+  work('005', 'Colorful', '缤纷', 2018, '400 × 250 cm', 13, { image: '/artworks/colorful.webp', imageAlt: bilingual('Colorful, a vertically oriented ceramic panel with copper tones, cream and blue glaze', '《缤纷》，由铜色、乳白色与蓝色釉面组成的竖幅瓷板') }),
   work('006', 'Heaven and Earth', '天地玄黄', 2017, '100 × 100 cm', 15),
   work('007', 'Kindheartedness', '仁爱', 2019, '380 × 180 cm', 2),
   work('008', 'Stone from Space', '天坑', 2018, '120 × 240 cm', 10),
-  work('009', 'Hot Love', '火热的爱情', 2014, '200 × 200 cm', 17, 'oil'),
-  work('010', 'Buddha Light', '佛光普照', 2017, '136 × 60 cm', 19, 'ink'),
+  work('009', 'Hot Love', '火热的爱情', 2014, '200 × 200 cm', 17, { medium: 'oil' }),
+  work('010', 'Buddha Light', '佛光普照', 2017, '136 × 60 cm', 19, { medium: 'ink' }),
 ];
 
 export const exhibitionWorks = Array.from({ length: 5 }, (_, i) => ({

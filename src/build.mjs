@@ -36,6 +36,10 @@ const exhibitions = combine('exhibition', [localExhibition]);
 const exhibition = exhibitions.find(item => item.id === 'baker-house');
 const editions = combine('edition', []);
 const articles = localArticles;
+const featuredWork = works.find(item => item.id === 'qs-c-001');
+const selectedWorks = ['qs-c-003', 'qs-c-002', 'qs-c-005']
+  .map(id => works.find(item => item.id === id))
+  .filter(item => item && !item.draft && safeImage(item.image));
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -65,21 +69,53 @@ for (const lang of ['en', 'zh']) {
   const arrow = (path, name, classes = 'arrow') => '<a class="' + classes + '" href="' + link(path) + '">' + esc(name) + ' <span aria-hidden="true">↗</span></a>';
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
   const artName = (item) => choose(item.title) || (item.seriesId && series.find(entry => entry.id === item.seriesId) ? choose(series.find(entry => entry.id === item.seriesId).title) + ' · ' : '') + l('Work ', '作品 ') + String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
-  const media = (item) => safeImage(item.image) ? '<div class="art-image"><img loading="lazy" src="' + esc(item.image) + '" alt="' + esc(choose(item.imageAlt) || artName(item)) + '"></div>' : '';
-  const credit = (item) => '<dl class="credits"><div><dt>' + l('Exhibition credits','展览署名') + '</dt><dd>' + (item.credits || []).map(esc).join(' · ') + '</dd></div><div><dt>' + l('Exhibition contact','展览联系') + '</dt><dd>' + esc(item.contact) + (item.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email) ? ' · <a href="mailto:' + esc(item.email) + '">' + esc(item.email) + '</a>' : '') + '</dd></div></dl>';
+  const workImage = (item, eager = false) => {
+    const src = safeImage(item.image);
+    if (!src) return '';
+    return '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' src="' + esc(src) + '" alt="' + esc(choose(item.imageAlt) || artName(item)) + '">';
+  };
+  const media = item => safeImage(item.image) ? '<div class="art-image">' + workImage(item) + '</div>' : '';
+  const credit = (item) => {
+    const credits = Array.isArray(item.credits) ? item.credits.filter(name => typeof name === 'string' && name.trim()) : [];
+    const contact = typeof item.contact === 'string' ? item.contact.trim() : '';
+    const email = typeof item.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email) ? item.email : '';
+    const contactParts = [esc(contact), email ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : ''].filter(Boolean);
+    const creditRow = credits.length ? '<div><dt>' + l('Exhibition credits','展览署名') + '</dt><dd>' + credits.map(esc).join(' · ') + '</dd></div>' : '';
+    const contactRow = contactParts.length ? '<div><dt>' + l('Exhibition contact','展览联系') + '</dt><dd>' + contactParts.join(' · ') + '</dd></div>' : '';
+    return creditRow || contactRow ? '<dl class="credits">' + creditRow + contactRow + '</dl>' : '';
+  };
   const rows = (items, path, name, meta) => '<div class="records">' + items.map(item => '<a class="record" href="' + link(path(item)) + '">' + media(item) + '<div><h3>' + esc(name(item)) + '</h3><p>' + esc(meta(item)) + '</p></div><span aria-hidden="true">↗</span></a>').join('') + '</div>';
   const sourceRows = (items) => '<div class="records">' + items.map(a => '<article class="record press"><div><p class="kicker">' + esc(l(a.publisher,a.publisherZh)) + ' · ' + esc(a.date) + '</p><h3><a href="' + esc(a.url) + '">' + txt(a.title) + '</a></h3><p>' + txt(a.description) + '</p></div><a class="arrow icon" href="' + esc(a.url) + '" aria-label="' + esc(l('Open article','阅读原文') + ': ' + choose(a.title)) + '">↗</a></article>').join('') + '</div>';
   const layout = (path, title, body, { noindex = false } = {}) => {
     const nav = Object.entries(labels).filter(([section]) => section !== '/works/').map(([section,name]) => '<a href="' + link(section) + '"' + (path.startsWith(section) ? ' aria-current="page"' : '') + '>' + txt(name) + '</a>').join('');
     const navLang = (lang === 'en' ? '/zh' : '') + path;
-    return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + l('The work, exhibitions, and archive of contemporary ceramic artist Qiuli Si.','当代陶瓷艺术家司秋利的作品与展览档案。') + '"><link rel="canonical" href="' + origin + link(path) + '"><link rel="alternate" hreflang="en" href="' + origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path + '"><link rel="stylesheet" href="/studio.css">' + (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' + l('Skip to content','跳至正文') + '</a><header class="header"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><nav aria-label="' + l('Main navigation','主导航') + '">' + nav + '</nav><a class="language" href="' + navLang + '" lang="' + (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a></header><main id="main">' + body + '</main><footer class="footer"><div class="wrap"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><p>' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><div class="footer-links">' + arrow('/works/',l('Works archive','作品档案')) + arrow('/about/#contact',l('Contact','联系')) + '</div></div></footer></body></html>';
+    return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + l('The work, exhibitions, and archive of contemporary ceramic artist Qiuli Si.','当代陶瓷艺术家司秋利的作品与展览档案。') + '"><link rel="canonical" href="' + origin + link(path) + '"><link rel="alternate" hreflang="en" href="' + origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path + '"><link rel="stylesheet" href="/studio.css">' + (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' + l('Skip to content','跳至正文') + '</a><header class="header"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><nav aria-label="' + l('Main navigation','主导航') + '">' + nav + '</nav><a class="language" href="' + navLang + '" lang="' + (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a></header><main id="main">' + body + '</main><footer class="footer"><div class="wrap"><a class="wordmark" href="' + link('/') + '"><strong>QIULI SI</strong><span>司秋利工作室</span></a><p>' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><div class="footer-links">' + arrow('/works/',l('Works archive','作品档案')) + (credit(exhibition) ? arrow('/about/#contact',l('Contact','联系')) : '') + '</div></div></footer></body></html>';
   };
   const page = async (path, title, body, options) => {
     await save(link(path) + 'index.html', layout(path, title, body, options));
     pages++;
   };
 
-  await page('/', l('Home','首页'), '<section class="hero"><div class="hero-content wrap"><p class="kicker">' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p><h1>' + l('Qiuli Si','司秋利') + '</h1><p>' + l('Painting, relief, and the possibilities of fired clay.','绘画、浮雕与火塑之陶。') + '</p>' + arrow('/exhibitions/baker-house/',l('Explore the exhibition','探索展览'),'button') + '</div><p class="image-caption">' + l('Illustrative material study','材质示意图') + '</p></section><section class="wrap feature"><div class="section-heading"><p class="kicker">' + l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2><p>' + txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p>' + arrow(exhibitPath(exhibition),l('Exhibition details','展览详情')) + '</div><div class="feature-note"><p>' + txt(exhibition.description) + '</p></div></section><section class="wrap section"><div class="section-heading"><p class="kicker">' + l('The collection','作品档案') + '</p><h2>' + l('Explore by series','从系列开始') + '</h2></div>' + rows(series,seriesPath,item=>choose(item.title),item=>String(item.year || '')) + '<p>' + arrow('/works/',l('View the works archive','查看作品档案')) + '</p></section><section class="wrap section"><div class="section-heading"><h2>' + l('Selected press','媒体选读') + '</h2></div>' + sourceRows(articles.slice(0,2)) + '<p>' + arrow('/journal/',l('Read the press archive','查看媒体档案')) + '</p></section>');
+  const workFacts = item => [item.year, choose(medium[item.medium]), item.size].filter(Boolean).join(' · ');
+  const hero = '<section class="object-hero">' +
+    '<div class="object-hero-copy"><p class="kicker">' + l('Contemporary ceramic art','当代陶瓷艺术') + '</p>' +
+    '<h1>' + l('Qiuli Si','司秋利') + '</h1><p class="hero-deck">' +
+    l('Painting and relief on a monumental ceramic surface.', '在大尺度瓷板上，让绘画与浮雕相遇。') + '</p>' +
+    arrow(workPath(featuredWork),l('Explore Infinite','细看《无极》')) + '</div>' +
+    '<figure><a href="' + link(workPath(featuredWork)) + '">' + workImage(featuredWork,true) + '</a>' +
+    '<figcaption><span>' + esc(artName(featuredWork)) + '</span><span>' + esc([featuredWork.year, featuredWork.size].filter(Boolean).join(' · ')) + '</span></figcaption></figure></section>';
+  const selection = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Selected works','作品选览') +
+    '</h2>' + arrow('/works/',l('View the works archive','查看作品档案')) + '</div><div class="art-grid">' +
+    selectedWorks.map(item => '<article><a href="' + link(workPath(item)) + '">' + media(item) + '<h3>' + esc(artName(item)) +
+      '</h3><p>' + esc(workFacts(item)) + '</p></a></article>').join('') + '</div></section>';
+  const exhibitionFeature = '<section class="wrap feature"><div class="section-heading"><p class="kicker">' +
+    l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2><p>' + txt(exhibition.date) + ' · ' + esc(exhibition.location) +
+    '</p>' + arrow(exhibitPath(exhibition),l('Exhibition details','展览详情')) + '</div><div class="feature-note"><p>' + txt(exhibition.description) + '</p></div></section>';
+  const seriesFeature = '<section class="wrap section"><div class="section-heading"><h2>' + l('Explore by series','从系列开始') +
+    '</h2></div>' + rows(series,seriesPath,item=>choose(item.title),item=>String(item.year || '')) + '</section>';
+  const pressFeature = '<section class="wrap section"><div class="section-heading"><h2>' + l('Selected press','媒体选读') +
+    '</h2></div>' + sourceRows(articles.slice(0,2)) + '<p>' + arrow('/journal/',l('Read the press archive','查看媒体档案')) + '</p></section>';
+  await page('/', l('Home','首页'), hero + selection + exhibitionFeature + seriesFeature + pressFeature);
   await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + rows(series,seriesPath,s=>choose(s.title),s=>choose(s.description)) + '</section>');
   for (const item of series) {
     const related = works.filter(w=>!w.draft && w.seriesId === item.id);
@@ -99,7 +135,7 @@ for (const lang of ['en', 'zh']) {
   await page('/exhibitions/',l('Exhibitions','展览'),heading(l('The exhibition programme','展览计划'),l('Exhibitions','展览')) + '<section class="wrap section">' + rows(exhibitions,exhibitPath,e=>choose(e.title),e=>choose(e.date)) + '<h2>' + l('From the archive','往期展览报道') + '</h2>' + sourceRows(articles.filter(a=>a.date === '2026-09-17')) + '</section>');
   for (const item of exhibitions) {
     const checklist = works.filter(w=>(w.exhibitionId === item.id || (item.workIds || []).includes(w.id)) && !w.draft);
-    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap feature"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '</div>' + credit(item) + '</section>');
+    await page(exhibitPath(item),choose(item.title),heading(l('Exhibition','展览'),choose(item.title),choose(item.date) + ' · ' + item.location) + '<section class="wrap ' + (credit(item) ? 'feature' : 'section') + '"><div><p class="deck">' + txt(item.description) + '</p>' + (checklist.length ? rows(checklist,workPath,artName,w=>String(w.year || '')) : '') + '</div>' + credit(item) + '</section>');
   }
   await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) + (editions.length ? '<section class="wrap section">' + rows(editions,editionPath,e=>choose(e.title),e=>choose(e.description)) + '</section>' : ''));
   for (const item of editions) {
@@ -108,7 +144,7 @@ for (const lang of ['en', 'zh']) {
     await page(editionPath(item),choose(item.title),heading(l('Ceramic editions','陶瓷版次'),choose(item.title),choose(item.description)) + '<section class="wrap section">' + media(item) + (parent ? arrow(workPath(parent),l('View the original','查看原作')) : group ? arrow(seriesPath(group),choose(group.title)) : '') + '</section>');
   }
   await page('/journal/',l('Press archive','媒体档案'),heading(l('Press and publications','媒体与出版'),l('Press archive','媒体档案'),l('Selected reporting, exhibition coverage, and published references.','汇集精选媒体报道、展览报道及出版资料。')) + '<section class="wrap section">' + sourceRows(articles) + '</section>');
-  await page('/about/',l('About Qiuli Si','关于司秋利'),heading(l('The artist','艺术家'),l('Qiuli Si','司秋利'),l('Contemporary ceramic artist · Born in Beijing, 1968','当代陶瓷艺术家 · 1968 年出生于北京')) + '<section class="wrap feature"><div><p class="deck">' + l('Qiuli Si works where painting and sculpture meet. His large ceramic panels combine raised forms, glaze and the changes that appear during firing. Their scale invites the viewer to move between the full composition and the texture of the surface.', '司秋利的创作结合绘画与雕塑。在大尺度瓷板上，浮雕、釉色与窑火留下的痕迹共同构成画面。观众可以在完整构图与表面肌理之间来回观看。') + '</p><p>' + l('The studio catalogue documents exhibition and working spaces in Songzhuang, Beijing, and Jingdezhen. In September 2026, Shanghai’s Tai Art Museum opened an exhibition of his monumental ceramics curated by Du Xiyun.', '工作室图册记录了位于北京宋庄和景德镇的展陈与工作空间。2026 年 9 月，由杜曦云策划的司秋利巨幅陶瓷作品展在上海泰美术馆开幕。') + '</p><p>' + arrow('/journal/',l('Press and published references','媒体与出版资料')) + '</p></div><div id="contact">' + credit(exhibition) + '</div></section>');
+  await page('/about/',l('About Qiuli Si','关于司秋利'),heading(l('The artist','艺术家'),l('Qiuli Si','司秋利'),l('Contemporary ceramic artist · Born in Beijing, 1968','当代陶瓷艺术家 · 1968 年出生于北京')) + '<section class="wrap feature"><div><p class="deck">' + l('Qiuli Si works where painting and sculpture meet. His large ceramic panels combine raised forms, glaze and the changes that appear during firing. Their scale invites the viewer to move between the full composition and the texture of the surface.', '司秋利的创作结合绘画与雕塑。在大尺度瓷板上，浮雕、釉色与窑火留下的痕迹共同构成画面。观众可以在完整构图与表面肌理之间来回观看。') + '</p><p>' + l('The studio catalogue documents exhibition and working spaces in Songzhuang, Beijing, and Jingdezhen. In September 2026, Shanghai’s Tai Art Museum opened an exhibition of his monumental ceramics curated by Du Xiyun.', '工作室图册记录了位于北京宋庄和景德镇的展陈与工作空间。2026 年 9 月，由杜曦云策划的司秋利巨幅陶瓷作品展在上海泰美术馆开幕。') + '</p><p>' + arrow('/journal/',l('Press and published references','媒体与出版资料')) + '</p></div>' + (credit(exhibition) ? '<div id="contact">' + credit(exhibition) + '</div>' : '') + '</section>');
   await page('/404/',l('Page not found','页面未找到'),heading('404',l('Page not found','页面未找到')) + '<section class="wrap section">' + arrow('/',l('Return home','返回首页')) + '</section>',{noindex:true});
 }
 
