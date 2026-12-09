@@ -1,0 +1,4 @@
+[
+  { "id": "qs-w-9001", "status": "published", "seriesId": "sample-theme", "title": { "en": "SAMPLE Work A", "zh": "示例作品甲" }, "titleStatus": "titled", "year": 2026, "medium": "ceramic", "size": "100 × 100 cm", "image": "/artworks/heaven-and-earth.webp", "imageAlt": { "en": "Stand-in image", "zh": "替代图像" }, "description": { "en": "SAMPLE description.", "zh": "示例说明。" }, "priceStatus": "on-request" },
+  { "id": "qs-w-9002", "status": "published", "seriesId": "sample-theme", "titleStatus": "untitled", "year": 2026, "medium": "ceramic", "size": "120 × 80 cm", "image": "/artworks/jiao.webp", "imageAlt": { "en": "Stand-in image", "zh": "替代图像" }, "priceStatus": "exhibition-only" }
+]

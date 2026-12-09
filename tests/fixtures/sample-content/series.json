@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-theme",
+    "status": "published",
+    "title": { "en": "SAMPLE · Theme One", "zh": "示例 · 主题一" },
+    "description": { "en": "SAMPLE series used only to preview the layout. Replace with the artist's real series blurb.", "zh": "仅用于预览版式的示例系列，请替换为艺术家的真实系列简介。" },
+    "statement": { "en": "SAMPLE statement, paragraph one. This is where the artist's own words about the theme will go.\n\nSAMPLE statement, paragraph two. Nothing here is a fact about the artist.", "zh": "示例文字第一段。此处将放置艺术家关于该主题的自述。\n\n示例文字第二段。此处内容均不代表任何事实。" },
+    "image": "/artworks/dragon-and-phoenix.webp",
+    "imageAlt": { "en": "Stand-in cover image for the sample series", "zh": "示例系列的替代封面图" },
+    "yearStart": 2018,
+    "workIds": ["qs-c-004", "qs-w-9001", "qs-w-9002"]
+  },
+  {
+    "id": "sample-draft-theme",
+    "status": "draft",
+    "title": { "en": "SAMPLE · Draft theme (hidden)", "zh": "示例 · 草稿主题（不公开）" },
+    "description": { "en": "Draft", "zh": "草稿" },
+    "workIds": []
+  }
+]

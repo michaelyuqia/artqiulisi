@@ -1,0 +1,2 @@
+﻿id,status,parent_id,series_id,type,title_en,title_zh,edition_size,edition_numbers,material_en,material_zh,size,year,price_status,price_usd,description_en,description_zh,image,image_alt_en,image_alt_zh,notes_internal
+SAMPLE-qs-d-0001,draft,qs-c-004,,flat-ceramic,SAMPLE edition title,示例版次名,100,1–100,SAMPLE glazed ceramic tile,示例釉面陶瓷板,30 × 60 cm,2027,priced-later,,,,,,,SAMPLE row — never imported

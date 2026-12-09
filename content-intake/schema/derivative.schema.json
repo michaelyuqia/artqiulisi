@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Derivative record",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "parentId",
+    "type",
+    "priceStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^(/|https://)"
+    },
+    "imageAlt": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parentId": {
+      "type": "string"
+    },
+    "seriesId": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "flat-ceramic",
+        "porcelain",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "editionSize": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "open"
+        }
+      ]
+    },
+    "editionNumbers": {
+      "type": "string"
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "size": {
+      "type": "string"
+    },
+    "year": {
+      "type": "integer"
+    },
+    "priceStatus": {
+      "enum": [
+        "on-request",
+        "exhibition-only",
+        "priced-later",
+        "priced"
+      ]
+    },
+    "priceUsd": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "description": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "gallery": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

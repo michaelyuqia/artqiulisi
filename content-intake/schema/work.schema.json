@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Work record",
+  "type": "object",
+  "required": [
+    "id",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^(/|https://)"
+    },
+    "imageAlt": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "seriesId": {
+      "type": "string"
+    },
+    "titleStatus": {
+      "enum": [
+        "titled",
+        "untitled",
+        "pending"
+      ]
+    },
+    "title": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "year": {
+      "type": "integer"
+    },
+    "medium": {
+      "enum": [
+        "ceramic",
+        "porcelain",
+        "oil",
+        "ink",
+        "mixed"
+      ]
+    },
+    "size": {
+      "type": "string"
+    },
+    "description": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "zh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "priceStatus": {
+      "enum": [
+        "on-request",
+        "exhibition-only",
+        "priced-later"
+      ]
+    },
+    "page": {
+      "type": "integer"
+    },
+    "gallery": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

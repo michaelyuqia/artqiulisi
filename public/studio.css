@@ -877,3 +877,59 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 @media (max-width: 760px) {
   .home-series .series-grid { grid-template-columns: 1fr; }
 }
+
+.series-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-sm); height: 100%; }
+.series-card .art-image { aspect-ratio: 5/4; background: var(--mat); }
+.series-card .card-caption > div { min-width: 0; }
+.series-description { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.series-card .series-meta { margin-top: var(--space-xs); }
+
+.series-hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-block: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--line);
+}
+.series-hero > .art-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5/4;
+  position: relative;
+  background: var(--mat);
+}
+.series-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: clamp(16px, 3vw, 40px);
+  object-fit: contain;
+}
+.series-hero h1 { margin-block: var(--space-xs); }
+.series-years { color: var(--muted); margin-bottom: var(--space-sm); }
+.series-statement { max-width: 68ch; }
+.series-statement p + p { margin-top: 1em; }
+.series-numbered { list-style: none; padding: 0; }
+.series-numbered .card-caption .series-number { color: var(--muted); }
+
+.derivative-card .card-caption { display: flex; }
+.derivative-card .edition-line, .lot-panel .edition-line { color: var(--dark); }
+.lot-panel .edition-line, .part-of-series { margin-top: var(--space-xs); font-size: var(--type-small); }
+.part-of-series { color: var(--muted); }
+.part-of-series a, .edition-group h2 a { text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.part-of-series a:hover, .edition-group h2 a:hover { color: var(--accent); }
+.original-work { display: flex; align-items: center; gap: var(--space-sm); }
+.original-work img { width: 96px; height: 82px; padding: var(--space-xs); object-fit: contain; background: var(--mat); }
+.edition-intro { margin-bottom: var(--space-md); color: var(--muted); }
+.edition-group { border-top: 1px solid var(--line); }
+.edition-group h2 a { text-decoration: none; }
+.edition-group h2 a:hover { text-decoration: underline; }
+
+@media (min-width: 761px) {
+  .series-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+
+@media print {
+  .lot-factsheet .credits > div { break-inside: avoid; }
+}
