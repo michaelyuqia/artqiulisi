@@ -56,6 +56,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL('public/', root), output, { recursive: true });
 let pages = 0;
+const sitemapPaths = new Set();
 const save = async (path, body) => {
   const dest = new URL(path.replace(/^\//, ''), output);
   await mkdir(dirname(fileURLToPath(dest)), { recursive: true });
@@ -123,7 +124,7 @@ for (const lang of ['en', 'zh']) {
   const imageTag = (src, alt, { eager = false, sizes = cardSizes, width, height, credit = alt } = {}) => {
     const artwork = artworkImageInfo(src);
     const dimensions = artwork || { width, height };
-    return '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"') +
+    return '<img ' + (eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"') +
       ' src="' + esc(src) + '" alt="' + esc(alt) + '"' +
       (dimensions.width && dimensions.height ? ' width="' + dimensions.width + '" height="' + dimensions.height + '"' : '') +
       (artwork ? ' srcset="' + esc(artwork.srcset) + '" sizes="' + esc(sizes) + '"' : '') +
@@ -194,16 +195,17 @@ for (const lang of ['en', 'zh']) {
       '</h2>' + navLink('/works/') + navLink('/exhibitions/') + navLink('/journal/') + navLink('/catalogue/') +
       '</div><div><h2 class="kicker">' + l('Studio','工作室') + '</h2>' + navLink('/about/') +
       '<a href="' + link('/series/') + '">' + l('Series','系列') + '</a><a href="' + link('/editions/') + '">' +
-      l('Editions','陶瓷版次') + '</a>' + language + '</div><div><h2 class="kicker">' + navLink(inquiriesPath) +
+      l('Editions','陶瓷版次') + '</a></div><div><h2 class="kicker">' + navLink(inquiriesPath) +
       '</h2><p>' + esc(studioContact.name) + '</p><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
       '</a><a href="tel:' + esc(studioContact.phone) + '">' + esc(studioContact.phoneLabel) +
-      '</a></div></div><p class="wrap copyright">© ' + new Date().getUTCFullYear() + ' ' +
+      '</a></div>' + language + '</div><p class="wrap copyright">© ' + new Date().getUTCFullYear() + ' ' +
       l('Qiuli Si Studio','司秋利工作室') + '</p></footer>';
     return '<!doctype html><html lang="' + (lang === 'en' ? 'en' : 'zh-Hans') +
       '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
       esc(title) + ' · Qiuli Si Studio</title><meta name="description" content="' + esc(summary) + '">' +
       openGraph + schema + '<link rel="canonical" href="' + esc(url) + '"><link rel="alternate" hreflang="en" href="' +
-      origin + path + '"><link rel="alternate" hreflang="zh-Hans" href="' + origin + '/zh' + path +
+      esc(origin + path) + '"><link rel="alternate" hreflang="zh-Hans" href="' + esc(origin + '/zh' + path) +
+      '"><link rel="alternate" hreflang="x-default" href="' + esc(origin + path) +
       '"><link rel="preload" href="/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
       '<link rel="stylesheet" href="/studio.css"><script src="/studio.js" defer></script>' +
       (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' +
@@ -213,6 +215,7 @@ for (const lang of ['en', 'zh']) {
   };
   const page = async (path, title, body, options) => {
     await save(link(path) + 'index.html', layout(path, title, body, options));
+    if (!options?.noindex) sitemapPaths.add(link(path));
     pages++;
   };
 
@@ -409,6 +412,8 @@ for (const lang of ['en', 'zh']) {
     const essay = reservedBaker ? l('Description forthcoming','作品介绍待补') :
       item.description ? txt(item.description) : esc(onRequest);
     const inquiryLabel = reservedBaker ? l('Exhibition inquiries','展览咨询') : l('Price on request','价格可询');
+    const inquire = l('Inquire','咨询');
+    const mailto = esc(inquiryEmail(l('Artwork inquiry: ','作品咨询：') + title + ' (' + item.id.toUpperCase() + ')'));
     const qr = '/qr/' + item.id + '.svg';
     const factSheet = '<section class="lot-factsheet"><p class="kicker">QIULI SI STUDIO · 司秋利工作室</p>' + titlePair() +
       (item.draft ? '<p>' + pending + '</p>' : '') + '<div class="print-art">' +
@@ -447,16 +452,15 @@ for (const lang of ['en', 'zh']) {
       '<article class="wrap lot"><nav class="lot-breadcrumb" aria-label="' + l('Breadcrumb','面包屑导航') +
       '"><a href="' + link('/works/') + '">' + txt(labels['/works/']) + '</a><a href="' + link(breadcrumb[0]) +
       '">' + esc(breadcrumb[1]) + '</a><span aria-current="page">' + esc(item.id.toUpperCase()) +
-      '</span></nav><div class="lot-layout"><div class="lot-stage">' + stage + scaleDiagram(dimensions,widthFirst) +
+      '</span></nav><div class="lot-layout"><div class="lot-stage">' + stage +
       '</div><div class="lot-panel"><p class="kicker">QIULI SI 司秋利</p>' + titlePair(' class="lot-subtitle"') +
       '<p class="lot-meta">' + esc(workFacts(item) || onRequest) + '</p>' +
       (item.draft ? '<p class="lot-status">' + pending + '</p>' : '') +
-      '<div class="lot-inquiry"><p>' + inquiryLabel + '</p><div class="lot-buttons"><a class="button primary" href="' +
-      esc(inquiryEmail(l('Artwork inquiry: ','作品咨询：') + title + ' (' + item.id.toUpperCase() + ')')) + '">' +
-      l('Inquire','咨询') + '</a><a class="button" href="' + link(inquiriesPath) +
+      '<div class="lot-inquiry"><p>' + inquiryLabel + '</p><div class="lot-buttons"><a class="button primary" data-lot-inquire href="' +
+      mailto + '">' + inquire + '</a><a class="button" href="' + link(inquiriesPath) +
       '?work=' + encodeURIComponent(item.id.toUpperCase()) + '#form">' +
       l('Contact the studio','联系工作室') + '</a></div></div>' + controls + '</div>' +
-      '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
+      scaleDiagram(dimensions,widthFirst) + '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
       disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (extraImages.length ?
         '<p class="source-page">' + arrow(subjectPath(infiniteDetail),l('View the glaze and relief detail','查看釉色与浮雕局部')) +
         '</p>' : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' +
@@ -467,12 +471,16 @@ for (const lang of ['en', 'zh']) {
       disclosure('Literature','出版资料',sourcePage(item.page) || '<p>' + esc(onRequest) + '</p>') +
       disclosure('Provenance','来源','<p>' + l('Available on request','可向工作室查询') + '</p>') +
       disclosure('Condition','作品状况','<p>' + l('Condition report available on request','可向工作室索取状况报告') + '</p>') +
-      '</div></div>' + lightbox + (related.length ? rows(related,editionPath,e => choose(e.title),e => choose(e.description)) : '') +
+      '</div></div>' + lightbox +
       '<nav class="lot-neighbors" aria-label="' + l('Browse works','浏览作品') + '">' +
       neighborLink(works[index - 1],l('Previous work','上一件作品')) +
-      neighborLink(works[index + 1],l('Next work','下一件作品')) + '</nav><section class="section lot-more"><h2>' +
+      neighborLink(works[index + 1],l('Next work','下一件作品')) + '</nav>' +
+      (related.length ? rows(related,editionPath,e => choose(e.title),e => choose(e.description)) : '') +
+      '<section class="section lot-more"><h2>' +
       l('More from the collection','更多作品') + '</h2><div class="art-grid">' +
-      more.slice(0,4).map(work => workCard(work)).join('') + '</div></section></article>' + factSheet,
+      more.slice(0,4).map(work => workCard(work)).join('') + '</div></section>' +
+      '<div class="lot-sticky lot-buttons" hidden><span lang="' + titleLanguage(title) + '">' + esc(title) +
+      '</span><a class="button primary" href="' + mailto + '">' + inquire + '</a></div></article>' + factSheet,
       {noindex:item.draft,description,artwork});
     const qrPath = '/w/' + item.id + '/';
     await page(qrPath,artName(item),'<div class="intro wrap"><h1>' + esc(artName(item)) + '</h1>' + arrow(workPath(item),l('Open the work record','打开作品档案')) + '</div><script>location.replace(' + JSON.stringify(link(workPath(item))) + ' + location.search + location.hash)</script>',{noindex:true});
@@ -703,12 +711,20 @@ for (const lang of ['en', 'zh']) {
     inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +
       esc(topic) + '</strong><span>' + esc(description) + '</span></span><span aria-hidden="true">↗</span></a></li>').join('') +
     '</ul></div></div></section>');
-  await page('/404/',l('Page not found','页面未找到'),heading('404',l('Page not found','页面未找到')) + '<section class="wrap section">' + arrow('/',l('Return home','返回首页')) + '</section>',{noindex:true});
+  const notFound = l('Page not found','页面未找到');
+  await page('/404/',notFound,heading('404',notFound) + '<nav class="wrap section error-links">' +
+    arrow('/works/',l('Works','作品')) + arrow('/journal/',l('Journal','故事与媒体')) +
+    arrow(inquiriesPath,l('Inquiries','联系咨询')) + '</nav>',{noindex:true});
 }
 
 for (const work of works) {
   await save('/qr/' + work.id + '.svg', await QRCode.toString(origin + '/w/' + work.id + '/', { type:'svg', margin:4, errorCorrectionLevel:'M' }));
 }
 await cp(new URL('404/index.html', output), new URL('404.html', output));
+await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  [...sitemapPaths].sort().map(path => '  <url><loc>' + esc(origin + path) + '</loc></url>\n').join('') +
+  '</urlset>\n');
+await save('/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');
 console.log('Built ' + pages + ' pages and ' + works.length + ' QR images.');
 console.log('Supabase published entries loaded: ' + remote.size);

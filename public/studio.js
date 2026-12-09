@@ -1,3 +1,5 @@
+document.documentElement.classList.add('js');
+
 function showImageCredit(image) {
   if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-image-credit') || image.hidden) return;
   const mat = document.createElement('span');
@@ -35,7 +37,7 @@ const menuToggle = document.querySelector('.menu-toggle');
 const menu = document.querySelector('.site-menu');
 
 function updateHeader() {
-  header.classList.toggle('is-scrolled', window.scrollY > 0);
+  header.classList.toggle('is-scrolled', window.scrollY > 40);
 }
 
 updateHeader();
@@ -110,6 +112,34 @@ if (lot) {
 
   const stageImage = stage?.querySelector('img');
   const stageSizes = stageImage?.sizes;
+  let animateStageImage = stageImage && !stageImage.complete;
+  stageImage?.addEventListener('load', () => {
+    if (animateStageImage) stageImage.classList.add('is-loaded');
+  });
+
+  if ('IntersectionObserver' in window) {
+    const inquiry = lot.querySelector('[data-lot-inquire]');
+    const sticky = lot.querySelector('.lot-sticky');
+    const footer = document.querySelector('.footer');
+    const stickyHeaderHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'));
+    let inquiryPassed = false;
+    let footerVisible = true;
+
+    const updateSticky = () => { sticky.hidden = !inquiryPassed || footerVisible; };
+    new IntersectionObserver(([entry]) => {
+      inquiryPassed = !entry.isIntersecting && entry.boundingClientRect.bottom <= entry.rootBounds.top;
+      updateSticky();
+    }, { rootMargin: `-${stickyHeaderHeight}px 0px 0px` }).observe(inquiry);
+    new IntersectionObserver(([entry]) => {
+      footerVisible = entry.isIntersecting;
+      updateSticky();
+    }).observe(footer);
+    // A jump can skip the intersection entirely, leaving the observer state unchanged.
+    document.addEventListener('scrollend', () => {
+      inquiryPassed = inquiry.getBoundingClientRect().bottom <= stickyHeaderHeight;
+      updateSticky();
+    });
+  }
 
   function updateLotImage(image, source, src, alt, sizes) {
     if (image.hidden) {
@@ -139,6 +169,8 @@ if (lot) {
       for (const link of thumbnails) link.removeAttribute('aria-current');
       thumbnail.setAttribute('aria-current', 'true');
       stage.href = thumbnail.href;
+      animateStageImage = true;
+      stageImage.classList.remove('is-loaded');
       updateLotImage(stageImage, thumbnail.querySelector('img'), thumbnail.href, thumbnail.dataset.alt, stageSizes);
     });
   }
