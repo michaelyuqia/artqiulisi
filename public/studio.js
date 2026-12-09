@@ -1,3 +1,35 @@
+function showImageCredit(image) {
+  if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-image-credit') || image.hidden) return;
+  const mat = document.createElement('span');
+  mat.className = 'image-credit-mat';
+  mat.textContent = image.dataset.imageCredit || image.alt;
+  image.after(mat);
+  image.hidden = true;
+}
+
+document.addEventListener('error', event => showImageCredit(event.target), true);
+for (const image of document.querySelectorAll('img[data-image-credit]')) {
+  if (image.complete && image.naturalWidth === 0) showImageCredit(image);
+}
+
+const inquiryForm = document.querySelector('.inquiry-form');
+if (inquiryForm) {
+  const catalogue = inquiryForm.elements.catalogue;
+  catalogue.value = new URLSearchParams(location.search).get('work') || '';
+  inquiryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const topic = inquiryForm.elements.topic.value;
+    const catalogueId = catalogue.value.trim().replace(/[\r\n]+/g, ' ');
+    const subject = '[' + topic + ']' + (catalogueId ? ' — ' + catalogueId : '');
+    const body = [...inquiryForm.querySelectorAll('[data-mail-label]')]
+      .filter(field => field.value.trim())
+      .map(field => field.dataset.mailLabel + ': ' + field.value.trim().replace(/\r?\n/g, '\r\n'))
+      .join('\r\n');
+    location.href = inquiryForm.action + '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+  });
+}
+
 const header = document.querySelector('.header');
 const menuToggle = document.querySelector('.menu-toggle');
 const menu = document.querySelector('.site-menu');
@@ -76,6 +108,30 @@ if (lot) {
   const stage = lot.querySelector('[data-lot-image]');
   const thumbnails = Array.from(lot.querySelectorAll('[data-lot-thumb]'));
 
+  const stageImage = stage?.querySelector('img');
+  const stageSizes = stageImage?.sizes;
+
+  function updateLotImage(image, source, src, alt, sizes) {
+    if (image.hidden) {
+      image.nextElementSibling?.remove();
+      image.hidden = false;
+    }
+    for (const attribute of ['width', 'height', 'data-image-credit']) {
+      const value = source.getAttribute(attribute);
+      if (value !== null) image.setAttribute(attribute, value || alt);
+      else image.removeAttribute(attribute);
+    }
+    image.alt = alt;
+    if (source.srcset) {
+      image.sizes = sizes;
+      image.srcset = source.srcset;
+    } else {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+    }
+    image.src = src;
+  }
+
   for (const thumbnail of thumbnails) {
     thumbnail.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -83,20 +139,25 @@ if (lot) {
       for (const link of thumbnails) link.removeAttribute('aria-current');
       thumbnail.setAttribute('aria-current', 'true');
       stage.href = thumbnail.href;
-      const image = stage.querySelector('img');
-      image.src = thumbnail.href;
-      image.alt = thumbnail.dataset.alt;
+      updateLotImage(stageImage, thumbnail.querySelector('img'), thumbnail.href, thumbnail.dataset.alt, stageSizes);
     });
   }
 
   if (lightbox && typeof lightbox.showModal === 'function') {
+    const closeButton = lightbox.querySelector('button');
+    lightbox.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      // The close button is the only tab stop in this modal.
+      event.preventDefault();
+      closeButton.focus();
+    });
+    lightbox.addEventListener('close', () => stage.focus({ preventScroll: true }));
     stage.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const image = lightbox.querySelector('img');
-      image.src = stage.href;
-      image.alt = stage.querySelector('img').alt;
+      updateLotImage(lightbox.querySelector('img'), stageImage, stage.href, stageImage.alt, '100vw');
       lightbox.showModal();
+      closeButton.focus();
     });
   }
 

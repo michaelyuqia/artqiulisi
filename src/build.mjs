@@ -2,6 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+import { artworkImageInfo } from './webp.mjs';
 import { bakerHouseAnnouncement, stories } from './journal.mjs';
 import { catalogueSections, spreads, subjectGroups } from './brochure.mjs';
 import subjects from './brochure-details.json' with { type: 'json' };
@@ -117,12 +118,23 @@ for (const lang of ['en', 'zh']) {
     const number = String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
     return (seriesTitle ? seriesTitle + ' · ' : '') + (language === 'zh' ? '作品 ' : 'Work ') + number;
   };
-  const workImage = (item, eager = false) => {
-    const src = safeImage(item.image);
-    if (!src) return '';
-    return '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' src="' + esc(src) + '" alt="' + esc(choose(item.imageAlt) || artName(item)) + '">';
+  const cardSizes = '(max-width: 760px) 50vw, 25vw';
+  const stageSizes = '(max-width: 760px) 100vw, 60vw';
+  const imageTag = (src, alt, { eager = false, sizes = cardSizes, width, height, credit = alt } = {}) => {
+    const artwork = artworkImageInfo(src);
+    const dimensions = artwork || { width, height };
+    return '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"') +
+      ' src="' + esc(src) + '" alt="' + esc(alt) + '"' +
+      (dimensions.width && dimensions.height ? ' width="' + dimensions.width + '" height="' + dimensions.height + '"' : '') +
+      (artwork ? ' srcset="' + esc(artwork.srcset) + '" sizes="' + esc(sizes) + '"' : '') +
+      (src.startsWith('https://') ? ' data-image-credit="' + esc(credit) + '"' : '') + '>';
   };
-  const media = item => safeImage(item.image) ? '<div class="art-image">' + workImage(item) + '</div>' : '';
+  const workImage = (item, options) => {
+    const src = safeImage(item.image);
+    return src ? imageTag(src, choose(item.imageAlt) || artName(item), options) : '';
+  };
+  const media = (item, options) => safeImage(item.image) ?
+    '<div class="art-image">' + workImage(item, options) + '</div>' : '';
   const credit = (item) => {
     const credits = Array.isArray(item.credits) ? item.credits.filter(name => typeof name === 'string' && name.trim()) : [];
     const contact = typeof item.contact === 'string' ? item.contact.trim() : '';
@@ -140,22 +152,26 @@ for (const lang of ['en', 'zh']) {
       { year:'numeric',month:'long',...(value.length === 10 ? {day:'numeric'} : {}),timeZone:'UTC' }).format(date);
   };
   const storyImage = (picture, eager = false) =>
-    '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' src="' +
-    esc(safeImage(picture.src)) + '" alt="' + txt(picture.caption) + '">';
+    imageTag(safeImage(picture.src), choose(picture.caption), { eager, sizes: eager ? stageSizes : cardSizes });
   const storyCard = item => '<article><a class="story-card" href="' + link(storyPath(item)) + '">' +
     '<div class="story-card-image">' + storyImage(item.hero) + '</div><div class="story-card-copy"><p class="kicker">' +
     txt(item.category) + '</p><h3>' + txt(item.title) + '</h3><p>' + txt(item.description) +
     '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></div></a></article>';
   const storyCards = items => '<div class="story-grid">' + items.map(storyCard).join('') + '</div>';
+  const storyRows = items => '<div class="story-rows">' + items.map(item =>
+    '<article><a class="story-row" href="' + link(storyPath(item)) + '"><div><p class="kicker"><time datetime="' +
+    esc(item.date) + '">' + esc(storyDate(item.date)) + '</time> · ' + txt(item.category) + '</p><h3>' +
+    txt(item.title) + '</h3><p class="muted">' + txt(item.description) + '</p></div><div class="story-card-image">' +
+    storyImage(item.hero) + '</div></a></article>').join('') + '</div>';
   const storyFeature = item => '<article class="story-feature"><a href="' + link(storyPath(item)) + '" class="story-feature-image">' +
-    storyImage(item.hero) + '</a><div><p class="kicker">' + txt(item.category) + '</p><h2><a href="' +
+    storyImage(item.hero,true) + '</a><div><p class="kicker">' + txt(item.category) + '</p><h2><a href="' +
     link(storyPath(item)) + '">' + txt(item.title) + '</a></h2><p>' + txt(item.description) + '</p><time datetime="' +
     esc(item.date) + '">' + esc(storyDate(item.date)) + '</time><p>' +
     arrow(storyPath(item),l('Read the story','阅读专题')) + '</p></div></article>';
   const navLink = path => '<a href="' + link(path) + '">' + txt(labels[path]) + '</a>';
   const layout = (path, title, body, { noindex = false, description, artwork } = {}) => {
     const nav = Object.entries(labels).map(([section,name]) => '<a href="' + link(section) + '"' +
-      (path === section ? ' aria-current="page"' : '') + '>' + txt(name) + '</a>').join('');
+      (path === section ? ' aria-current="page"' : path.startsWith(section) ? ' aria-current="location"' : '') + '>' + txt(name) + '</a>').join('');
     const navLang = (lang === 'en' ? '/zh' : '') + path;
     const language = '<a class="language" href="' + navLang + '" lang="' +
       (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a>';
@@ -193,7 +209,7 @@ for (const lang of ['en', 'zh']) {
       (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' +
       l('Skip to content','跳至正文') + '</a><header class="header">' + wordmark + '<nav class="desktop-nav" aria-label="' +
       l('Main navigation','主导航') + '">' + nav + '</nav>' + language + mobileMenu +
-      '</header><main id="main">' + body + '</main>' + footer + '</body></html>';
+      '</header><main id="main" tabindex="-1">' + body + '</main>' + footer + '</body></html>';
   };
   const page = async (path, title, body, options) => {
     await save(link(path) + 'index.html', layout(path, title, body, options));
@@ -205,8 +221,7 @@ for (const lang of ['en', 'zh']) {
     return spread ? '<p class="source-page">' + arrow(spreadPath(spread),l('Studio catalogue · PDF page ','工作室图册 · PDF 第 ') + number + l('',' 页')) + '</p>' : '';
   };
   const photo = (item, eager = false) =>
-    '<img ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' src="' + esc(item.image) +
-    '" width="' + item.width + '" height="' + item.height + '" alt="' + txt(item.title) + '">';
+    imageTag(item.image, choose(item.title), { eager, width: item.width, height: item.height, sizes: eager ? stageSizes : cardSizes });
   const workFacts = item => [item.year, choose(medium[item.medium]), item.size].filter(Boolean).join(' · ');
   const pending = l('Exhibition record in preparation','参展资料正在整理');
   const placeholder = (caption = '') => '<div class="art-image placeholder"><span class="kicker">' +
@@ -250,9 +265,8 @@ for (const lang of ['en', 'zh']) {
   ];
   const homeSlide = (item,index) => {
     const eager = index === 0;
-    const image = '<img src="' + esc(item.image) + '" alt="' + esc(item.alt) + '"' +
-      (eager ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
-    const film = item.film ? '<video aria-hidden="true" muted loop playsinline preload="none" poster="' +
+    const image = imageTag(item.image, item.alt, { eager, sizes: '(max-width: 760px) 100vw, 58vw', credit: item.caption });
+    const film = item.film ? '<video aria-hidden="true" muted loop playsinline preload="metadata" poster="' +
       esc(item.image) + '" data-film="' + esc(item.film) + '"></video>' : '';
     return '<article class="home-slide home-slide--' + item.id + '" id="home-feature-' + item.id +
       '" aria-labelledby="home-title-' + item.id + '"' + (eager ? '' : ' hidden') + '>' +
@@ -285,23 +299,25 @@ for (const lang of ['en', 'zh']) {
     txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
     '<div class="exhibition-actions">' + arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) +
     announcementLink() + inquiryLink() + '</div></div></div></section>';
-  const seriesFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
+  const seriesFeature = '<section class="wrap section selected home-series"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
     '</h2>' + arrow('/series/',l('View all series','查看全部系列')) + '</div><div class="series-grid">' +
     series.map(seriesCard).join('') + '</div></section>';
   const pressFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('From the journal','故事与媒体') +
     '</h2>' + arrow('/journal/',l('View all stories','查看全部专题')) + '</div>' + storyCards(stories.slice(0,3)) + '</section>';
-  const catalogueFeature = '<section class="wrap section selected catalogue-intro"><div class="section-heading"><h2>' +
-    l('Studio catalogue','工作室图册') + '</h2>' + arrow('/catalogue/',l('Explore the studio catalogue','浏览工作室图册')) +
-    '</div><p>' + l('Ceramics, oil and ink paintings, the artist’s studios, and photographs of cultural exchanges.','收录陶瓷、油画与水墨作品，以及艺术馆、工作室和文化交流活动的影像。') +
-    '</p></section>';
-  await page('/', l('Home','首页'), hero + exhibitionFeature + selection + pressFeature + seriesFeature + catalogueFeature);
+  const catalogueFeature = '<section class="catalogue-intro"><div class="wrap feature"><div class="section-heading"><h2>' +
+    l('Studio catalogue','工作室图册') + '</h2><p>' +
+    l('Ceramics, oil and ink paintings, the artist’s studios, and photographs of cultural exchanges.','收录陶瓷、油画与水墨作品，以及艺术馆、工作室和文化交流活动的影像。') +
+    '</p>' + arrow('/catalogue/',l('Explore the studio catalogue','浏览工作室图册')) +
+    '</div><div class="catalogue-feature-image">' + photo(spreadFor(1)) + '</div></div></section>';
+  await page('/', l('Home','首页'), '<div class="home-page">' +
+    hero + exhibitionFeature + selection + pressFeature + seriesFeature + catalogueFeature + '</div>');
   await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + series.map(seriesCard).join('') + '</div>' + '</section>');
   for (const item of series) {
     const related = works.filter(w=>!w.draft && w.seriesId === item.id);
     const details = [['Year','年份',item.year],['Medium','媒材',choose(medium[item.medium || 'ceramic'])],['Dimensions','尺寸',item.size]]
       .filter(([,,value])=>value).map(([en,zh,value])=>'<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
     await page(seriesPath(item),choose(item.title),heading(l('Series','系列'),choose(item.title)) +
-      '<section class="wrap section object"><div>' + media(item) + '</div><div class="series-notes"><p class="deck">' +
+      '<section class="wrap section object"><div>' + media(item,{ eager:true, sizes:stageSizes }) + '</div><div class="series-notes"><p class="deck">' +
       txt(item.description) + '</p><dl class="credits">' + details + '</dl>' +
       sourcePage(item.page) + '</div></section>' +
       (related.length ? '<section class="wrap section"><h2>' + l('Works in this series','系列作品') + '</h2>' +
@@ -347,6 +363,20 @@ for (const lang of ['en', 'zh']) {
     '<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>';
   const disclosure = (en,zh,body,open = false) => '<details' + (open ? ' open' : '') +
     '><summary>' + l(en,zh) + '</summary><div>' + body + '</div></details>';
+  const scaleDiagram = (dimensions, widthFirst) => {
+    if (dimensions?.[3] !== 'cm') return '';
+    const height = Number(dimensions[widthFirst ? 2 : 1]);
+    const width = Number(dimensions[widthFirst ? 1 : 2]);
+    if (![height,width].every(value => Number.isFinite(value) && value > 0)) return '';
+    const baseline = Math.max(height,175) + 8;
+    const diagramWidth = width + 100;
+    return '<figure class="lot-scale"><svg viewBox="0 0 ' + diagramWidth + ' ' + (baseline + 8) +
+      '" aria-hidden="true" focusable="false"><path class="scale-ground" d="M0 ' + baseline + 'H' + diagramWidth +
+      '"/><rect class="scale-work" x="8" y="' + (baseline - height) + '" width="' + width + '" height="' + height +
+      '"/><g class="scale-person" transform="translate(' + (width + 34) + ' ' + (baseline - 175) + ')">' +
+      '<circle cx="24" cy="12" r="12"/><path d="M24 28C10 28 6 35 5 49L0 94Q0 100 6 99L14 62L13 110L11 175H21L24 113L28 175H38L35 110L34 62L42 99Q48 100 48 94L43 49C42 35 38 28 24 28Z"/>' +
+      '</g></svg><figcaption>' + l('Shown to scale with a 175 cm figure','按 175 厘米人物比例示意') + '</figcaption></figure>';
+  };
   for (const [index,item] of works.entries()) {
     const shown = exhibitions.filter(e => exhibitionWorksFor(e).includes(item));
     const group = series.find(s => s.id === item.seriesId);
@@ -356,15 +386,18 @@ for (const lang of ['en', 'zh']) {
       ['Year','年份',item.year], ['Medium','媒材',choose(medium[item.medium])], ['Dimensions','尺寸',item.size]];
     const details = factList(fields.map(([en,zh,value]) => [en,zh,value || onRequest]));
     const title = artName(item);
-    const chineseTitle = artName(item,'zh');
+    const secondaryTitle = artName(item,l('zh','en'));
+    const titleLanguage = title => /\p{Script=Han}/u.test(title) ? 'zh-Hans' : 'en';
+    const titlePair = (subtitleClass = '') => '<h1 lang="' + titleLanguage(title) + '">' + esc(title) + '</h1>' +
+      (secondaryTitle === title ? '' : '<p' + subtitleClass + ' lang="' + titleLanguage(secondaryTitle) + '">' + esc(secondaryTitle) + '</p>');
     const image = safeImage(item.image);
     const alt = choose(item.imageAlt) || title;
     const extraImages = item.id === 'qs-c-001' ? infiniteDetail.items : [];
     const thumb = (src, description, label, current = false) => '<a href="' + esc(src) +
       '" data-lot-thumb aria-label="' + esc(label) + '" data-alt="' + esc(description) + '"' +
-      (current ? ' aria-current="true"' : '') + '><img src="' + esc(src) + '" loading="lazy" alt=""></a>';
+      (current ? ' aria-current="true"' : '') + '>' + imageTag(src,'',{ sizes:'64px' }) + '</a>';
     const stage = image ? '<a class="lot-image" href="' + esc(image) + '" data-lot-image aria-label="' +
-      l('Zoom artwork image','放大作品图像') + '">' + workImage(item,true) + '</a>' +
+      l('Zoom artwork image','放大作品图像') + '">' + workImage(item,{ eager:true, sizes:stageSizes }) + '</a>' +
       (extraImages.length ? '<div class="lot-thumbs" role="group" aria-label="' + l('Artwork images','作品图像') + '">' +
         thumb(image,alt,l('Full artwork','作品全图'),true) + extraImages.map(detail =>
           thumb(detail.image,choose(detail.title),choose(detail.title))).join('') + '</div>' : '') :
@@ -377,12 +410,11 @@ for (const lang of ['en', 'zh']) {
       item.description ? txt(item.description) : esc(onRequest);
     const inquiryLabel = reservedBaker ? l('Exhibition inquiries','展览咨询') : l('Price on request','价格可询');
     const qr = '/qr/' + item.id + '.svg';
-    const factSheet = '<section class="lot-factsheet"><p class="kicker">QIULI SI STUDIO · 司秋利工作室</p><h1>' +
-      esc(title) + '</h1>' + (chineseTitle === title ? '' : '<p lang="zh-Hans">' + esc(chineseTitle) + '</p>') +
+    const factSheet = '<section class="lot-factsheet"><p class="kicker">QIULI SI STUDIO · 司秋利工作室</p>' + titlePair() +
       (item.draft ? '<p>' + pending + '</p>' : '') + '<div class="print-art">' +
-      (image ? '<img src="' + esc(image) + '" alt="' + esc(alt) + '">' : placeholder()) +
+      (image ? imageTag(image,alt,{ sizes:'100vw' }) : placeholder()) +
       '</div>' + factList(fields.filter(([,,value]) => value)) + '<p class="print-essay">' + essay +
-      '</p><div class="print-contact"><img width="96" height="96" src="' + qr +
+      '</p><div class="print-contact"><img width="96" height="96" loading="lazy" decoding="async" src="' + qr +
       '" alt="' + l('QR code for this work','作品二维码') + '"><p>' + esc(studioContact.email) +
       '<br>' + esc(studioContact.phoneLabel) + '</p></div></section>';
     const shareAction = '<button type="button" data-share data-copied="' + l('Link copied','链接已复制') +
@@ -390,14 +422,14 @@ for (const lang of ['en', 'zh']) {
     const controls = '<div class="lot-actions" hidden>' + shareAction + '<button type="button" data-print>' +
       l('Print fact sheet','打印作品资料') + '</button><span data-share-status role="status"></span></div>';
     const lightbox = image ? '<dialog class="lot-lightbox" aria-label="' + l('Artwork image','作品图像') +
-      '"><form method="dialog"><button type="submit">' + l('Close image','关闭图像') +
+      '"><form method="dialog"><button type="submit" autofocus>' + l('Close image','关闭图像') +
       '</button></form><img alt=""></dialog>' : '';
     const neighborLink = (record, label) => record ? '<a href="' + link(workPath(record)) + '"><span class="kicker">' +
       label + '</span><span>' + esc(artName(record)) + '</span></a>' : '<span></span>';
     const more = publicWorks.filter(work => work.id !== item.id);
     const affinity = work => (item.seriesId && work.seriesId === item.seriesId ? 2 : 0) + (work.medium === item.medium ? 1 : 0);
     more.sort((a,b) => affinity(b) - affinity(a));
-    const dimensions = item.size?.match(/^([\d.]+) × ([\d.]+) (\S+)$/);
+    const dimensions = item.size?.trim().match(/^(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*(\S+)$/i);
     // Most checked-in sizes are height × width. This panoramic commission is printed width first.
     const widthFirst = item.id === 'qs-c-016';
     const artwork = {
@@ -415,13 +447,14 @@ for (const lang of ['en', 'zh']) {
       '<article class="wrap lot"><nav class="lot-breadcrumb" aria-label="' + l('Breadcrumb','面包屑导航') +
       '"><a href="' + link('/works/') + '">' + txt(labels['/works/']) + '</a><a href="' + link(breadcrumb[0]) +
       '">' + esc(breadcrumb[1]) + '</a><span aria-current="page">' + esc(item.id.toUpperCase()) +
-      '</span></nav><div class="lot-layout"><div class="lot-stage">' + stage + '</div><div class="lot-panel"><p class="kicker">QIULI SI 司秋利</p><h1>' +
-      esc(title) + '</h1>' + (chineseTitle === title ? '' : '<p class="lot-subtitle" lang="zh-Hans">' + esc(chineseTitle) + '</p>') +
+      '</span></nav><div class="lot-layout"><div class="lot-stage">' + stage + scaleDiagram(dimensions,widthFirst) +
+      '</div><div class="lot-panel"><p class="kicker">QIULI SI 司秋利</p>' + titlePair(' class="lot-subtitle"') +
       '<p class="lot-meta">' + esc(workFacts(item) || onRequest) + '</p>' +
       (item.draft ? '<p class="lot-status">' + pending + '</p>' : '') +
       '<div class="lot-inquiry"><p>' + inquiryLabel + '</p><div class="lot-buttons"><a class="button primary" href="' +
       esc(inquiryEmail(l('Artwork inquiry: ','作品咨询：') + title + ' (' + item.id.toUpperCase() + ')')) + '">' +
-      l('Inquire','咨询') + '</a><a class="button" href="' + link(inquiriesPath) + '">' +
+      l('Inquire','咨询') + '</a><a class="button" href="' + link(inquiriesPath) +
+      '?work=' + encodeURIComponent(item.id.toUpperCase()) + '#form">' +
       l('Contact the studio','联系工作室') + '</a></div></div>' + controls + '</div>' +
       '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
       disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (extraImages.length ?
@@ -448,8 +481,7 @@ for (const lang of ['en', 'zh']) {
     const cover = spreadFor(section.cover);
     const sectionPages = spreads.filter(item => item.number >= section.from && item.number <= section.to);
     return '<section class="catalogue-chapter"><a class="chapter-cover" href="' + link(spreadPath(cover)) +
-      '"><img loading="lazy" src="' + cover.image + '" width="' + cover.width + '" height="' + cover.height +
-      '" alt="' + txt(cover.title) + '"></a><div><h2>' + txt(section.title) +
+      '">' + photo(cover) + '</a><div><h2>' + txt(section.title) +
       '</h2><ol class="page-index">' + sectionPages.map(item => '<li><a href="' + link(spreadPath(item)) +
       '"><span>' + String(item.number).padStart(2,'0') + '</span>' + txt(item.title) + '<span aria-hidden="true">↗</span></a></li>').join('') +
       '</ol></div></section>';
@@ -523,8 +555,7 @@ for (const lang of ['en', 'zh']) {
       heading(l('Studio catalogue · PDF page ','工作室图册 · PDF 第 ') + item.number + l('',' 页'),choose(item.title)) +
       '<section class="wrap catalogue-reader">' + navigation +
       '<figure><a href="' + item.image + '" aria-label="' + l('Open full-size catalogue page','打开大图') + '">' +
-      '<img fetchpriority="high" src="' + item.image + '" width="' + item.width + '" height="' + item.height + '" alt="' + txt(item.title) +
-      '"></a><figcaption><a href="' + item.image + '">' + l('Open full-size image','打开大图') + '</a></figcaption></figure>' +
+      photo(item,true) + '</a><figcaption><a href="' + item.image + '">' + l('Open full-size image','打开大图') + '</a></figcaption></figure>' +
       (text ? '<details class="catalogue-text"><summary>' + l('Text and captions as printed','图册原文与图注') +
       '</summary><div>' + text + '</div></details>' : '') +
       (nativeSubject ?
@@ -548,7 +579,7 @@ for (const lang of ['en', 'zh']) {
     const checklist = exhibitionWorksFor(item);
     const heroImage = safeImage(item.image);
     const video = item.id === 'baker-house';
-    const heroMedia = heroImage ? '<div class="exhibition-image">' + workImage(item,true) + '</div>' : '';
+    const heroMedia = heroImage ? '<div class="exhibition-image">' + workImage(item,{ eager:true, sizes:stageSizes }) + '</div>' : '';
     const facts = [
       [l('Dates','展览日期'),choose(item.date)], [l('Location','地点'),choose(item.location)],
     ];
@@ -573,7 +604,8 @@ for (const lang of ['en', 'zh']) {
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Journal & Press','故事与媒体'),
       l('Exhibition features, interviews and coverage of Qiuli Si’s work.','司秋利的展览专题、访谈与媒体报道。')) +
     announcementFeature() + '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
-    '<section class="wrap section"><h2>' + l('More stories','更多专题') + '</h2>' + storyCards(journalFeatures) + '</section>');
+    '<section class="wrap section"><h2>' + l('More stories','更多专题') + '</h2>' + storyCards(journalFeatures.slice(0,6)) +
+    (journalFeatures.length > 6 ? storyRows(journalFeatures.slice(6)) : '') + '</section>');
   await page(announcementPath,choose(bakerHouseAnnouncement.title),
     heading(announcementLabel,choose(bakerHouseAnnouncement.title),choose(bakerHouseAnnouncement.description)) +
     announcementMedia(false) + '<section class="wrap section">' +
@@ -639,6 +671,26 @@ for (const lang of ['en', 'zh']) {
     [l('Exhibitions and institutions','展览与机构合作'),l('Discuss exhibitions, loans or institutional collaborations.','洽谈展览、借展或机构合作。')],
     [l('Press and interviews','媒体与访谈'),l('Request an interview, press information or images.','联系采访、媒体资料或图片使用。')],
   ];
+  const inquiryFields = [
+    ['name',l('Name','姓名'),'text','name'],
+    ['email',l('Email','电子邮件'),'email','email'],
+    ['catalogue',l('Catalogue ID (optional)','档案编号（选填）'),'text','off'],
+  ];
+  const inquiryField = ([name,label,type,autocomplete]) => '<label>' + esc(label) +
+    '<input name="' + name + '" type="' + type + '" autocomplete="' + autocomplete +
+    '" data-mail-label="' + esc(name === 'catalogue' ? l('Catalogue ID','档案编号') : label) + '"' +
+    (name === 'catalogue' ? '' : ' required') + '></label>';
+  const formTitle = l('Send an inquiry','发送咨询');
+  const inquiryForm = '<form class="inquiry-form" id="form" action="' + esc(inquiryEmail()) +
+    '" method="post" enctype="text/plain" aria-labelledby="form-title" aria-describedby="form-note"><h2 id="form-title">' +
+    formTitle + '</h2>' + inquiryFields.slice(0,2).map(inquiryField).join('') +
+    '<label>' + l('Topic','咨询事项') + '<select name="topic" data-mail-label="' + l('Topic','咨询事项') + '">' +
+    [l('Artwork','作品'),l('Exhibitions & institutions','展览与机构合作'),l('Press','媒体')].map(topic =>
+      '<option>' + esc(topic) + '</option>').join('') + '</select></label>' + inquiryField(inquiryFields[2]) +
+    '<label>' + l('Message','留言') + '<textarea name="message" rows="6" required data-mail-label="' + l('Message','留言') +
+    '"></textarea></label><p id="form-note" class="muted">' +
+    l('Your message opens in your email app; nothing is stored on this site.','提交后将打开您的邮件应用，本网站不会保存任何信息。') +
+    '</p><button type="submit">' + formTitle + '</button></form>';
   await page(inquiriesPath,l('Inquiries','联系咨询'),
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Inquiries','联系咨询'),
       l('Reach out about artworks, exhibitions, institutional collaborations, or press.','欢迎联系工作室，咨询作品、展览、机构合作或媒体事宜。')) +
@@ -646,11 +698,11 @@ for (const lang of ['en', 'zh']) {
     l('Studio contact','工作室联系人') + '</p><h2>' + esc(studioContact.name) + '</h2><dl>' +
     '<div><dt>' + l('Email','电子邮件') + '</dt><dd><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
     '</a></dd></div><div><dt>' + l('Phone','电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
-    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div><div class="inquiry-topics"><h2>' +
+    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
     l('What can we help with?','请选择咨询事项') + '</h2><ul>' +
     inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +
       esc(topic) + '</strong><span>' + esc(description) + '</span></span><span aria-hidden="true">↗</span></a></li>').join('') +
-    '</ul></div></section>');
+    '</ul></div></div></section>');
   await page('/404/',l('Page not found','页面未找到'),heading('404',l('Page not found','页面未找到')) + '<section class="wrap section">' + arrow('/',l('Return home','返回首页')) + '</section>',{noindex:true});
 }
 
