@@ -4,3 +4,11 @@ dist/
 .env*
 .DS_Store
 .vercel/
+
+# Private intake material: never commit (repo is public)
+content/*/*/notes.md
+content/*/*/press/*
+content/*/*/images/*
+!content/*/_TEMPLATE/notes.md
+!content/*/_TEMPLATE/press/.gitkeep
+!content/*/_TEMPLATE/images/.gitkeep

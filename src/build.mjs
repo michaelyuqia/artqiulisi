@@ -8,6 +8,8 @@ import { catalogueSections, spreads, subjectGroups } from './brochure.mjs';
 import subjects from './brochure-details.json' with { type: 'json' };
 import { bilingual, exhibition as localExhibition, series as localSeries, works as localWorks, exhibitionWorks as localExhibitionWorks } from './catalogue.mjs';
 
+import { loadContent, PRICE_STATUS, DERIVATIVE_TYPES } from './content.mjs';
+
 const root = new URL('../', import.meta.url);
 const output = new URL('dist/', root);
 const origin = new URL(process.env.SITE_URL || 'https://qiulisistudio.vercel.app').origin;
@@ -41,11 +43,43 @@ const combine = (kind, seed) => {
   }
   return [...entries.values()];
 };
-const series = combine('series', localSeries);
-const works = combine('work', [...localWorks, ...localExhibitionWorks]);
+const legacyWorks = [...localWorks, ...localExhibitionWorks];
+const content = loadContent({
+  seriesIds: localSeries.map(item => item.id),
+  workIds: legacyWorks.map(item => item.id),
+});
+const series = combine('series', [...localSeries, ...content.series]);
+const publicSeries = series.filter(item => !item.draft);
+const publicSeriesById = new Map(publicSeries.map(item => [item.id, item]));
+const works = combine('work', [...legacyWorks, ...content.works]).map(item => ({ ...item }));
+const worksById = new Map(works.map(item => [item.id, item]));
+const publicWorks = works.filter(item => !item.draft);
+const membersBySeries = new Map(series.map(item => {
+  const ordered = (item.workIds || []).map(workId => worksById.get(workId)).filter(Boolean);
+  const listedIds = new Set(ordered.map(work => work.id));
+  const remaining = works.filter(work => work.seriesId === item.id && !listedIds.has(work.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return [item.id, [...ordered, ...remaining]];
+}));
+for (const group of [...publicSeries, ...series.filter(item => item.draft)]) {
+  for (const work of membersBySeries.get(group.id)) work.seriesId ||= group.id;
+}
+const publicMembersBySeries = new Map(publicSeries.map(item =>
+  [item.id, membersBySeries.get(item.id).filter(work => !work.draft)]));
+const seriesMembers = item => publicMembersBySeries.get(item.id);
 const exhibitions = combine('exhibition', [localExhibition]);
 const exhibition = exhibitions.find(item => item.id === 'baker-house');
-const editions = combine('edition', []);
+const editions = combine('edition', content.derivatives).map(item => {
+  const parentId = item.parentId || item.workId;
+  return { ...item, parentId, seriesId: item.seriesId || worksById.get(parentId)?.seriesId };
+});
+const editionRecords = new Set(editions);
+const publicEditions = editions.filter(item => !item.draft);
+const seriesEditions = new Map(publicSeries.map(item => {
+  const memberIds = new Set(seriesMembers(item).map(work => work.id));
+  return [item.id, publicEditions.filter(edition => memberIds.has(edition.parentId))];
+}));
+const lots = [...works, ...editions];
 const [shanghai, ...journalFeatures] = stories;
 const featuredWork = works.find(item => item.id === 'qs-c-004');
 const selectedWorks = ['qs-c-001', 'qs-c-003', 'qs-c-002', 'qs-c-005']
@@ -68,8 +102,8 @@ const labels = {
   '/journal/': t('Journal & Press','故事与媒体'), '/catalogue/': t('Catalogue','图册'), '/about/': t('About','关于'),
   [inquiriesPath]: t('Inquiries','联系咨询'),
 };
-const medium = { ceramic: t('Contemporary ceramic','当代陶瓷'), oil: t('Oil painting','油画'), ink: t('Ink painting','水墨') };
-const workPath = (item) => '/works/' + item.id + '/';
+const medium = { ceramic: t('Contemporary ceramic','当代陶瓷'), oil: t('Oil painting','油画'), ink: t('Ink painting','水墨'), porcelain: t('Porcelain','瓷器'), mixed: t('Mixed media','综合媒材') };
+const workPath = item => item.parentId || editionRecords.has(item) ? editionPath(item) : '/works/' + item.id + '/';
 const seriesPath = (item) => '/series/' + item.id + '/';
 const exhibitPath = (item) => '/exhibitions/' + item.id + '/';
 const storyPath = item => '/' + (item.place || 'journal') + '/' + item.id + '/';
@@ -112,9 +146,10 @@ for (const lang of ['en', 'zh']) {
     if (item.titleStatus === 'untitled-in-catalogue') {
       return language === 'zh' ? '图册未题名陶瓷作品' : 'Untitled ceramic work';
     }
+    if (item.titleStatus === 'untitled') return language === 'zh' ? '未题名' : 'Untitled';
     const title = item.title?.[language] || choose(item.title);
     if (title) return title;
-    const group = series.find(entry => entry.id === item.seriesId);
+    const group = publicSeriesById.get(item.seriesId);
     const seriesTitle = group?.title?.[language] || choose(group?.title);
     const number = String(item.sequence || item.id.split('-').at(-1)).padStart(2, '0');
     return (seriesTitle ? seriesTitle + ' · ' : '') + (language === 'zh' ? '作品 ' : 'Work ') + number;
@@ -231,15 +266,56 @@ for (const lang of ['en', 'zh']) {
     l('Placeholder','占位图') + '</span><p>Image forthcoming · 图片待补</p>' + caption + '</div>';
   const bakerWorks = new Set(exhibitionWorksFor(exhibition));
   const isBakerWork = item => bakerWorks.has(item);
-  const workCard = (item, anchor = '') => '<article' + (anchor ? ' id="' + anchor + '"' : '') +
+  const workCard = (item, anchor = '', position = 0) => '<article' + (anchor ? ' id="' + anchor + '"' : '') +
     ' data-work-card data-medium="' + esc(item.medium) + '"' + (isBakerWork(item) ? ' data-baker' : '') +
     (item.draft ? ' data-reserved' : '') + '><a class="art-card" href="' + link(workPath(item)) + '">' +
-    (media(item) || placeholder()) + '<div class="card-caption"><p class="kicker">' +
+    (media(item) || placeholder()) + '<div class="card-caption">' +
+    (position ? '<p class="series-number kicker">' + l('No. ','第 ') + String(position).padStart(2, '0') + l('',' 件') + '</p>' : '') +
+    '<p class="kicker">' +
     esc(item.id.toUpperCase()) + '</p><h3>' + esc(artName(item)) + '</h3><p>' +
     esc(item.draft ? [workFacts(item), pending].filter(Boolean).join(' · ') : workFacts(item)) + '</p></div></a></article>';
-  const seriesCard = item => '<article><a class="series-card" href="' + link(seriesPath(item)) + '">' +
-    media(item) + '<div class="card-caption"><div><h3>' + txt(item.title) + '</h3><p>' +
-    txt(item.description) + '</p></div><span aria-hidden="true">↗</span></div></a></article>';
+  const seriesCover = item => safeImage(item.image) ? item : seriesMembers(item)[0] || item;
+  const seriesCard = item => {
+    const worksCount = seriesMembers(item).length;
+    const editionsCount = seriesEditions.get(item.id).length;
+    const meta = [
+      worksCount && l(worksCount + (worksCount === 1 ? ' work' : ' works'), worksCount + ' 件作品'),
+      editionsCount && l(editionsCount + ' derivatives & editions',
+        editionsCount + ' 件衍生品与版次'),
+    ].filter(Boolean).join(' · ');
+    return '<article><a class="series-card" href="' + link(seriesPath(item)) + '">' +
+      (media(seriesCover(item),{ sizes:stageSizes }) || placeholder()) +
+      '<div class="card-caption"><div><h3>' + txt(item.title) + '</h3><p class="series-description">' +
+      txt(item.description) + '</p>' + (meta ? '<p class="series-meta">' + esc(meta) + '</p>' : '') +
+      '</div><span aria-hidden="true">↗</span></div></a></article>';
+  };
+  const priceStatus = item => item.priceStatus === 'priced' && Number(item.priceUsd) > 0
+    ? 'US$' + Number(item.priceUsd).toLocaleString('en-US')
+    : choose(PRICE_STATUS[item.priceStatus]);
+  const editionType = item => choose(DERIVATIVE_TYPES[item.type]) || l('Edition','版次');
+  const editionLine = item => {
+    const size = item.editionSize === 'open' ? l('Open edition','不限版数') :
+      item.editionSize ? l('Edition of ' + item.editionSize, '限量 ' + item.editionSize + ' 件') : '';
+    const numbers = choose(item.editionNumbers);
+    const numbering = /^\d+(?:\s*[-–—]\s*\d+)?$/.test(numbers)
+      ? l((/^\d+$/.test(numbers) ? 'No. ' : 'Nos. ') + numbers, '编号 ' + numbers)
+      : numbers === 'unnumbered' ? l('Unnumbered','无编号') : numbers;
+    return [size, numbering].filter(Boolean).join(' · ');
+  };
+  const derivativeCard = item => '<article><a class="art-card derivative-card" href="' + link(editionPath(item)) + '">' +
+    (media(item) || placeholder()) + '<div class="card-caption"><div><p class="kicker">' + esc(editionType(item)) +
+    '</p><h3>' + esc(artName(item)) + '</h3>' +
+    (editionLine(item) ? '<p class="edition-line">' + esc(editionLine(item)) + '</p>' : '') +
+    (item.size ? '<p>' + esc(item.size) + '</p>' : '') +
+    (priceStatus(item) ? '<p>' + esc(priceStatus(item)) + '</p>' : '') +
+    '</div><span aria-hidden="true">↗</span></div></a></article>';
+  const derivativeGrid = items => '<div class="art-grid">' + items.map(derivativeCard).join('') + '</div>';
+  const derivativesHeading = l('Derivatives & editions','衍生品与版次');
+  const derivativeSection = (items, classes) => items.length ?
+    '<section class="' + classes + '"><h2>' + esc(derivativesHeading) + '</h2>' + derivativeGrid(items) + '</section>' : '';
+  const neighborLink = (record, label, path, name) => record ?
+    '<a href="' + link(path(record)) + '"><span class="kicker">' + esc(label) +
+    '</span><span>' + esc(name(record)) + '</span></a>' : '<span></span>';
   const homeFeatures = [
     {
       id:'work', name:l('Selected work','作品精选'), title:artName(featuredWork),
@@ -304,7 +380,7 @@ for (const lang of ['en', 'zh']) {
     announcementLink() + inquiryLink() + '</div></div></div></section>';
   const seriesFeature = '<section class="wrap section selected home-series"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
     '</h2>' + arrow('/series/',l('View all series','查看全部系列')) + '</div><div class="series-grid">' +
-    series.map(seriesCard).join('') + '</div></section>';
+    publicSeries.map(seriesCard).join('') + '</div></section>';
   const pressFeature = '<section class="wrap section selected"><div class="section-heading"><h2>' + l('From the journal','故事与媒体') +
     '</h2>' + arrow('/journal/',l('View all stories','查看全部专题')) + '</div>' + storyCards(stories.slice(0,3)) + '</section>';
   const catalogueFeature = '<section class="catalogue-intro"><div class="wrap feature"><div class="section-heading"><h2>' +
@@ -314,27 +390,53 @@ for (const lang of ['en', 'zh']) {
     '</div><div class="catalogue-feature-image">' + photo(spreadFor(1)) + '</div></div></section>';
   await page('/', l('Home','首页'), '<div class="home-page">' +
     hero + exhibitionFeature + selection + pressFeature + seriesFeature + catalogueFeature + '</div>');
-  await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + series.map(seriesCard).join('') + '</div>' + '</section>');
-  for (const item of series) {
-    const related = works.filter(w=>!w.draft && w.seriesId === item.id);
-    const details = [['Year','年份',item.year],['Medium','媒材',choose(medium[item.medium || 'ceramic'])],['Dimensions','尺寸',item.size]]
-      .filter(([,,value])=>value).map(([en,zh,value])=>'<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('');
-    await page(seriesPath(item),choose(item.title),heading(l('Series','系列'),choose(item.title)) +
-      '<section class="wrap section object"><div>' + media(item,{ eager:true, sizes:stageSizes }) + '</div><div class="series-notes"><p class="deck">' +
-      txt(item.description) + '</p><dl class="credits">' + details + '</dl>' +
-      sourcePage(item.page) + '</div></section>' +
-      (related.length ? '<section class="wrap section"><h2>' + l('Works in this series','系列作品') + '</h2>' +
-      rows(related,workPath,artName,workFacts) + '</section>' : ''));
+  await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + publicSeries.map(seriesCard).join('') + '</div>' + '</section>');
+  for (const [index, item] of publicSeries.entries()) {
+    const related = seriesMembers(item);
+    const details = item.page || item.size ? [
+      ['Year','年份',item.year], ['Medium','媒材',choose(medium[item.medium || 'ceramic'])], ['Dimensions','尺寸',item.size],
+    ].filter(([,,value]) => value).map(([en,zh,value]) =>
+      '<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('') : '';
+    const years = [...new Set([item.yearStart, item.yearEnd].filter(Boolean))].join('–');
+    const statement = choose(item.statement).trim();
+    const title = choose(item.title);
+    const cover = seriesCover(item);
+    const path = seriesPath(item);
+    await page(path,title,
+      '<div class="wrap"><nav class="lot-breadcrumb" aria-label="' + l('Breadcrumb','面包屑导航') +
+      '"><a href="' + link('/series/') + '">' + l('Series','系列') + '</a><span aria-current="page">' +
+      esc(title) + '</span></nav><section class="series-hero">' +
+      (media(cover,{ eager:true, sizes:stageSizes }) || placeholder()) +
+      '<div class="series-notes"><p class="kicker">' + l('Series','系列') + '</p><h1>' + esc(title) + '</h1>' +
+      (years ? '<p class="series-years">' + esc(years) + '</p>' : '') +
+      '<p class="deck">' + txt(item.description) + '</p>' +
+      (details ? '<dl class="credits">' + details + '</dl>' : '') + sourcePage(item.page) + '</div></section>' +
+      (statement ? '<section class="section series-statement"><h2>' + l('Statement','系列阐述') + '</h2>' +
+        statement.split(/\r?\n\s*\r?\n/).map(paragraph => '<p>' + esc(paragraph.trim()) + '</p>').join('') + '</section>' : '') +
+      (related.length ? '<section class="section"><h2>' + l('Works in this series','系列作品') + '</h2>' +
+        '<ol class="art-grid series-numbered" role="list">' + related.map((work, position) =>
+          '<li>' + workCard(work,'',position + 1) + '</li>').join('') + '</ol></section>' : '') +
+      derivativeSection(seriesEditions.get(item.id),'section') +
+      '<nav class="lot-neighbors" aria-label="' + l('Browse series','按系列浏览') + '">' +
+      neighborLink(publicSeries[index - 1],l('Previous series','上一系列'),seriesPath,group => choose(group.title)) +
+      neighborLink(publicSeries[index + 1],l('Next series','下一系列'),seriesPath,group => choose(group.title)) +
+      '</nav></div>', {
+        description: choose(item.description),
+        artwork: {
+          '@context':'https://schema.org', '@type':'CollectionPage', name:title, url:origin + link(path),
+          image:safeImage(cover.image) ? new URL(cover.image,origin).href : undefined,
+        },
+      });
   }
-  const publicWorks = works.filter(item => !item.draft);
   const filters = [
     ['all',l('All','全部')], ['ceramic',l('Ceramics','陶瓷')], ['oil',l('Oil','油画')],
     ['ink',l('Ink','水墨')], ['baker-house','Baker House'],
   ];
+  const mediaFilters = new Set(['ceramic','oil','ink']);
   const records = [...publicWorks, ...works.filter(item => item.draft && isBakerWork(item))];
   const anchors = new Map();
   for (const work of publicWorks) {
-    const key = medium[work.medium] ? work.medium : 'other';
+    const key = mediaFilters.has(work.medium) ? work.medium : 'other';
     if (!anchors.has(key)) anchors.set(key, work);
   }
   const matchesFilter = (item, key) => key === 'baker-house' ? isBakerWork(item) :
@@ -347,7 +449,7 @@ for (const lang of ['en', 'zh']) {
       link(filterPath(filter)) + '" role="button" aria-pressed="' + (filter === key) + '"' +
       (filter === key ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>').join('');
     const cards = records.map(item => {
-      const fragment = medium[item.medium] ? item.medium : 'other';
+      const fragment = mediaFilters.has(item.medium) ? item.medium : 'other';
       const card = workCard(item,anchors.get(fragment) === item ? fragment : '');
       return matchesFilter(item,key) ? card : card.replace('<article', '<article hidden');
     }).join('');
@@ -362,8 +464,8 @@ for (const lang of ['en', 'zh']) {
   }
 
   const onRequest = l('Details available on request from the studio','详情可向工作室咨询');
-  const factList = fields => '<dl class="credits">' + fields.map(([en,zh,value]) =>
-    '<div><dt>' + l(en,zh) + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>';
+  const factList = fields => '<dl class="credits">' + fields.map(([en,zh,value,linkedValue]) =>
+    '<div><dt>' + l(en,zh) + '</dt><dd>' + (linkedValue || esc(value)) + '</dd></div>').join('') + '</dl>';
   const disclosure = (en,zh,body,open = false) => '<details' + (open ? ' open' : '') +
     '><summary>' + l(en,zh) + '</summary><div>' + body + '</div></details>';
   const scaleDiagram = (dimensions, widthFirst) => {
@@ -380,14 +482,30 @@ for (const lang of ['en', 'zh']) {
       '<circle cx="24" cy="12" r="12"/><path d="M24 28C10 28 6 35 5 49L0 94Q0 100 6 99L14 62L13 110L11 175H21L24 113L28 175H38L35 110L34 62L42 99Q48 100 48 94L43 49C42 35 38 28 24 28Z"/>' +
       '</g></svg><figcaption>' + l('Shown to scale with a 175 cm figure','按 175 厘米人物比例示意') + '</figcaption></figure>';
   };
-  for (const [index,item] of works.entries()) {
-    const shown = exhibitions.filter(e => exhibitionWorksFor(e).includes(item));
-    const group = series.find(s => s.id === item.seriesId);
-    const related = editions.filter(e => e.workId === item.id);
-    const artist = choose(item.artistCredit) || 'Qiuli Si 司秋利';
-    const fields = [['Artist','艺术家',artist], ['Catalogue ID','档案编号',item.id.toUpperCase()],
-      ['Year','年份',item.year], ['Medium','媒材',choose(medium[item.medium])], ['Dimensions','尺寸',item.size]];
-    const details = factList(fields.map(([en,zh,value]) => [en,zh,value || onRequest]));
+  const workNeighbors = works.filter(item => !item.draft || isBakerWork(item));
+  for (const item of lots) {
+    const derivative = editionRecords.has(item);
+    const shown = derivative ? [] : exhibitions.filter(e => exhibitionWorksFor(e).includes(item));
+    const group = publicSeriesById.get(item.seriesId);
+    const related = publicEditions.filter(e => e.parentId === item.id);
+    const original = worksById.get(item.parentId);
+    const parent = original?.draft && !item.draft ? undefined : original;
+    const parentName = parent ? artName(parent) + ' · ' + parent.id.toUpperCase() : '';
+    const parentLink = parent ? '<a href="' + link(workPath(parent)) + '">' + esc(parentName) + '</a>' : '';
+    const seriesLink = group ? '<a href="' + link(seriesPath(group)) + '">' + txt(group.title) + '</a>' : '';
+    const artist = choose(item.artistCredit) || (derivative ? '' : 'Qiuli Si 司秋利');
+    const edition = derivative ? editionLine(item) : '';
+    const fields = [['Catalogue ID','档案编号',item.id.toUpperCase()], ['Year','年份',item.year]];
+    if (artist) fields.unshift(['Artist','艺术家',artist]);
+    if (derivative) {
+      fields.push(['Type','类型',editionType(item)], ['Material','材质',choose(item.material)],
+        ['Edition','版次',edition], ['Derived from','源自',parentName,parentLink]);
+    } else {
+      fields.push(['Medium','媒材',choose(medium[item.medium])]);
+    }
+    fields.push(['Dimensions','尺寸',item.size]);
+    const details = factList(fields.map(([en,zh,value,linkedValue]) => [en,zh,value || onRequest,linkedValue]));
+    const lotMeta = derivative ? [item.year, choose(item.material), item.size].filter(Boolean).join(' · ') : workFacts(item);
     const title = artName(item);
     const secondaryTitle = artName(item,l('zh','en'));
     const titleLanguage = title => /\p{Script=Han}/u.test(title) ? 'zh-Hans' : 'en';
@@ -395,7 +513,8 @@ for (const lang of ['en', 'zh']) {
       (secondaryTitle === title ? '' : '<p' + subtitleClass + ' lang="' + titleLanguage(secondaryTitle) + '">' + esc(secondaryTitle) + '</p>');
     const image = safeImage(item.image);
     const alt = choose(item.imageAlt) || title;
-    const extraImages = item.id === 'qs-c-001' ? infiniteDetail.items : [];
+    const extraImages = [...(item.id === 'qs-c-001' ? infiniteDetail.items : []),
+      ...(Array.isArray(item.gallery) ? item.gallery.filter(src => safeImage(src)).map((src,n) => ({ image:src, title:bilingual('Image ' + (n + 2),'图 ' + (n + 2)) })) : [])];
     const thumb = (src, description, label, current = false) => '<a href="' + esc(src) +
       '" data-lot-thumb aria-label="' + esc(label) + '" data-alt="' + esc(description) + '"' +
       (current ? ' aria-current="true"' : '') + '>' + imageTag(src,'',{ sizes:'64px' }) + '</a>';
@@ -405,85 +524,111 @@ for (const lang of ['en', 'zh']) {
         thumb(image,alt,l('Full artwork','作品全图'),true) + extraImages.map(detail =>
           thumb(detail.image,choose(detail.title),choose(detail.title))).join('') + '</div>' : '') :
       placeholder();
-    const breadcrumb = group ? [seriesPath(group),choose(group.title)] : isBakerWork(item) ?
-      [filterPath('baker-house'),'Baker House'] : item.medium && medium[item.medium] ?
+    const breadcrumb = group ? [seriesPath(group),choose(group.title)] : derivative ?
+      [null,editionType(item)] : isBakerWork(item) ?
+      [filterPath('baker-house'),'Baker House'] : mediaFilters.has(item.medium) ?
       [filterPath(item.medium),choose(medium[item.medium])] : ['/works/',l('Collection','作品目录')];
     const reservedBaker = item.draft && !image && isBakerWork(item);
+    const draftLabel = isBakerWork(item) ? pending : l('Draft record','草稿档案');
     const essay = reservedBaker ? l('Description forthcoming','作品介绍待补') :
       item.description ? txt(item.description) : esc(onRequest);
-    const inquiryLabel = reservedBaker ? l('Exhibition inquiries','展览咨询') : l('Price on request','价格可询');
+    const inquiryLabel = reservedBaker ? l('Exhibition inquiries','展览咨询') :
+      priceStatus(item) || l('Price on request','价格可询');
     const inquire = l('Inquire','咨询');
-    const mailto = esc(inquiryEmail(l('Artwork inquiry: ','作品咨询：') + title + ' (' + item.id.toUpperCase() + ')'));
+    const mailto = esc(inquiryEmail((derivative ? l('Edition inquiry: ','版次咨询：') : l('Artwork inquiry: ','作品咨询：')) + title + ' (' + item.id.toUpperCase() + ')'));
     const qr = '/qr/' + item.id + '.svg';
     const factSheet = '<section class="lot-factsheet"><p class="kicker">QIULI SI STUDIO · 司秋利工作室</p>' + titlePair() +
-      (item.draft ? '<p>' + pending + '</p>' : '') + '<div class="print-art">' +
+      (item.draft ? '<p>' + draftLabel + '</p>' : '') + '<div class="print-art">' +
       (image ? imageTag(image,alt,{ sizes:'100vw' }) : placeholder()) +
       '</div>' + factList(fields.filter(([,,value]) => value)) + '<p class="print-essay">' + essay +
       '</p><div class="print-contact"><img width="96" height="96" loading="lazy" decoding="async" src="' + qr +
-      '" alt="' + l('QR code for this work','作品二维码') + '"><p>' + esc(studioContact.email) +
+      '" alt="' + (derivative ? l('QR code for this edition','版次二维码') : l('QR code for this work','作品二维码')) + '"><p>' + esc(studioContact.email) +
       '<br>' + esc(studioContact.phoneLabel) + '</p></div></section>';
     const shareAction = '<button type="button" data-share data-copied="' + l('Link copied','链接已复制') +
       '" data-copy-label="' + l('Copy this link','复制此链接') + '">' + l('Share','分享') + '</button>';
     const controls = '<div class="lot-actions" hidden>' + shareAction + '<button type="button" data-print>' +
-      l('Print fact sheet','打印作品资料') + '</button><span data-share-status role="status"></span></div>';
+      (derivative ? l('Print fact sheet','打印版次资料') : l('Print fact sheet','打印作品资料')) + '</button><span data-share-status role="status"></span></div>';
     const lightbox = image ? '<dialog class="lot-lightbox" aria-label="' + l('Artwork image','作品图像') +
       '"><form method="dialog"><button type="submit" autofocus>' + l('Close image','关闭图像') +
       '</button></form><img alt=""></dialog>' : '';
-    const neighborLink = (record, label) => record ? '<a href="' + link(workPath(record)) + '"><span class="kicker">' +
-      label + '</span><span>' + esc(artName(record)) + '</span></a>' : '<span></span>';
-    const more = publicWorks.filter(work => work.id !== item.id);
-    const affinity = work => (item.seriesId && work.seriesId === item.seriesId ? 2 : 0) + (work.medium === item.medium ? 1 : 0);
+    const neighbors = derivative ? publicEditions : workNeighbors;
+    const index = neighbors.indexOf(item);
+    const more = (derivative ? publicEditions : publicWorks).filter(record => record !== item);
+    const affinity = record => {
+      const sameSeries = item.seriesId && record.seriesId === item.seriesId;
+      if (derivative) return item.parentId && record.parentId === item.parentId ? 2 : Number(Boolean(sameSeries));
+      return (sameSeries ? 2 : 0) + (record.medium === item.medium ? 1 : 0);
+    };
     more.sort((a,b) => affinity(b) - affinity(a));
+    const siblings = derivative ? more.filter(record => affinity(record) > 0) : [];
+    const moreItems = (siblings.length ? siblings : more).slice(0,4);
+    const originalWork = parent ? disclosure('Original work','原作',
+      '<div class="original-work">' +
+      (safeImage(parent.image) ? '<a href="' + link(workPath(parent)) + '">' +
+        workImage(parent,{ sizes:'96px' }) + '</a>' : '') + parentLink + '</div>') : '';
     const dimensions = item.size?.trim().match(/^(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*(\S+)$/i);
     // Most checked-in sizes are height × width. This panoramic commission is printed width first.
     const widthFirst = item.id === 'qs-c-016';
     const artwork = {
       '@context':'https://schema.org', '@type':'VisualArtwork', name:title,
-      creator:{ '@type':'Person', name:'Qiuli Si', alternateName:'司秋利',
-        ...(item.artistCredit ? { description:choose(item.artistCredit) } : {}) },
-      dateCreated:item.year ? String(item.year) : undefined, artMedium:choose(medium[item.medium]) || undefined,
+      creator:derivative ? (artist || undefined) : {
+        '@type':'Person', name:'Qiuli Si', alternateName:'司秋利',
+        ...(item.artistCredit ? { description:choose(item.artistCredit) } : {}),
+      },
+      dateCreated:item.year ? String(item.year) : undefined, artMedium:(derivative ? choose(item.material) : choose(medium[item.medium])) || undefined,
+      ...(parent ? { isBasedOn:origin + link(workPath(parent)) } : {}),
       ...(dimensions ? {width: dimensions[widthFirst ? 1 : 2] + ' ' + dimensions[3],
         height: dimensions[widthFirst ? 2 : 1] + ' ' + dimensions[3]} : {}),
       image:image ? new URL(image,origin).href : undefined, url:origin + link(workPath(item)),
     };
-    const description = choose(item.description) || [title, artist, workFacts(item), item.draft ? pending : '']
+    const description = choose(item.description) || [title, artist, lotMeta, item.draft ? draftLabel : '']
       .filter(Boolean).join(' · ');
     await page(workPath(item),title,
       '<article class="wrap lot"><nav class="lot-breadcrumb" aria-label="' + l('Breadcrumb','面包屑导航') +
-      '"><a href="' + link('/works/') + '">' + txt(labels['/works/']) + '</a><a href="' + link(breadcrumb[0]) +
-      '">' + esc(breadcrumb[1]) + '</a><span aria-current="page">' + esc(item.id.toUpperCase()) +
+      '"><a href="' + link(derivative ? '/editions/' : '/works/') + '">' +
+      (derivative ? l('Editions','版次') : txt(labels['/works/'])) + '</a>' +
+      (breadcrumb[0] ? '<a href="' + link(breadcrumb[0]) + '">' + esc(breadcrumb[1]) + '</a>' :
+        '<span>' + esc(breadcrumb[1]) + '</span>') +
+      '<span aria-current="page">' + esc(item.id.toUpperCase()) +
       '</span></nav><div class="lot-layout"><div class="lot-stage">' + stage +
-      '</div><div class="lot-panel"><p class="kicker">QIULI SI 司秋利</p>' + titlePair(' class="lot-subtitle"') +
-      '<p class="lot-meta">' + esc(workFacts(item) || onRequest) + '</p>' +
-      (item.draft ? '<p class="lot-status">' + pending + '</p>' : '') +
-      '<div class="lot-inquiry"><p>' + inquiryLabel + '</p><div class="lot-buttons"><a class="button primary" data-lot-inquire href="' +
+      '</div><div class="lot-panel"><p class="kicker">' + (derivative ? esc(editionType(item)) : 'QIULI SI 司秋利') + '</p>' +
+      (!derivative && group ? '<p class="part-of-series">' + l('Part of series','所属系列') + ' ' + seriesLink + '</p>' : '') +
+      titlePair(' class="lot-subtitle"') +
+      (parent ? '<p class="part-of-series">' + l('Derived from','源自') + ' ' + parentLink + '</p>' : '') +
+      '<p class="lot-meta">' + esc(lotMeta || onRequest) + '</p>' +
+      (edition ? '<p class="edition-line">' + esc(edition) + '</p>' : '') +
+      (item.draft ? '<p class="lot-status">' + draftLabel + '</p>' : '') +
+      '<div class="lot-inquiry"><p>' + esc(inquiryLabel) + '</p><div class="lot-buttons"><a class="button primary" data-lot-inquire href="' +
       mailto + '">' + inquire + '</a><a class="button" href="' + link(inquiriesPath) +
       '?work=' + encodeURIComponent(item.id.toUpperCase()) + '#form">' +
       l('Contact the studio','联系工作室') + '</a></div></div>' + controls + '</div>' +
       scaleDiagram(dimensions,widthFirst) + '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
-      disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (extraImages.length ?
+      disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (item.id === 'qs-c-001' ?
         '<p class="source-page">' + arrow(subjectPath(infiniteDetail),l('View the glaze and relief detail','查看釉色与浮雕局部')) +
         '</p>' : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' +
         arrow('/journal/kindheartedness-vatican-archive/',l('Read the archive story','阅读档案专题')) + '</p>' : ''),true) +
-      disclosure('Exhibited','展览记录',shown.length ? shown.map(e =>
+      originalWork + (derivative ? '' : disclosure('Exhibited','展览记录',shown.length ? shown.map(e =>
         '<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') :
         '<p>' + l('Details available on request','详情可询') + '</p>') +
       disclosure('Literature','出版资料',sourcePage(item.page) || '<p>' + esc(onRequest) + '</p>') +
       disclosure('Provenance','来源','<p>' + l('Available on request','可向工作室查询') + '</p>') +
-      disclosure('Condition','作品状况','<p>' + l('Condition report available on request','可向工作室索取状况报告') + '</p>') +
+      disclosure('Condition','作品状况','<p>' + l('Condition report available on request','可向工作室索取状况报告') + '</p>')) +
       '</div></div>' + lightbox +
-      '<nav class="lot-neighbors" aria-label="' + l('Browse works','浏览作品') + '">' +
-      neighborLink(works[index - 1],l('Previous work','上一件作品')) +
-      neighborLink(works[index + 1],l('Next work','下一件作品')) + '</nav>' +
-      (related.length ? rows(related,editionPath,e => choose(e.title),e => choose(e.description)) : '') +
-      '<section class="section lot-more"><h2>' +
-      l('More from the collection','更多作品') + '</h2><div class="art-grid">' +
-      more.slice(0,4).map(work => workCard(work)).join('') + '</div></section>' +
+      derivativeSection(related,'section lot-derivatives') +
+      '<nav class="lot-neighbors" aria-label="' + (derivative ? l('Browse editions','浏览版次') : l('Browse works','浏览作品')) + '">' +
+      neighborLink(index >= 0 ? neighbors[index - 1] : null,
+        derivative ? l('Previous edition','上一件版次') : l('Previous work','上一件作品'),workPath,artName) +
+      neighborLink(index >= 0 ? neighbors[index + 1] : null,
+        derivative ? l('Next edition','下一件版次') : l('Next work','下一件作品'),workPath,artName) + '</nav>' +
+      (moreItems.length ? '<section class="section lot-more"><h2>' +
+        (derivative ? l('More editions','更多版次') : l('More from the collection','更多作品')) + '</h2>' +
+        (derivative ? derivativeGrid(moreItems) : '<div class="art-grid">' +
+          moreItems.map(work => workCard(work)).join('') + '</div>') + '</section>' : '') +
       '<div class="lot-sticky lot-buttons" hidden><span lang="' + titleLanguage(title) + '">' + esc(title) +
       '</span><a class="button primary" href="' + mailto + '">' + inquire + '</a></div></article>' + factSheet,
       {noindex:item.draft,description,artwork});
     const qrPath = '/w/' + item.id + '/';
-    await page(qrPath,artName(item),'<div class="intro wrap"><h1>' + esc(artName(item)) + '</h1>' + arrow(workPath(item),l('Open the work record','打开作品档案')) + '</div><script>location.replace(' + JSON.stringify(link(workPath(item))) + ' + location.search + location.hash)</script>',{noindex:true});
+    await page(qrPath,artName(item),'<div class="intro wrap"><h1>' + esc(artName(item)) + '</h1>' + arrow(workPath(item),derivative ? l('Open the edition record','打开版次档案') : l('Open the work record','打开作品档案')) + '</div><script>location.replace(' + JSON.stringify(link(workPath(item))) + ' + location.search + location.hash)</script>',{noindex:true});
   }
   const spreadMenu = catalogueSections.map(section => {
     const cover = spreadFor(section.cover);
@@ -507,7 +652,7 @@ for (const lang of ['en', 'zh']) {
   };
   const artworkSections = '<section class="wrap section selected"><div class="section-heading"><h2>' +
     l('Works and series','作品与系列') + '</h2>' + arrow('/works/',l('View all works','查看全部作品')) +
-    '</div><div class="series-grid">' + series.map(seriesCard).join('') + '</div></section>';
+    '</div><div class="series-grid">' + publicSeries.map(seriesCard).join('') + '</div></section>';
   const chapters = subjectGroups.map(group => '<section class="wrap section selected"><h2>' + txt(group.title) +
     '</h2><div class="archive-grid">' + group.subjects.map(slug=>subjectCard(subjectIndex.get(slug))).join('') +
     '</div></section>').join('');
@@ -553,7 +698,7 @@ for (const lang of ['en', 'zh']) {
     const previous = spreads[index - 1];
     const next = spreads[index + 1];
     const objects = works.filter(work => !work.draft && work.page === item.number);
-    const chapterSeries = series.filter(group => group.page === item.number);
+    const chapterSeries = publicSeries.filter(group => group.page === item.number);
     const nativeSubject = subjects.find(subject => subject.page === item.number);
     const navigation = '<nav class="catalogue-pages" aria-label="' + l('Catalogue pages','图册翻页') + '">' +
       (previous ? arrow(spreadPath(previous),l('Previous page','上一页')) : '<span></span>') +
@@ -602,12 +747,19 @@ for (const lang of ['en', 'zh']) {
       checklist.map(work => workCard(work)).join('') + '</div>' : '<p>' + esc(onRequest) + '</p>') + '</section>' +
       (video ? announcementMedia() : '') + '</article>');
   }
-  await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) + (editions.length ? '<section class="wrap section">' + rows(editions,editionPath,e=>choose(e.title),e=>choose(e.description)) + '</section>' : ''));
-  for (const item of editions) {
-    const parent = works.find(w=>!w.draft && w.id === item.workId);
-    const group = series.find(s=>s.id === item.seriesId);
-    await page(editionPath(item),choose(item.title),heading(l('Ceramic editions','陶瓷版次'),choose(item.title),choose(item.description)) + '<section class="wrap section">' + media(item) + (parent ? arrow(workPath(parent),l('View the original','查看原作')) : group ? arrow(seriesPath(group),choose(group.title)) : '') + '</section>');
-  }
+  const editionsBySeries = Map.groupBy(publicEditions, item => publicSeriesById.get(item.seriesId));
+  const editionGroups = [...publicSeries, undefined].map(group => {
+    const items = editionsBySeries.get(group);
+    if (!items) return '';
+    const title = group ? '<a href="' + link(seriesPath(group)) + '">' + txt(group.title) + '</a>' :
+      l('Other editions','其他版次');
+    return '<section class="wrap section edition-group"><h2>' + title + '</h2>' + derivativeGrid(items) + '</section>';
+  }).join('');
+  await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),
+    l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) +
+    (publicEditions.length ? '<p class="wrap edition-intro">' +
+      l('Browse derivatives and editions by series.','按系列浏览衍生品与版次。') + '</p>' + editionGroups : ''));
+
   await page('/journal/',l('Journal & Press','故事与媒体'),
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Journal & Press','故事与媒体'),
       l('Exhibition features, interviews and coverage of Qiuli Si’s work.','司秋利的展览专题、访谈与媒体报道。')) +
@@ -717,7 +869,7 @@ for (const lang of ['en', 'zh']) {
     arrow(inquiriesPath,l('Inquiries','联系咨询')) + '</nav>',{noindex:true});
 }
 
-for (const work of works) {
+for (const work of lots) {
   await save('/qr/' + work.id + '.svg', await QRCode.toString(origin + '/w/' + work.id + '/', { type:'svg', margin:4, errorCorrectionLevel:'M' }));
 }
 await cp(new URL('404/index.html', output), new URL('404.html', output));
@@ -726,5 +878,5 @@ await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
   [...sitemapPaths].sort().map(path => '  <url><loc>' + esc(origin + path) + '</loc></url>\n').join('') +
   '</urlset>\n');
 await save('/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');
-console.log('Built ' + pages + ' pages and ' + works.length + ' QR images.');
+console.log('Built ' + pages + ' pages and ' + lots.length + ' QR images.');
 console.log('Supabase published entries loaded: ' + remote.size);
