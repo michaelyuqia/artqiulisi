@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {preview} from '../studio/release.mjs';
+import {readFile,access} from 'node:fs/promises';
 import sharp from 'sharp';
 import {sandbox} from '../studio/sandbox.mjs';
 test('staff, private storage, signed revision, publication and two-client access',async t=>{
@@ -42,6 +44,14 @@ test('staff, private storage, signed revision, publication and two-client access
  await call('commercial','revoke',invite);
  await assert.rejects(call('A','photo',privatePhoto));
  assert.deepEqual(await call('A','view'),[]);
+ const dir=await preview(box);
+ const path=dir+'/works/test-ab-o-001/index.html';
+ const html=await readFile(path,'utf8');
+ assert.match(html,/Sample · Work 001/);
+ assert.doesNotMatch(html,/synthetic confirmation|test display rights|125.00|token_hash/);
  await call('reviewer','withdraw',{id});
+ await preview(box);
+ await assert.rejects(access(path));
+ await assert.rejects(access(dir+'/studio-images/test-ab-o-001.webp'));
  assert.equal((await box.db.query('select * from registry.jobs')).rows.length,2);
 });

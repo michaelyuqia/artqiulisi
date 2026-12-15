@@ -1,6 +1,6 @@
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { artworkImageInfo } from './webp.mjs';
 import { bakerHouseAnnouncement, stories } from './journal.mjs';
@@ -11,7 +11,10 @@ import { bilingual, exhibition as localExhibition, series as localSeries, works 
 import { loadContent, PRICE_STATUS, DERIVATIVE_TYPES } from './content.mjs';
 
 const root = new URL('../', import.meta.url);
-const output = new URL('dist/', root);
+const sandbox = process.env.QS_SANDBOX;
+if (sandbox && (process.env.VERCEL || process.env.SUPABASE_URL)) throw Error('Local preview only');
+const output = sandbox ? pathToFileURL(sandbox+'/site/') : new URL('dist/', root);
+const preview = sandbox ? JSON.parse(await readFile(sandbox+'/snapshot.json','utf8')) : {series:[],works:[]};
 const origin = new URL(process.env.SITE_URL || 'https://qiulisistudio.vercel.app').origin;
 const inquiriesPath = '/inquiries/';
 const studioContact = {
@@ -53,10 +56,10 @@ const content = loadContent({
   seriesIds: localSeries.map(item => item.id),
   workIds: legacyWorks.map(item => item.id),
 });
-const series = combine('series', [...localSeries, ...content.series]);
+const series = combine('series', [...localSeries, ...content.series, ...preview.series]);
 const publicSeries = series;
 const publicSeriesById = new Map(publicSeries.map(item => [item.id, item]));
-const works = combine('work', [...legacyWorks, ...content.works]).map(item => ({ ...item }));
+const works = combine('work', [...legacyWorks, ...content.works, ...preview.works]).map(item => ({ ...item }));
 const worksById = new Map(works.map(item => [item.id, item]));
 const publicWorks = works;
 const membersBySeries = new Map(series.map(item => {
@@ -91,9 +94,10 @@ const selectedWorks = ['qs-c-001', 'qs-c-003', 'qs-c-002', 'qs-c-005']
   .map(id => works.find(item => item.id === id))
   .filter(item => item && !item.draft && safeImage(item.image));
 
-await rm(output, { recursive: true, force: true });
+if (!sandbox) await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL('public/', root), output, { recursive: true });
+if (sandbox) await cp(sandbox+'/photos', new URL('studio-images/',output),{recursive:true});
 let pages = 0;
 const sitemapPaths = new Set();
 const save = async (path, body) => {
@@ -509,6 +513,7 @@ for (const lang of ['en', 'zh']) {
       fields.push(['Medium','媒材',choose(medium[item.medium])]);
     }
     fields.push(['Dimensions','尺寸',item.size]);
+    if (item.photoCredit) fields.push(['Photography','摄影',item.photoCredit]);
     const details = factList(fields.map(([en,zh,value,linkedValue]) => [en,zh,value || onRequest,linkedValue]));
     const lotMeta = derivative ? [item.year, choose(item.material), item.size].filter(Boolean).join(' · ') : workFacts(item);
     const title = artName(item);
