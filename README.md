@@ -58,3 +58,7 @@ content/series/<series-id>/      same layout (cover image + statement)
 ```
 
 `python3 scripts/intake.py folders` reads these folders into the matching records (essays only fill blank description/statement fields; images are converted to WebP in `public/artworks/` with responsive variants). The record itself must already exist (import the sheet first). Copy `content/<kind>/_TEMPLATE/` to start a new folder. `notes.md`, `press/` and the original `images/` are git-ignored on purpose because this repository is public; keep them in the shared drive. Folders whose ID is not in the sheet are reported and skipped.
+
+## Engineering milestones
+
+[Architecture and build tracker](docs/progress.md)

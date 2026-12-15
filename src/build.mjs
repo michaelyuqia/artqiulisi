@@ -32,16 +32,21 @@ if (process.env.SUPABASE_URL || process.env.SUPABASE_PUBLISHABLE_KEY) {
   });
   if (!response.ok) throw new Error('Unable to read published catalogue entries: ' + response.status);
   for (const row of await response.json()) {
-    if (id(row.slug)) remote.set(row.kind + ':' + row.slug, { ...row.content, id: row.slug, draft: false });
+    if (id(row.slug)) remote.set(row.kind + ':' + row.slug, { ...row.content, id: row.slug, draft: row.content.draft ?? false });
   }
 }
 
 const combine = (kind, seed) => {
   const entries = new Map(seed.map(item => [item.id, item]));
   for (const [key, item] of remote) {
-    if (key.startsWith(kind + ':')) entries.set(item.id, { ...entries.get(item.id), ...item });
+    if (!key.startsWith(kind + ':')) continue;
+    const seedRecord = entries.get(item.id);
+    // A published row must never inherit photos or text from a local draft.
+    entries.set(item.id, { ...(seedRecord?.draft ? {} : seedRecord), ...item });
   }
-  return [...entries.values()];
+  // Filter before resolving any links, neighbours, metadata or QR files.
+  return [...entries.values()].filter(item => !item.draft &&
+    (item.status === undefined || item.status === 'published'));
 };
 const legacyWorks = [...localWorks, ...localExhibitionWorks];
 const content = loadContent({
@@ -49,11 +54,11 @@ const content = loadContent({
   workIds: legacyWorks.map(item => item.id),
 });
 const series = combine('series', [...localSeries, ...content.series]);
-const publicSeries = series.filter(item => !item.draft);
+const publicSeries = series;
 const publicSeriesById = new Map(publicSeries.map(item => [item.id, item]));
 const works = combine('work', [...legacyWorks, ...content.works]).map(item => ({ ...item }));
 const worksById = new Map(works.map(item => [item.id, item]));
-const publicWorks = works.filter(item => !item.draft);
+const publicWorks = works;
 const membersBySeries = new Map(series.map(item => {
   const ordered = (item.workIds || []).map(workId => worksById.get(workId)).filter(Boolean);
   const listedIds = new Set(ordered.map(work => work.id));
@@ -61,7 +66,7 @@ const membersBySeries = new Map(series.map(item => {
     .sort((a, b) => a.id.localeCompare(b.id));
   return [item.id, [...ordered, ...remaining]];
 }));
-for (const group of [...publicSeries, ...series.filter(item => item.draft)]) {
+for (const group of publicSeries) {
   for (const work of membersBySeries.get(group.id)) work.seriesId ||= group.id;
 }
 const publicMembersBySeries = new Map(publicSeries.map(item =>
@@ -74,7 +79,7 @@ const editions = combine('edition', content.derivatives).map(item => {
   return { ...item, parentId, seriesId: item.seriesId || worksById.get(parentId)?.seriesId };
 });
 const editionRecords = new Set(editions);
-const publicEditions = editions.filter(item => !item.draft);
+const publicEditions = editions;
 const seriesEditions = new Map(publicSeries.map(item => {
   const memberIds = new Set(seriesMembers(item).map(work => work.id));
   return [item.id, publicEditions.filter(edition => memberIds.has(edition.parentId))];
@@ -433,7 +438,7 @@ for (const lang of ['en', 'zh']) {
     ['ink',l('Ink','水墨')], ['baker-house','Baker House'],
   ];
   const mediaFilters = new Set(['ceramic','oil','ink']);
-  const records = [...publicWorks, ...works.filter(item => item.draft && isBakerWork(item))];
+  const records = publicWorks;
   const anchors = new Map();
   for (const work of publicWorks) {
     const key = mediaFilters.has(work.medium) ? work.medium : 'other';
@@ -445,7 +450,7 @@ for (const lang of ['en', 'zh']) {
   const resultCount = count => lang === 'zh' ? count + ' 件作品' : count + (count === 1 ? ' work' : ' works');
   for (const [key] of filters) {
     const matching = records.filter(item => matchesFilter(item,key));
-    const chips = filters.map(([filter, label]) => '<a data-filter="' + filter + '" href="' +
+    const chips = filters.filter(([filter]) => filter !== 'baker-house' || bakerWorks.size || key === filter).map(([filter, label]) => '<a data-filter="' + filter + '" href="' +
       link(filterPath(filter)) + '" role="button" aria-pressed="' + (filter === key) + '"' +
       (filter === key ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>').join('');
     const cards = records.map(item => {
@@ -482,7 +487,7 @@ for (const lang of ['en', 'zh']) {
       '<circle cx="24" cy="12" r="12"/><path d="M24 28C10 28 6 35 5 49L0 94Q0 100 6 99L14 62L13 110L11 175H21L24 113L28 175H38L35 110L34 62L42 99Q48 100 48 94L43 49C42 35 38 28 24 28Z"/>' +
       '</g></svg><figcaption>' + l('Shown to scale with a 175 cm figure','按 175 厘米人物比例示意') + '</figcaption></figure>';
   };
-  const workNeighbors = works.filter(item => !item.draft || isBakerWork(item));
+  const workNeighbors = publicWorks;
   for (const item of lots) {
     const derivative = editionRecords.has(item);
     const shown = derivative ? [] : exhibitions.filter(e => exhibitionWorksFor(e).includes(item));
@@ -744,7 +749,7 @@ for (const lang of ['en', 'zh']) {
       '</dl>' + credit(item) + '<p class="source-page">' + inquiryLink() +
       '</p></div><section class="wrap section exhibition-checklist"><h2>' +
       l('Exhibition checklist','参展作品') + '</h2>' + (checklist.length ? '<div class="art-grid">' +
-      checklist.map(work => workCard(work)).join('') + '</div>' : '<p>' + esc(onRequest) + '</p>') + '</section>' +
+      checklist.map(work => workCard(work)).join('') + '</div>' : '<p>' + l('The studio will announce the works once the selection is confirmed.','参展作品确认后将在此公布。') + '</p>') + '</section>' +
       (video ? announcementMedia() : '') + '</article>');
   }
   const editionsBySeries = Map.groupBy(publicEditions, item => publicSeriesById.get(item.seriesId));
