@@ -1,0 +1,34 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+
+test('isolated registry pilot with synthetic records', async t => {
+ const db = new PGlite();
+ t.after(() => db.close());
+ await db.exec(readFileSync(new URL('../db/registry.sql', import.meta.url),'utf8'));
+ const query = async (sql,...params) => (await db.query(sql,params)).rows;
+ const id = async (...args) => (await query(...args))[0].id;
+ const s = await id("insert into registry.series(code) values('TEST-HF') returning id");
+ const o = await id("select registry.register($1,'O') id",s);
+ const d = await id("select registry.register($1,'D',200) id",s);
+ await query("insert into registry.sources(design_id,original_id) values($1,$2)",d,o);
+ await assert.rejects(query("insert into registry.sources(design_id,original_id) values($1,$1)",d),/foreign key/);
+ await query("insert into registry.aliases values('qs-c-999',$1)",o);
+ await assert.rejects(query("insert into registry.aliases values('qs-c-999',$1)",d),/duplicate/);
+ const b = await id('insert into registry.batches(design_id,batch_no) values($1,1) returning id',d);
+ const key = randomUUID();
+ const issue = (n,k=key) => query('select * from registry.issue($1,$2,$3)',b,n,k);
+ const units = await issue(200);
+ assert.equal(new Set(units.map(u=>u.id)).size,200);
+ assert.deepEqual(units,await issue(200));
+ await assert.rejects(issue(1),/Request conflict/);
+ await assert.rejects(issue(1,randomUUID()),/Edition limit/);
+ await assert.rejects(query("delete from registry.assets where id=$1",o),/Immutable/);
+ const assets = await query('select code from registry.assets order by code');
+ assert.equal(assets.length,202);
+ assert.equal(assets[1].code,'TEST-HF-D-001-U-00001');
+ assert.equal(assets[200].code,'TEST-HF-D-001-U-00200');
+ assert.equal(assets[201].code,'TEST-HF-O-001');
+});
