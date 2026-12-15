@@ -30,10 +30,11 @@ const server = createServer(async (req, res) => {
     res.writeHead(status, { 'Content-Type': type });
     res.end(type === 'application/json' ? JSON.stringify(value) : value);
   };
+  const landing = req.method === 'GET' && req.url === '/';
   if (
     'http://' + req.headers.host !== origin ||
-    (req.headers.origin && req.headers.origin !== origin) ||
-    req.headers['sec-fetch-site'] === 'cross-site'
+    (!landing && ((req.headers.origin && req.headers.origin !== origin) ||
+    req.headers['sec-fetch-site'] === 'cross-site'))
   )
     return send(null, 403);
   try {
@@ -113,8 +114,8 @@ const server = createServer(async (req, res) => {
     );
   }
 });
-server.listen(4180, '127.0.0.1', () =>
-  console.log('Disposable studio http://127.0.0.1:4180/'),
+server.listen(4181, '127.0.0.1', () =>
+  console.log('Disposable studio http://127.0.0.1:4181/'),
 );
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, () =>

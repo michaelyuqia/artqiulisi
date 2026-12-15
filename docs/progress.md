@@ -34,7 +34,7 @@ The studio will supply confirmed series and object information later. No catalog
 | E05 | 14, 22 / T03, T09 | 6d47e5f passed PostgreSQL 17 on GitHub Actions with five sessions, one retry, 200 unique units, cap enforcement. Physical label and batch QR tests pending. |
 | E06 | 20 / T06 | 628bb8e tests one-time invitation, membership, quote, private photo and revocation for two simulated clients. |
 
-Run npm ci and npm run studio on Node 22. Open http://127.0.0.1:4180/ locally. Never expose this simulator over a network. Anyone on the machine can switch roles. All test data is temporary. Use generated test images under 12 MB. No real client or studio data. The public Vercel build excludes the simulator.
+Run npm ci and npm run studio on Node 22. Open http://127.0.0.1:4181/ locally. Never expose this simulator over a network. Anyone on the machine can switch roles. All test data is temporary. Use generated test images under 12 MB. No real client or studio data. The public Vercel build excludes the simulator.
 
 Rehearse with a TEST-XX code and invented series labels. An archivist can assign the test photographer, select a lead image, enter bilingual text and save a revision. Submit, switch to artist to confirm, then reviewer to preview. Client relations can generate a temporary code for A or B. Copy it before switching roles. Revocation takes effect on the next request. Restart to clear the rehearsal.
 
