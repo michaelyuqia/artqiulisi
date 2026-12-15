@@ -1,6 +1,6 @@
 # Studio engineering tracker · 14 December 2026
 
-Blueprint V2.1 p.10 defines the architecture. Page 11 defines the six work packages. Acceptance uses p.24, sequencing uses p.25. Count a package only after its full acceptance checks pass in the intended environment. Three started, zero signed off.
+Blueprint V2.1 p.10 defines the architecture. Page 11 defines the six work packages. Acceptance uses p.24, sequencing uses p.25. Count a package only after its full acceptance checks pass in the intended environment. All six have prototype coverage. Zero have production sign-off.
 
 | Page 10 component | Existing at a1cb3eb | Current change |
 |---|---|---|
@@ -21,13 +21,32 @@ Engineer · 2026-12-14 · Node 22.6, local PGlite 0.5.8. Run npm ci, npm run val
 | 148a125 local and preview | 12, 21–22, T01/T05 partial | Final build 414 pages and 26 QR. Local checks covered 587 paths, both language pages and short routes for all 26 catalogue IDs. No draft canaries or five reservation IDs in scanned output. Preview read zero remote rows. Verify parity using sanitized fixtures before production. |
 | 148a125 isolated database | 11, 13–14, T01–03 partial | One synthetic original, design and batch, 200 unique units. Exact retry, conflicting retry, duplicate alias, wrong source type, deletion and limit tested. No real stock, approvals, or production data. |
 
-## Delivery order
+## Architecture rehearsal · 14 December 2026
 
-1. **P0-A / E01 · pp. 13–15** — In progress. Reconcile each catalogue reference and each reservation before linking UUIDs. Test multi-source designs, structured fields, conflicting imports and real concurrent PostgreSQL sessions. Confirm the target project and permanent domain. Keep db/registry.sql outside auto-migrations until reviewed. Use controlled writes only.
+The studio will supply confirmed series and object information later. No catalogue import, inventory registration or real media in this phase.
+
+| Package | PDF / tests | Evidence and scope |
+|---|---|---|
+| E01 | 13–15 / T01–03, T11 | e1e77ad adds schema and dry-run validation. References and reservations remain unbound. Multiple sources and invalid dates tested. |
+| E02 | 16–18, 23 / T06–08 | 628bb8e checks assignment, file type, checksum, EXIF removal and private access in temporary storage. No production credentials or buckets. |
+| E03 | 19 / T04, T07 | Local interface on this branch. Upload, bilingual revisions, submission, return, artist confirmation, reviewer release. Confirmation is simulated. |
+| E04 | 21–22 / T04–05 | 6083937 exercises a local build, approved display copy, bilingual pages, short route, SVG and withdrawal. No live deployment job yet. |
+| E05 | 14, 22 / T03, T09 | 6d47e5f passed PostgreSQL 17 on GitHub Actions with five sessions, one retry, 200 unique units, cap enforcement. Physical label and batch QR tests pending. |
+| E06 | 20 / T06 | 628bb8e tests one-time invitation, membership, quote, private photo and revocation for two simulated clients. |
+
+Run npm ci and npm run studio on Node 22. Open http://127.0.0.1:4180/ locally. Never expose this simulator over a network. Anyone on the machine can switch roles. All test data is temporary. Use generated test images under 12 MB. No real client or studio data. The public Vercel build excludes the simulator.
+
+Rehearse with a TEST-XX code and invented series labels. An archivist can assign the test photographer, select a lead image, enter bilingual text and save a revision. Submit, switch to artist to confirm, then reviewer to preview. Client relations can generate a temporary code for A or B. Copy it before switching roles. Revocation takes effect on the next request. Restart to clear the rehearsal.
+
+Local Node tests passed (5), static build produced 414 pages and 26 QR, 587 internal paths checked. Production preview variables were scoped to a different branch. The signed-in dashboard showed the intended catalogue, but the API connection lacked project access. Retest with isolated Supabase Auth, storage and database policies before rollout. T10 and T12 recovery and security sign-off remain open.
+
+## Remaining delivery order
+
+1. **P0-A / E01 · pp. 13–15** — In progress. Reconcile each catalogue reference and each reservation before linking UUIDs. Complete structured fields, conflicting imports and reconcile approved mappings. Confirm the target project and permanent domain. Keep db/registry.sql outside auto-migrations until reviewed. Use controlled writes only.
 2. **P0-B / E02 · pp. 16–18, 23** — Separate approved display files, client images and archive originals. Test anonymous access, two clients, staff roles, revocation and backup restoration before real uploads.
 3. **P0-B / E03 · pp. 16, 19** — Import preview, missing shots and checksums, review, sign-off and audit trail. Staff must complete one record without Git access.
 4. **P0-C / E04 · pp. 21–22** — In progress. Rehearse publish, withdraw, rebuild failure and safe restore. Verify actual routes, assets, cache and deployment receipts.
-5. **P0-C/D / E05 · pp. 14, 22** — Issuance prototype only. Connect tokens, test 200 SVGs, confirm five real works, test printed labels on two phone platforms. Keep historical routes stable.
+5. **P0-C/D / E05 · pp. 14, 22** — Issuance and single-work QR prototype. Connect tokens, test 200 SVGs, confirm five real works, test printed labels on two phone platforms. Keep historical routes stable.
 6. **P0-D / E06 · pp. 18, 20** — Invitation-only viewing and scoped quotes. Verify cross-client denial, expiry and revocation. Extend to collections and orders in P1. Defer long-term asset operations to P2.
 
 ## Before the shoot · pp. 2–5 and 16
