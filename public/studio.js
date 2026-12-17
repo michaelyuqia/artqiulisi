@@ -233,11 +233,11 @@ for(const group of document.querySelectorAll('.collecting')){
  })
 }
 
-function spacePreview(figure,source){
+function spacePreview(figure,source,picker){
  const zh=document.documentElement.lang.startsWith('zh')
  const t=(en,cn)=>zh?cn:en
- const width=Number(figure.dataset.width),height=Number(figure.dataset.height)
- if(!(width>0&&height>0)||!source)return
+ let width=Number(figure.dataset.width),height=Number(figure.dataset.height),imperial=false
+ if(!picker&&(!(width>0&&height>0)||!source))return
  const make=(parent,tag,name,text)=>{
   const node=document.createElement(tag)
   node.className=name
@@ -245,23 +245,21 @@ function spacePreview(figure,source){
   parent.append(node)
   return node
  }
- const launch=make(figure,'button','space-launch',t('View in a room  ↗','空间预览  ↗'))
- launch.type='button'
- const modal=make(document.body,'dialog','space-modal')
- modal.setAttribute('aria-label',launch.textContent)
+ const modal=picker?figure:make(document.body,'dialog','space-modal')
  const header=make(modal,'div','space-head')
- make(header,'span','',document.querySelector('.lot h1').textContent+'   /   '+width+' × '+height+' cm')
- const close=make(header,'button','',t('Close ×','关闭 ×'))
- close.onclick=()=>modal.close()
+ const heading=make(header,picker?'a':'span','')
+ const nav=make(header,'div','space-views')
+ const front=make(nav,'button','',t('Front','正面'))
+ const angleView=make(nav,'button','',t('Angle','斜角'))
+ const swap=make(nav,'button','',t('Feet','英尺'))
  const stage=make(modal,'div','space-stage')
  const wall=make(stage,'div','space-wall')
  make(wall,'div','space-floor')
  const art=make(wall,'img','space-art')
- art.alt=source.alt
- const human=figure.querySelector('svg').cloneNode(true)
+ const human=document.createElementNS('http://www.w3.org/2000/svg','svg')
  human.setAttribute('viewBox','0 0 50 175')
- human.replaceChildren(human.querySelector('.scale-person'))
- human.firstElementChild.removeAttribute('transform')
+ human.setAttribute('aria-hidden','true')
+ human.innerHTML='<ellipse cx="25" cy="12" rx="9" ry="12"/><path d="M20 19L19 25Q6 27 5 35L1 87Q0 96 6 95L12 53L14 85L10 169L6 175H20L25 105L31 175H45L40 169L36 85L38 54L44 94Q50 95 49 86L45 35Q44 27 31 25L30 19Z"/>'
  wall.append(human)
  const controls=make(modal,'div','space-tools')
  const slider=(label,min,max,value,step)=>{
@@ -272,7 +270,7 @@ function spacePreview(figure,source){
   input.oninput=render
   return {input,out,value}
  }
- const minimum=Math.ceil((width+120)/10)/10
+ const minimum=1
  const size=slider(t('Wall width','墙面宽度'),minimum,Math.max(12,minimum+4),Math.max(5,minimum),0.1)
  const angle=slider(t('View angle','视角'),-32,32,0,1)
  const colors=make(controls,'div','space-colors')
@@ -288,23 +286,91 @@ function spacePreview(figure,source){
   b.onclick=()=>paint(color)
  }
  const reset=make(controls,'button','',t('Reset','重置'))
- reset.onclick=()=>{for(const item of [angle,size])item.input.value=item.value;paint(palette[0][0]);render()}
- make(modal,'p','space-caption',t('175 cm figure · Approximate placement using catalogue dimensions.','人物高 175 厘米 · 根据图录尺寸模拟陈设，仅供参考。'))
+ const scale=slider(t('Study size','模拟比例'),25,100,100,5)
+ const presets=make(modal,'div','space-presets')
+ const sizes=[100,75,50].map(percent=>{
+  const b=make(presets,'button','',percent===100?t('Original size','原尺寸'):percent+'%')
+  b.onclick=()=>{scale.input.value=percent;render()}
+  return b
+ })
+ const compare=make(presets,'button','',t('Compare original','对比原尺寸'))
+ const ghost=make(wall,'div','space-reference')
+ const measurement=make(presets,'strong','')
+ compare.onclick=()=>{compare.setAttribute('aria-pressed',String(compare.getAttribute('aria-pressed')!=='true'));render()}
+ front.onclick=()=>{angle.input.value=0;render()}
+ angleView.onclick=()=>{angle.input.value=-24;render()}
+ swap.onclick=()=>{imperial=!imperial;render()}
+ const caption=make(modal,'p','space-caption')
+ const fmt=cm=>imperial?(cm/30.48).toFixed(2)+' ft':Number(cm.toFixed(1))+' cm'
+ const init=()=>{
+  const selected=picker?.selectedOptions[0]
+  if(selected){
+   width=Number(selected.dataset.width);height=Number(selected.dataset.height)
+   art.src=selected.dataset.art;art.alt=selected.textContent
+   heading.href=selected.value
+   heading.textContent=art.alt+' ↗'
+  }else{
+   art.src=source.currentSrc||source.src;art.alt=source.alt
+   heading.textContent=document.querySelector('.lot h1').textContent
+  }
+  const min=Math.ceil((width+135)/10)/10
+  size.input.max=Math.max(12,min+5)
+  size.input.min=min;size.value=Math.max(5,min+.6)
+  reset.click()
+ }
+ reset.onclick=()=>{
+  for(const item of [angle,size,scale])item.input.value=item.value
+  compare.setAttribute('aria-pressed','false')
+  paint(palette[0][0]);render()
+ }
  function render(){
   const w=Number(size.input.value)*100,h=Math.max(310,height+90)
-  const unit=Math.min(stage.clientWidth*.82/w,stage.clientHeight*.76/h)
-  size.out.value=(w/100).toFixed(1)+' m'
+  const unit=Math.min(stage.clientWidth*.86/w,stage.clientHeight*.8/h)
+  const pct=+scale.input.value, ratio=pct/100
+  size.out.value=imperial?fmt(w):(w/100).toFixed(1)+' m'
   angle.out.value=angle.input.value+'°'
+  scale.out.value=pct+'%'
+  swap.textContent=imperial?t('Metric','公制'):t('Feet','英尺')
+  front.setAttribute('aria-pressed',String(+angle.input.value===0))
+  angleView.setAttribute('aria-pressed',String(+angle.input.value!==0))
+  sizes.forEach((b,i)=>b.setAttribute('aria-pressed',String(pct===[100,75,50][i])))
+  measurement.textContent=fmt(width*ratio)+' × '+fmt(height*ratio)
+  caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. Reduced sizes illustrate scale only.','  ·  拖动旋转视角。缩小比例仅为陈设示意。')
+  compare.disabled=pct===100
+  ghost.hidden=compare.disabled||compare.getAttribute('aria-pressed')!=='true'
   Object.assign(wall.style,{width:w*unit+'px',height:h*unit+'px',transform:'rotateY('+angle.input.value+'deg)'})
-  Object.assign(art.style,{width:width*unit+'px',height:height*unit+'px',left:((w-width-65)/2)*unit+'px',bottom:((h-height)/2)*unit+'px'})
+  for(const item of [ghost,art]){
+   const factor=item===ghost?1:ratio
+   Object.assign(item.style,{width:width*unit*factor+'px',height:height*unit*factor+'px',left:((w-width*factor-65)/2)*unit+'px',bottom:((h-height*factor)/2)*unit+'px'})
+  }
   Object.assign(human.style,{height:175*unit+'px',width:50*unit+'px',right:((w-width-90)/4)*unit+'px'})
  }
  let drag
  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,+angle.input.value]}
  stage.onpointermove=e=>{if(drag){angle.input.value=drag[1]+(e.clientX-drag[0])*90/stage.clientWidth;render()}}
  stage.onlostpointercapture=()=>{drag=null}
- launch.onclick=()=>{art.src=source.currentSrc||source.src;modal.showModal();reset.click();window.addEventListener('resize',render)}
- modal.onclose=()=>window.removeEventListener('resize',render)
+ if(picker){
+  picker.onchange=init;init()
+  new ResizeObserver(render).observe(stage)
+ }else{
+  const launch=make(figure,'button','space-launch',t('View in a room  ↗','空间预览  ↗'))
+  modal.setAttribute('aria-label',launch.textContent)
+  const close=make(nav,'button','',t('Close ×','关闭 ×'))
+  close.onclick=()=>modal.close()
+  launch.onclick=()=>{modal.showModal();init();window.addEventListener('resize',render)}
+  modal.onclose=()=>window.removeEventListener('resize',render)
+ }
 }
 const dimensionsFigure=document.querySelector('.lot-scale')
 if(dimensionsFigure)spacePreview(dimensionsFigure,document.querySelector('[data-lot-image] img'))
+const chooser=document.querySelector('[data-room-works]')
+if(chooser)spacePreview(document.querySelector('[data-room-scene]'),null,chooser)
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const reveal=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){
+   e.target.classList.add('studio-arrive')
+   reveal.unobserve(e.target)
+  }
+ },{rootMargin:'0px 0px -4% 0px'})
+ document.querySelectorAll('.home-page .section-heading,.home-page .art-card,.collecting,.atelier-heading').forEach(element=>reveal.observe(element))
+}

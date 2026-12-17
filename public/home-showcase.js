@@ -102,3 +102,18 @@ new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting;
   syncPlayback();
 }, { threshold: 0.2 }).observe(stage);
+
+// Keep the active work still when reduced motion is requested.
+const motionAllowed=()=>!reducedMotion.matches&&playing&&inView
+stage.addEventListener('pointermove',event=>{
+ if(!motionAllowed()||!supportsHover.matches)return
+ const box=stage.getBoundingClientRect()
+ stage.style.setProperty('--drift-x',((event.clientX-box.left)/box.width-.5)*-2+'%')
+ stage.style.setProperty('--drift-y',((event.clientY-box.top)/box.height-.5)*-2+'%')
+})
+showcase.addEventListener('keydown',event=>{
+ if(!['ArrowLeft','ArrowRight'].includes(event.key))return
+ event.preventDefault()
+ show(active+(event.key==='ArrowRight'?1:-1),true)
+ if(selectors.includes(event.target))selectors[active].focus()
+})
