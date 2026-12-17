@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Private viewing</title><style>*{margin:0;border:0}iframe{display:block;width:100vw;height:100dvh}</style></head>
+<body><iframe title="Private collection" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><script>
+window.addEventListener('message',function receive(e){
+ if(e.source!==parent||e.origin!==location.origin||typeof e.data?.gallery!=='string')return
+ window.removeEventListener('message',receive)
+ const shim='<script>try{const mem=new Map;Object.defineProperty(window,"localStorage",{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k),clear:()=>mem.clear()}})}catch{}<\/script>'
+ document.querySelector('iframe').srcdoc=e.data.gallery.replace(/<html[^>]*>/i,tag=>tag+shim)
+})
+</script></body></html>

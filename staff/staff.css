@@ -883,3 +883,12 @@ dialog::backdrop{background:#081f2a70;backdrop-filter:blur(4px)}
 #crm summary span{font-weight:400}
 #crm .literal{white-space:pre-wrap}
 #team #crm form button{width:100%}
+
+#room{clear:both;background:#183638;color:#faf6eb;padding:16px 22px;border-radius:16px;margin:18px 0}
+#room summary{cursor:pointer;letter-spacing:.08em;font-size:18px}
+#room .room-bar{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin:12px 0}
+#desk #room :is(button,input){border-radius:30px;background:#eff5ee;color:#17373b}
+#room :is(p,small,label){color:#e9e9dd}
+dialog.viewing-dialog[open]{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:0;margin:0;display:grid;grid-template-rows:auto 1fr;background:#14292a}
+.viewing-dialog button{justify-self:end;padding:9px 20px;background:transparent;color:white;border:0}
+.viewing-dialog iframe{width:100%;height:100%;border:0;background:white}

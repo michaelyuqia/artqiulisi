@@ -1,3 +1,4 @@
+import {viewing} from './viewing.mjs';
 import {entryModes,application,contacts} from './portal.mjs';
 import './locale.mjs';
 entryModes();
@@ -18,7 +19,8 @@ let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
-  for(const id of ['portal','crm']){el(id).replaceChildren();el(id).hidden=true}
+  document.querySelector('.viewing-dialog')?.close();
+  for(const id of ['room','portal','crm']){el(id).replaceChildren();el(id).hidden=true}
   el('account-settings').open=false;
   el('login').elements.password.value='';
 
@@ -879,6 +881,7 @@ async function openDesk(session) {
     el('identity').textContent=session.user.email+' · Collector';
     document.querySelector('nav').replaceChildren();
     mount('collector',session.user);
+    viewing(client,()=>v===version);
     application(client,session,true,()=>v===version,openDesk);
     return;
   }
@@ -898,6 +901,7 @@ async function openDesk(session) {
   admin = data.roles.includes('admin');
   memberId=session.user.id;
   el('review-work').hidden=!admin;
+  if(admin)viewing(client,()=>v===version);
   if(admin) showAssignments(access.data?.access || []);
   personal =
     data.roles.includes('photographer') && data.archive == null
