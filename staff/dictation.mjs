@@ -39,7 +39,7 @@ export function editor(form,dialog,access){
    }));
   });
   if(!admin)return;
-  const history=node('div'),status=node('p'),prompt=node('p','请用中文说说作品名字的由来、创作背景和想让观众留意的细节。');
+  const history=node('div'),status=node('p'),prompt=node('p','请用中文说说作品名字的由来、创作背景和想让观众留意的细节。 · In Mandarin, describe the title, background and details viewers should notice.');
   status.setAttribute('role','status');
   const inbox=async args=>{const {data,error}=await client.rpc('qs_inbox',args);if(error)throw error;return data};
   const title='🎙 '+card;
@@ -52,7 +52,7 @@ export function editor(form,dialog,access){
    const raw=node('textarea'),zh=node('textarea'),en=node('textarea');
    raw.value=result.transcript;raw.readOnly=true;zh.value=result.zh;en.value=result.en;zh.maxLength=en.maxLength=3000;
    const label=(name,el)=>{const l=node('label',name);l.append(el);return l};
-   const accept=button('确认采用中英文 →',()=>{
+   const accept=button('确认采用中英文 → · Use both drafts →',()=>{
     if(!zh.value.trim()||!en.value.trim()||zh.value.length>3000||en.value.length>3000){alert('请填写中英文草稿，每段最多 3000 字。');return}
     if((fields.description.value||fields.descriptionEn.value)&&!confirm('替换表单内已有的中英文说明？保存资料后才生效。'))return;
     fields.description.value=zh.value.trim();fields.descriptionEn.value=en.value.trim();
@@ -82,7 +82,7 @@ export function editor(form,dialog,access){
     }catch{msg.textContent='暂时无法读取原音，请重试。'}finally{listen.disabled=false}
    });
    if(blob)play(blob,audio);else audio.append(listen);
-   const generate=button('本机转写与翻译',async()=>{
+   const generate=button('本机转写与翻译 · Transcribe and translate',async()=>{
     generate.disabled=true;msg.textContent='原音已保存，正在准备本机语音模型…';
     let partial='';
     try{
@@ -134,22 +134,24 @@ export function editor(form,dialog,access){
    let entry=prior;
    try{
     if(!blob.size){status.textContent='未录到声音，请再试一次。';return}
-    if(blob.size>15000000)throw Error();
+    if(blob.size>15000000){status.textContent='录音超过 15 MB，请缩短录音。';return}
     entry??=await inbox({p_action:'save',p_data:{title,reference:card,credit:new Date().toISOString()}});
     const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'weba';
     const path=['intake',user,entry.id,await hash(blob)+'.'+ext].join('/');
     const {error}=await client.storage.from('studio-docs').upload(path,blob,{upsert:false,contentType:blob.type.split(';')[0],metadata:{original_name:'口述-'+card+'.'+ext}});
     if(error&&String(error.statusCode)!=='409')throw error;
     entry=await inbox({p_action:'get',p_id:entry.id});
+    if(seq!==id)return;
     if(!entry.files.some(x=>x.path===path))throw Error();
-    talk.hidden=false;status.textContent='已保存至本作品 · '+f.info.title;
+    talk.hidden=false;status.textContent='✓ 原音已私密保存 / Recording saved — '+f.info.title;
     row(entry,blob);
    }catch{
+    if(seq!==id)return;
     status.textContent='原音未确认保存，请勿关闭。';talk.hidden=true;
     status.append(button('重试保存',()=>store(blob,entry)));
    }finally{if(id===seq){lock(false);talk.disabled=false}}
   }
-  const talk=button('● 中文口述',async()=>{
+  const talk=button('● 中文口述 · Record in Mandarin',async()=>{
    if(recording){stop();talk.disabled=true;return}
    talk.disabled=true;let stream;
    try{
@@ -159,13 +161,15 @@ export function editor(form,dialog,access){
     if(!mimeType)throw Error();
     const r=recording=new MediaRecorder(stream,{mimeType,audioBitsPerSecond:64000}),chunks=[];
     r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(seq!==id)return;clearTimeout(timer);recording=null;talk.textContent='● 中文口述';store(new Blob(chunks,{type:mimeType}))};
-    r.start(1000);lock(true);talk.textContent='■ 停止并保存';status.textContent='正在录音 · 单段最多 3 分钟';timer=setTimeout(stop,180000);
+    r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(seq!==id)return;clearTimeout(timer);recording=null;talk.textContent='● 中文口述 · Record in Mandarin';store(new Blob(chunks,{type:mimeType}))};
+    r.start(1000);lock(true);talk.textContent='■ 停止并保存 · Stop and save';status.textContent='正在录音 · 单段最多 3 分钟';timer=setTimeout(stop,180000);
    }catch{stream?.getTracks().forEach(t=>t.stop());recording=null;lock(false);status.textContent='请允许麦克风访问，或换用支持录音的浏览器。'}
    finally{talk.disabled=false}
   });
   const panel=node('details');panel.open=true;
-  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,node('small','停止后私密保存原音。本机免费转写与翻译，首次加载需下载模型。完成前请保留编辑窗口。请先取得说话人同意。'),status,history);
+  const check=node('a','试录与检测（不入库） · Test voice without saving');
+  check.href='/voice/check/';check.target='_blank';check.rel='noopener noreferrer';
+  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,check,node('small','停止后私密保存原音。本机免费转写与翻译，首次加载需下载模型。完成前请保留编辑窗口。请先取得说话人同意。 · Get speaker consent first. Stop to save privately. Local transcription and translation require a model download. Keep the editor open.'),status,history);
   box.append(panel);
   talk.disabled=true;load().catch(()=>{status.textContent='历史原音读取失败，请重新打开。'}).finally(()=>{talk.disabled=false});
  };

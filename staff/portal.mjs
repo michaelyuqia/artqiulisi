@@ -97,6 +97,11 @@ export async function contacts(client,valid,assignments){
  if(!valid()||!root.isConnected)return
  if(error){root.textContent='Application review requires owner access · 仅负责人可审核申请';return}
  node(root,'h2','Applications & contacts · 申请与联系人')
+ const pending=data.filter(r=>r.state==='pending'&&r.requested!=='collector')
+ const outstanding=pending.filter(r=>r.mail!=='accepted').length
+ const rooms=pending.filter(r=>r.project==='Dallas'&&r.requested==='partner'&&r.sms_state!=='accepted').length
+ node(root,'p','待审批 '+pending.length+'　邮件未确认 '+outstanding+'　Dallas 短信未确认 '+rooms+' · Pending '+pending.length+'　Email unconfirmed '+outstanding+'　Dallas SMS unconfirmed '+rooms,{role:'status'})
+ node(root,'small','服务商接收后仍可能未送达。请以此处的申请为准。 · Provider acceptance does not guarantee delivery. Check this queue for all requests.')
  const bar=node(root,'div',null,{className:'crm-bar'})
  const search=node(bar,'input',null,{type:'search',placeholder:'Name, email, organization or project · 姓名、邮箱、机构或项目'})
  const filter=choice(bar,'Status · 状态','state',{all:'All · 全部',...states})

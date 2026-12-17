@@ -27,3 +27,13 @@ test('Free mode disables metered endpoint and retains Chinese numbers',()=>{
  assert.equal(code,410);
  assert.equal(formatSpeech(' 我 画 的 是 海。  2018 年 '),'我画的是海。2018 年');
 });
+
+import {draftSpeech} from '../staff/local-voice.mjs';
+test('Bilingual notes preserve original speech and uncertain dates',()=>{
+ const raw='嗯，我可能在 2018 年完成。我希望大家看蓝色。';
+ const d=draftSpeech(raw,'Um, I may have finished in 2018. I hope people look at the blue.');
+ assert.equal(d.transcript,raw);
+ assert.equal(d.zh,'我可能在 2018 年完成。\n\n我希望大家看蓝色。');
+ assert.equal(d.en,'I may have finished in 2018.\n\nI hope people look at the blue.');
+ assert.throws(()=>draftSpeech(raw,''));
+});

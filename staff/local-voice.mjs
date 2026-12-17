@@ -1,3 +1,11 @@
+export function draftSpeech(transcript,translation){
+ const zh=formatSpeech(transcript).replace(/(^|[。！？])(?:嗯+|呃+|啊+)[，,、]\s*/g,'$1')
+  .replace(/([。！？])(?=这件作品|创作时|创作背景|我希望|希望大家|画面中|作品中)/g,'$1\n\n').trim();
+ const en=translation.trim().replace(/\s+/g,' ').replace(/(^|[.!?] )(?:um+|uh+),\s*/gi,'$1')
+  .replace(/([.!?]) (?=I hope |When I |In this work |The title )/g,'$1\n\n').trim();
+ if(!zh||!en)throw Error('empty');
+ return {transcript,zh,en};
+}
 export function formatSpeech(text){
  return text.trim().replace(/\s+/g,' ').replace(/([\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'$1').replace(/([。！？])\s*/g,'$1');
 }
@@ -30,7 +38,7 @@ export function processVoice(samples,progress,signal){
    if(data.ready)return finish(true);
    if(data.result){
     const {transcript,en}=data.result;
-    return finish({transcript,zh:formatSpeech(transcript),en});
+    try{return finish(draftSpeech(transcript,en))}catch{return finish(null,'empty')}
    }
    progress(data);
   };
