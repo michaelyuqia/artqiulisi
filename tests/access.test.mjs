@@ -15,7 +15,7 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
  create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('session_id',current_setting('test.sid'))$$;
  create table storage.objects(bucket_id text,name text,created_at timestamptz,metadata jsonb,user_metadata jsonb);
  alter table storage.objects enable row level security;
- grant usage on schema storage to authenticated,anon;
+ grant usage on schema storage,auth to authenticated,anon;
  grant all on storage.objects to authenticated,anon;
  `);
   await db.exec(migration);
@@ -116,10 +116,42 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
     "reset role;update registry.staff set role='archivist';set role authenticated",
   );
   await assert.rejects(review(id, 'accepted'), /insufficient/i);
+  const uploadPath = (name) =>
+    db.query(
+      "insert into storage.objects(bucket_id,name) values('archive-private',$1)",
+      [name],
+    );
+  const video = 'b'.repeat(64) + '.mp4';
+  await uploadPath('intake/' + video);
+  await db.exec(
+    "reset role;update registry.staff set role='photographer';set role authenticated",
+  );
+  const mine = 'intake/11111111-1111-1111-1111-111111111111/';
+  await uploadPath(mine + video);
+  await uploadPath(mine + 'a'.repeat(64) + '.jpg');
+  await assert.rejects(uploadPath(mine + 'a'.repeat(64) + '.html'));
+  await assert.rejects(uploadPath('intake/' + video));
+  await assert.rejects(
+    uploadPath('intake/22222222-2222-2222-2222-222222222222/' + video),
+  );
+  assert.equal(
+    (await db.query('select * from storage.objects')).rows.length,
+    2,
+  );
+  const own = () => db.query("select * from qs_my_uploads('','',0)");
+  assert.equal((await own()).rows.length, 2);
+  assert.equal((await photos()).length, 0);
+  assert.equal(
+    (await db.query("select * from qs_folders('',0)")).rows.length,
+    0,
+  );
+  await assert.rejects(save(2, 'No access'));
+  await assert.rejects(review(id, 'accepted'));
   await db.exec(
     'reset role;update registry.staff set active=false;set role authenticated',
   );
   await assert.rejects(read());
+  assert.equal((await own()).rows.length, 0);
   await assert.rejects(save(2, 'Denied'));
   assert.equal((await grid()).rows.length, 0);
   assert.equal((await photos()).length, 0);

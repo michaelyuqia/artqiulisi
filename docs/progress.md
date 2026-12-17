@@ -93,3 +93,9 @@ Local synthetic checks cover rename, size validation, duplicate cards, comments,
 
 ### Studio interface · pp. 16–19
 Photography folders and the batch editor are deployed through PR #7. The next visual pass uses the public catalogue detail of Dragon and Phoenix (2018), cobalt controls, celadon status accents and neutral photo surrounds. Public catalogue styling remains separate.
+
+## P0-B · pp. 16–19 · private media intake
+
+Apply db/media.sql once after folders.sql. Sign in via the discreet public header, menu or footer. The authenticated workspace selects capabilities by live role. Photographer-only accounts land in My uploads. They can insert and retrieve files under their own user folder and see review status. No review notes, folder directory, staff list, client records or approval permissions. Admin and archivist can open Incoming uploads and assign an item by existing folder reference. Only admins approve. Revocation disables future access, not copies already downloaded. Collector access and buyer orders require separate future interfaces.
+
+Images and MP4, MOV or WebM videos up to 50 MB per file. Prefer MP4 with H.264. Browser support varies. No transcoding or resumable upload. Local simulation used the studio film with a mock storage adapter. DB tests exercise role isolation, cross-account denials and revocation. Production confirmed three storage policies, anonymous RPC denied and bucket accepts MP4. Real remote transfer remains to be tested.

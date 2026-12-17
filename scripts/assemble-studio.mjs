@@ -13,6 +13,7 @@ export const migration = [
   'commit;',
   sql('photo-review'),
   sql('folders'),
+  sql('media'),
 ].join('\n');
 if (process.argv[1]?.endsWith('assemble-studio.mjs'))
   process.stdout.write(migration);
