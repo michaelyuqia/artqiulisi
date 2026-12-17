@@ -94,6 +94,37 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
   const grid = () =>
     db.query("select qs_folder_images('TEST-001','Profile','pick',0) as photo");
   assert.equal((await grid()).rows[0].photo.credit, 'Studio');
+  await db.exec('begin');
+  const rpc = async (action = 'inspect', input = {}, card = 'TEST-001') =>
+    (await db.query('select qs_registration($1,$2,$3) x',[card,action,JSON.stringify(input)])).rows[0].x;
+  await db.exec("select qs_save_folder('ALT',0,'{\"title\":\"《重命名》\",\"unit\":\"cm\"}')");
+  const inspection = await rpc();
+  assert.equal(inspection.matches.length,1);
+  assert.equal(inspection.files.length,1);
+  const choice={series:'QS-TEST',kind:'O',reason:'Checked physical work',confirmed:true,token:inspection.token};
+  const original=await rpc('create',choice);
+  assert.equal(original.code,'QS-TEST-O-001');
+  await db.exec('savepoint retry');
+  await assert.rejects(rpc('create',choice),/Stale review/);
+  await db.exec('rollback to retry');
+  assert.equal((await rpc()).events.length,1);
+  assert.equal((await db.query('select qs_work_sources($1) card',[original.code])).rows[0].card,'TEST-001');
+  await save(2,'Updated');
+  assert.equal((await rpc('revise',{...choice,token:(await rpc()).token})).version,2);
+  await db.exec("reset role;update registry.staff set role='archivist';set role authenticated");
+  const denied = await rpc();
+  await db.exec('savepoint priv');
+  await assert.rejects(rpc('revise',{...choice,token:denied.token}),/insufficient/i);
+  await db.exec('rollback to priv;reset role;update registry.staff set role=\'admin\';set role authenticated');
+  await db.exec("reset role;insert into storage.objects(bucket_id,name) values ('archive-private','other/b.jpg');set role authenticated");
+  await db.query("select qs_check_photo('other/b.jpg',0,'ALT','front','accepted','')");
+  await db.exec('savepoint design');
+  const alt={...choice,token:(await rpc('inspect',{},'ALT')).token,target:original.code};
+  assert.equal((await rpc('create',{...alt,kind:'D'},'ALT')).code,'QS-TEST-D-001');
+  await db.exec('rollback to design');
+  assert.equal((await rpc('link',alt,'ALT')).code,original.code);
+  assert.equal((await rpc()).events.length,3);
+  await db.exec('rollback');
   // Imported references follow their latest assignment, including returns.
   const ref = 'a'.repeat(64) + '.webp';
   await db.exec(`begin; reset role;

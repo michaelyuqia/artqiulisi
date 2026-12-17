@@ -703,3 +703,13 @@ input[type='file']::file-selector-button {
 .archive-guide p, .work-copy { max-width: 74ch; white-space: pre-line; line-height: 1.65; }
 #source-note { font-size: 14px; color: #43596e; }
 #source-details summary { cursor: pointer; font-size: 14px; }
+#registration { max-height: 88vh; padding: clamp(18px,4vw,46px); }
+#reg-close { float: right; }
+#reg-body { display: grid; gap: 10px; }
+#reg-body strong { padding-top: 12px; border-top: 1px solid #c6d9df; }
+#reg-body p { margin: 0 0 12px; white-space: pre-line; font-size: 15px; line-height: 1.6; }
+#reg-body details { padding: 10px; background: #e9f0f1; }
+#reg-form:not([hidden]) { display: grid; gap: 18px; border-top: 2px solid #779da4; padding-top: 20px; }
+#reg-form input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
+#reg-status { color: #22496c; font-weight: 600; }
+#register { margin-bottom: 12px; }

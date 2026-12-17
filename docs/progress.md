@@ -110,3 +110,11 @@ Apply db/covers.sql after media.sql. Root-level SHA-256 WebP files are private r
 ## P0-B · pp. 16–19 · source and work metadata
 
 Apply db/preview-details.sql after covers.sql. Imports store provenance and preview orientation privately. The work description belongs to the folder, photographer credit to the image, and feedback to the review. An absent credit is unconfirmed. Works searches permanent records and offers a separate search in Media. Assigning permanent identities remains a separate registry operation.
+
+## P0-A / P0-B · pp. 13–19 · registration from a reviewed folder
+
+Apply db/registration.sql after preview-details.sql. Open Media, accept individual files privately, then open Identity & history. The administrator can create an original, register a design with a parent original or associate a shoot with an existing ID. Confirm the permanent series prefix and document the physical comparison. A title match is only a suggestion. File conflicts compare stored filenames by checksum and extension, not visual similarity.
+
+Folder edits remain working changes until the admin saves a new registration snapshot. The primary source owns the bilingual revision. Other shoots add evidence only. Works links back to the source history. An individual edition copy still needs the separate batch workflow.
+
+The unlisted Provenire entry opens this same private workspace. Visible read-only views poll for changes every 15 seconds and on tab return. Open editors use optimistic conflict checks. The marketplace receives no files, names or licence grants. Provider authentication, AI suggestions, per-field claim review and marketplace submission remain separate milestones.

@@ -118,6 +118,7 @@
               <button id="edit-folder">Edit details · 编辑资料</button>
             </section>
             <section id="work-info">
+              <button id="register" type="button">Identity &amp; history · 登记与追溯 →</button>
               <p class="work-copy" id="work-description"></p>
               <details>
                 <summary>Notes & comments · 备注与评论</summary>
@@ -207,7 +208,7 @@
         <p>Private working details · 内部资料。保存不会登记或发布作品。</p>
         <form id="folder-form">
           <label
-            >Folder name · 文件夹名称<input
+            >Title / folder · 中文标题或文件夹名称<input
               required
               name="title"
               maxlength="160"
@@ -219,6 +220,7 @@
               maxlength="80"
               placeholder="One per physical work"
           /></label>
+          <label>English title · 英文名<input name="titleEn" maxlength="160" /></label>
           <label>Series · 系列<input name="series" maxlength="120" /></label>
           <label>Year · 年份<input name="year" maxlength="48" /></label>
           <label>Material · 材质<input name="medium" maxlength="180" /></label>
@@ -267,6 +269,7 @@
           </label>
           <label class="wide"
             >Work description · 作品说明<textarea name="description" maxlength="3000"></textarea></label>
+          <label class="wide">English description · 英文说明<textarea name="descriptionEn" maxlength="3000"></textarea></label>
           <label class="wide">Internal notes · 内部备注<textarea
               name="notes"
               maxlength="3000"
@@ -274,6 +277,35 @@
           </label>
           <button>Save folder · 保存</button><output id="folder-error"></output>
         </form>
+      </dialog>
+      <dialog id="registration" aria-labelledby="reg-title">
+        <button type="button" id="reg-close" class="ghost">Close ×</button>
+        <small>PRIVATE REGISTRY　/　作品登记</small>
+        <h2 id="reg-title">Review identity · 核对身份</h2>
+        <div id="reg-body"></div>
+        <form id="reg-form" hidden>
+          <label>Action · 登记操作
+            <select name="op">
+              <option value="O">Register original · 登记原作</option>
+              <option value="D">Register edition design · 登记衍生设计</option>
+              <option value="link">Link photos to existing work · 关联已有作品</option>
+              <option value="revise">Save new evidence snapshot · 保存新版本</option>
+            </select>
+          </label>
+          <label id="reg-series">Permanent series prefix · 永久系列代码
+            <input name="prefix" placeholder="QS-AB" maxlength="19" pattern="QS-[A-Z]{2,16}" />
+            <small>Use the confirmed code only. 首次使用将创建系列，编号不可改。</small>
+          </label>
+          <label id="reg-target">Existing ID · 原作或关联作品编号
+            <input name="target" placeholder="QS-AB-O-001" maxlength="80" />
+          </label>
+          <label>Evidence and rationale · 核对依据及同名区分
+            <textarea name="reason" required minlength="3" maxlength="600"></textarea>
+          </label>
+          <label><input type="checkbox" required name="confirmed" /> I verified the identity, series and accepted files. 已核对实物、系列及通过的素材。永久编号不可撤销。</label>
+          <button id="reg-save">Confirm privately · 确认内部登记</button>
+        </form>
+        <p id="reg-status" role="status"></p>
       </dialog>
       <dialog id="review">
         <button type="button" id="close">Close ×</button>

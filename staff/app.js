@@ -5,7 +5,9 @@ const sections = ['records', 'files', 'team', 'jobs'];
 const labels = ['Works', 'Media · 摄影与视频', 'Staff', 'Publishing'];
 let client,
   version = 0;
+let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
+  marker = null;
   version++;
   clearLibrary();
   admin = false;
@@ -112,6 +114,8 @@ function releaseImages() {
   thumbs = [];
 }
 function clearLibrary() {
+  reg.close();
+  clearReg();
   librarySeq++;
   threadSeq++;
   request++;
@@ -435,6 +439,7 @@ function photoGrid(items, offset, seq) {
 }
 
 async function page(id, offset) {
+  lastOffsets[id] = offset;
   const v = version,
     seq = ++request,
     files = id === 'files';
@@ -459,7 +464,7 @@ async function page(id, offset) {
     const rows = data
       .slice(0, 40)
       .map((f) => [
-        f.code,
+        button(f.code, () => workSources(f.code)),
         f.series,
         f.title_en || f.title_zh || '—',
         { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
@@ -608,6 +613,101 @@ async function review(f, offset) {
     page('files', offset);
   };
 }
+const reg = el('registration'), regForm = el('reg-form'), rf = regForm.elements;
+let regSeq = 0;
+function clearReg() {
+  regSeq++;
+  regForm.reset();
+  regForm.hidden = true;
+  regForm.onsubmit = null;
+  el('reg-body').replaceChildren();
+  el('reg-status').textContent = '';
+  el('reg-title').textContent = 'Review identity · 核对身份';
+}
+reg.onclose = clearReg;
+el('reg-close').onclick = () => reg.close();
+function startReg() {
+  clearReg();
+  reg.showModal();
+  el('reg-status').textContent = 'Loading · 正在核对…';
+  return regSeq;
+}
+function choice() {
+  const op = rf.op.value;
+  rf.prefix.required = ['O','D'].includes(op);
+  rf.target.required = ['D','link'].includes(op);
+  el('reg-series').hidden = rf.prefix.disabled = !rf.prefix.required;
+  el('reg-target').hidden = rf.target.disabled = !rf.target.required;
+  rf.confirmed.checked = false;
+  el('reg-save').textContent = { O:'Assign original ID · 分配原作编号', D:'Assign design ID · 分配设计编号', link:'Link folder · 关联文件夹', revise:'Save version · 保存版本' }[op];
+}
+rf.op.onchange = choice;
+async function inspectRegistration(card) {
+  const seq = startReg(), body = el('reg-body'), msg = el('reg-status');
+  const { data:r, error } = await client.rpc('qs_registration',{p_card:card,p_action:'inspect',p_input:{}});
+  if (seq !== regSeq || !reg.open) return;
+  if (error) { msg.textContent = 'Cannot read source · 暂时无法读取，请刷新。'; return; }
+  const d = r.data;
+  el('reg-title').textContent = (r.code || 'Unregistered · 未登记') + ' / ' + card;
+  msg.textContent = '';
+  const section = (title, value) => body.append(textNode('strong',title),textNode('p',value));
+  section([d.title,d.titleEn,d.series,d.year].filter(Boolean).join(' · '),
+    [d.medium,d.technique,d.specs,...['height','width','depth'].map(k=>d[k] && k+' '+d[k]+' '+d.unit)].filter(Boolean).join(' · ') || 'Specifications pending · 规格待核');
+  section('Studio description · 工作室说明', [d.description,d.descriptionEn].filter(Boolean).join('\n') || 'Pending · 待补充');
+  const previews = r.files.filter(f=>!f.path.includes('/')).length;
+  section('Evidence · 已内部通过', r.files.length+' files · '+previews+' previews / 预览 · '+r.files.filter(f=>!f.credit).length+' credits pending / 署名待核');
+  for (const file of r.files) {
+    const details = document.createElement('details');
+    details.append(textNode('summary',file.label || file.path),textNode('p',[file.shot,file.credit || '署名待核',file.source,file.path].filter(Boolean).join(' · ')));
+    body.append(details);
+  }
+  section('Title matches · 同名核对',r.matches.map(x=>[x.card,x.title,x.specs,x.code].filter(Boolean).join(' · ')).join('\n') || 'No same-title folder. Check other titles manually. 未发现同名文件夹，请核对异名作品。');
+  section('Rights · 权限','Private only · 内部登记不确认权属，不授权发布、AI 使用或许可交易。');
+  if (r.code) {
+    section('History · 最近登记记录',r.events.map(x=>'v'+x.version+' · '+x.card+' · '+x.operation+' · '+x.photos+' files · '+new Date(x.created_at).toLocaleString()+'\n'+x.reason+' · '+x.actor).join('\n\n'));
+    if(!r.primary) body.append(textNode('p','Supplementary folder · 补充素材，不覆盖主档案说明。'));
+  }
+  if (!admin || !r.files.length) {
+    msg.textContent = admin ? 'Accept a file privately first · 请先内部通过至少一份素材。' : 'Only admins can register · 仅管理员可登记。';
+    return;
+  }
+  for (const opt of rf.op.options) opt.disabled = opt.hidden = (opt.value === 'revise') !== !!r.code;
+  rf.op.value = r.code ? 'revise' : 'link';
+  choice();
+  regForm.hidden = false;
+  el('reg-save').disabled = false;
+  regForm.onsubmit = async e => {
+    e.preventDefault();
+    if (seq !== regSeq || el('reg-save').disabled) return;
+    const op=rf.op.value;
+    const input={token:r.token, confirmed:rf.confirmed.checked, reason:rf.reason.value.trim(), kind:op,
+      target:rf.target.disabled ? '' : rf.target.value.trim(), series:rf.prefix.disabled ? '' : rf.prefix.value.trim()};
+    el('reg-save').disabled = true;
+    const result=await client.rpc('qs_registration',{p_card:card,p_action:['O','D'].includes(op)?'create':op,p_input:input});
+    if (seq !== regSeq) return;
+    if (result.error) {
+      const err=result.error.message;
+      msg.textContent = err.includes('Stale') ? 'Record changed · 资料已变化，请重新打开核对。' :
+        err.includes('Evidence already') ? 'File linked elsewhere · 同一文件已登记到其他作品，请关联已有编号。' :
+        err.includes('Unchanged') ? 'No changes · 无需重复保存。' : 'Check the ID, series, rights and reason · 请核对编号、系列、权限和登记依据。';
+      el('reg-save').disabled=false;
+      return;
+    }
+    regForm.hidden=true;
+    msg.textContent = result.data.code+' · v'+result.data.version+' · Saved privately · 已保存，未公开';
+    if (!el('records').hidden) page('records',0);
+  };
+}
+el('register').onclick = () => { if (folder) inspectRegistration(folder.card); };
+async function workSources(code) {
+  const seq=startReg();
+  const {data,error}=await client.rpc('qs_work_sources',{p_code:code});
+  if(seq!==regSeq || !reg.open) return;
+  el('reg-title').textContent=code;
+  el('reg-status').textContent=error?'Access unavailable · 暂时无法读取':data.length?'Primary first · 主档案在前，点击查看证据与记录。':'No linked folder · 暂无关联';
+  for(const card of data) el('reg-body').append(button(card+' →',()=>inspectRegistration(card)));
+}
+
 async function openDesk(session) {
   reset();
   if (!session) {
@@ -637,6 +737,11 @@ async function openDesk(session) {
   el('media-heading').textContent = personal
     ? 'My uploads · 我的上传'
     : 'Media review · 素材审核';
+  if (data.archive != null) {
+    const baseline = await client.rpc('qs_change_marker');
+    if (version !== v) return;
+    marker = baseline.data;
+  }
   const nav = document.querySelector('nav');
   nav.replaceChildren();
   sections.forEach((id, i) => {
@@ -938,6 +1043,9 @@ async function start() {
       flowType: 'implicit',
     },
   });
+  if (new URLSearchParams(location.search).get('view') === 'provenire') {
+    el('entry').querySelector('h1, h2').textContent = 'Provenire · Studio archive';
+  }
   const receivedLink = Boolean(location.hash);
   const { data, error } = await client.auth.getSession();
   history.replaceState(null, '', '/studio/');
@@ -954,3 +1062,39 @@ async function start() {
 start().catch(() =>
   say('Studio connection unavailable. Please try again later.'),
 );
+
+// Refresh the same private source from either entrance. Never replace an editor.
+function canRefresh() {
+  return marker !== null && !document.hidden && !busy && !queue.length &&
+    !document.querySelector('dialog[open]') && !el('comment').elements.body.value &&
+    !document.activeElement?.matches('input,textarea,select');
+}
+async function refreshSource() {
+  if (watching || !canRefresh()) return;
+  const v=version;
+  watching=true;
+  try {
+    const {data,error}=await client.rpc('qs_change_marker');
+    if (v!==version || error) return;
+    if (data===null) { reset(); return; }
+    if (data===marker || !canRefresh()) return;
+    if (!el('records').hidden) await page('records',lastOffsets.records);
+    else if (!el('files').hidden) {
+      if (!el('folders').hidden) await listFolders(folderOffset);
+      else {
+        if (folder) {
+          const prior=folder;
+          const {data:r}=await client.rpc('qs_registration',{p_card:prior.card,p_action:'inspect',p_input:{}});
+          if (!r || folder!==prior || !canRefresh() || el('files').hidden) return;
+          folder={...prior,info:r.data,rev:r.rev};
+          showInfo();
+          thread();
+        }
+        await page('files',lastOffsets.files);
+      }
+    } else return;
+    if(v===version) marker=data;
+  } finally { watching=false; }
+}
+setInterval(refreshSource,15000);
+document.addEventListener('visibilitychange',refreshSource);
