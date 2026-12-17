@@ -27,14 +27,14 @@
           </figcaption>
         </figure>
         <article>
-          <p class="label">Staff access &nbsp; / &nbsp; 工作室内部</p>
+          <p class="label">By invitation &nbsp; / &nbsp; 邀请制登录</p>
           <h1>Studio archive</h1>
           <p>
             Use the email address on your studio invitation.<br />请使用受邀邮箱登录。
           </p>
           <form id="login">
             <label
-              >Studio email · 邮箱<input
+              >Email · 受邀邮箱<input
                 name="email"
                 type="email"
                 autocomplete="email"
@@ -72,7 +72,7 @@
           <section class="library-head">
             <article>
               <p class="label">PRIVATE ARCHIVE　 /　 摄影档案</p>
-              <h2>Photography</h2>
+              <h2>Photography & video</h2>
             </article>
             <button id="new-folder">＋ New folder · 新建文件夹</button>
           </section>
@@ -85,9 +85,12 @@
                 aria-label="Find a folder"
               /><button>Search</button
               ><button type="button" class="ghost" id="loose">
-                All photos · 全部照片
+                All media · 全部素材
               </button>
             </form>
+            <button type="button" class="ghost" id="inbox">
+              Incoming uploads · 待归档素材 →
+            </button>
             <section id="folder-grid"></section>
             <footer id="folder-pages"></footer>
           </section>
@@ -118,35 +121,41 @@
               </details>
             </section>
             <section id="batch">
-              <h3>Upload photographs · 上传照片</h3>
+              <h3>Upload photos & videos · 上传照片和视频</h3>
               <form id="upload">
                 <label
                   >Default view · 默认角度<select name="shot" id="shot"></select
                 ></label>
                 <label
-                  >Photo credit · 摄影署名<input
+                  >Credit · 拍摄署名<input
                     name="credit"
                     required
                     maxlength="120" /></label
-                ><label
-                  >JPEG, PNG, WebP or TIFF · up to 50 MB each<input
+                ><label id="drop"
+                  >Drop files or choose from device · 拖入或选择多个文件
+                  <input
                     type="file"
                     name="file"
                     multiple
-                    accept=".jpg,.jpeg,.webp,.png,.tif,.tiff"
-                    required
-                /></label>
+                    accept=".jpg,.jpeg,.webp,.png,.tif,.tiff,.mp4,.mov,.webm"
+                  />
+                  <small
+                    >JPEG · PNG · WebP · TIFF · MP4 · MOV · WebM　/　50 MB per
+                    file · 单个文件上限</small
+                  ></label
+                >
                 <section id="queue"></section>
-                <button>Upload batch · 批量上传</button>
+                <button id="send" disabled>Upload files · 上传素材</button>
               </form>
               <p>
-                Select multiple images for one artwork. Set each angle before
-                upload. Files remain private.
+                Files stay private after review. For video previews, use MP4
+                (H.264). · 上传不会公开。建议使用 H.264 编码的 MP4。
               </p>
-              <output id="progress"></output>
+              <progress hidden id="meter" aria-label="Batch progress"></progress
+              ><output id="progress" aria-live="polite"></output>
               <ul id="issues"></ul>
             </section>
-            <h3>Photo review · 摄影审核</h3>
+            <h3 id="media-heading">Media review · 素材审核</h3>
             <form class="tools" id="files-search">
               <input
                 type="search"
@@ -254,17 +263,22 @@
         <button type="button" id="close">Close ×</button>
         <h2 id="filename"></h2>
         <p id="photo-info"></p>
+        <video
+          hidden
+          id="player"
+          controls
+          playsinline
+          preload="metadata"
+        ></video>
+        <p id="playback" role="status"></p>
         <img hidden id="preview" alt="Private photography preview" />
-        <a id="download" hidden>Download original · 下载原图</a>
+        <a id="download" hidden>Download original · 下载原文件</a>
         <form id="decision">
           <label
-            >Display name · 照片名称<input name="caption" maxlength="255"
+            >Display name · 素材名称<input name="caption" maxlength="255"
           /></label>
           <label
-            >Photo credit · 摄影署名<input
-              name="credit"
-              required
-              maxlength="120"
+            >Credit · 拍摄署名<input name="credit" required maxlength="120"
           /></label>
           <label
             >Flag · 标记<select name="flag">

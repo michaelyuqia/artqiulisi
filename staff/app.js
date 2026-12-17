@@ -2,13 +2,14 @@ import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
 const say = (msg) => (el('notice').textContent = msg);
 const sections = ['records', 'files', 'team', 'jobs'];
-const labels = ['Works', 'Photography · 摄影', 'Staff', 'Publishing'];
+const labels = ['Works', 'Media · 摄影与视频', 'Staff', 'Publishing'];
 let client,
   version = 0;
 function reset() {
   version++;
   clearLibrary();
   admin = false;
+  personal = null;
   clearReview();
   for (const id of ['files', 'records']) {
     el(id + '-search').reset();
@@ -53,6 +54,8 @@ const hash = async (file) =>
     (b) => b.toString(16).padStart(2, '0'),
   ).join('');
 const bucket = () => client.storage.from('archive-private');
+const isVideo = (name) => /\.(mp4|mov|webm)$/i.test(name);
+let personal = null;
 let admin = false,
   previewURL,
   request = 0,
@@ -161,7 +164,7 @@ async function listFolders(offset = 0) {
         'span',
         [f.info.series, f.info.year].filter(Boolean).join(' · '),
       ),
-      textNode('span', f.total + ' photos　 /　' + f.accepted + ' accepted'),
+      textNode('span', f.total + ' files　 /　' + f.accepted + ' accepted'),
     );
     grid.append(b);
   }
@@ -174,7 +177,7 @@ async function listFolders(offset = 0) {
 }
 function showInfo() {
   const i = folder?.info;
-  el('folder-title').textContent = i?.title || 'All photos · 全部照片';
+  el('folder-title').textContent = i?.title || 'All media · 全部素材';
   const size = ['height', 'width', 'depth']
     .map((k, j) => (i?.[k] ? 'HWD'[j] + ' ' + i[k] + ' ' + i.unit : ''))
     .filter(Boolean)
@@ -270,6 +273,14 @@ el('dismiss').onclick = () => folderDialog.close();
 el('new-folder').onclick = () => editFolder(null);
 el('edit-folder').onclick = () => editFolder(folder);
 el('back-folders').onclick = () => listFolders();
+el('inbox').onclick = () => {
+  openFolder(null);
+  el('files-search').elements.q.value = 'My uploads';
+  el('folder-title').textContent = 'Incoming uploads · 待归档素材';
+  el('spec').textContent =
+    'Enter the destination folder reference during review. · 审核时填写目标文件夹编号。';
+  page('files', 0);
+};
 el('loose').onclick = () => openFolder(null);
 el('folder-search').onsubmit = (e) => {
   e.preventDefault();
@@ -311,8 +322,7 @@ folderForm.onsubmit = async (e) => {
 function photoGrid(items, offset, seq) {
   const grid = el('files').querySelector('.results');
   grid.replaceChildren();
-  if (!items.length)
-    grid.textContent = 'No photos in this selection · 暂无照片';
+  if (!items.length) grid.textContent = 'No files in this selection · 暂无素材';
   observer = new IntersectionObserver((entries) => {
     for (const entry of entries)
       if (entry.isIntersecting) {
@@ -355,6 +365,10 @@ function photoGrid(items, offset, seq) {
         };
       };
       observer.observe(frame);
+    } else if (isVideo(f.path)) {
+      frame.textContent =
+        '▶  ' + f.path.split('.').pop().toUpperCase() + ' · 播放视频';
+      frame.classList.add('clip');
     } else
       frame.textContent = /\.tiff?$/i.test(f.path)
         ? 'TIFF · Download'
@@ -372,9 +386,9 @@ async function page(id, offset) {
   bar.replaceChildren();
   table(id, [], 'Loading…');
   const { data, error } = await client.rpc(
-    files ? 'qs_folder_images' : 'qs_works',
+    files ? (personal ? 'qs_my_uploads' : 'qs_folder_images') : 'qs_works',
     {
-      ...(files ? { p_card: folder?.card ?? null } : {}),
+      ...(files && !personal ? { p_card: folder?.card ?? null } : {}),
       p_query: form.get('q').trim(),
       [files ? 'p_status' : 'p_kind']: form.get('filter'),
       p_offset: offset,
@@ -411,6 +425,12 @@ const dialog = el('review'),
 function clearReview() {
   selected = null;
   dialog.close();
+  el('player').onerror = null;
+  el('player').pause();
+  el('player').removeAttribute('src');
+  el('player').load();
+  el('player').hidden = true;
+  el('playback').textContent = '';
   URL.revokeObjectURL(previewURL);
   el('preview').removeAttribute('src');
   el('download').removeAttribute('href');
@@ -431,23 +451,26 @@ async function review(f, offset) {
   fields.caption.value = f.label || f.original_name || '';
   fields.credit.value = f.credit || '';
   fields.flag.value = f.flag;
-  fields.card.value = f.card;
+  fields.card.value = f.card === 'My uploads' ? '' : f.card;
   fields.shot.value = f.shot;
   fields.note.value = f.note || '';
   fields.status.value = admin ? f.status : 'pending';
   fields.status.disabled = !admin;
   save.disabled = true;
   el('feedback').textContent = 'Verifying original…';
+  decision.hidden = !!personal;
+  el('playback').textContent = 'Checking file · 正在校验';
   dialog.showModal();
   const { data: blob, error } = await bucket().download(f.path);
   if (selected !== f) return;
   if (
     error ||
     !blob ||
-    !f.path.startsWith('intake/' + (await hash(blob)) + '.')
+    f.path.split('/').pop().split('.')[0] !== (await hash(blob))
   ) {
     if (selected === f)
-      el('feedback').textContent = 'Download or checksum failed.';
+      el('playback').textContent =
+        'Download or checksum failed · 下载或校验失败';
     return;
   }
   if (selected !== f) return;
@@ -457,13 +480,24 @@ async function review(f, offset) {
   el('download').hidden = false;
   el('feedback').textContent =
     'Check the original before accepting. A return requires a note.';
-  if (!/\.tiff?$/i.test(f.path)) {
+  el('playback').textContent = '';
+  if (isVideo(f.path)) {
+    const player = el('player');
+    player.hidden = false;
+    player.onerror = () => {
+      if (selected === f)
+        el('playback').textContent =
+          'Unsupported codec. Download the original · 浏览器无法播放，请下载原片。';
+    };
+    player.src = previewURL;
+  } else if (!/\.tiff?$/i.test(f.path)) {
     el('preview').onerror = () => {
       el('preview').hidden = true;
     };
     el('preview').src = previewURL;
     el('preview').hidden = false;
   }
+  if (personal) return;
   save.disabled = !admin && f.status === 'accepted';
   decision.onsubmit = async (e) => {
     e.preventDefault();
@@ -508,23 +542,42 @@ async function openDesk(session) {
   const { data, error } = await client.rpc('qs_staff_workspace');
   if (v !== version) return;
   if (error || !data?.roles?.length) {
-    say('Staff access unavailable. Contact your studio administrator.');
+    say('Access unavailable. Contact your studio administrator. · 暂无权限，请联系工作室。');
     return;
   }
   el('identity').textContent =
     session.user.email + ' · ' + data.roles.join(' / ');
   admin = data.roles.includes('admin');
+  personal =
+    data.roles.includes('photographer') && data.archive == null
+      ? session.user.id
+      : null;
+  el('new-folder').hidden = el('back-folders').hidden = !!personal;
+  for (const o of el('files-search').elements.filter.options)
+    o.hidden = !!personal && ['pick', 'reshoot'].includes(o.value);
+  el('media-heading').textContent = personal
+    ? 'My uploads · 我的上传'
+    : 'Media review · 素材审核';
   const nav = document.querySelector('nav');
   nav.replaceChildren();
   sections.forEach((id, i) => {
-    if ([data.archive, data.archive, data.staff, data.jobs][i] == null) return;
+    if (
+      [data.archive, data.archive ?? personal, data.staff, data.jobs][i] == null
+    )
+      return;
     const b = document.createElement('button');
     b.textContent = labels[i];
     b.onclick = () => {
       sections.forEach((k) => (el(k).hidden = k !== id));
       for (const btn of nav.children)
         btn.setAttribute('aria-pressed', String(btn === b));
-      if (id === 'files') listFolders();
+      if (id === 'files' && personal) {
+        openFolder(null);
+        el('batch').hidden = false;
+        el('folder-title').textContent = 'Media upload · 素材上传';
+        el('spec').textContent =
+          'Only your own files are visible here. Include the work reference in the filename. · 仅显示本人上传的素材，请在文件名中写明作品编号。';
+      } else if (id === 'files') listFolders();
       else if (id === 'records') page(id, 0);
     };
     nav.append(b);
@@ -546,111 +599,189 @@ async function openDesk(session) {
   el('entry').hidden = true;
   el('desk').hidden = false;
   say(nav.children.length ? '' : 'No workspace assigned.');
-  nav.firstChild?.click();
+  (data.archive != null ? nav.children[1] : nav.firstChild)?.click();
 }
 const fileInput = el('upload').elements.file;
-let localImages = [];
+let queue = [],
+  busy = false;
 function discardQueue() {
-  for (const url of localImages) URL.revokeObjectURL(url);
-  localImages = [];
+  for (const item of queue) URL.revokeObjectURL(item.url);
+  queue = [];
   el('queue').replaceChildren();
+  el('meter').hidden = true;
+  el('send').disabled = true;
 }
 el('upload').onreset = discardQueue;
-fileInput.onchange = () => {
-  discardQueue();
-  for (const file of fileInput.files) {
+function ready() {
+  el('send').disabled = busy || !queue.length || queue.some((x) => x.invalid);
+  el('send').textContent = queue.length
+    ? 'Upload · 上传 (' + queue.length + ')'
+    : 'Upload files · 上传素材';
+}
+function enqueue(files) {
+  if (busy) return;
+  el('issues').replaceChildren();
+  for (const file of files) {
+    if (
+      queue.some(
+        (x) =>
+          x.file.name === file.name &&
+          x.file.size === file.size &&
+          x.file.lastModified === file.lastModified,
+      )
+    ) {
+      el('issues').append(
+        textNode('li', file.name + ' — already queued · 已在列表中'),
+      );
+      continue;
+    }
     const line = document.createElement('article');
-    if (/\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
-      const thumb = document.createElement('img');
-      thumb.loading = 'lazy';
-      thumb.alt = '';
-      thumb.src = URL.createObjectURL(file);
-      localImages.push(thumb.src);
+    const invalid =
+      !file.size ||
+      file.size > 50000000 ||
+      !/\.(jpg|jpeg|png|webp|tiff?|mov|mp4|webm)$/i.test(file.name);
+    const item = { file, line, invalid };
+    queue.push(item);
+    if (!invalid && !/\.tiff?$/i.test(file.name)) {
+      const video = isVideo(file.name),
+        thumb = document.createElement(video ? 'video' : 'img');
+      if (video) {
+        thumb.controls = true;
+        thumb.preload = 'metadata';
+        thumb.playsInline = true;
+      } else {
+        thumb.loading = 'lazy';
+        thumb.alt = '';
+      }
+      item.url = URL.createObjectURL(file);
+      thumb.src = item.url;
       line.append(thumb);
     }
     const select = document.createElement('select');
+    item.select = select;
     select.setAttribute('aria-label', 'View · ' + file.name);
-    select.add(new Option('Batch default · 默认角度', ''));
+    select.add(new Option('Default · 默认角度', ''));
     for (const [key, label] of Object.entries(views))
       select.add(new Option(label, key));
+    const remove = button('Remove · 移除', () => {
+      if (busy) return;
+      queue = queue.filter((x) => x !== item);
+      URL.revokeObjectURL(item.url);
+      line.remove();
+      ready();
+    });
+    remove.className = 'ghost';
+    item.state = textNode(
+      'small',
+      invalid ? 'Remove · 文件为空、格式不支持或超过 50 MB' : 'Ready · 待上传',
+    );
     line.append(
       textNode(
         'span',
         file.name + ' · ' + (file.size / 1000000).toFixed(2) + ' MB',
       ),
       select,
+      item.state,
+      remove,
     );
     el('queue').append(line);
   }
-};
+  fileInput.value = '';
+  ready();
+}
+fileInput.onchange = () => enqueue([...fileInput.files]);
+const drop = el('drop');
+for (const name of ['dragover', 'dragleave', 'drop'])
+  drop.addEventListener(name, (e) => {
+    e.preventDefault();
+    drop.classList.toggle('over', name === 'dragover');
+    if (name === 'drop') enqueue([...e.dataTransfer.files]);
+  });
 el('upload').onsubmit = async (e) => {
   e.preventDefault();
-  const form = e.target,
-    b = form.querySelector('button'),
-    v = version,
-    fields = new FormData(form);
+  const v = version,
+    fields = new FormData(e.target);
   const credit = fields.get('credit').trim(),
-    card = folder?.card,
-    angles = [...el('queue').querySelectorAll('select')].map(
-      (s) => s.value || fields.get('shot'),
+    card = personal ? 'My uploads' : folder?.card;
+  if (busy || !card || !queue.length || queue.some((x) => x.invalid)) return;
+  if (!credit) {
+    el('progress').textContent = 'Enter a credit · 请填写署名';
+    return;
+  }
+  const locks = [
+    el('new-folder'),
+    el('back-folders'),
+    el('edit-folder'),
+    ...document.querySelectorAll(
+      'nav button,#upload input,#upload select,#queue button',
     ),
-    files = fields.getAll('file');
-  if (!credit || !card)
-    return say('Enter the work reference and photo credit.');
-  const locks = ['new-folder', 'back-folders', 'edit-folder']
-    .map(el)
-    .concat([
-      ...document.querySelectorAll('nav button, #upload input, #upload select'),
-    ]);
+  ];
+  busy = true;
+  ready();
   for (const control of locks) control.disabled = true;
-  b.disabled = true;
-  let done = 0;
+  const meter = el('meter');
+  meter.max = queue.length;
+  meter.value = 0;
+  meter.hidden = false;
   el('issues').replaceChildren();
+  const total = queue.length;
   try {
-    for (const [i, file] of files.entries()) {
-      if (v !== version || folder?.card !== card) return;
-      el('progress').textContent =
-        'Uploading ' + (i + 1) + ' / ' + files.length;
+    for (const [i, item] of queue.entries()) {
+      const { file, state, select } = item;
+      if (v !== version) return;
+      el('progress').textContent = i + 1 + ' / ' + total + ' · ' + file.name;
       try {
-        const ext = file.name.toLowerCase().split('.').pop();
-        if (
-          !file.size ||
-          file.size > 50000000 ||
-          !['jpg', 'jpeg', 'png', 'tif', 'tiff', 'webp'].includes(ext)
-        )
-          throw Error();
-        const path = 'intake/' + (await hash(file)) + '.' + ext;
+        state.textContent = 'Checking · 校验中';
+        const ext = file.name.split('.').pop().toLowerCase();
+        const path =
+          'intake/' +
+          (personal ? personal + '/' : '') +
+          (await hash(file)) +
+          '.' +
+          ext;
         if (v !== version) return;
+        state.textContent = 'Uploading · 上传中';
         const { error } = await bucket().upload(path, file, {
           upsert: false,
           metadata: {
             original_name: file.name,
             credit,
             card,
-            shot: angles[i] || fields.get('shot'),
+            shot: select.value || fields.get('shot'),
           },
         });
-        if (error) throw error;
-        done++;
-      } catch {
         if (v !== version) return;
-        const item = document.createElement('li');
-        item.textContent =
-          file.name +
-          ' — skipped. Check duplicate, size, format or connection.';
-        el('issues').append(item);
+        if (error) throw error;
+        item.done = true;
+        state.textContent = 'Uploaded · 已上传';
+      } catch (error) {
+        state.textContent =
+          String(error?.statusCode) === '409' ||
+          /duplicate|already exists/i.test(error?.message || '')
+            ? 'Already stored · 已存在，请移除'
+            : 'Retry · 上传失败，请重试';
       }
+      meter.value = i + 1;
     }
     if (v !== version) return;
+    for (const item of queue.filter((x) => x.done)) {
+      URL.revokeObjectURL(item.url);
+      item.line.remove();
+    }
+    queue = queue.filter((x) => !x.done);
     el('progress').textContent =
-      done + ' / ' + files.length + ' uploaded privately · 已上传';
-    form.elements.file.value = '';
-    discardQueue();
+      total -
+      queue.length +
+      ' / ' +
+      total +
+      ' uploaded privately · 已私密上传' +
+      (queue.length ? ' — Check remaining files · 请检查剩余文件' : '');
     el('files-search').reset();
     page('files', 0);
   } finally {
+    busy = false;
     for (const control of locks) control.disabled = false;
-    b.disabled = false;
+    ready();
   }
 };
 el('login').onsubmit = async (e) => {
@@ -668,7 +799,7 @@ el('login').onsubmit = async (e) => {
     say(
       error
         ? 'Could not request a link. Check your invitation or try later.'
-        : 'Check your email. Open the link on a trusted device.',
+        : 'Check your email. Open the link on a trusted device. · 请查收邮件并点击登录链接。',
     );
   } finally {
     b.disabled = false;

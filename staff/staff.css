@@ -586,5 +586,80 @@ input[type='file']::file-selector-button {
     padding: 8px;
   }
 }
-#entry article, #entry figure, #login, #login label, #entry input {min-width:0}
-@media(max-width:800px){#entry{grid-template-columns:minmax(0,1fr)}}
+#entry article,
+#entry figure,
+#login,
+#login label,
+#entry input {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  #entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#upload #drop {
+  flex: 1 0 100%;
+  text-align: center;
+  padding: 20px 12px;
+  background: white;
+  border: 1px dashed #7997ae;
+  cursor: pointer;
+  color: #123868;
+  font-weight: 600;
+}
+#drop input {
+  width: min(390px, 100%);
+  min-width: 0;
+  margin: 7px auto;
+  border: 0;
+  background: transparent;
+}
+#upload #drop.over,
+#upload #drop:focus-within {
+  background: #e2eef8;
+  outline: 2px solid #163f76;
+}
+#queue video {
+  width: 160px;
+  max-height: 115px;
+  background: #172637;
+}
+#player {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  background: #101e30;
+}
+#meter {
+  width: 100%;
+  accent-color: #175b71;
+  margin-top: 10px;
+}
+#files .clip {
+  background: #173956;
+  color: white;
+  letter-spacing: 0.08em;
+}
+#issues,
+#progress {
+  overflow-wrap: anywhere;
+}
+#queue article > small {
+  letter-spacing: 0;
+  text-transform: none;
+}
+#files #drop small {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#review:has(#player:not([hidden])) {
+  width: min(980px, 95vw);
+}
+#upload #send {
+  min-width: 220px;
+}
+#inbox {
+  margin-bottom: 18px;
+}

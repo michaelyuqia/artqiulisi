@@ -933,3 +933,26 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 @media print {
   .lot-factsheet .credits > div { break-inside: avoid; }
 }
+
+.header-access { display:flex; align-items:center; justify-self:end; gap:14px; transform:translateY(calc(var(--header-trim) / -2)); }
+.header-access .staff-login { color:#183d62; font: 500 .82rem/1.5 var(--sans); text-decoration:none; white-space:nowrap; padding-block:12px }
+.header-access .staff-login:hover {text-decoration:underline}
+@media(min-width:861px) and (max-width:1100px){
+ .header {padding-inline:2.1vw; gap:12px}
+ .header .desktop-nav{gap:1.2vw}
+ .header .desktop-nav a,.header-access .staff-login{font-size:.78rem}
+ .header-access{gap:9px}
+ .header-access .language{padding-left:9px}
+}
+@media(max-width:860px){
+ .header.has-menu{grid-template-columns:1fr auto auto}
+ .header.has-menu .header-access .language{display:none}
+ .header-access{grid-column:2;grid-row:1}
+ .header.has-menu .menu-toggle{grid-column:3;grid-row:1}
+}
+@media(max-width:400px){
+ .header.has-menu {padding-inline:12px;gap:8px}
+ .header.has-menu .menu-toggle{padding-inline:8px}
+ .header .wordmark strong{font-size:1.02rem}
+ .header-access .staff-login {font-size:.75rem}
+}

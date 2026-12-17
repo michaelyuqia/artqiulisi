@@ -217,6 +217,7 @@ for (const lang of ['en', 'zh']) {
   const layout = (path, title, body, { noindex = false, description, artwork } = {}) => {
     const nav = Object.entries(labels).map(([section,name]) => '<a href="' + link(section) + '"' +
       (path === section ? ' aria-current="page"' : path.startsWith(section) ? ' aria-current="location"' : '') + '>' + txt(name) + '</a>').join('');
+    const staffLink = sandbox ? '' : '<a class="staff-login" href="/studio/">' + l('Sign in','登录') + '</a>';
     const navLang = (lang === 'en' ? '/zh' : '') + path;
     const language = '<a class="language" href="' + navLang + '" lang="' +
       (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a>';
@@ -233,13 +234,13 @@ for (const lang of ['en', 'zh']) {
     const mobileMenu = '<button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="site-menu" hidden>' +
       l('Menu','菜单') + '</button><dialog class="site-menu" id="site-menu" aria-label="' + l('Menu','菜单') +
       '"><form method="dialog"><button type="submit">' + l('Close menu','关闭菜单') + '</button></form><nav aria-label="' +
-      l('Main navigation','主导航') + '">' + nav + language + '</nav></dialog>';
+      l('Main navigation','主导航') + '">' + nav + staffLink + language + '</nav></dialog>';
     const footer = '<footer class="footer"><div class="wrap footer-columns"><div>' + wordmark + '<p>' +
       l('Contemporary ceramic art','当代陶瓷艺术') + '</p></div><div><h2 class="kicker">' + l('Explore','探索') +
       '</h2>' + navLink('/works/') + navLink('/exhibitions/') + navLink('/journal/') + navLink('/catalogue/') +
       '</div><div><h2 class="kicker">' + l('Studio','工作室') + '</h2>' + navLink('/about/') +
       '<a href="' + link('/series/') + '">' + l('Series','系列') + '</a><a href="' + link('/editions/') + '">' +
-      l('Editions','陶瓷版次') + '</a></div><div><h2 class="kicker">' + navLink(inquiriesPath) +
+      l('Editions','陶瓷版次') + '</a>' + staffLink + '</div><div><h2 class="kicker">' + navLink(inquiriesPath) +
       '</h2><p>' + esc(studioContact.name) + '</p><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
       '</a><a href="tel:' + esc(studioContact.phone) + '">' + esc(studioContact.phoneLabel) +
       '</a></div>' + language + '</div><p class="wrap copyright">© ' + new Date().getUTCFullYear() + ' ' +
@@ -254,7 +255,7 @@ for (const lang of ['en', 'zh']) {
       '<link rel="stylesheet" href="/studio.css"><script src="/studio.js" defer></script>' +
       (noindex ? '<meta name="robots" content="noindex">' : '') + '</head><body><a class="skip" href="#main">' +
       l('Skip to content','跳至正文') + '</a><header class="header">' + wordmark + '<nav class="desktop-nav" aria-label="' +
-      l('Main navigation','主导航') + '">' + nav + '</nav>' + language + mobileMenu +
+      l('Main navigation','主导航') + '">' + nav + '</nav>' + '<span class="header-access">' + staffLink + language + '</span>' + mobileMenu +
       '</header><main id="main" tabindex="-1">' + body + '</main>' + footer + '</body></html>';
   };
   const page = async (path, title, body, options) => {
