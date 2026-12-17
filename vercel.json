@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && node scripts/voice-assets.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
@@ -58,9 +58,21 @@
           "value": "default-src 'self'; script-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://ltinelrzizomqzlycgaq.supabase.co; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
         }
       ]
+    },
+    {
+      "source": "/voice/:path*",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
-  "installCommand": "npm ci && npm install --save-exact ai@6",
   "functions": {
     "api/voice.mjs": {
       "maxDuration": 120

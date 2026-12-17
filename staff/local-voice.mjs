@@ -1,0 +1,39 @@
+export function formatSpeech(text){
+ return text.trim().replace(/\s+/g,' ').replace(/([\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'$1').replace(/([。！？])\s*/g,'$1');
+}
+export async function decodeVoice(blob){
+ const context=new AudioContext();
+ try{
+  const source=await context.decodeAudioData(await blob.arrayBuffer());
+  if(source.duration<0.5||source.duration>190)throw Error('length');
+  const offline=new OfflineAudioContext(1,Math.ceil(source.duration*16000),16000);
+  const input=offline.createBufferSource();input.buffer=source;input.connect(offline.destination);input.start();
+  const pcm=(await offline.startRendering()).getChannelData(0);
+  if(!pcm.some(n=>Math.abs(n)>0.003))throw Error('empty');
+  return pcm;
+ }finally{await context.close()}
+}
+export function processVoice(samples,progress,signal){
+ return new Promise((resolve,reject)=>{
+  if(signal.aborted)return reject(Error('closed'));
+  const worker=new Worker('/voice/local-worker.js',{type:'module'});
+  const cancel=()=>finish(null,'closed');
+  const timer=setTimeout(()=>finish(null,'timeout'),600000);
+  function finish(data,error){
+   clearTimeout(timer);signal.removeEventListener('abort',cancel);worker.terminate();
+   if(error)reject(Error(error));else resolve(data);
+  }
+  signal.addEventListener('abort',cancel,{once:true});
+  worker.onerror=()=>finish(null,'model');
+  worker.onmessage=({data})=>{
+   if(data.error)return finish(null,data.error);
+   if(data.ready)return finish(true);
+   if(data.result){
+    const {transcript,en}=data.result;
+    return finish({transcript,zh:formatSpeech(transcript),en});
+   }
+   progress(data);
+  };
+  if(samples)worker.postMessage({samples},[samples.buffer]);else worker.postMessage({check:true});
+ });
+}

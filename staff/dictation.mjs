@@ -1,3 +1,4 @@
+import {processVoice,decodeVoice} from './local-voice.mjs';
 import {analyze,terms} from './evidence.mjs';
 import {reference} from './organize.mjs';
 
@@ -12,7 +13,7 @@ export function suggestions(text,english=false){
 
 export function editor(form,dialog,access){
  const fields=form.elements,box=document.getElementById('voice-tools');
- let seq=0,recording,timer,writing=false,urls=[];
+ let controller,seq=0,recording,timer,writing=false,urls=[];
  const node=(tag,text='')=>{const x=document.createElement(tag);x.textContent=text;return x};
  const button=(text,fn)=>{const b=node('button',text);b.type='button';b.className='ghost';b.onclick=fn;return b};
  function stop(){clearTimeout(timer);if(recording?.state==='recording')recording.stop();recording?.stream.getTracks().forEach(t=>t.stop());recording=null}
@@ -22,8 +23,9 @@ export function editor(form,dialog,access){
  }
  dialog.addEventListener('cancel',e=>{if(busy())e.preventDefault()});
  window.addEventListener('beforeunload',e=>{if(busy()){e.preventDefault();e.returnValue=''}});
- dialog.addEventListener('close',()=>{seq++;stop();urls.forEach(URL.revokeObjectURL);urls=[];box.replaceChildren();lock(false)});
+ dialog.addEventListener('close',()=>{seq++;controller?.abort();stop();urls.forEach(URL.revokeObjectURL);urls=[];box.replaceChildren();lock(false)});
  return function prepare(f){
+  const {signal}=controller=new AbortController();
   const id=++seq,card=f?.card,ref=node('div'),{client,admin,user,hash}=access();
   box.replaceChildren(ref);
   if(!card){ref.textContent='保存档案后即可录制口述。';return}
@@ -51,13 +53,13 @@ export function editor(form,dialog,access){
    raw.value=result.transcript;raw.readOnly=true;zh.value=result.zh;en.value=result.en;zh.maxLength=en.maxLength=3000;
    const label=(name,el)=>{const l=node('label',name);l.append(el);return l};
    const accept=button('确认采用中英文 →',()=>{
-    if(!zh.value.trim()||!en.value.trim())return;
+    if(!zh.value.trim()||!en.value.trim()||zh.value.length>3000||en.value.length>3000){alert('请填写中英文草稿，每段最多 3000 字。');return}
     if((fields.description.value||fields.descriptionEn.value)&&!confirm('替换表单内已有的中英文说明？保存资料后才生效。'))return;
     fields.description.value=zh.value.trim();fields.descriptionEn.value=en.value.trim();
     accept.textContent='已填入，请在下方保存资料';
     fields.description.scrollIntoView({block:'center'});
    });
-   container.append(label('原音转写 · 待核对',raw),label('中文草稿',zh),label('English draft',en),accept);
+   container.append(label('原音转写 · 待核对',raw),label('中文草稿 · 请核对人名、年份和尺寸',zh),label('English draft · 请对照中文核对',en),accept);
    const s=suggestions(result.transcript);
    for(const c of analyze(card,{title:f.info.title,year:s.year,medium:s.medium,specs:s.specs},[],[],null).claims){
     const target=fields.namedItem(({date:'year',dimensions:'specs',medium:'medium'})[c.key]);
@@ -80,16 +82,23 @@ export function editor(form,dialog,access){
     }catch{msg.textContent='暂时无法读取原音，请重试。'}finally{listen.disabled=false}
    });
    if(blob)play(blob,audio);else audio.append(listen);
-   const generate=button('整理中英文 · AI',async()=>{
-    generate.disabled=true;msg.textContent='原音已保存，正在转写并整理双语说明…';
+   const generate=button('本机转写与翻译',async()=>{
+    generate.disabled=true;msg.textContent='原音已保存，正在准备本机语音模型…';
+    let partial='';
     try{
-     const token=(await client.auth.getSession()).data.session?.access_token;
-     if(!token||seq!==id)throw Error();
-     const response=await fetch('/api/voice/',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:entry.id,card})});
-     if(response.status===402){msg.textContent='原音已保存。请管理员检查 AI 服务额度或密钥，之后可直接重试。';return}
-     if(!response.ok)throw Error();
-     const result=await response.json();
-     if(!result.transcript||!result.zh||!result.en)throw Error();
+     let data=blob;
+     if(!data){
+      const download=await client.storage.from('studio-docs').download(file.path);
+      data=download.data;
+     }
+     if(!data||await hash(data)!==file.path.split('/').pop().split('.')[0])throw Error('file');
+     if(seq!==id)return;
+     const samples=await decodeVoice(data);
+     const result=await processVoice(samples,p=>{
+      if(p.zh)partial=p.zh;
+      msg.textContent=p.step==='load'?'加载本机模型 · 当前文件 '+p.progress+'%':p.step==='zh'?'正在本机转写中文…':'已转写，正在本机翻译英文…';
+     },signal);
+     if(seq!==id)return;
      let kept=false;
      if(user===entry.author){
       try{
@@ -100,7 +109,11 @@ export function editor(form,dialog,access){
      if(seq!==id)return;
      showDraft(result,draft,entry.id);
      msg.textContent=kept?'草稿已暂存，尚未写入作品。':'草稿仅在本页，请核对后采用。';
-    }catch{msg.textContent='原音已保存。转写未完成，请确认有清晰人声或稍后重试。'}finally{generate.disabled=false}
+    }catch(e){
+     if(seq!==id)return;
+     msg.textContent='原音已保存。'+(e.message==='empty'?'未检测到清晰人声。':'本机处理未完成，可重试或手动填写。');
+     if(!draft.children.length)showDraft({transcript:partial,zh:partial,en:''},draft,entry.id);
+    }finally{generate.disabled=false}
    });
    item.append(node('strong','原音 · '+new Date(entry.details.credit||entry.changed).toLocaleString()),audio,generate,msg,draft);
    history.prepend(item);
@@ -152,7 +165,7 @@ export function editor(form,dialog,access){
    finally{talk.disabled=false}
   });
   const panel=node('details');panel.open=true;
-  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,node('small','停止后自动私密保存，并通过 OpenRouter 或 Vercel AI Gateway 转写及起草。请先取得说话人同意。'),status,history);
+  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,node('small','停止后私密保存原音。本机免费转写与翻译，首次加载需下载模型。完成前请保留编辑窗口。请先取得说话人同意。'),status,history);
   box.append(panel);
   talk.disabled=true;load().catch(()=>{status.textContent='历史原音读取失败，请重新打开。'}).finally(()=>{talk.disabled=false});
  };

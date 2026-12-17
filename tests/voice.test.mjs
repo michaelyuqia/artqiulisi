@@ -19,3 +19,11 @@ test('OpenRouter adapter requests private audio handling without sharing URLs or
  assert.deepEqual(req.messages[1].content[1].input_audio,{format:'m4a',data:'YXVkaW8='});
  assert.throws(()=>audioRequest(Buffer.from('audio'),'text/plain'));
 });
+import {formatSpeech} from '../staff/local-voice.mjs';
+import handler from '../api/voice.mjs';
+test('Free mode disables metered endpoint and retains Chinese numbers',()=>{
+ let code;
+ handler({method:'POST'},{setHeader(){},status(s){code=s;return this},json(){}});
+ assert.equal(code,410);
+ assert.equal(formatSpeech(' 我 画 的 是 海。  2018 年 '),'我画的是海。2018 年');
+});

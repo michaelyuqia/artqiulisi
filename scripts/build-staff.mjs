@@ -10,6 +10,9 @@ export function publicConfig(url, key) {
   return { url: new URL(url).origin, key };
 }
 export async function buildStaff() {
+  await mkdir('dist/voice',{recursive:true});
+  await copyFile('staff/local-worker.js','dist/voice/local-worker.js');
+  await copyFile('staff/local-voice.mjs','dist/voice/local-voice.mjs');
   const config = publicConfig(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_PUBLISHABLE_KEY,
