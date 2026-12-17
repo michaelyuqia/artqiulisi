@@ -116,6 +116,7 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  assert.deepEqual((await q('select public.qs_staff_workspace() v')).roles,['photographer']);
  await db.exec("reset role");
  await db.exec(readFileSync(new URL('../db/viewing.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../db/room-review.sql',import.meta.url),'utf8'));
  const room=p=>q('select public.qs_room($1) v',[JSON.stringify(p)]);
  const digest='b'.repeat(64);
  const release={op:'release',digest,parts:1};
@@ -129,12 +130,14 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  const readRoom=()=>q("select count(*)::int v from storage.objects where bucket_id='viewing'");
  assert.equal(await readRoom(),0);
  await assert.rejects(room(release));
- await portal({...request,role:'partner'});
+ await assert.rejects(portal({...request,role:'partner'}));
+ await q('select public.qs_apply($1) v',[JSON.stringify({...request,role:'partner',phone:'+1 202 555 0100',project:'dallas'})]);
  await switchUser('1');
  const key=(await portal({op:'list'})).find(x=>x.state==='pending').id;
- await portal({...approval,id:key,verified:true});
+ assert.equal((await portal({op:'list'})).find(x=>x.id===key).phone,'+12025550100');
+ await portal({...approval,id:key,verified:true,open_room:true});
  await switchUser('5');
- assert.equal(await readRoom(),0);
+ assert.equal(await readRoom(),1);
  await assert.rejects(room({op:'allow',id:key}));
  await switchUser('1');
  await room({op:'allow',id:key});

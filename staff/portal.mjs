@@ -1,3 +1,4 @@
+import {viewing} from './viewing.mjs'
 const get=id=>document.getElementById(id)
 const node=(parent,tag,text,attrs={})=>{
  const x=Object.assign(document.createElement(tag),attrs)
@@ -12,9 +13,9 @@ const choice=(form,label,name,items)=>{
  return select
 }
 const intent=new URLSearchParams(location.search).get('entry')||localStorage.getItem('qs-entry')
-const roles={partner:'Organization partner · 机构合作方',photographer:'Photographer · 摄影师',media:'Media · 媒体',admin:'Administrator · 管理员'}
+const roles={partner:'Private viewing / Partner · 私享厅或机构合作方',photographer:'Photographer · 摄影师',media:'Media · 媒体',admin:'Administrator · 管理员'}
 const states={pending:'Pending · 待审核',registered:'Collectors · 已注册藏家',approved:'Approved · 已通过',rejected:'Declined · 已拒绝'}
-const scope={partner:'Private projects require separate access · 仅登记项目身份，作品另行授权',admin:'Full studio administration · 工作室全局管理权限',media:'Own uploads only · 仅本人上传',photographer:'Own uploads only · 仅本人上传'}
+const scope={partner:'Private access requires owner approval · 私享项目须经负责人审批',admin:'Full studio administration · 工作室全局管理权限',media:'Own uploads only · 仅本人上传',photographer:'Own uploads only · 仅本人上传'}
 export function entryModes(){
  const login=get('login')
  for(const button of get('modes').children)button.onclick=()=>{
@@ -23,7 +24,7 @@ export function entryModes(){
   get('hint').textContent={
    login:'Use your password or verify your email · 使用密码登录，或通过邮箱验证',
    collector:'Verify your email to open a collector account. Private rooms require approval. · 验证邮箱后可开通藏家账号。私享厅需另行审批。',
-   team:'Verify your work email, then submit your organization, role and evidence for review. · 验证工作邮箱后，填写机构、申请角色及证明，等待审核。'
+   team:'Verify your email, then enter the project name and evidence of affiliation. Access requires approval. · 验证邮箱后，填写项目名称与身份证明，等待审批。'
   }[mode]
   get('pwbox').hidden=get('password-login').hidden=login.elements.password.disabled=mode!=='login'
   get('password-login').type=mode==='login'?'submit':'button'
@@ -56,12 +57,14 @@ export async function application(client,session,collector,valid,reopen){
  field(f,'Full name · 姓名','person',{minLength:2,maxLength:100,autocomplete:'name'})
  const group=node(f,'fieldset')
  field(group,'Organization or studio · 机构或工作室','org',{minLength:2,maxLength:150,autocomplete:'organization'})
- field(group,'Project from your invitation · 邀请中的项目名称','project',{maxLength:80,placeholder:'Studio'})
+ field(group,'Project name · 申请的项目名称','project',{maxLength:80,placeholder:'Studio'})
+ const phone=field(group,'Mobile with country code · 联系电话（含国家区号）','phone',{type:'tel',placeholder:'+1 202 555 0100',autocomplete:'tel',maxLength:30})
  field(group,'What do you need access to and why? · 申请用途及工作范围（至少 10 字）','purpose',{minLength:10,maxLength:800},'textarea')
  field(group,'Official profile or portfolio · 机构人员页或作品集链接','proof',{type:'url',placeholder:'https://',pattern:'https://.+',maxLength:500})
  node(group,'small','Provide evidence of your affiliation. Do not include ID documents. · 请提供能证明身份的页面，不要提交身份证件。')
  const info=node(f,'p'),submit=node(f,'button'),msg=node(f,'small','',{role:'status'})
  role.onchange=()=>{
+  phone.parentElement.hidden=phone.disabled=role.value!=='partner'
   const self=role.value==='collector'
   group.disabled=group.hidden=self
   info.textContent=scope[role.value]||'No review required · 无需审批'
@@ -73,6 +76,9 @@ export async function application(client,session,collector,valid,reopen){
   if(submit.disabled)return
   const p={...Object.fromEntries(new FormData(f)),op:'apply'}
   if(p.project)p.project=p.project.trim()
+  if(p.phone&&!/^[+][1-9][0-9]{7,14}$/.test(p.phone.replace(/[ ().-]/g,''))){
+   msg.textContent='Include + and country code · 请加上 + 和国家区号';phone.focus();return
+  }
   submit.disabled=true
   const {error}=await client.rpc(p.role==='collector'?'qs_portal':'qs_apply',{p})
   if(!valid())return
@@ -98,7 +104,7 @@ export async function contacts(client,valid,assignments){
  const count=node(root,'p'),list=node(root,'section')
  function draw(){
   list.replaceChildren()
-  const rows=data.filter(r=>(filter.value==='all'||r.state===filter.value)&&[r.person,r.email,r.org,r.project_name||r.project,r.requested].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
+  const rows=data.filter(r=>(filter.value==='all'||r.state===filter.value)&&[r.person,r.email,r.phone,r.org,r.project_name||r.project,r.requested].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
   count.textContent=rows.length+' / '+data.length
   for(const r of rows){
    const card=node(list,'details')
@@ -107,27 +113,31 @@ export async function contacts(client,valid,assignments){
    node(head,'span',roles[r.requested]||'Collector · 藏家')
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
+   if(r.phone)node(card,'p',r.phone,{className:'literal'})
    for(const value of [r.purpose,r.proof,r.decision])if(value)node(card,'p',value,{className:'literal'})
    if(r.state!=='pending')continue
    node(card,'small',({queued:'Email queued · 邮件待发送',accepted:'Email accepted by provider · 发信服务已接收',sending:'Sending · 发送中',failed:'Email failed · 邮件发送失败'})[r.mail])
-   node(card,'p',scope[r.requested])
+   const room=r.project==='Dallas'&&r.requested==='partner'
+   if(room)node(card,'p',({sending:'SMS sending · 短信发送中',accepted:'SMS accepted by provider · 短信服务已接收',failed:'SMS failed · 短信发送失败'})[r.sms_state]||'SMS not sent · 短信尚未发送')
+   const grant=room?'Dallas private viewing for 30 days · 授权访问 Dallas 私享厅 30 天':scope[r.requested]
+   node(card,'p',grant)
    const f=node(card,'form',null,{method:'post'})
    const verified=field(f,'I checked identity and scope · 已核实身份证明及权限范围','verified',{type:'checkbox',required:false})
    const reason=field(f,'Decision visible to applicant · 审核意见（申请人可见）','decision',{minLength:2,maxLength:500})
    node(f,'button','Decline · 拒绝',{value:'rejected',className:'ghost'})
-   const approve=node(f,'button','Approve · 批准',{value:'approved',disabled:true})
+   const approve=node(f,'button',room?'Approve & open for 30 days · 批准并开通 30 天':'Approve · 批准',{value:'approved',disabled:true})
    verified.onchange=()=>approve.disabled=!verified.checked
    const msg=node(f,'small','',{role:'status'})
    f.onsubmit=async e=>{
     e.preventDefault()
     const op=e.submitter?.value
-    if(!op||!confirm([states[op],r.email,roles[r.requested],r.project,scope[r.requested]].join('\n')))return
+    if(!op||!confirm([states[op],r.email,roles[r.requested],r.project,op==='approved'?grant:''].join('\n')))return
     for(const b of f.querySelectorAll('button'))b.disabled=true
-    const {error}=await client.rpc('qs_portal',{p:{op,id:r.id,decision:reason.value,verified:verified.checked}})
+    const {error}=await client.rpc('qs_portal',{p:{op,id:r.id,decision:reason.value,verified:verified.checked,open_room:room&&op==='approved'}})
     if(!valid())return
     if(error){msg.textContent='Review failed. Refresh and check access. · 审核失败，请刷新核对权限。';return}
     const a=await client.rpc('qs_access')
-    if(valid()){if(a.data?.access)assignments(a.data.access);await reload()}
+    if(valid()){if(a.data?.access)assignments(a.data.access);if(room)await viewing(client,valid);await reload()}
    }
   }
  }
