@@ -98,6 +98,14 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
   const rpc = async (action = 'inspect', input = {}, card = 'TEST-001') =>
     (await db.query('select qs_registration($1,$2,$3) x',[card,action,JSON.stringify(input)])).rows[0].x;
   await db.exec("select qs_save_folder('ALT',0,'{\"title\":\"《重命名》\",\"unit\":\"cm\"}')");
+  const evidence = async (entry) =>
+    (await db.query("select qs_evidence('TEST-001',$1::jsonb) x",[entry])).rows[0].x;
+  const entry={field:'inscriptions',value:'Stamp',source:'Photo 1',previous:0,rev:2,path};
+  assert.equal((await evidence(entry)).statements.length,1);
+  await db.exec('savepoint stale_claim');
+  await assert.rejects(evidence(entry), /Stale evidence/);
+  await db.exec('rollback to stale_claim');
+  assert.equal((await evidence(null)).statements[0].source,'Photo 1');
   const inspection = await rpc();
   assert.equal(inspection.matches.length,1);
   assert.equal(inspection.files.length,1);

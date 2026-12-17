@@ -118,3 +118,9 @@ Apply db/registration.sql after preview-details.sql. Open Media, accept individu
 Folder edits remain working changes until the admin saves a new registration snapshot. The primary source owns the bilingual revision. Other shoots add evidence only. Works links back to the source history. An individual edition copy still needs the separate batch workflow.
 
 The unlisted Provenire entry opens this same private workspace. Visible read-only views poll for changes every 15 seconds and on tab return. Open editors use optimistic conflict checks. The marketplace receives no files, names or licence grants. Provider authentication, AI suggestions, per-field claim review and marketplace submission remain separate milestones.
+
+## P0-B · private field evidence pilot
+
+Apply db/claims.sql after registration.sql. The Evidence dialog projects private folder fields through Provenire's Artwork field groups, verificationFor, uploadRefusal and readiness. Run node scripts/sync-provenire.mjs /path/to/provenire from a reviewed clean checkout when updating the pinned rule module. Only a subset of browser rules and field mappings is bundled. No external requests are required to evaluate a draft.
+
+Attribution, materials, measurements, context, credit line, provenance, ownership and permissions can be supplemented independently. A later entry supersedes the earlier value in this view and retains the older evidence. Only visible inscriptions tied to a currently accepted matching media revision can be observed. Recorded statements cannot grant permission, validate ownership or replace the master fields automatically. Expert adjudication, licensing and AI extraction are outside this pilot.

@@ -17,6 +17,7 @@ export const migration = [
   sql('covers'),
   sql('preview-details'),
   sql('registration'),
+  sql('claims'),
 ].join('\n');
 if (process.argv[1]?.endsWith('assemble-studio.mjs'))
   process.stdout.write(migration);

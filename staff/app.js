@@ -1,3 +1,4 @@
+import { analyze, groups, terms } from './evidence.mjs';
 import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
 const say = (msg) => (el('notice').textContent = msg);
@@ -114,6 +115,8 @@ function releaseImages() {
   thumbs = [];
 }
 function clearLibrary() {
+  ledger.close();
+  clearEvidence();
   reg.close();
   clearReg();
   librarySeq++;
@@ -613,6 +616,103 @@ async function review(f, offset) {
     page('files', offset);
   };
 }
+const ledger=el('ledger'), claimForm=el('claim-form'), cf=claimForm.elements;
+let evidenceSeq=0;
+function clearEvidence() {
+  evidenceSeq++;
+  claimForm.reset();
+  claimForm.onsubmit=null;
+  cf.photo.replaceChildren();
+  el('evidence-fields').replaceChildren();
+  el('evidence-heading').textContent='';
+  el('evidence-checks').textContent='';
+  el('claim-msg').textContent='';
+}
+ledger.onclose=clearEvidence;
+el('ledger-close').onclick=()=>ledger.close();
+for(const [field,label] of Object.entries(terms)) cf.field.add(new Option(label,field));
+async function evidenceBook() {
+  const f=folder;
+  if(!f) return;
+  clearEvidence();
+  const seq=evidenceSeq;
+  const msg=el('claim-msg'), fields=el('evidence-fields');
+  claimForm.hidden=true;
+  el('evidence-heading').textContent=f.info.title+' · '+f.card;
+  ledger.showModal();
+  msg.textContent='Loading · 读取中…';
+  const {data,error}=await client.rpc('qs_evidence',{p_card:f.card,p_entry:null});
+  if(seq!==evidenceSeq || !ledger.open) return;
+  if(error){msg.textContent='Unable to read evidence · 暂无法读取';return;}
+  function render(r) {
+    const result=analyze(f.card,f.info,r.files,r.statements,r.code);
+    const approved=r.files.filter(file=>file.status==='accepted' && file.flag!=='reshoot');
+    const panel=el('evidence-checks');
+    panel.replaceChildren();
+    panel.append(textNode('strong',(r.code || 'Candidate · 待登记')+'　/　'+result.claims.filter(c=>c.value).length+' of '+result.claims.length+' fields · 已有资料'));
+    const usable=result.checks.find(c=>c.id==='artifact_in_usable_file')?.ok;
+    panel.append(textNode('p',[
+      r.files.length+' files · '+approved.length+' accepted / 已通过',
+      usable?'Usable evidence · 有可用素材':'Review needed · 缺可用素材',
+      r.files.filter(x=>!x.credit).length+' credits pending · 署名待核'
+    ].join('　/　')));
+    panel.append(textNode('p','No rights granted · 本页只记录依据。权属与授权须独立核验，未授权 AI 或交易。'));
+    fields.replaceChildren();
+    cf.photo.replaceChildren(new Option('Document or reference only · 仅文献或说明',''));
+    for(const img of approved) cf.photo.add(new Option(img.label || img.path,img.path));
+    let group;
+    for(const c of result.claims) {
+      if(group!==c.group) {
+        group=c.group;
+        fields.append(textNode('h3',groups[group] || group));
+      }
+      const history=r.statements.filter(x=>x.field===c.key);
+      const item=document.createElement('article');
+      const head=button(terms[c.key]+' ＋',()=>{
+        claimForm.reset();
+        cf.field.value=c.key;
+        cf.value.focus();
+      });
+      const state=!c.value?'Missing · 待补':c.status==='observed'?'Observed · 图像可见':'Reported · 据资料';
+      item.append(head,textNode('small',state));
+      if(c.value) item.append(textNode('p',c.value));
+      if(c.source) item.append(textNode('span',c.source));
+      if(history.length) {
+        const log=document.createElement('details');
+        log.append(textNode('summary','Source history · 依据记录 ('+history.length+')'));
+        for(const h of history) {
+          const file=r.files.find(x=>x.path===h.path);
+          log.append(textNode('p',[h.value,h.source,h.path && (file?.label || h.path),h.path && 'Review #'+h.review_id,new Date(h.entered).toLocaleString(),h.actor].filter(Boolean).join(' · ')));
+        }
+        item.append(log);
+      }
+      fields.append(item);
+    }
+    claimForm.hidden=false;
+    el('claim-save').disabled=false;
+    claimForm.onsubmit=async e=>{
+      e.preventDefault();
+      if(seq!==evidenceSeq || el('claim-save').disabled) return;
+      const entry={field:cf.field.value,source:cf.source.value.trim(),value:cf.value.value.trim(),path:cf.photo.value,
+        previous:r.statements.find(x=>x.field===cf.field.value)?.id || 0,rev:f.rev};
+      el('claim-save').disabled=true;
+      const saved=await client.rpc('qs_evidence',{p_card:f.card,p_entry:entry});
+      if(seq!==evidenceSeq) return;
+      if(saved.error){
+        el('claim-save').disabled=false;
+        msg.textContent='Check source or refresh changed records · 核对来源。如资料已更新，请复制文字后重新打开。';
+        return;
+      }
+      claimForm.reset();
+      render(saved.data);
+      msg.textContent='Saved to source history · 已保留新旧依据，未覆盖作品档案。';
+    };
+  }
+  render(data);
+  msg.textContent='';
+}
+el('evidence-open').onclick=evidenceBook;
+
 const reg = el('registration'), regForm = el('reg-form'), rf = regForm.elements;
 let regSeq = 0;
 function clearReg() {

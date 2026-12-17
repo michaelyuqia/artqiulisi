@@ -118,6 +118,7 @@
               <button id="edit-folder">Edit details · 编辑资料</button>
             </section>
             <section id="work-info">
+              <button id="evidence-open" type="button" class="ghost">Provenire · 证据档案 →</button>
               <button id="register" type="button">Identity &amp; history · 登记与追溯 →</button>
               <p class="work-copy" id="work-description"></p>
               <details>
@@ -277,6 +278,22 @@
           </label>
           <button>Save folder · 保存</button><output id="folder-error"></output>
         </form>
+      </dialog>
+      <dialog id="ledger" aria-labelledby="evidence-heading">
+        <button class="ghost" id="ledger-close" type="button">Close ×</button>
+        <small>PROVENIRE　/　PRIVATE EVIDENCE</small>
+        <h2 id="evidence-heading"></h2>
+        <div id="evidence-checks" class="archive-guide"></div>
+        <section id="evidence-fields"></section>
+        <form id="claim-form" hidden>
+          <h3>Add evidence · 补充依据</h3>
+          <label>Field · 字段<select name="field"></select></label>
+          <label>Statement · 具体内容<textarea name="value" required maxlength="2000"></textarea></label>
+          <label>Source · 提供人、日期或文件页码<textarea name="source" required maxlength="600"></textarea></label>
+          <label>Supporting media · 关联已审素材<select name="photo"></select></label>
+          <button id="claim-save">Save evidence · 保存依据</button>
+        </form>
+        <p role="status" id="claim-msg"></p>
       </dialog>
       <dialog id="registration" aria-labelledby="reg-title">
         <button type="button" id="reg-close" class="ghost">Close ×</button>

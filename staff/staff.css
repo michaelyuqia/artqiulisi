@@ -713,3 +713,17 @@ input[type='file']::file-selector-button {
 #reg-form input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
 #reg-status { color: #22496c; font-weight: 600; }
 #register { margin-bottom: 12px; }
+#ledger { width: min(960px,95vw); max-height: 90vh; padding: clamp(15px,4vw,46px); }
+#ledger-close { float:right; }
+#ledger h3 { margin: 28px 0 8px; color: #225b68; }
+#ledger article { border-top: 1px solid #c5d5dd; padding: 12px 0; display:grid; gap: 6px; grid-template-columns: 1fr auto; }
+#ledger article > button { background:transparent; color:#143b60; padding:5px 0; text-align:left; font-weight:600; }
+#ledger article > button:hover { text-decoration:underline; }
+#ledger article > small { color:#345c67; align-self:center; }
+#ledger article :is(p,span,details) { grid-column: 1/-1; margin:0; overflow-wrap:anywhere; white-space:pre-line; }
+#ledger article :is(span,details) { font-size:14px; color:#445e71; }
+#ledger summary { cursor:pointer; }
+#claim-form:not([hidden]) { display:grid; gap:14px; }
+#claim-form select { width:100%; min-width:0; }
+#claim-form label { min-width:0; }
+#evidence-open { margin-bottom:12px; }
