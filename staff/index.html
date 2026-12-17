@@ -57,59 +57,104 @@
           <footer id="records-pages"></footer>
         </section>
         <section id="files" hidden>
-          <h2>Private intake · 私有资料</h2>
-          <p>
-            Files stay private. Uploading a file does not register or publish an
-            artwork.
-          </p>
-          <form id="upload">
-            <label
-              >Temporary work reference · 临时作品编号<input
-                name="card"
-                required
-                maxlength="80"
-            /></label>
-            <label
-              >View · 拍摄角度<select name="shot" id="shot"></select
-            ></label>
-            <label
-              >Photo credit · 摄影署名<input
-                name="credit"
-                required
-                maxlength="120" /></label
-            ><label
-              >JPEG, PNG, WebP or TIFF · up to 50 MB each<input
-                type="file"
-                name="file"
-                multiple
-                accept=".jpg,.jpeg,.webp,.png,.tif,.tiff"
-                required /></label
-            ><button>Upload batch · 批量上传</button>
-          </form>
-          <p>
-            Use one reference and view per batch. Change individual views during
-            review. Acceptance is private.
-          </p>
-          <output id="progress"></output>
-          <ul id="issues"></ul>
-          <h3>Photo review · 摄影审核</h3>
-          <form class="tools" id="files-search">
-            <input
-              type="search"
-              name="q"
-              placeholder="Reference, view, filename or credit · 编号、角度、文件名或署名"
-              aria-label="Reference, view, filename or credit · 编号、角度、文件名或署名"
-              maxlength="100"
-            />
-            <select name="filter" aria-label="Filter files">
-              <option value="">All stages</option>
-              <option value="pending">Pending · 待审</option>
-              <option value="returned">Returned · 退回</option>
-              <option value="accepted">Accepted · 通过</option></select
-            ><button>Search · 搜索</button>
-          </form>
-          <div class="results"></div>
-          <footer id="files-pages"></footer>
+          <section class="library-head">
+            <article>
+              <p class="label">PRIVATE ARCHIVE　 /　 摄影档案</p>
+              <h2>Photography</h2>
+            </article>
+            <button id="new-folder">＋ New folder · 新建文件夹</button>
+          </section>
+          <section id="folders">
+            <form id="folder-search" class="tools">
+              <input
+                name="q"
+                type="search"
+                placeholder="Find a folder by name, reference, series or year · 搜索作品"
+                aria-label="Find a folder"
+              /><button>Search</button
+              ><button type="button" class="ghost" id="loose">
+                All photos · 全部照片
+              </button>
+            </form>
+            <section id="folder-grid"></section>
+            <footer id="folder-pages"></footer>
+          </section>
+          <section id="inside" hidden>
+            <button id="back-folders" class="ghost">← Folders · 文件夹</button>
+            <section class="library-head">
+              <article>
+                <h2 id="folder-title"></h2>
+                <p id="spec"></p>
+              </article>
+              <button id="edit-folder">Edit details · 编辑资料</button>
+            </section>
+            <section id="work-info">
+              <details>
+                <summary>Notes & comments · 备注与评论</summary>
+                <p id="folder-notes"></p>
+                <section id="thread"></section>
+                <form id="comment">
+                  <textarea
+                    name="body"
+                    placeholder="Add a private comment · 添加内部评论"
+                    required
+                    maxlength="2000"
+                    aria-label="Private comment"
+                  ></textarea
+                  ><button>Post comment</button>
+                </form>
+              </details>
+            </section>
+            <section id="batch">
+              <h3>Upload photographs · 上传照片</h3>
+              <form id="upload">
+                <label
+                  >Default view · 默认角度<select name="shot" id="shot"></select
+                ></label>
+                <label
+                  >Photo credit · 摄影署名<input
+                    name="credit"
+                    required
+                    maxlength="120" /></label
+                ><label
+                  >JPEG, PNG, WebP or TIFF · up to 50 MB each<input
+                    type="file"
+                    name="file"
+                    multiple
+                    accept=".jpg,.jpeg,.webp,.png,.tif,.tiff"
+                    required
+                /></label>
+                <section id="queue"></section>
+                <button>Upload batch · 批量上传</button>
+              </form>
+              <p>
+                Select multiple images for one artwork. Set each angle before
+                upload. Files remain private.
+              </p>
+              <output id="progress"></output>
+              <ul id="issues"></ul>
+            </section>
+            <h3>Photo review · 摄影审核</h3>
+            <form class="tools" id="files-search">
+              <input
+                type="search"
+                name="q"
+                placeholder="Reference, view, filename or credit · 编号、角度、文件名或署名"
+                aria-label="Reference, view, filename or credit · 编号、角度、文件名或署名"
+                maxlength="100"
+              />
+              <select name="filter" aria-label="Filter files">
+                <option value="">All stages</option>
+                <option value="pick">★ Picks · 精选</option>
+                <option value="reshoot">↻ Reshoot · 补拍</option>
+                <option value="pending">Pending · 待审</option>
+                <option value="returned">Returned · 退回</option>
+                <option value="accepted">Accepted · 通过</option></select
+              ><button>Search · 搜索</button>
+            </form>
+            <div class="results"></div>
+            <footer id="files-pages"></footer>
+          </section>
         </section>
         <section id="team" hidden>
           <h2>Staff access · 团队权限</h2>
@@ -120,6 +165,79 @@
           <div></div>
         </section>
       </section>
+      <dialog id="folder-dialog">
+        <button type="button" id="dismiss" class="ghost">Close ×</button>
+        <h2 id="editor-title">Artwork folder</h2>
+        <p>Private working details · 内部资料。保存不会登记或发布作品。</p>
+        <form id="folder-form">
+          <label
+            >Folder name · 文件夹名称<input
+              required
+              name="title"
+              maxlength="160"
+          /></label>
+          <label
+            >Stable reference · 临时编号<input
+              required
+              name="card"
+              maxlength="80"
+              placeholder="One per physical work"
+          /></label>
+          <label>Series · 系列<input name="series" maxlength="120" /></label>
+          <label>Year · 年份<input name="year" maxlength="48" /></label>
+          <label>Material · 材质<input name="medium" maxlength="180" /></label>
+          <label
+            >Technique · 工艺<input name="technique" maxlength="180"
+          /></label>
+          <fieldset>
+            <legend>Artwork dimensions · 实物尺寸</legend>
+            <label
+              >Height 高<input
+                type="number"
+                min="0.0001"
+                max="9999999"
+                step="0.0001"
+                name="height"
+            /></label>
+            <label
+              >Width 宽<input
+                type="number"
+                min="0.0001"
+                max="9999999"
+                step="0.0001"
+                name="width"
+            /></label>
+            <label
+              >Depth 厚<input
+                type="number"
+                min="0.0001"
+                max="9999999"
+                step="0.0001"
+                name="depth"
+            /></label>
+            <label
+              >Unit 单位<select name="unit">
+                <option>cm</option>
+                <option>in</option>
+                <option>mm</option>
+              </select></label
+            >
+          </fieldset>
+          <label class="wide"
+            >Specifications · 规格说明<textarea
+              name="specs"
+              maxlength="1800"
+            ></textarea>
+          </label>
+          <label class="wide"
+            >Internal notes · 内部备注<textarea
+              name="notes"
+              maxlength="3000"
+            ></textarea>
+          </label>
+          <button>Save folder · 保存</button><output id="folder-error"></output>
+        </form>
+      </dialog>
       <dialog id="review">
         <button type="button" id="close">Close ×</button>
         <h2 id="filename"></h2>
@@ -128,7 +246,23 @@
         <a id="download" hidden>Download original · 下载原图</a>
         <form id="decision">
           <label
-            >Temporary reference · 临时编号<input
+            >Display name · 照片名称<input name="caption" maxlength="255"
+          /></label>
+          <label
+            >Photo credit · 摄影署名<input
+              name="credit"
+              required
+              maxlength="120"
+          /></label>
+          <label
+            >Flag · 标记<select name="flag">
+              <option value="none">None · 无</option>
+              <option value="pick">★ Pick · 精选</option>
+              <option value="reshoot">↻ Reshoot · 补拍</option>
+            </select></label
+          >
+          <label
+            >Folder reference · 文件夹编号<input
               required
               name="card"
               maxlength="80"

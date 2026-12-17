@@ -16,6 +16,7 @@ assert.match(login.headers.get('content-security-policy')||'',/img-src 'self' bl
 const html = await login.text();
 assert.match(html,/Studio archive/);
 assert.match(html,/id="decision"/);
+for(const id of ['folder-form','folder-grid','queue','comment'])assert.ok(html.includes('id="'+id+'"'));
 assert.match(html,/id="files-search"/);
 const config=await (await get('/studio/config.json')).json();
 assert.equal(config.url,'https://ltinelrzizomqzlycgaq.supabase.co');
