@@ -102,3 +102,7 @@ Images and MP4, MOV or WebM videos up to 50 MB per file. Prefer MP4 with H.264. 
 
 ### Pilot acceptance
 Production CI passed after PR #8. External pilot remains blocked by an Auth email HTTP 429 and the built-in mail provider's team-only recipient restriction. No external account was provisioned. Configure approved external SMTP before inviting contributors. Do not grant dashboard membership. Confirm invited identity and assign only the photographer role, then test one photo and one short video from the recipient account. The UI resend delay is a duplicate-click safeguard, not an estimate of provider reset time.
+
+## P0-B · pp. 16–19 · preview intake and review
+
+Apply db/covers.sql after media.sql. Root-level SHA-256 WebP files are private reference previews. Originals uploaded through the studio stay under intake/. The folder grid resolves covers from live assignments, skips returns and reshoots, and prefers picks. Check a multi-file folder, back navigation, search and preview download before accepting this milestone. Photography review alone never creates or publishes an artwork.

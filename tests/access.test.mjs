@@ -94,6 +94,24 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
   const grid = () =>
     db.query("select qs_folder_images('TEST-001','Profile','pick',0) as photo");
   assert.equal((await grid()).rows[0].photo.credit, 'Studio');
+  // Imported references follow their latest assignment, including returns.
+  const ref = 'a'.repeat(64) + '.webp';
+  await db.exec(`begin; reset role;
+    insert into storage.objects(bucket_id,name,created_at)
+    values ('archive-private','${ref}',now());
+    set role authenticated;`);
+  const cover = async () =>
+    (await db.query("select info from qs_folders('TEST-001',0)")).rows[0].info.coverPath;
+  const check = async (rev, card, state) =>
+    (await db.query("select qs_check_photo($1,$2,$3,'other',$4,'Verify') as id",
+      [ref, rev, card, state])).rows[0].id;
+  const first = await check(0, 'TEST-001', 'pending');
+  assert.equal(await cover(), ref);
+  const second = await check(first, 'TEST-001', 'returned');
+  assert.equal(await cover(), undefined);
+  await check(second, 'TEST-002', 'pending');
+  assert.equal(await cover(), undefined);
+  await db.exec('rollback');
   await db.exec(`
     reset role;
     insert into storage.objects(bucket_id,name,created_at,user_metadata)

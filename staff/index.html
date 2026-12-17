@@ -91,7 +91,15 @@
             <button type="button" class="ghost" id="inbox">
               Incoming uploads · 待归档素材 →
             </button>
-            <section id="folder-grid"></section>
+            <div id="groups" role="group" aria-label="Folder shortcuts · 快捷筛选">
+              <button data-ref="">All · 全部</button>
+              <button data-ref="BH-">Baker House</button>
+              <button data-ref="LIST-">Works · 作品清单</button>
+              <button data-ref="ED-">Editions · 衍生品</button>
+              <button data-ref="IMG-">Photos · 待核对</button>
+              <button data-ref="REF-">References · 参考</button>
+            </div>
+            <section id="folder-grid" aria-live="polite"></section>
             <footer id="folder-pages"></footer>
           </section>
           <section id="inside" hidden>

@@ -122,7 +122,17 @@ function textNode(tag, value) {
   n.textContent = value;
   return n;
 }
+let folderOffset = 0;
+const shortcuts = el('groups').querySelectorAll('button');
+for (const b of shortcuts) b.onclick = () => {
+  el('folder-search').elements.q.value = b.dataset.ref;
+  listFolders();
+};
 async function listFolders(offset = 0) {
+  folderOffset = offset;
+  const query = el('folder-search').elements.q.value.trim();
+  for (const b of shortcuts)
+    b.setAttribute('aria-pressed', String(query.toUpperCase() === b.dataset.ref));
   const seq = ++librarySeq;
   folder = null;
   el('upload').reset();
@@ -136,7 +146,7 @@ async function listFolders(offset = 0) {
   grid.textContent = 'Loading…';
   bar.replaceChildren();
   const { data, error } = await client.rpc('qs_folders', {
-    p_query: el('folder-search').elements.q.value.trim(),
+    p_query: query,
     p_offset: offset,
   });
   if (seq !== librarySeq) return;
@@ -154,15 +164,39 @@ async function listFolders(offset = 0) {
           : 'Create a folder for your first work · 新建作品文件夹',
       ),
     );
+  observer = new IntersectionObserver((entries, io) => {
+    for (const entry of entries) if (entry.isIntersecting && seq === librarySeq) {
+      io.unobserve(entry.target);
+      entry.target.loadPreview();
+    }
+  });
   for (const f of data.slice(0, 24)) {
     const b = button('', () => openFolder(f));
+    const frame = textNode('span', '');
+    frame.className = 'cover';
+    frame.append(textNode('i', ''));
+    const path = f.info.coverPath;
+    if (f.total && /^[a-f0-9]{64}[.]webp$/.test(path)) {
+      frame.loadPreview = async () => {
+        const { data, error } = await bucket().download(path);
+        if (error || !data || seq !== librarySeq || !frame.isConnected) return;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.onload = () => {
+          if (seq === librarySeq) frame.replaceChildren(img);
+        };
+        img.src = URL.createObjectURL(data);
+        thumbs.push(img.src);
+      };
+      observer.observe(frame);
+    }
     b.append(
-      textNode('i', ''),
+      frame,
       textNode('small', f.card),
       textNode('strong', f.info.title),
       textNode(
         'span',
-        [f.info.series, f.info.year].filter(Boolean).join(' · '),
+        [f.info.series, f.info.year, f.info.specs?.replace(/\n/g, ' / ')].filter(Boolean).join(' · '),
       ),
       textNode('span', f.total + ' files　 /　' + f.accepted + ' accepted'),
     );
@@ -272,7 +306,7 @@ function editFolder(f) {
 el('dismiss').onclick = () => folderDialog.close();
 el('new-folder').onclick = () => editFolder(null);
 el('edit-folder').onclick = () => editFolder(folder);
-el('back-folders').onclick = () => listFolders();
+el('back-folders').onclick = () => listFolders(folderOffset);
 el('inbox').onclick = () => {
   openFolder(null);
   el('files-search').elements.q.value = 'My uploads';
@@ -444,7 +478,11 @@ dialog.oncancel = clearReview;
 async function review(f, offset) {
   clearReview();
   selected = f;
-  el('filename').textContent = f.original_name || f.path;
+  const previewOnly = /^[a-f0-9]{64}[.]webp$/.test(f.path);
+  el('filename').textContent = f.original_name || f.label || f.path;
+  el('download').textContent = previewOnly
+    ? 'Download preview · 下载预览图'
+    : 'Download original · 下载原文件';
   el('photo-info').textContent = (f.credit || 'No credit') + ' · ' + f.status;
   const fields = decision.elements,
     save = decision.querySelector('button');
@@ -457,7 +495,7 @@ async function review(f, offset) {
   fields.status.value = admin ? f.status : 'pending';
   fields.status.disabled = !admin;
   save.disabled = true;
-  el('feedback').textContent = 'Verifying original…';
+  el('feedback').textContent = 'Verifying file · 校验中…';
   decision.hidden = !!personal;
   el('playback').textContent = 'Checking file · 正在校验';
   dialog.showModal();
@@ -479,7 +517,9 @@ async function review(f, offset) {
   el('download').download = f.path.split('/').pop();
   el('download').hidden = false;
   el('feedback').textContent =
-    'Check the original before accepting. A return requires a note.';
+    previewOnly
+      ? 'Preview only · 仅为参考预览，原片需另行核验。'
+      : 'Check the original before accepting. A return requires a note.';
   el('playback').textContent = '';
   if (isVideo(f.path)) {
     const player = el('player');

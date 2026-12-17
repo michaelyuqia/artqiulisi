@@ -663,3 +663,32 @@ input[type='file']::file-selector-button {
 #inbox {
   margin-bottom: 18px;
 }
+#groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 24px 0 18px;
+  padding-top: 16px;
+  border-top: 1px solid #d6e2e6;
+}
+#groups button {
+  color: #214562;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+#groups button:hover { border-color: #73989c; }
+#groups [aria-pressed=true] { background: #dceceb; color: #103b42; }
+#folder-grid .cover {
+  display: grid;
+  place-items: center;
+  width: calc(100% + 40px);
+  margin: -20px -20px 8px;
+  aspect-ratio: 4 / 3;
+  background: #edf1f2;
+  overflow: hidden;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+#folder-grid .cover img { width: 100%; height: 100%; object-fit: contain; }
+#folder-grid button > span:last-child { margin-top: auto; font-size: 13px; }
