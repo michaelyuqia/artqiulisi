@@ -70,3 +70,15 @@ Use scripts/assemble-studio.mjs only for an empty registry. Never rerun the boot
 ### Live verification · 16 December · dd13ab8
 
 Six tests passed. Vercel served the staff login, production callback and catalogue. Supabase confirmed one active invited administrator, two private buckets and zero registry assets. Account activation and authenticated upload verification remain pending. GitHub caught missing CSP on the trailing-slash login route. This follow-up explicitly matches /studio/ and keeps the deployment check mandatory.
+
+## 16 December · P0-B · private photography review · pp. 16–19
+
+Use one temporary card per physical object. Upload a batch with one card, view and credit. Check individual images, correct the card or angle and record feedback. Admin decides photo acceptance or return. An archivist can prepare pending files. Decisions retain history and reject stale saves. Original uploads are limited to 50 MB per file. Keep larger masters separately until resumable ingest is available. A card is not a catalogue ID. Neither upload nor photo acceptance creates, publishes or offers a work.
+
+Upgrade an existing access.sql installation once with db/photo-review.sql before deploying the new staff app. Fresh installations include it through assemble-studio. Local fixtures cover 2,000 works and 3,001 objects, search beyond row 200, conflicting reviews and role restrictions. Still pending live staff testing, binding to confirmed works, bilingual revision editing, independent sign-off and public release.
+
+### Collection policy for the next stages
+
+Maintain one private record per object. Separate the series, original, design and physical edition. Give an untitled work a stable reference without inventing a title. Put approved highlights on the public site by series and year. Treat Baker House as an ordered exhibition checklist linking to permanent records. Prepare Dallas as an expiring client-specific selection. Supply auction specialists with separately authorized object documentation, condition, provenance and rights-cleared images. Keep quotes and ownership evidence private. Reuse the object ID across these contexts. Do not treat selection in one as permission to appear in another.
+
+Production migration verified with no new works or reviews, row security enabled and anonymous photo-list execution denied. The studio CSP permits local blob images for on-demand previews.

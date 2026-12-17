@@ -12,7 +12,11 @@ for(let i=0;i<24;i++){
 const login=await get('/studio/');
 assert.equal(login.status,200);
 assert.match(login.headers.get('content-security-policy')||'',/frame-ancestors 'none'/);
-assert.match(await login.text(),/Studio archive/);
+assert.match(login.headers.get('content-security-policy')||'',/img-src 'self' blob:/);
+const html = await login.text();
+assert.match(html,/Studio archive/);
+assert.match(html,/id="decision"/);
+assert.match(html,/id="files-search"/);
 const config=await (await get('/studio/config.json')).json();
 assert.equal(config.url,'https://ltinelrzizomqzlycgaq.supabase.co');
 assert.ok(config.key?.startsWith('sb_publishable_'));
