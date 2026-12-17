@@ -1,16 +1,21 @@
+import { workspace } from './workflow.js';
+let flow, showArchive;
 import { analyze, groups, terms } from './evidence.mjs';
 import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
 const say = (msg) => (el('notice').textContent = msg);
 const sections = ['records', 'files', 'team', 'jobs'];
-const labels = ['Works', 'Media · 摄影与视频', 'Staff', 'Publishing'];
+const labels = ['入库作品 · Works', '摄影档案 · Media', '成员 · Staff', '发布 · Publishing'];
 let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
   marker = null;
   version++;
+  flow?.destroy();flow=showArchive=null;el('flow').hidden=true;
+  el('desk').querySelector('h1').textContent='Studio archive';
   resetIntake();
+  el('existing-works').replaceChildren();
   clearLibrary();
   admin = false;
   personal = null;
@@ -337,6 +342,7 @@ el('new-folder').onclick = () => editFolder(null);
 el('edit-folder').onclick = () => editFolder(folder);
 el('back-folders').onclick = () => listFolders(folderOffset);
 el('inbox').onclick = () => {
+  if(admin&&flow){showArchive();flow.loose();return}
   openFolder(null);
   el('files-search').elements.q.value = 'My uploads';
   el('folder-title').textContent = 'Incoming uploads · 待归档素材';
@@ -354,6 +360,11 @@ folderForm.onsubmit = async (e) => {
   const { card, ...info } = Object.fromEntries(
     [...new FormData(folderForm)].map(([k, v]) => [k, v.trim()]),
   );
+  if(folderForm.elements.card.readOnly&&folder?.card===card){
+    for(const [key,value] of Object.entries(folder.info)){
+      if(typeof value==='string'&&!(key in info)&&key!=='coverPath')info[key]=value;
+    }
+  }
   const rev = folderForm.elements.card.readOnly ? folder.rev : 0,
     b = folderForm.querySelector('button'),
     v = version;
@@ -374,6 +385,7 @@ folderForm.onsubmit = async (e) => {
         : 'Check dimensions or reopen the folder to refresh.');
   folderDialog.close();
   const f = { card, info, rev: data };
+  if(flow&&!el('flow').hidden){folder=f;flow.saved(f);return}
   if (rev) {
     folder = f;
     showInfo();
@@ -773,7 +785,12 @@ async function inspectRegistration(card) {
     return;
   }
   for (const opt of rf.op.options) opt.disabled = opt.hidden = (opt.value === 'revise') !== !!r.code;
-  rf.op.value = r.code ? 'revise' : 'link';
+  rf.op.value = r.code ? 'revise' : r.matches.length || el('flow').hidden ? 'link' : 'O';
+  const targets=el('existing-works');
+  targets.replaceChildren(...r.matches.filter(m=>m.code).map(m=>new Option(m.title,m.code)));
+  client.rpc('qs_works',{p_query:'',p_kind:'',p_offset:0}).then(({data})=>{
+   if(seq===regSeq)for(const w of data||[])if(w.kind!=='U')targets.append(new Option(w.title_zh||w.title_en||w.code,w.code));
+  });
   choice();
   regForm.hidden = false;
   el('reg-save').disabled = false;
@@ -796,10 +813,15 @@ async function inspectRegistration(card) {
     }
     regForm.hidden=true;
     msg.textContent = result.data.code+' · v'+result.data.version+' · Saved privately · 已保存，未公开';
+    if(flow&&!el('flow').hidden){
+      flow.registered();
+      body.prepend(button('在入库作品查看 →',()=>{reg.close();viewWork(result.data.code)}));
+    }
     if (!el('records').hidden) page('records',0);
   };
 }
 el('register').onclick = () => { if (folder) inspectRegistration(folder.card); };
+el('review-work').onclick=()=>{if(admin&&folder)showArchive(folder.card)};
 async function workSources(code) {
   const seq=startReg();
   const {data,error}=await client.rpc('qs_work_sources',{p_code:code});
@@ -809,6 +831,19 @@ async function workSources(code) {
   for(const card of data) el('reg-body').append(button(card+' →',()=>inspectRegistration(card)));
 }
 
+function viewWork(code){
+ el('records-search').reset();el('records-search').elements.q.value=code;
+ document.querySelector('nav [data-panel="records"]').click();
+}
+function mount(role,user,details){
+ const root=el('flow');
+ flow=workspace({client,root,role,user,views,hash,details,record:viewWork,
+ edit:f=>{folder=f;editFolder(f)},register:inspectRegistration,media:f=>{mediaButton.click();openFolder(f)}});
+ if(role!=='admin'){
+  root.hidden=false;el('desk').querySelector('h1').textContent=role==='collector'?'Collector':'Photography';
+  document.querySelector('nav').replaceChildren();el('entry').hidden=true;el('desk').hidden=false; say('');flow.home();
+ }
+}
 async function openDesk(session) {
   reset();
   if (!session) {
@@ -823,7 +858,7 @@ async function openDesk(session) {
     el('entry').hidden=true; el('desk').hidden=false;
     el('identity').textContent=session.user.email+' · Collector';
     document.querySelector('nav').replaceChildren();
-    say('Collector account active. No private works shared yet. · 藏家账号已启用，暂无获授权作品。');
+    mount('collector',session.user);
     return;
   }
   const { data, error } = await client.rpc('qs_staff_workspace');
@@ -838,11 +873,13 @@ async function openDesk(session) {
     session.user.email + ' · ' + data.roles.join(' / ');
   admin = data.roles.includes('admin');
   memberId=session.user.id;
+  el('review-work').hidden=!admin;
   if(admin) showAssignments(access.data?.access || []);
   personal =
     data.roles.includes('photographer') && data.archive == null
       ? session.user.id
       : null;
+  if(personal&&!admin){mount('photographer',session.user);return}
   el('new-folder').hidden = el('back-folders').hidden = !!personal;
   for (const o of el('files-search').elements.filter.options)
     o.hidden = !!personal && ['pick', 'reshoot'].includes(o.value);
@@ -862,13 +899,13 @@ async function openDesk(session) {
     )
       return;
     const b = document.createElement('button');
-    b.textContent = labels[i];
+    b.textContent = labels[i];b.dataset.panel=id;
     if (id === 'files' && !personal) el('find-drafts').onclick = () => {
       el('folder-search').elements.q.value = el('records-search').elements.q.value.trim();
       b.click();
     };
     b.onclick = () => {
-      el('submissions').hidden=true;
+      el('flow').hidden=true;el('submissions').hidden=true;
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
       for (const btn of nav.children)
@@ -903,13 +940,32 @@ async function openDesk(session) {
   el('desk').hidden = false;
   say(nav.children.length ? '' : 'No workspace assigned.');
   if(data.archive!=null || personal){
-    const entry=button('Submissions · 资料提交',()=>{
+    const entry=button('资料提交 · Submissions',()=>{
+      el('flow').hidden=true;
       for(const id of sections) el(id).hidden=true;
       for(const item of nav.children)item.setAttribute('aria-pressed',String(item===entry));
       el('submissions').hidden=false;
       if(intake.hidden)inbox();
     });
     nav.prepend(entry);
+    el('from-library').hidden=el('work-incoming').hidden=el('work-new').hidden=!admin;
+    if(admin){
+      const details=id=>{
+        if(dirtyDraft||uploading||recording||state.textContent.startsWith('Saving')){entry.click();say('请先保存当前草稿。');return}
+        entry.click();compose(id);
+      };
+      mount('admin',session.user,details);
+      const start=button('档案管理 · Archive',()=>showArchive());
+      nav.prepend(start);
+      showArchive=(card,src)=>{
+       for(const id of [...sections,'submissions'])el(id).hidden=true;
+       for(const b of nav.children)b.setAttribute('aria-pressed',String(b===start));
+       el('flow').hidden=false;
+       if(card)flow.open(card,src);else flow.home();
+      };
+      el('from-library').onclick=el('work-incoming').onclick=()=>showArchive();
+      el('work-new').onclick=()=>details(null);
+    }
   }
   nav.firstChild?.click();
 }
@@ -1204,7 +1260,7 @@ function boot(){start().catch(() =>
 }
 // Refresh the same private source from either entrance. Never replace an editor.
 function canRefresh() {
-  return el('submissions').hidden && marker !== null && !document.hidden && !busy && !queue.length &&
+  return el('flow').hidden && el('submissions').hidden && marker !== null && !document.hidden && !busy && !queue.length &&
     !document.querySelector('dialog[open]') && !el('comment').elements.body.value &&
     !document.activeElement?.matches('input,textarea,select');
 }
@@ -1268,7 +1324,7 @@ el('password-form').onsubmit=async e=>{
  const {error}=await client.auth.updateUser({password:f.secret.value});
  if(version!==v)return;
  msg.textContent=error?'Password not changed. Use a fresh email link and a strong password. · 请重新邮箱验证并使用强密码。':'Password saved · 下次可直接用密码登录';
- if(!error)e.target.reset();
+ if(!error){e.target.reset();el('account-settings').open=false;say(msg.textContent)}
 };
 function showAssignments(items){
  el('assignments').replaceChildren(...items.map(a=>textNode('li',a.email+' · '+a.role+(a.pending&&a.role!=='disabled'?' · Awaiting verification 待验证':''))));
@@ -1302,7 +1358,7 @@ async function inbox(offset=0){
   for(const item of data){
    const line=document.createElement('div'),meta=document.createElement('div');line.className='inbox-item';
    meta.append(textNode('strong',item.title),textNode('small',[item.email,new Date(item.changed).toLocaleString(),item.card||'Draft · 草稿'].join(' · ')));
-   line.append(meta,button(item.card?'Review · 查看':'Open · 打开',()=>compose(item.id)));list.append(line);
+   line.append(meta,button(item.card?'Review · 查看':'Open · 打开',()=>compose(item.id)));if(item.card&&admin)line.append(button('核对照片 →',()=>showArchive(item.card,item)));list.append(line);
   }
   if(offset)pages.append(button('Previous · 上一页',()=>inbox(offset-30)));
   if(data.length===30)pages.append(button('Next · 下一页',()=>inbox(offset+30)));
@@ -1340,7 +1396,7 @@ async function compose(key){
   el('view-type').value='other';
   for(const k of ['add-material','memo','suggest','assist','ai-help','save-intake','submit-intake'])el(k).hidden=!editable();
   el('to-media').hidden=!entry.card||!!personal;
-  el('to-media').onclick=()=>{el('folder-search').elements.q.value=entry.card;mediaButton.click()};
+  el('to-media').onclick=()=>{if(admin)return showArchive(entry.card,entry);el('folder-search').elements.q.value=entry.card;mediaButton.click()};
   state.textContent=entry.card||(!key?'New draft · 新草稿':editable()?'Saved · 已保存':'Read only · 仅查看');
   intake.hidden=false;displayFiles();intake.scrollIntoView({block:'start'});
  }catch(e){if(seqId===id)el('inbox-msg').textContent=e.message}
@@ -1365,7 +1421,7 @@ function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Edit
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
 el('show-inbox').onclick=async()=>{if(uploading||recording)return say('Finish upload or recording first · 请先完成上传或录音');if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(dirtyDraft||uploading||recording||state.textContent.startsWith('Saving')){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||state.textContent.startsWith('Saving')){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
  if(!editable()||uploading||recording||!files.length)return;
  const id=seqId,msg=el('transfer'),shot=el('view-type').value;
@@ -1451,6 +1507,7 @@ intake.onsubmit=async e=>{
   const saved=await rpc({p_action:'submit',p_id:entry.id,p_rev:entry.rev});
   if(id!==seqId)return;
   for(const c of intake.elements)c.disabled=false;
+  if(admin){entry=saved;intake.hidden=true;showArchive(saved.card,saved);return}
   await compose(saved.id);
   note.textContent='Submitted privately · 已提交工作室内部审核';
  }catch(e){if(id===seqId){for(const c of intake.elements)c.disabled=false;note.textContent=e.message}}

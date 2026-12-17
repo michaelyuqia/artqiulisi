@@ -58,9 +58,9 @@
         </details>
         <p id="identity" class="label"></p>
         <h1 class="desk-title">Studio archive</h1>
-        <nav aria-label="Studio sections"></nav>
+        <nav aria-label="Studio sections"></nav><section id="flow" hidden></section>
         <section id="submissions" hidden>
-          <div class="intake-top"><h2>Submissions · 资料提交</h2><button id="compose">New submission · 新建提交</button></div>
+          <div class="intake-top"><h2>Submissions · 资料提交</h2><button id="from-library" class="ghost">从摄影档案选用 · Existing photos</button><button id="compose">New submission · 新建提交</button></div>
           <p>One artwork per submission. Private to you and archive staff. 每件作品单独提交，草稿仅本人及档案管理人员可见。</p>
           <p id="inbox-msg" role="status"></p>
           <div id="inbox-list"></div>
@@ -93,26 +93,17 @@
               </article>
             </div>
             <p>Submit for private review. No public listing, transfer of rights or AI training. 提交后由工作室审核，不自动公开、授权或用于训练。</p>
-            <div class="intake-top"><button type="button" class="ghost" id="save-intake">Save draft · 保存草稿</button><button id="submit-intake">Submit for review · 提交审核</button><button type="button" id="to-media" hidden>Open media folder · 查看摄影档案</button></div>
+            <div class="intake-top"><button type="button" class="ghost" id="save-intake">Save draft · 保存草稿</button><button id="submit-intake">Submit for review · 提交审核</button><button type="button" id="to-media" hidden>核对照片并入库 →</button></div>
             <p id="intake-msg" role="status"></p>
           </form>
         </section>
         <section id="records" hidden>
           <h2>Registered works · 已登记作品</h2>
-          <aside class="archive-guide">
-            <strong>What belongs in Works? · 什么是已登记作品？</strong>
-            <p>Each original, edition design or numbered copy has its own permanent studio ID. Photos and draft records stay in Media. Registration is private.</p>
-            <p>每件原作、版本设计和独立版次各有一个永久编号。未登记的作品请先在「摄影与视频」中查找。内部登记不会公开作品。</p>
-            <button id="find-drafts" type="button">Browse source folders · 浏览摄影档案</button>
-            <details>
-              <summary>Registration requirements · 登记条件与步骤</summary>
-              <ol>
-                <li>Open a Media folder and accept at least one file privately. 在摄影档案打开对应文件夹，内部审核通过至少一份素材。</li>
-                <li>Check the object against existing records. 核对实物、同名及异名记录、系列或无题标识、年份、材质、高宽深。缺失或冲突的信息可先在 Provenire · 证据档案 中留存依据。</li>
-                <li>Admin only · 管理员进入 Identity &amp; history · 登记与追溯。已有编号请选择关联；新原作选择 Register original；版本设计须关联原作。独立版次另行批量登记。</li>
-                <li>For a new ID, verify the permanent series prefix, document the comparison and confirm. 新编号须核对永久系列代码，填写核对依据并确认。编号不可撤销。</li>
-              </ol>
-            </details>
+          <aside class="work-start">
+          <p>每件作品一个永久编号。入库后仅工作室内部可见，藏家授权和公开发布另行处理。</p>
+          <button id="work-incoming">从已有照片入库 →</button>
+          <button class="ghost" id="work-new">＋ 上传新资料</button>
+          <button class="ghost" id="find-drafts">摄影档案</button>
           </aside>
           <form class="tools" id="records-search">
             <input
@@ -177,7 +168,7 @@
             </section>
             <section id="work-info">
               <button id="evidence-open" type="button" class="ghost">Provenire · 证据档案 →</button>
-              <button id="register" type="button">Identity &amp; history · 登记与追溯 →</button>
+              <button id="review-work" type="button" hidden>核对照片并入库 →</button><button id="register" type="button">Identity &amp; history · 登记与追溯 →</button>
               <p class="work-copy" id="work-description"></p>
               <details>
                 <summary>Notes & comments · 备注与评论</summary>
@@ -347,7 +338,7 @@
               maxlength="3000"
             ></textarea>
           </label>
-          <button>Save folder · 保存</button><output id="folder-error"></output>
+          <button>保存资料 · Save details</button><output id="folder-error"></output>
         </form>
       </dialog>
       <dialog id="ledger" aria-labelledby="evidence-heading">
@@ -385,7 +376,7 @@
             <small>Use the confirmed code only. 首次使用将创建系列，编号不可改。</small>
           </label>
           <label id="reg-target">Existing ID · 原作或关联作品编号
-            <input name="target" placeholder="QS-AB-O-001" maxlength="80" />
+            <datalist id="existing-works"></datalist><input list="existing-works" name="target" placeholder="QS-AB-O-001" maxlength="80" />
           </label>
           <label>Evidence and rationale · 核对依据及同名区分
             <textarea name="reason" required minlength="3" maxlength="600"></textarea>
