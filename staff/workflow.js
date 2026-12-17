@@ -1,7 +1,8 @@
+import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 // Role-specific private workflows. All writes still use the registry's permission checks.
 export function workspace({client,root,role,user,views,hash,edit,register,media,record,details}){
- const sort=initial();
+ const sort=initial(),batch=picker(client,()=>dashboard().catch(fail));
  const admin=role==='admin',photo=role==='photographer';
  let turn=0,albums=[],mode='incoming',q='',who='',busy=false,staged=[],draft=null,urls=[],offset=0;
  const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!=null)x.textContent=value;if(cls)x.className=cls;return x};
@@ -151,7 +152,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
   const grid=el('div',null,'flow-grid'),search=input('搜索作品、摄影师或编号'),filters=row(),tools=row(search);
   search.type='search';search.value=q;
   const top=row(heading('档案管理 · Archive','选取已上传的照片，核对后补充资料。同一件作品只登记一次。'),btn('＋ 新建提交',()=>details(null),true));
-  const sorting=block();show(top,sorting,filters,tools,grid);grid.textContent='正在读取摄影档案…';
+  const sorting=block(),bar=block();show(top,sorting,filters,tools,bar,grid);grid.textContent='正在读取摄影档案…';
   const [folders,items]=await Promise.all([pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq),pages(p_offset=>inbox({p_offset}),30,seq)]);
   if(seq!==turn)return;
   const byCard=new Map(items.filter(x=>x.card).map(x=>[x.card,x]));
@@ -167,6 +168,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
     const b=btn(label+'  '+entries.length,()=>{mode=k;offset=0;render()});b.setAttribute('aria-pressed',String(mode===k));filters.append(b);
    }
    const list=arrange(groups[mode][1],sort).filter(f=>(!who||f.source?.email===who)&&[f.card,f.info.title,f.info.titleEn,f.source?.email,f.info.series].join(' ').toLowerCase().includes(q.toLowerCase().trim()));
+   batch.begin(bar,albums,list);
    if(!list.length)grid.append(el('p','暂无匹配档案。可切换筛选条件，或新建提交。'));
    for(const f of list.slice(offset,offset+12)){
     const card=el('article',null,'album'),cover=f.info.coverPath?fileFrame({path:f.info.coverPath,label:f.info.title}):el('div',f.total?'摄影 · '+f.total:'待补素材','photo-frame');
@@ -183,7 +185,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
     }
     const title=el('strong',f.info.title||f.card);
     card.append(cover,title,el('small',caption(f)),el('small',f.source?.email||f.info.series||f.card),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
-    grid.append(card);
+    batch.bind(card,f);grid.append(card);
    }
    grid.parentNode.querySelector('.flow-pages')?.remove();const pager=row();
    if(offset)pager.append(btn('← 上一页',()=>{offset-=12;render();filters.scrollIntoView()}));
@@ -273,5 +275,5 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
  return {home,loose:()=>loose().catch(fail),open:(card,src)=>open(card,src).catch(fail),
   saved:f=>open(f.card,current?.source,'作品资料已保存。请核对后入库或关联已有编号。').catch(fail),
   registered:()=>current&&open(current.card,current.source,'已保存至内部台账。').catch(fail),
-  destroy(){clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
+  destroy(){batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
 }

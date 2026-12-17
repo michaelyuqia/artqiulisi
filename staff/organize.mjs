@@ -1,3 +1,4 @@
+import {seriesOf,sizes} from './selection.mjs';
 import index from './year-index.mjs';
 const normalize=s=>String(s||'').normalize('NFKC').replace(/[《》\s]/g,'');
 const units={mm:.1,cm:1,m:100,in:2.54,'米':100,'毫米':.1,'厘米':1,'公分':1,'英寸':2.54};
@@ -29,17 +30,21 @@ export async function classify(folders){
   const i=f.info,n=longest(i),ref=await reference(f.card,i.title);
   const actual=normalize(i.year).match(/^(\d{4})年?$/)?.[1];
   const candidate=!normalize(i.year)&&ref?String(ref[0]):'';
-  f.sorting={n,size:sizeGroup(n),year:actual||candidate||'',candidate,ref};
+  f.sorting={n,size:Object.hasOwn(sizes,i.sizeGroup)?i.sizeGroup:sizeGroup(n),year:actual||candidate||'',candidate,ref};
  }));
  return folders;
 }
 export function caption(f){
  const {n,year,candidate,ref}=f.sorting;
- return [n?'长边 '+Number((n/100).toFixed(4))+' m':'尺寸待核',year?year+(candidate?' 待核':ref&&+year!==ref[0]?' 有冲突':''):'年份待核'].join('   ·   ');
+ return [f.info.sizeGroup?sizes[f.sorting.size]+' (手动)':'',n?'长边 '+Number((n/100).toFixed(4))+' m':'尺寸待核',year?year+(candidate?' 待核':ref&&+year!==ref[0]?' 有冲突':''):'年份待核'].filter(Boolean).join('   ·   ');
 }
-export const initial=()=>({size:'',year:'',order:'size'});
+export const initial=()=>({size:[],year:[],series:[],order:'size'});
 export function arrange(list,s){
- const result=list.filter(({sorting:x})=>(!s.size||x.size===s.size)&&(!s.year||(s.year==='?'?(!x.year||x.candidate||x.ref&&+x.year!==x.ref[0]):x.year===s.year)));
+ const match=(keys,...values)=>!keys?.length||values.some(v=>Array.isArray(keys)?keys.includes(v):keys===v);
+ const result=list.filter(({sorting:x,info})=>{
+  const tags=seriesOf(info);
+  return match(s.size,x.size)&&match(s.series,...(tags.length?tags:['']))&&match(s.year,x.year,(!x.year||x.candidate||x.ref&&+x.year!==x.ref[0])?'?':null);
+ });
  const key=(s.order||'size').startsWith('year')?'year':'n',dir=['year','large'].includes(s.order)?-1:1;
  if(s.order!=='recent')result.sort(({sorting:a},{sorting:b})=>!a[key]?b[key]?1:0:!b[key]?-1:dir*(a[key]-b[key]));
  return result;
@@ -53,9 +58,21 @@ export function controls(host,list,state,redraw){
   sel.value=state[key];if(sel.selectedIndex<0)sel.value=state[key]='';
   sel.onchange=()=>{state[key]=sel.value;redraw()};
  }
+ function many(label,key,opts){
+  const menu=document.createElement('details'),title=document.createElement('summary'),box=document.createElement('div');
+  const sync=()=>{title.textContent=label+' · '+(state[key].length?state[key].map(k=>opts.find(o=>o[0]===k)?.[1]||k).join('、'):'全部')};
+  menu.append(title,box);host.append(menu);sync();
+  for(const [k,name] of opts){
+   const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=state[key].includes(k);
+   c.onchange=()=>{state[key]=c.checked?[...state[key],k]:state[key].filter(x=>x!==k);sync();redraw()};
+   l.append(c,name);box.append(l);
+  }
+ }
+ const names=[...new Set(list.flatMap(f=>seriesOf(f.info)))].sort();
+ many('系列','series',[['','未分系列'],...names.map(x=>[x,x])]);
  const years=[...new Set(list.map(f=>f.sorting.year).filter(Boolean))].sort().reverse();
- select('长边 · Size','size',[['','全部尺寸'],['small','小于 1 m'],['middle','1–3 m（含边界）'],['large','大于 3 m'],['unknown','尺寸待核']]);
- select('创作年份 · Year','year',[['','全部年份'],...years.map(y=>[y,y]),['?','缺失或待核']]);
+ many('尺寸','size',[['small','小于 1 m'],['middle','1–3 m（含边界）'],['large','大于 3 m'],['unknown','尺寸待核']]);
+ many('年份','year',[...years.map(y=>[y,y]),['?','缺失或待核']]);
  select('排序 · Sort','order',[['size','小 → 大'],['large','大 → 小'],['year','年份 · 新 → 旧'],['yearAsc','年份 · 旧 → 新'],['recent','最近更新']]);
  const reset=document.createElement('button');reset.type='button';reset.className='ghost';reset.textContent='重置';
  reset.onclick=()=>{Object.assign(state,initial());controls(host,list,state,redraw);redraw()};host.append(reset);

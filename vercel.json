@@ -59,5 +59,11 @@
         }
       ]
     }
-  ]
+  ],
+  "installCommand": "npm ci && npm install --no-save --package-lock=false ai@6",
+  "functions": {
+    "api/voice.mjs": {
+      "maxDuration": 120
+    }
+  }
 }

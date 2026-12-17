@@ -1,3 +1,5 @@
+import {picker} from './selection.mjs';
+let mediaBatch;
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 import {editor} from './dictation.mjs';
 const mediaSort=initial();
@@ -15,6 +17,7 @@ let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
   marker = null;Object.assign(mediaSort,initial());el('media-sort').replaceChildren();
   version++;
+  mediaBatch?.destroy();mediaBatch=null;
   flow?.destroy();flow=showArchive=null;el('flow').hidden=true;
   el('desk').querySelector('h1').textContent='Studio archive';
   resetIntake();
@@ -191,6 +194,7 @@ async function listFolders(offset = 0) {
   if(seq!==librarySeq)return;
   controls(el('media-sort'),folders,mediaSort,()=>listFolders(0));
   const sorted=arrange(folders,mediaSort);
+  if(admin){mediaBatch??=picker(client,()=>listFolders(0));mediaBatch.begin(el('media-batch'),folders,sorted)}
   if(offset>=sorted.length)offset=folderOffset=0;
   const data=sorted.slice(offset,offset+25);
   grid.replaceChildren();
@@ -241,7 +245,7 @@ async function listFolders(offset = 0) {
       ),
       textNode('span', f.total + ' files　 /　' + f.accepted + ' accepted'),
     );
-    grid.append(b);
+    mediaBatch?.bind(b,f);grid.append(b);
   }
   if (offset || data.length > 24)
     bar.append(
@@ -326,7 +330,7 @@ el('comment').onsubmit = async (e) => {
   form.reset();
   thread();
 };
-const prepareEditor=editor(folderForm,folderDialog);
+const prepareEditor=editor(folderForm,folderDialog,()=>({client,admin,user:memberId,hash}));
 function editFolder(f) {
   folderForm.reset();
   el('folder-error').textContent = '';
@@ -1269,7 +1273,7 @@ function boot(){start().catch(() =>
 }
 // Refresh the same private source from either entrance. Never replace an editor.
 function canRefresh() {
-  return el('flow').hidden && el('submissions').hidden && marker !== null && !document.hidden && !busy && !queue.length &&
+  return !mediaBatch?.active && el('flow').hidden && el('submissions').hidden && marker !== null && !document.hidden && !busy && !queue.length &&
     !document.querySelector('dialog[open]') && !el('comment').elements.body.value &&
     !document.activeElement?.matches('input,textarea,select');
 }
@@ -1365,6 +1369,10 @@ async function inbox(offset=0){
   const data=await rpc({p_offset:offset});if(seqId!==id)return;
   msg.textContent=data.length?'':'No submissions here yet · 暂无提交';
   for(const item of data){
+   if(admin&&item.title?.startsWith('🎙 ')&&!item.card){
+    const voice=textNode('div',item.title+' · 作品原音 ');voice.className='inbox-item';
+    voice.append(button('打开作品',()=>showArchive(item.title.slice('🎙 '.length))));list.append(voice);continue;
+   }
    const line=document.createElement('div'),meta=document.createElement('div');line.className='inbox-item';
    meta.append(textNode('strong',item.title),textNode('small',[item.email,new Date(item.changed).toLocaleString(),item.card||'Draft · 草稿'].join(' · ')));
    line.append(meta,button(item.card?'Review · 查看':'Open · 打开',()=>compose(item.id)));if(item.card&&admin)line.append(button('核对照片 →',()=>showArchive(item.card,item)));list.append(line);

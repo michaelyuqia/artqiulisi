@@ -25,3 +25,14 @@ test('Dictation only suggests explicit metadata',()=>{
  assert.equal(suggestions('展览于2019年').year,'');
  assert.equal(suggestions('创作于2018年，完成于2020年').year,'');
 });
+import {applyChanges} from '../staff/selection.mjs';
+test('Multi-select preserves measurements, earlier series, custom fields and source metadata',async()=>{
+ const info={title:'A',series:'海、山',year:'2021',specs:'180×200cm',notes:'保留',coverTurns:2,unit:'cm'};
+ const changed=applyChanges(info,{op:'add',tags:['山','火'],size:'large',year:'2025'});
+ assert.equal(changed.series,'海、山、火');assert.equal(changed.specs,info.specs);
+ assert.equal(changed.coverTurns,undefined);assert.equal(changed.notes,'保留');
+ assert.equal(applyChanges(changed,{op:'remove',tags:['火']}).series,info.series);
+ const list=await classify([{card:'A',info},{card:'B',info:changed}]);
+ assert.equal(arrange(list,{series:['火','土'],year:['2021','2025'],size:['large']})[0].card,'B');
+ assert.equal(arrange(list,{series:['山'],size:['middle','large']}).length,2);
+});
