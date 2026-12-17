@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && node scripts/voice-check.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "installCommand": "npm ci && npm install --no-save --package-lock=false ai@6",
+  "installCommand": "npm ci && npm install --save-exact ai@6",
   "functions": {
     "api/voice.mjs": {
       "maxDuration": 120
