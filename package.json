@@ -1,12 +1,15 @@
 {
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "esbuild": "0.28.2",
     "qrcode": "^1.5.4"
   },
   "scripts": {
     "build": "node src/build.mjs",
     "validate": "node scripts/validate-content.mjs",
     "check-links": "node scripts/check-links.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "studio": "node studio/server.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,139 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f9f8f4;
+  color: #192b2a;
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+header,
+main {
+  padding: 28px 6%;
+  max-width: 1320px;
+  margin: auto;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #d2d0c6;
+}
+header a {
+  font:
+    27px Georgia,
+    serif;
+  text-decoration: none;
+  color: inherit;
+  letter-spacing: 0.16em;
+}
+small {
+  display: block;
+  font: 12px system-ui;
+  letter-spacing: 0.28em;
+  margin-top: 4px;
+}
+main {
+  padding-top: clamp(38px, 8vh, 96px);
+}
+h1,
+h2 {
+  font:
+    normal clamp(42px, 6vw, 80px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 18px 0 28px;
+}
+h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  margin-top: 38px;
+}
+.label {
+  color: #84543a;
+  letter-spacing: 0.13em;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+form {
+  display: grid;
+  gap: 17px;
+  max-width: 430px;
+  margin: 28px 0;
+}
+label {
+  font-size: 14px;
+}
+input,
+button {
+  font: inherit;
+  padding: 13px 18px;
+  max-width: 100%;
+}
+input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  font-size: 16px;
+  border: 1px solid #b6bbb5;
+  background: white;
+}
+button {
+  border: 1px solid #173932;
+  background: #173932;
+  color: white;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: #805338;
+  border-color: #805338;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+nav,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.row {
+  padding: 15px 0;
+  border-top: 1px solid #d2d0c6;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.row span {
+  flex: 1;
+  min-width: 135px;
+}
+#notice {
+  color: #84543a;
+  max-width: 650px;
+}
+#notice:empty {
+  display: none;
+}
+#entry {
+  max-width: 600px;
+  margin: auto;
+}
+#entry:not([hidden]) + #notice {
+  margin: auto;
+  max-width: 600px;
+}
+nav button,
+header button {
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+}
+nav button[aria-pressed='true'],
+button:hover {
+  color: white;
+}

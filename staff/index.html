@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Studio access | Qiuli Si</title>
+    <link rel="stylesheet" href="/studio/staff.css" />
+    <script defer src="/studio/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/">QIULI SI <small>司秋利工作室</small></a
+      ><button id="exit" hidden>Sign out · 退出</button>
+    </header>
+    <main>
+      <section id="entry">
+        <p class="label">Staff access &nbsp; / &nbsp; 工作室内部</p>
+        <h1>Studio archive</h1>
+        <p>
+          Use the email address on your studio invitation.<br />请使用受邀邮箱登录。
+        </p>
+        <form id="login">
+          <label
+            >Studio email · 邮箱<input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required /></label
+          ><button disabled>Send sign-in link &nbsp; →</button>
+        </form>
+      </section>
+      <p id="notice" role="status" aria-live="polite">Checking connection…</p>
+      <section hidden id="desk">
+        <p id="identity" class="label"></p>
+        <h1>Studio archive</h1>
+        <nav aria-label="Studio sections"></nav>
+        <section id="records" hidden>
+          <h2>Registered works · 作品档案</h2>
+          <div></div>
+        </section>
+        <section id="files" hidden>
+          <h2>Private intake · 私有资料</h2>
+          <p>
+            Files stay private. Uploading a file does not register or publish an
+            artwork.
+          </p>
+          <form id="upload">
+            <label
+              >Photo credit · 摄影署名<input
+                name="credit"
+                required
+                maxlength="120" /></label
+            ><label
+              >JPEG, PNG, WebP or TIFF · up to 50 MB<input
+                type="file"
+                name="file"
+                accept=".jpg,.jpeg,.webp,.png,.tif,.tiff"
+                required /></label
+            ><button>Upload privately</button>
+          </form>
+          <h3>Latest 200 files</h3>
+          <div></div>
+        </section>
+        <section id="team" hidden>
+          <h2>Staff access · 团队权限</h2>
+          <div></div>
+        </section>
+        <section id="jobs" hidden>
+          <h2>Publication queue · 发布记录</h2>
+          <div></div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
