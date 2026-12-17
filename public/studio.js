@@ -1,4 +1,50 @@
 document.documentElement.classList.add('js');
+// Four corners measured on the primary installation photograph, clockwise.
+// Map the photo to its recorded plane in the layout only. Keep the file intact.
+const artPlanes={
+ infinite:[198,155,530/270,17,32,193,3,191,147,6,120],
+ 'kindheartedness':[124,178,180/380,32,1,81,2,105,162,24,170],
+ jiao:[136,178,150/300,17,1,104,1,104,174,17,174],
+ 'river-and-mountains':[198,141,870/280,27,44,161,1,161,92,27,81],
+ 'respect-for-life':[192,178,300/200,3,14,186,29,191,138,7,149],
+ 'stone-from-space':[198,110,2,0,10,198,10,198,110,0,110]
+}
+function framePhoto(img,room=false){
+ const key=()=>img.getAttribute('src')?.split('/').pop().replace(/(-480|-960)?\.webp$/,'')
+ const box=document.createElement('span')
+ box.className='photo-plane'
+ img.before(box);box.append(img)
+ function layout(){
+  const view=artPlanes[key()]
+  box.classList.toggle('measured',!!view)
+  if(!view){img.style.removeProperty('transform');box.style.removeProperty('aspect-ratio');return}
+  const [sw,sh,aspect,...corners]=view
+  if(!room){box.style.aspectRatio=aspect;box.style.setProperty('--art-aspect',aspect)}
+  const w=box.clientWidth,h=box.clientHeight
+  if(!w||!h)return
+  // Solve the eight projective constraints from the four corner correspondences.
+  const rows=[]
+  for(let i=0;i<4;i++){
+   const x=corners[2*i]*w/sw,y=corners[2*i+1]*h/sh,u=i===1||i===2?w:0,v=i>1?h:0
+   rows.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])
+  }
+  for(let i=0;i<8;i++){
+   let pivot=i
+   for(let j=i+1;j<8;j++)if(Math.abs(rows[j][i])>Math.abs(rows[pivot][i]))pivot=j
+   const tmp=rows[i];rows[i]=rows[pivot];rows[pivot]=tmp
+   const k=rows[i][i];if(!k)return
+   rows[i]=rows[i].map(n=>n/k)
+   for(let j=0;j<8;j++)if(j!==i)rows[j]=rows[j].map((n,m)=>n-rows[j][i]*rows[i][m])
+  }
+  const [a,b,c,d,e,f,g,k]=rows.map(row=>row[8])
+  img.style.transform='matrix3d('+[a,d,0,g,b,e,0,k,0,0,1,0,c,f,0,1].join(',')+')'
+ }
+ new ResizeObserver(layout).observe(box)
+ new MutationObserver(layout).observe(img,{attributes:true,attributeFilter:['src']})
+ layout()
+}
+for(const img of document.querySelectorAll('.lot-image img,.lot-lightbox img'))framePhoto(img)
+
 
 function showImageCredit(image) {
   if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-image-credit') || image.hidden) return;
@@ -255,7 +301,9 @@ function spacePreview(figure,source,picker){
  const stage=make(modal,'div','space-stage')
  const wall=make(stage,'div','space-wall')
  make(wall,'div','space-floor')
- const art=make(wall,'img','space-art')
+ const boundary=make(wall,'div','space-art')
+ const art=make(boundary,'img','')
+ framePhoto(art,true)
  const human=document.createElementNS('http://www.w3.org/2000/svg','svg')
  human.setAttribute('viewBox','0 0 50 175')
  human.setAttribute('aria-hidden','true')
@@ -286,13 +334,19 @@ function spacePreview(figure,source,picker){
   b.onclick=()=>paint(color)
  }
  const reset=make(controls,'button','',t('Reset','重置'))
- const scale=slider(t('Study size','模拟比例'),25,100,100,5)
+ const scale=slider(t('Longest side · cm','长边 · 厘米'),1,700,200,1)
+ const join=make(modal,'p','space-join')
+ join.setAttribute('aria-live','polite')
  const presets=make(modal,'div','space-presets')
  const sizes=[100,75,50].map(percent=>{
   const b=make(presets,'button','',percent===100?t('Original size','原尺寸'):percent+'%')
-  b.onclick=()=>{scale.input.value=percent;render()}
+  b.onclick=()=>{scale.input.value=Math.max(width,height)*percent/100;render()}
   return b
  })
+ for(const cm of [200,300,500,700]){
+  const preset=make(presets,'button','',cm/100+' m')
+  preset.onclick=()=>{scale.input.value=cm;render()}
+ }
  const compare=make(presets,'button','',t('Compare original','对比原尺寸'))
  const ghost=make(wall,'div','space-reference')
  const measurement=make(presets,'strong','')
@@ -313,6 +367,10 @@ function spacePreview(figure,source,picker){
    art.src=source.currentSrc||source.src;art.alt=source.alt
    heading.textContent=document.querySelector('.lot h1').textContent
   }
+  scale.value=Math.max(width,height)
+  scale.input.max=Math.max(700,scale.value)
+  scale.input.min=Math.min(40,Math.ceil(scale.value/4))
+  scale.input.step='any'
   const min=Math.ceil((width+135)/10)/10
   size.input.max=Math.max(12,min+5)
   size.input.min=min;size.value=Math.max(5,min+.6)
@@ -324,26 +382,30 @@ function spacePreview(figure,source,picker){
   paint(palette[0][0]);render()
  }
  function render(){
-  const w=Number(size.input.value)*100,h=Math.max(310,height+90)
+  const long=+scale.input.value, ratio=long/Math.max(width,height),pct=100*ratio
+  const factor=compare.getAttribute('aria-pressed')==='true'?Math.max(1,ratio):ratio
+  const w=Math.max(Number(size.input.value)*100,width*factor+135),h=Math.max(310,height*factor+90)
   const unit=Math.min(stage.clientWidth*.86/w,stage.clientHeight*.8/h)
-  const pct=+scale.input.value, ratio=pct/100
+
+  scale.input.parentNode.firstChild.nodeValue=imperial?t('Longest side · ft','长边 · 英尺'):t('Longest side · cm','长边 · 厘米')
   size.out.value=imperial?fmt(w):(w/100).toFixed(1)+' m'
   angle.out.value=angle.input.value+'°'
-  scale.out.value=pct+'%'
+  scale.out.value=fmt(long)+' · '+Math.round(pct)+'%'
+  join.textContent=(long>200?t('Tier 2 · Above 2 m, commissions require joined panels.','第二档定制 · 长边超过 2 米，需分片制作、现场拼接。'):t('Tier 2 · Single panel up to 2 m.','第二档定制 · 单片长边可达 2 米。'))+t(' Subject to studio review.','具体方案由工作室确认。')
   swap.textContent=imperial?t('Metric','公制'):t('Feet','英尺')
   front.setAttribute('aria-pressed',String(+angle.input.value===0))
   angleView.setAttribute('aria-pressed',String(+angle.input.value!==0))
   sizes.forEach((b,i)=>b.setAttribute('aria-pressed',String(pct===[100,75,50][i])))
-  measurement.textContent=fmt(width*ratio)+' × '+fmt(height*ratio)
-  caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. The frame shows the scaled catalogue size. Installation photos retain their perspective. For visual reference only.','  ·  拖动旋转视角。外框按图录尺寸等比显示，现场照片保留原透视。仅供陈设参考。')
+  measurement.textContent=t('W × H  ','宽 × 高  ')+fmt(width*ratio)+' × '+fmt(height*ratio)
+  caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. The frame follows catalogue dimensions. Installation images are approximate. Scale study only.','  ·  拖动旋转视角。外框按图录尺寸等比显示，现场图为近似效果，仅供陈设参考。')
   compare.disabled=pct===100
   ghost.hidden=compare.disabled||compare.getAttribute('aria-pressed')!=='true'
   Object.assign(wall.style,{width:w*unit+'px',height:h*unit+'px',transform:'rotateY('+angle.input.value+'deg)'})
-  for(const item of [ghost,art]){
+  for(const item of [ghost,boundary]){
    const factor=item===ghost?1:ratio
    Object.assign(item.style,{width:width*unit*factor+'px',height:height*unit*factor+'px',left:((w-width*factor-65)/2)*unit+'px',bottom:((h-height*factor)/2)*unit+'px'})
   }
-  Object.assign(human.style,{height:175*unit+'px',width:50*unit+'px',right:((w-width-90)/4)*unit+'px'})
+  Object.assign(human.style,{height:175*unit+'px',width:50*unit+'px',right:((w-width*factor-90)/4)*unit+'px'})
  }
  let drag
  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,+angle.input.value]}
