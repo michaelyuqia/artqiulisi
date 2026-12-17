@@ -20,8 +20,9 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  grant all on storage.objects to authenticated,anon;
  `);
   await db.exec(migration);
-  await db.exec('create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint)');
+  await db.exec('create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[])');
   await db.exec(readFileSync(new URL('../db/studio-intake.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../db/work-proof.sql',import.meta.url),'utf8'));
   await db.exec(`
  set test.uid='11111111-1111-1111-1111-111111111111';
  set test.sid='22222222-2222-2222-2222-222222222222';
@@ -51,6 +52,21 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  assert.equal((await q("select public.qs_inbox() v"))[0].card,done.card);
  assert.equal((await q("select total v from public.qs_folders('',0)")).toString(),'1');
  assert.equal(await q("select x->>'status' v from public.qs_folder_images($1,'','',0) x",[done.card]),'pending');
+ const proofs=(review=null)=>q("select public.qs_work_proofs($1,$2) v",[done.card,review]);
+ assert.equal((await proofs()).items[0].bucket,'studio-docs');
+ const proofPath='11111111-1111-1111-1111-111111111111/1/'+'c'.repeat(64)+'.pdf';
+ await q("insert into storage.objects(bucket_id,name) values('work-proof',$1)",[proofPath]);
+ const decision={path:proofPath,state:'checked',note:'p.12',previous:0};
+ await assert.rejects(proofs({...decision,path:'other'}));
+ const verified=await proofs(decision);
+ assert.equal(verified.items.length,2);
+ assert.equal(verified.items.find(x=>x.path===proofPath).history[0].state,'checked');
+ await assert.rejects(proofs(decision));
+ await switchUser('3');
+ await assert.rejects(proofs());
+ assert.equal(await q("select count(*)::int v from storage.objects where bucket_id='work-proof'"),0);
+ await assert.rejects(q("insert into storage.objects(bucket_id,name) values('work-proof',$1)",[proofPath.replace('11111111','33333333')]));
+ await switchUser('1');
  const voice=await q("select public.qs_inbox('save',null,0,$1) v",[JSON.stringify({title:'🎙 '+done.card,reference:done.card,credit:new Date().toISOString()})]);
  const audioPath='intake/'+voice.author+'/'+voice.id+'/'+'b'.repeat(64)+'.weba';
  await q("insert into storage.objects(bucket_id,name) values('studio-docs',$1)",[audioPath]);
