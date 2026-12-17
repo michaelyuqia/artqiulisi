@@ -1,0 +1,66 @@
+import { PGlite } from '@electric-sql/pglite';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { migration } from '../scripts/assemble-studio.mjs';
+
+test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and cross-bucket access', async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(`
+ create role anon; create role authenticated;
+ create schema auth; create schema storage;
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
+ create table auth.sessions(id uuid,user_id uuid,not_after timestamptz);
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;
+ create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('session_id',current_setting('test.sid'))$$;
+ create table storage.objects(bucket_id text,name text,created_at timestamptz,metadata jsonb,user_metadata jsonb);
+ alter table storage.objects enable row level security;
+ grant usage on schema storage to authenticated,anon;
+ grant all on storage.objects to authenticated,anon;
+ `);
+  await db.exec(migration);
+  await db.exec(`
+ set test.uid='11111111-1111-1111-1111-111111111111';
+ set test.sid='22222222-2222-2222-2222-222222222222';
+ insert into auth.users values(auth.uid(),'test@example.invalid',now(),null,null);
+ insert into auth.sessions values(current_setting('test.sid')::uuid,auth.uid(),null);
+ set role anon;`);
+  const read = () => db.query('select public.qs_staff_workspace() w');
+  await assert.rejects(read(), /permission denied/);
+  await db.exec('set role authenticated');
+  await assert.rejects(
+    read(),
+    /insufficient_privilege|insufficient privilege/i,
+  );
+  await db.exec(
+    "reset role;insert into registry.staff values(auth.uid(),'admin',true);set role authenticated",
+  );
+  assert.deepEqual((await read()).rows[0].w.roles, ['admin']);
+  const put = (b) =>
+    db.query(
+      "insert into storage.objects(bucket_id,name) values($1,'intake/'||repeat('a',64)||'.jpg')",
+      [b],
+    );
+  await put('archive-private');
+  await assert.rejects(put('client-private'), /row-level security/);
+  await assert.rejects(
+    db.query('select * from registry.staff'),
+    /permission denied/,
+  );
+  assert.equal(
+    (await db.query('select * from public.qs_archive_files()')).rows.length,
+    1,
+  );
+  await db.exec(
+    'reset role;update registry.staff set active=false;set role authenticated',
+  );
+  await assert.rejects(read());
+  assert.equal(
+    (await db.query('select * from storage.objects')).rows.length,
+    0,
+  );
+  await db.exec(
+    "reset role;update registry.staff set active=true;update auth.sessions set not_after=now()-interval '5 minutes';set role authenticated",
+  );
+  await assert.rejects(read());
+});

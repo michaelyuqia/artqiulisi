@@ -890,3 +890,4 @@ await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
 await save('/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');
 console.log('Built ' + pages + ' pages and ' + lots.length + ' QR images.');
 console.log('Supabase published entries loaded: ' + remote.size);
+if (!sandbox) await (await import('../scripts/build-staff.mjs')).buildStaff();

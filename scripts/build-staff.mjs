@@ -1,0 +1,31 @@
+import { build } from 'esbuild';
+import { mkdir, copyFile, writeFile } from 'node:fs/promises';
+export function publicConfig(url, key) {
+  if (!url && !key) return {};
+  if (
+    new URL(url).origin !== 'https://ltinelrzizomqzlycgaq.supabase.co' ||
+    !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key)
+  )
+    throw Error('Expected the studio Supabase URL and publishable key');
+  return { url: new URL(url).origin, key };
+}
+export async function buildStaff() {
+  const config = publicConfig(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+  );
+  await mkdir('dist/studio', { recursive: true });
+  for (const name of ['index.html', 'staff.css'])
+    await copyFile('staff/' + name, 'dist/studio/' + name);
+  await writeFile('dist/studio/config.json', JSON.stringify(config));
+  await build({
+    entryPoints: ['staff/app.js'],
+    bundle: true,
+    platform: 'browser',
+    minify: true,
+    outfile: 'dist/studio/app.js',
+  });
+}
+if (process.env.VERCEL_GIT_COMMIT_SHA && /^[0-9a-f]{40}$/.test(process.env.VERCEL_GIT_COMMIT_SHA)) {
+  await writeFile('dist/release.json',JSON.stringify({commit:process.env.VERCEL_GIT_COMMIT_SHA}));
+}

@@ -54,3 +54,15 @@ Local Node tests passed (5), static build produced 414 pages and 26 QR, 587 inte
 Match temporary cards to physical objects with the studio. Keep the card stable across filenames and the intake sheet. Confirm series codes before permanent issuance. Capture front, calibration, sides, back, angle, details, signature, marks, condition, scale and installation when feasible. Record exceptions, photographer, date, rights, measurements and uncertain facts. Keep originals and completed intake outside the public repository and public directories. No final QR printing before domain and object approval.
 
 Each build update records date, operator, revision, environment, PDF pages and test IDs, evidence, remaining checks and release decision.
+
+## Production integration · 16 December 2026 · PR #5
+
+This update supersedes the local-only status above. Page 24 acceptance remains open for all six packages.
+
+- E01 (pp. 13–15) — Applied the registry and workflow schema in Supabase. Verified RLS on 28 tables and no new works. Keep existing catalogue entries separate until studio reconciliation.
+- E02 (pp. 16–18, 23) — Created archive-private and client-private. The staff adapter checks confirmed identity, live session and active role. Admin and archivist can store and retrieve private intake by checksum. Client access remains closed. Test an authenticated file round trip after account activation.
+- E03 (p. 19) — /studio/ uses invitation and email links on the canonical production domain. Staff, works and release lists are read-only. Assignment, editing and sign-off remain in the local rehearsal.
+- E04 (pp. 21–22) — GitHub checks the deployed main revision, staff configuration, bilingual routes and QR. Publication from signed CMS revisions and rollback rehearsal remain open.
+- E05/E06 (pp. 14, 18, 20, 22) — No production issuance or collector invitations in this release.
+
+Use scripts/assemble-studio.mjs only for an empty registry. Never rerun the bootstrap against the installed schema. Revoke a staff role by disabling the corresponding registry.staff row. No service key is needed by the browser or build.

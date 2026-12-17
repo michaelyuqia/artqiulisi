@@ -28,3 +28,6 @@ jobs:
       - run: node tests/concurrency.mjs
       - run: npm test
       - run: npm run validate && npm run build && npm run check-links
+      - name: Check production after Vercel publishes this revision
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/verify-live.mjs
