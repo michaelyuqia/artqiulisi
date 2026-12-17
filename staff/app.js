@@ -542,7 +542,9 @@ async function openDesk(session) {
   const { data, error } = await client.rpc('qs_staff_workspace');
   if (v !== version) return;
   if (error || !data?.roles?.length) {
-    say('Access unavailable. Contact your studio administrator. · 暂无权限，请联系工作室。');
+    say(
+      'Access unavailable. Contact your studio administrator. · 暂无权限，请联系工作室。',
+    );
     return;
   }
   el('identity').textContent =
@@ -787,7 +789,11 @@ el('upload').onsubmit = async (e) => {
 el('login').onsubmit = async (e) => {
   e.preventDefault();
   const b = e.target.querySelector('button');
+  if (b.disabled) return;
+  const label = b.textContent;
   b.disabled = true;
+  b.textContent = 'Sending… · 发送中';
+  let delay = 0;
   try {
     const { error } = await client.auth.signInWithOtp({
       email: new FormData(e.target).get('email').trim(),
@@ -796,13 +802,39 @@ el('login').onsubmit = async (e) => {
         emailRedirectTo: location.origin + '/studio/',
       },
     });
-    say(
-      error
-        ? 'Could not request a link. Check your invitation or try later.'
-        : 'Check your email. Open the link on a trusted device. · 请查收邮件并点击登录链接。',
-    );
+    if (error?.status === 429) {
+      say(
+        'Email limit reached. Check your inbox for an earlier link or try later. · 邮件发送已达上限，请查收之前的登录邮件或稍后再试。',
+      );
+      delay = 60;
+    } else if (error) {
+      say(
+        'Link unavailable. Confirm your invitation with the studio. · 暂时无法发送，请联系工作室确认邀请。',
+      );
+    } else {
+      say(
+        'Check your inbox and spam folder. Open the link on a trusted device. · 请查看收件箱及垃圾邮件，并在可信设备上打开链接。',
+      );
+      delay = 60;
+    }
+  } catch {
+    say('Connection failed. Please try again. · 连接失败，请稍后再试。');
   } finally {
-    b.disabled = false;
+    const restore = () => {
+      b.textContent = label;
+      b.disabled = false;
+    };
+    if (delay) {
+      const tick = () => {
+        b.textContent = 'Resend · 重新发送 (' + delay + 's)';
+      };
+      tick();
+      const timer = setInterval(() => {
+        if (--delay > 0) return tick();
+        clearInterval(timer);
+        restore();
+      }, 1000);
+    } else restore();
   }
 };
 el('exit').onclick = async () => {
@@ -830,7 +862,9 @@ async function start() {
   history.replaceState(null, '', '/studio/');
   el('login').querySelector('button').disabled = false;
   if (error || (!data.session && receivedLink))
-    return say('Your link expired. Request another sign-in link.');
+    return say(
+      'Your link expired. Request another sign-in link. · 链接已失效，请重新申请。',
+    );
   await openDesk(data.session);
   client.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') reset();
