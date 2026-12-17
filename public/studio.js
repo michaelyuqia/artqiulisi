@@ -335,6 +335,20 @@ function spacePreview(figure,source,picker){
  }
  const reset=make(controls,'button','',t('Reset','重置'))
  const scale=slider(t('Longest side · cm','长边 · 厘米'),1,700,200,1)
+ const customLabel=make(controls,'label','space-custom',t('Custom length · cm','自定长边 · 厘米'))
+ const custom=make(customLabel,'input','')
+ Object.assign(custom,{type:'number',step:'any',min:'0.01',inputMode:'decimal'})
+ custom.onchange=()=>{
+  const cm=custom.valueAsNumber*(imperial?30.48:1)
+  if(Number.isFinite(cm)&&cm>=.01){
+   const length=Math.round(cm*100)/100
+   scale.input.min=Math.min(+scale.input.min,length)
+   scale.input.max=Math.max(+scale.input.max,length)
+   scale.input.value=length
+  }
+  render()
+ }
+ custom.onkeydown=e=>{if(e.key==='Enter')custom.blur()}
  const join=make(modal,'p','space-join')
  join.setAttribute('aria-live','polite')
  const presets=make(modal,'div','space-presets')
@@ -371,6 +385,7 @@ function spacePreview(figure,source,picker){
   scale.input.max=Math.max(700,scale.value)
   scale.input.min=Math.min(40,Math.ceil(scale.value/4))
   scale.input.step='any'
+  scale.input.oninput=()=>{scale.input.value=Math.max(1,Math.round(+scale.input.value));render()}
   const min=Math.ceil((width+135)/10)/10
   size.input.max=Math.max(12,min+5)
   size.input.min=min;size.value=Math.max(5,min+.6)
@@ -387,11 +402,13 @@ function spacePreview(figure,source,picker){
   const w=Math.max(Number(size.input.value)*100,width*factor+135),h=Math.max(310,height*factor+90)
   const unit=Math.min(stage.clientWidth*.86/w,stage.clientHeight*.8/h)
 
+  customLabel.firstChild.nodeValue=imperial?t('Custom length · ft','自定长边 · 英尺'):t('Custom length · cm','自定长边 · 厘米')
+  if(document.activeElement!==custom)custom.value=Number((imperial?long/30.48:long).toFixed(4))
   scale.input.parentNode.firstChild.nodeValue=imperial?t('Longest side · ft','长边 · 英尺'):t('Longest side · cm','长边 · 厘米')
   size.out.value=imperial?fmt(w):(w/100).toFixed(1)+' m'
   angle.out.value=angle.input.value+'°'
   scale.out.value=fmt(long)+' · '+Math.round(pct)+'%'
-  join.textContent=(long>200?t('Tier 2 · Above 2 m, commissions require joined panels.','第二档定制 · 长边超过 2 米，需分片制作、现场拼接。'):t('Tier 2 · Single panel up to 2 m.','第二档定制 · 单片长边可达 2 米。'))+t(' Subject to studio review.','具体方案由工作室确认。')
+  join.textContent=(long>200?t('Tiers 2 & 3 · Above 2 m, commissions require joined panels.','第二、三档 · 长边超过 2 米，需分片制作、现场拼接。'):t('Tiers 2 & 3 · Single panel up to 2 m.','第二、三档 · 单片长边可达 2 米。'))+t(' Subject to studio review.','具体方案由工作室确认。')
   swap.textContent=imperial?t('Metric','公制'):t('Feet','英尺')
   front.setAttribute('aria-pressed',String(+angle.input.value===0))
   angleView.setAttribute('aria-pressed',String(+angle.input.value!==0))

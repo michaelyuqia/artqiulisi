@@ -781,7 +781,7 @@ for (const lang of ['en', 'zh']) {
     [
       [l('Original works','原作'),l('Explore the unique ceramic works and see their dimensions in a gallery setting.','浏览独立原作，在模拟展墙中感受作品的实际尺度。'),'infinite','/works/qs-c-001/'],
       [l('Collector Atelier','私人定制'),l('Tier 2 commissions can be made in a single panel up to 2 m on the longest side. Larger works, including 7 m installations, use joined panels. The studio reviews each design.','第二档定制可制作长边不超过 2 米的单片。更大的作品可分片拼接，包括 7 米的大型陈设。具体尺寸和拼接方案由工作室确认。'),'dragon-and-phoenix',inquiriesPath],
-      [l('Studio editions','限量收藏'),l('Ask the studio about edition sizes, signatures and certificates for a particular design.','选择心仪的作品，向工作室了解具体版数、签名及收藏证书。'),'river-and-mountains',inquiriesPath],
+      [l('Studio editions','限量收藏'),l('Tier 3 sizes are open for discussion. Above 2 m, joined panels are required. Ask the studio about edition numbers, signatures and certificates.','第三档可自定尺寸，长边超过 2 米需分片拼接。具体版数、签名和收藏证书请咨询工作室。'),'river-and-mountains',inquiriesPath],
       [l('Art in everyday life','日用艺术'),l('Explore how a ceramic motif might translate to a smaller object or a gift.','了解陶瓷作品中的图案如何走进日用器物和礼品。'),'spirit',inquiriesPath]
     ].map(([name,copy,img,target],i)=>'<details name="collecting"'+(i?'':' open')+'><summary><small>0'+(i+1)+'</small>'+name+'</summary><p>'+copy+'</p><a href="'+link(target)+'">'+(i?l('Contact the studio','联系工作室'):l('View work','查看作品'))+' ↗</a><figure><img loading="lazy" src="/artworks/'+img+'-960.webp" alt=""><figcaption>'+l('Artwork detail · For illustration','作品局部 · 示意图')+'</figcaption></figure></details>').join('')+'</div></section>'+
     atelier+'<p class="wrap edition-intro">'+l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')+'</p>'+

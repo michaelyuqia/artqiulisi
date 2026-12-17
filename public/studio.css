@@ -1111,3 +1111,6 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 .space-art .photo-plane:not(.measured) img{display:block;width:100%;height:100%;object-fit:contain}
 .space-join{margin:0;padding:0 clamp(14px,3vw,34px) 15px;font:14px/1.5 system-ui;color:#694e26}
 .space-presets{flex-wrap:wrap}
+
+.space-tools .space-custom{flex:0 1 145px}
+.space-tools .space-custom input{display:block;background:#fff;color:#182a24;border:1px solid #929d95;border-radius:6px;padding:7px 10px;font:16px system-ui;width:100%;margin-top:6px}
