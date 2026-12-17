@@ -86,6 +86,7 @@ export function editor(form,dialog,access){
      const token=(await client.auth.getSession()).data.session?.access_token;
      if(!token||seq!==id)throw Error();
      const response=await fetch('/api/voice/',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:entry.id,card})});
+     if(response.status===402){msg.textContent='原音已保存。请管理员检查 AI 服务额度或密钥，之后可直接重试。';return}
      if(!response.ok)throw Error();
      const result=await response.json();
      if(!result.transcript||!result.zh||!result.en)throw Error();
@@ -119,7 +120,8 @@ export function editor(form,dialog,access){
    lock(true);talk.disabled=true;status.textContent='正在私密保存原音…';
    let entry=prior;
    try{
-    if(!blob.size||blob.size>15000000)throw Error();
+    if(!blob.size){status.textContent='未录到声音，请再试一次。';return}
+    if(blob.size>15000000)throw Error();
     entry??=await inbox({p_action:'save',p_data:{title,reference:card,credit:new Date().toISOString()}});
     const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'weba';
     const path=['intake',user,entry.id,await hash(blob)+'.'+ext].join('/');
@@ -127,10 +129,10 @@ export function editor(form,dialog,access){
     if(error&&String(error.statusCode)!=='409')throw error;
     entry=await inbox({p_action:'get',p_id:entry.id});
     if(!entry.files.some(x=>x.path===path))throw Error();
-    status.textContent='已保存至本作品 · '+f.info.title;
+    talk.hidden=false;status.textContent='已保存至本作品 · '+f.info.title;
     row(entry,blob);
    }catch{
-    status.textContent='原音未确认保存，请勿关闭。';
+    status.textContent='原音未确认保存，请勿关闭。';talk.hidden=true;
     status.append(button('重试保存',()=>store(blob,entry)));
    }finally{if(id===seq){lock(false);talk.disabled=false}}
   }
@@ -150,8 +152,8 @@ export function editor(form,dialog,access){
    finally{talk.disabled=false}
   });
   const panel=node('details');panel.open=true;
-  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,node('small','停止后自动私密保存，并通过 Vercel AI Gateway 转写及起草。请先取得说话人同意。'),status,history);
+  panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,node('small','停止后自动私密保存，并通过 OpenRouter 或 Vercel AI Gateway 转写及起草。请先取得说话人同意。'),status,history);
   box.append(panel);
-  load().catch(()=>{status.textContent='历史原音读取失败，请重新打开。'});
+  talk.disabled=true;load().catch(()=>{status.textContent='历史原音读取失败，请重新打开。'}).finally(()=>{talk.disabled=false});
  };
 }

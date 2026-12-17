@@ -9,7 +9,25 @@ export function parseDraft(text){
  return {transcript:r.transcript,zh:r.zh,en:r.en};
 }
 const model='google/gemini-3.1-flash-lite';
+// Match the Provenire agent's OpenRouter audio format and restrictive routing.
+export function audioRequest(data,mediaType){
+ const format={'audio/mp4':'m4a','audio/ogg':'ogg','audio/webm':'webm','audio/wav':'wav'}[mediaType];
+ if(!format)throw Error('Unknown media type');
+ return {model:process.env.OPENROUTER_VOICE_MODEL||model,provider:{data_collection:'deny',zdr:true},
+  temperature:0,max_tokens:6500,response_format:{type:'json_object'},
+  messages:[{role:'system',content:instruction},{role:'user',content:[
+   {type:'text',text:'请按原音整理这段作品口述。'},
+   {type:'input_audio',input_audio:{data:data.toString('base64'),format}}
+  ]}]};
+}
 async function infer(data,mediaType){
+ if(process.env.OPENROUTER_API_KEY){
+  const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+   method:'POST',headers:{Authorization:'Bearer '+process.env.OPENROUTER_API_KEY,'Content-Type':'application/json'},
+   signal:AbortSignal.timeout(95000),body:JSON.stringify(audioRequest(data,mediaType))});
+  if(!response.ok)throw Object.assign(Error('Voice provider unavailable'),{statusCode:response.status});
+  return parseDraft((await response.json()).choices[0].message.content);
+ }
  const {generateText}=await import('ai');
  const result=await generateText({model,system:instruction,temperature:0,maxOutputTokens:6500,maxRetries:0,
   abortSignal:AbortSignal.timeout(95000),providerOptions:{gateway:{zeroDataRetention:true,disallowPromptTraining:true}},
@@ -48,5 +66,5 @@ export default async function handler(req,res){
   const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,{global:{headers:{Authorization:token}},auth:{persistSession:false,autoRefreshToken:false}});
   const [code,body]=await readVoice(db,id,card);
   return res.status(code).json(body);
- }catch(e){console.warn('Studio voice failed',e.name,e.statusCode||0);return res.status(503).json({error:'voice_unavailable'})}
+ }catch(e){console.warn('Studio voice failed',e.name,e.statusCode||0);return res.status([402,403].includes(e.statusCode)?402:503).json({error:'voice_unavailable'})}
 }

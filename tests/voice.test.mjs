@@ -12,3 +12,10 @@ test('Voice processing requires administrator, matching folder, and unchanged by
  assert.equal(await invoke(),200);bytes='modified';assert.equal(await invoke(),422);
  assert.equal(runs,1);assert.throws(()=>parseDraft('{"zh":"海"}'));
 });
+import {audioRequest} from '../api/voice.mjs';
+test('OpenRouter adapter requests private audio handling without sharing URLs or identity',()=>{
+ const req=audioRequest(Buffer.from('audio'),'audio/mp4');
+ assert.deepEqual(req.provider,{data_collection:'deny',zdr:true});
+ assert.deepEqual(req.messages[1].content[1].input_audio,{format:'m4a',data:'YXVkaW8='});
+ assert.throws(()=>audioRequest(Buffer.from('audio'),'text/plain'));
+});

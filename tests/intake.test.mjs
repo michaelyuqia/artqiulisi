@@ -51,6 +51,16 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  assert.equal((await q("select public.qs_inbox() v"))[0].card,done.card);
  assert.equal((await q("select total v from public.qs_folders('',0)")).toString(),'1');
  assert.equal(await q("select x->>'status' v from public.qs_folder_images($1,'','',0) x",[done.card]),'pending');
+ const voice=await q("select public.qs_inbox('save',null,0,$1) v",[JSON.stringify({title:'🎙 '+done.card,reference:done.card,credit:new Date().toISOString()})]);
+ const audioPath='intake/'+voice.author+'/'+voice.id+'/'+'b'.repeat(64)+'.weba';
+ await q("insert into storage.objects(bucket_id,name) values('studio-docs',$1)",[audioPath]);
+ const savedVoice=await q("select public.qs_inbox('save',$1,1,$2) v",[voice.id,JSON.stringify({...voice.details,description:'口述',context:JSON.stringify(['中文','English'])})]);
+ assert.equal(savedVoice.files[0].path,audioPath);
+ assert.equal(savedVoice.details.reference,done.card);
+ await switchUser('3');
+ await assert.rejects(q("select public.qs_inbox('get',$1)",[voice.id]));
+ assert.equal(await q("select count(*)::int v from storage.objects where name=$1",[audioPath]),0);
+ await switchUser('1');
  const inspect=()=>q("select public.qs_registration($1,'inspect','{}') v",[done.card]);
  const photo=await q("select x v from public.qs_folder_images($1,'','',0) x",[done.card]);
  assert.equal((await inspect()).files.length,0);

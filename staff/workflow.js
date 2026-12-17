@@ -184,7 +184,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
      });io.observe(cover);
     }
     const title=el('strong',f.info.title||f.card);
-    card.append(cover,title,el('small',caption(f)),el('small',f.source?.email||f.info.series||f.card),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
+    card.append(cover,title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
     batch.bind(card,f);grid.append(card);
    }
    grid.parentNode.querySelector('.flow-pages')?.remove();const pager=row();

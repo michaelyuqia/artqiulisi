@@ -3,6 +3,7 @@ export const seriesOf=i=>[...new Set((i.series||'').split(/[，,、;；]/).map(s
 export function applyChanges(info,{op,tags,year,size}){
  const {coverPath,coverTurns,...next}=info;
  const original=seriesOf(info);
+ if(!next.unit&&!next.height&&!next.width&&!next.depth)next.unit='cm';
  if(op==='clear')next.series='';
  else if(tags.length)next.series=(op==='remove'?original.filter(x=>!tags.includes(x)):op==='set'?tags:[...new Set([...original,...tags])]).join('、');
  if(next.series?.length>120&&next.series!==info.series)throw Error('系列名称合计超过 120 字，请缩短。');
