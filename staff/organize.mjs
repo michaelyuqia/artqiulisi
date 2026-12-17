@@ -45,6 +45,7 @@ export function arrange(list,s){
   const tags=seriesOf(info);
   return match(s.size,x.size)&&match(s.series,...(tags.length?tags:['']))&&match(s.year,x.year,(!x.year||x.candidate||x.ref&&+x.year!==x.ref[0])?'?':null);
  });
+ if(s.order==='number')return result.sort((a,b)=>Number(a.archive?.number||Infinity)-Number(b.archive?.number||Infinity));
  const key=(s.order||'size').startsWith('year')?'year':'n',dir=['year','large'].includes(s.order)?-1:1;
  if(s.order!=='recent')result.sort(({sorting:a},{sorting:b})=>!a[key]?b[key]?1:0:!b[key]?-1:dir*(a[key]-b[key]));
  return result;
@@ -74,7 +75,7 @@ export function controls(host,list,state,redraw){
  const years=[...new Set(list.map(f=>f.sorting.year).filter(Boolean))].sort().reverse();
  many('尺寸','size',[['small','小于 1 m'],['middle','1–3 m（含边界）'],['large','大于 3 m'],['unknown','尺寸待核']]);
  many('年份','year',[...years.map(y=>[y,y]),['?','缺失或待核']]);
- select('排序 · Sort','order',[['size','小 → 大'],['large','大 → 小'],['year','年份 · 新 → 旧'],['yearAsc','年份 · 旧 → 新'],['recent','最近更新']]);
+ select('排序 · Sort','order',[['number','档案号 ↑ · Archive no. ↑'],['size','小 → 大'],['large','大 → 小'],['year','年份 · 新 → 旧'],['yearAsc','年份 · 旧 → 新'],['recent','最近更新']]);
  const reset=document.createElement('button');reset.type='button';reset.className='ghost';reset.textContent='重置';
  reset.onclick=()=>{Object.assign(state,initial());controls(host,list,state,redraw);redraw()};host.append(reset);
 }

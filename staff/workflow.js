@@ -1,3 +1,4 @@
+import {abbreviations,memo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 // Role-specific private workflows. All writes still use the registry's permission checks.
@@ -151,12 +152,12 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
   const seq=clear();
   const grid=el('div',null,'flow-grid'),search=input('搜索作品、摄影师或编号'),filters=row(),tools=row(search);
   search.type='search';search.value=q;
-  const top=row(heading('档案管理 · Archive','选取已上传的照片，核对后补充资料。同一件作品只登记一次。'),btn('＋ 新建提交',()=>details(null),true));
+  const top=row(heading('档案管理 · Archive','六位档案号固定，系列简称随分类更新。正式编号在核对入库后签发。 · Archive numbers stay fixed. Series initials follow your tags. Registration assigns the permanent work ID.'),btn('＋ 新建提交',()=>details(null),true));
   const sorting=block(),bar=block();show(top,sorting,filters,tools,bar,grid);grid.textContent='正在读取摄影档案…';
   const [folders,items]=await Promise.all([pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq),pages(p_offset=>inbox({p_offset}),30,seq)]);
   if(seq!==turn)return;
   const byCard=new Map(items.filter(x=>x.card).map(x=>[x.card,x]));
-  await classify(folders);if(seq!==turn)return;
+  await Promise.all([classify(folders),loadNumbers(client,folders)]);if(seq!==turn)return;
   controls(sorting,folders,sort,()=>{offset=0;render()});
   albums=folders.map(f=>({...f,source:byCard.get(f.card)}));
   const people=option([['','全部提交人'],...[...new Set(items.filter(x=>x.card).map(x=>x.email))].map(x=>[x,x])],who);
@@ -167,7 +168,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
    for(const [k,[label,entries]] of Object.entries(groups)){
     const b=btn(label+'  '+entries.length,()=>{mode=k;offset=0;render()});b.setAttribute('aria-pressed',String(mode===k));filters.append(b);
    }
-   const list=arrange(groups[mode][1],sort).filter(f=>(!who||f.source?.email===who)&&[f.card,f.info.title,f.info.titleEn,f.source?.email,f.info.series].join(' ').toLowerCase().includes(q.toLowerCase().trim()));
+   const list=arrange(groups[mode][1],sort).filter(f=>(!who||f.source?.email===who)&&matchesFolder(f,q));
    batch.begin(bar,albums,list);
    if(!list.length)grid.append(el('p','暂无匹配档案。可切换筛选条件，或新建提交。'));
    for(const f of list.slice(offset,offset+12)){
@@ -184,7 +185,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
      });io.observe(cover);
     }
     const title=el('strong',f.info.title||f.card);
-    card.append(cover,title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
+    card.append(cover,el('small',memo(f),'literal'),title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
     batch.bind(card,f);grid.append(card);
    }
    grid.parentNode.querySelector('.flow-pages')?.remove();const pager=row();
@@ -228,7 +229,8 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
   if(seq!==turn)return;
   status.textContent='';
   const {statements,...info}=r.data,f={card,rev:r.rev,info},selected=new Set();
-  const meta=[info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
+  await loadNumbers(client,[f]);if(seq!==turn)return;
+  const meta=[memo(f),info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
   const grid=el('div',null,'flow-grid'),actions=row(),hint=el('p',message,'flow-status');
   const approve=btn('通过所选并补资料',()=>wait(async()=>{
    let count=0;

@@ -73,10 +73,12 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  await assert.rejects(create(approved.token));
  const registered=await create((await inspect()).token);
  assert.equal(registered.code,'QS-TEST-O-001');
+ const idx=await q('select public.qs_archive_index() v');assert.match(idx[done.card].number,/^[0-9]{6}$/);assert.equal(idx[done.card].code,registered.code);assert.equal(idx[done.card].primary,true);
  assert.equal((await inspect()).files[0].path,path);
  await q("select public.qs_access('photo@example.invalid','collector')");
  await switchUser('3');
  assert.equal((await q("select public.qs_access() v")).collector,true);
+ await assert.rejects(q('select public.qs_archive_index()'));
  await assert.rejects(q("select public.qs_inbox()"));
  await assert.rejects(q("select public.qs_staff_workspace()"));
  await switchUser('1');

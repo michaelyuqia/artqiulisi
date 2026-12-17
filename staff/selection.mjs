@@ -1,3 +1,4 @@
+import {memo,abbreviations} from './archive-id.mjs';
 export const sizes={small:'小于 1 m',middle:'1–3 m',large:'大于 3 m',unknown:'尺寸待核'};
 export const seriesOf=i=>[...new Set((i.series||'').split(/[，,、;；]/).map(s=>s.trim()).filter(Boolean))];
 export function applyChanges(info,{op,tags,year,size}){
@@ -46,9 +47,10 @@ export function picker(client,reload){
    const b=btn(name,()=>{const set=new Set(seriesOf({series:tags.value}));if(!set.delete(name))set.add(name);tags.value=[...set].join('、');tags.oninput()});
    b.dataset.name=name;choices.append(b);
   }
-  tags.oninput=()=>{for(const b of choices.children)b.setAttribute('aria-pressed',String(seriesOf({series:tags.value}).includes(b.dataset.name)))};
+  const memoHint=node('small');memoHint.className='literal';
+  tags.oninput=()=>{memoHint.textContent=abbreviations(tags.value).join(' / ');for(const b of choices.children)b.setAttribute('aria-pressed',String(seriesOf({series:tags.value}).includes(b.dataset.name)))};
   op.onchange=()=>tags.disabled=choices.inert=op.value==='clear';
-  controls.append(field('系列 · Series',op),tags,choices,field('年份 · Year',year),field('尺寸分类 · Size',size),node('small','分类不改变实测尺寸。仅修改内部档案，已入库版本需另行确认。'));
+  controls.append(field('系列 · Series',op),tags,memoHint,choices,field('年份 · Year',year),field('尺寸分类 · Size',size),node('small','分类不改变实测尺寸。仅修改内部档案，已入库版本需另行确认。'));
   if(creating){tags.placeholder='系列名称 · Series name';choices.hidden=true;year.parentElement.hidden=true;size.parentElement.hidden=true}
   const close=btn('取消',()=>d.close());
   const plan=btn('预览修改 →',()=>{
@@ -64,7 +66,7 @@ export function picker(client,reload){
       const show=v=>k==='sizeGroup'?sizes[v]||'自动':v||'未填';
       if((info[k]||'')!==(f.info[k]||''))changes.push(label+'　'+show(f.info[k])+' → '+show(info[k]));
      }
-     if(changes.length){updates.push({f,info});preview.append(node('strong',f.info.title+' · '+f.card),node('p',changes.join('\n')))}
+     if(changes.length){updates.push({f,info});preview.append(node('strong',[f.info.title,memo({...f,info}),f.card].filter(Boolean).join(' · ')),node('p',changes.join('\n')))}
     }
    }catch(err){preview.replaceChildren();status.textContent=err.message;return}
    if(!updates.length){status.textContent='没有需要更改的内容。';return}

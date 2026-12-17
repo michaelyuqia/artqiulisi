@@ -24,7 +24,7 @@ export function entryModes(){
   get('hint').textContent={
    login:'Use your password or verify your email · 使用密码登录，或通过邮箱验证',
    collector:'Verify your email to open a collector account. Private rooms require approval. · 验证邮箱后可开通藏家账号。私享厅需另行审批。',
-   team:'Verify your email, then enter the project name and evidence of affiliation. Access requires approval. · 验证邮箱后，填写项目名称与身份证明，等待审批。'
+   team:'Viewing guests choose Private viewing / Partner after verification. Enter the project name and apply for approval. · 观展来宾验证邮箱后，请选「私享厅或机构合作方」，填写项目名并提交审批。'
   }[mode]
   get('pwbox').hidden=get('password-login').hidden=login.elements.password.disabled=mode!=='login'
   get('password-login').type=mode==='login'?'submit':'button'
@@ -57,13 +57,14 @@ export async function application(client,session,collector,valid,reopen){
  field(f,'Full name · 姓名','person',{minLength:2,maxLength:100,autocomplete:'name'})
  const group=node(f,'fieldset')
  field(group,'Organization or studio · 机构或工作室','org',{minLength:2,maxLength:150,autocomplete:'organization'})
- field(group,'Project name · 申请的项目名称','project',{maxLength:80,placeholder:'Studio'})
+ const project=field(group,'Project name · 申请的项目名称','project',{maxLength:80,placeholder:'Studio'})
  const phone=field(group,'Mobile with country code · 联系电话（含国家区号）','phone',{type:'tel',placeholder:'+1 202 555 0100',autocomplete:'tel',maxLength:30})
  field(group,'What do you need access to and why? · 申请用途及工作范围（至少 10 字）','purpose',{minLength:10,maxLength:800},'textarea')
  field(group,'Official profile or portfolio · 机构人员页或作品集链接','proof',{type:'url',placeholder:'https://',pattern:'https://.+',maxLength:500})
  node(group,'small','Provide evidence of your affiliation. Do not include ID documents. · 请提供能证明身份的页面，不要提交身份证件。')
  const info=node(f,'p'),submit=node(f,'button'),msg=node(f,'small','',{role:'status'})
  role.onchange=()=>{
+  project.placeholder=role.value==='partner'?'Project name on your invitation · 邀请中的项目名':'Studio'
   phone.parentElement.hidden=phone.disabled=role.value!=='partner'
   const self=role.value==='collector'
   group.disabled=group.hidden=self

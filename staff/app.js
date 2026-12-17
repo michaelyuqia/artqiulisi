@@ -2,6 +2,7 @@ import {viewing} from './viewing.mjs';
 import {entryModes,application,contacts} from './portal.mjs';
 import './locale.mjs';
 entryModes();
+import {abbreviations,memo as archiveMemo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 let mediaBatch;
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
@@ -191,15 +192,16 @@ async function listFolders(offset = 0) {
     bar = el('folder-pages');
   grid.textContent = 'Loading…';
   bar.replaceChildren();
-  const folders=[];
+  let folders=[];
   for(;;){
-    const {data:batch,error}=await client.rpc('qs_folders',{p_query:query,p_offset:folders.length});
+    const {data:batch,error}=await client.rpc('qs_folders',{p_query:'',p_offset:folders.length});
     if(seq!==librarySeq)return;
     if(error){grid.textContent='Unable to load folders. Check access.';return}
     folders.push(...batch.slice(0,24));
     if(batch.length<=24)break;
   }
-  await classify(folders);
+  await Promise.all([classify(folders),loadNumbers(client,folders)]);
+  folders=folders.filter(f=>matchesFolder(f,query));
   if(seq!==librarySeq)return;
   controls(el('media-sort'),folders,mediaSort,()=>listFolders(0));
   const sorted=arrange(folders,mediaSort);
@@ -246,7 +248,7 @@ async function listFolders(offset = 0) {
     }
     b.append(
       frame,
-      textNode('small', f.card),
+      textNode('small', [archiveMemo(f),f.card].filter(Boolean).join(' · ')),
       textNode('strong', f.info.title),
       textNode(
         'span',
@@ -271,7 +273,7 @@ function showInfo() {
     .filter(Boolean)
     .join(' × ');
   el('spec').textContent = i
-    ? [folder.card, i.series, i.year, i.medium, i.technique, size || i.specs]
+    ? [archiveMemo(folder),folder.card, i.series, i.year, i.medium, i.technique, size || i.specs]
         .filter(Boolean)
         .join('  ·  ')
     : 'Find an existing image and assign it to a folder by reference.';
@@ -357,6 +359,11 @@ function editFolder(f) {
       )
         field.value = value;
     }
+  const series=folderForm.elements.namedItem('series');
+  let hint=el('series-memo');
+  if(!hint){hint=document.createElement('small');hint.id='series-memo';hint.className='literal';series.after(hint)}
+  const preview=()=>{hint.textContent=archiveMemo({archive:f?.archive,info:{series:series.value}})};
+  series.oninput=preview;preview();
   prepareEditor(f);folderDialog.showModal();folderDialog.scrollTop=0;
 }
 el('dismiss').onclick = () => folderDialog.close();
@@ -407,6 +414,7 @@ folderForm.onsubmit = async (e) => {
         : 'Check dimensions or reopen the folder to refresh.');
   folderDialog.close();
   const f = { card, info, rev: data };
+  await loadNumbers(client,[f]);if(v!==version)return;
   if(flow&&!el('flow').hidden){folder=f;flow.saved(f);return}
   if (rev) {
     folder = f;
@@ -486,11 +494,15 @@ async function page(id, offset) {
   if (files) releaseImages();
   bar.replaceChildren();
   table(id, [], 'Loading…');
+  const index=files?null:(await client.rpc('qs_archive_index')).data;
+  const number=form.get('q').trim();
+  const refs=Object.values(index||{});
+  const lookup=refs.find(x=>x.number===number)?.code;
   const { data, error } = await client.rpc(
     files ? (personal ? 'qs_my_uploads' : 'qs_folder_images') : 'qs_works',
     {
       ...(files && !personal ? { p_card: folder?.card ?? null } : {}),
-      p_query: form.get('q').trim(),
+      p_query: lookup||number,
       [files ? 'p_status' : 'p_kind']: form.get('filter'),
       p_offset: offset,
     },
@@ -502,7 +514,7 @@ async function page(id, offset) {
     const rows = data
       .slice(0, 40)
       .map((f) => [
-        button(f.code, () => workSources(f.code)),
+        button([f.code,...refs.filter(x=>x.code===f.code).map(x=>x.number)].join(' · '), () => workSources(f.code)),
         f.series,
         f.title_en || f.title_zh || '—',
         { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
@@ -783,9 +795,11 @@ async function inspectRegistration(card) {
   if (seq !== regSeq || !reg.open) return;
   if (error) { msg.textContent = 'Cannot read source · 暂时无法读取，请刷新。'; return; }
   const d = r.data;
+  const source={card,info:d};await loadNumbers(client,[source]);if(seq!==regSeq||!reg.open)return;
   el('reg-title').textContent = (r.code || 'Unregistered · 未登记') + ' / ' + card;
   msg.textContent = '';
   const section = (title, value) => body.append(textNode('strong',title),textNode('p',value));
+  section('Archive no. / Series memo · 档案号 / 系列简称',archiveMemo(source)||card);
   section([d.title,d.titleEn,d.series,d.year].filter(Boolean).join(' · '),
     [d.medium,d.technique,d.specs,...['height','width','depth'].map(k=>d[k] && k+' '+d[k]+' '+d.unit)].filter(Boolean).join(' · ') || 'Specifications pending · 规格待核');
   section('Studio description · 工作室说明', [d.description,d.descriptionEn].filter(Boolean).join('\n') || 'Pending · 待补充');
@@ -813,6 +827,9 @@ async function inspectRegistration(card) {
   client.rpc('qs_works',{p_query:'',p_kind:'',p_offset:0}).then(({data})=>{
    if(seq===regSeq)for(const w of data||[])if(w.kind!=='U')targets.append(new Option(w.title_zh||w.title_en||w.code,w.code));
   });
+  const tags=abbreviations(d.series)
+  rf.prefix.value=tags.length===1&&/^[A-Z]{2,16}$/.test(tags[0])&&!r.code?'QS-'+tags[0]:''
+  if(!r.code&&tags.length) section('Check series before registering · 入库前核对系列','Initials can overlap. Verify the permanent prefix. · 简称可能重名或含多音字，请核对永久系列代码。')
   choice();
   regForm.hidden = false;
   el('reg-save').disabled = false;

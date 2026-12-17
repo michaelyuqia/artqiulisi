@@ -43,3 +43,13 @@ test('Folders count a work once per series, preserve missing fields and separate
  assert.deepEqual(folderGroups(list,'size'),[['small',1],['middle',1],['unknown',1]]);
  for(const [v,count] of folderGroups(list,'year'))assert.equal(arrange(list,{year:[v]}).length,count);
 });
+import {abbreviations,memo,matchesFolder} from '../staff/archive-id.mjs'
+test('Numbers survive retagging and aliases are searchable',()=>{
+ const f={card:'BH-01',archive:{number:'000001'},info:{series:'虎符系列、石斧、Ocean Waves、Fire'}}
+ assert.deepEqual(abbreviations(f.info.series),['HF','SF','OW','FIRE'])
+ assert.equal(memo(f),'000001 · HF / SF / OW / FIRE')
+ assert(matchesFolder(f,'sf-000001'))
+ f.info.series='无极'
+ assert.equal(memo(f),'000001 · WJ')
+ assert(matchesFolder(f,'BH-01'));assert(matchesFolder(f,'000001'));assert(!matchesFolder(f,'HF'))
+})
