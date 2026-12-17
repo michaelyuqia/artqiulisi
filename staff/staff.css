@@ -727,3 +727,28 @@ input[type='file']::file-selector-button {
 #claim-form select { width:100%; min-width:0; }
 #claim-form label { min-width:0; }
 #evidence-open { margin-bottom:12px; }
+
+.ghost:hover, .ghost:focus-visible {color:#123867;background:#e7f0f7}
+#account-settings {margin: 12px 0; max-width:560px}
+#account-settings summary, #submissions button, #team button {cursor:pointer}
+#login, #intake, #password-form, #grant-form {gap:14px}
+#intake {max-width:none}
+#intake[hidden], #submissions[hidden], #intake [hidden] {display:none!important}
+.intake-top, .inbox-item {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.intake-grid {display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.intake-grid article {padding:clamp(16px,2.4vw,32px);background:white;border:1px solid #cad7dd;min-width:0}
+.intake-grid label,#grant-form label {display:block;margin:14px 0}
+.intake-grid textarea,.intake-grid select,#grant-form select {width:100%;display:block;margin-top:6px}
+#add-material {border:1px dashed #648087;padding:22px 14px;background:#f3f8f8;text-align:center}
+#add-material.over {background:#d5e8eb}
+#add-material input {border:0;background:none;padding:10px 0}
+#attachments article,#suggestions article,.inbox-item {padding:15px 0;border:0;border-bottom:1px solid #d2dfe4;overflow-wrap:anywhere;background:transparent}
+#attachments img {width:96px;height:70px;object-fit:contain;vertical-align:middle;margin-right:12px}
+#attachments button,#suggestions button {font-size:14px;padding:8px;margin:5px 6px 0 0;overflow-wrap:anywhere}
+#inbox-list strong,#assignments,#transfer {overflow-wrap:anywhere}
+#inbox-list small {display:block;color:#415c73}
+#draft-state,#intake-msg,#transfer,#access-msg,#password-result {color:#195c55;white-space:pre-line}
+#grant-form,#password-form {background:white;padding:20px;border:1px solid #cbd8de}
+#login button {white-space:normal}
+#intake input:disabled,#intake textarea:disabled {color:#28415d;opacity:1}
+@media(max-width:800px){.intake-grid{grid-template-columns:1fr}nav{overflow-x:auto}#intake{min-width:0}.intake-grid article{padding:14px}#login button{font-size:14px;padding:11px}}

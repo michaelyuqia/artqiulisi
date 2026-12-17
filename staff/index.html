@@ -30,24 +30,73 @@
           <p class="label">By invitation &nbsp; / &nbsp; 邀请制登录</p>
           <h1>Studio archive</h1>
           <p>
-            Use the email address on your studio invitation.<br />请使用受邀邮箱登录。
+            Use your invited email. First visit? Request an email link, then set your password.<br />首次使用请先通过邮箱验证，登录后设置密码。
           </p>
-          <form id="login">
+          <form id="login" method="post">
             <label
               >Email · 受邀邮箱<input
                 name="email"
                 type="email"
                 autocomplete="email"
                 required /></label
-            ><button disabled>Send sign-in link &nbsp; →</button>
+            >
+            <label>Password · 密码<input type="password" name="password" autocomplete="current-password" required /></label>
+            <button disabled id="password-login">Sign in · 密码登录</button>
+            <button disabled id="email-login" class="ghost" formnovalidate>First visit or forgot password · 邮箱验证</button>
           </form>
         </article>
       </section>
       <p id="notice" role="status" aria-live="polite">Checking connection…</p>
       <section hidden id="desk">
+        <details id="account-settings">
+          <summary>Set or change password · 设置或更改密码</summary>
+          <form id="password-form" method="post">
+            <label>New password · 新密码（至少 12 位）<input type="password" name="secret" required minlength="12" autocomplete="new-password"></label>
+            <label>Repeat password · 再次输入<input type="password" name="again" required minlength="12" autocomplete="new-password"></label>
+            <button>Save password · 保存密码</button><small role="status" id="password-result"></small>
+          </form>
+        </details>
         <p id="identity" class="label"></p>
         <h1 class="desk-title">Studio archive</h1>
         <nav aria-label="Studio sections"></nav>
+        <section id="submissions" hidden>
+          <div class="intake-top"><h2>Submissions · 资料提交</h2><button id="compose">New submission · 新建提交</button></div>
+          <p>One artwork per submission. Private to you and archive staff. 每件作品单独提交，草稿仅本人及档案管理人员可见。</p>
+          <p id="inbox-msg" role="status"></p>
+          <div id="inbox-list"></div>
+          <footer id="inbox-pages"></footer>
+          <form id="intake" hidden>
+            <div class="intake-top"><button class="ghost" type="button" id="show-inbox">All submissions · 返回列表</button><strong id="draft-state" role="status"></strong></div>
+            <label>Artwork or temporary title · 作品名称或临时标题<input name="title" required maxlength="160" placeholder="e.g. 无极 · Wuji"></label>
+            <div class="intake-grid">
+              <article>
+                <h3>Add your material · 上传资料</h3>
+                <label>Photo credit / source · 摄影或资料来源<input name="credit" maxlength="120"></label>
+                <label>View · 本批次拍摄角度<select id="view-type"></select></label>
+                <label id="add-material">Drag files here or choose files · 拖入或选择文件
+                  <input type="file" id="materials" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.mp4,.mov,.webm,.glb,.pdf,.mp3,.m4a,.wav,.ogg,.opus,.weba">
+                  <small>Photos, video, audio, GLB, PDF · 单件上限 50 MB</small>
+                </label>
+                <button type="button" class="ghost" id="memo">Record voice memo · 录音</button>
+                <p id="transfer" role="status"></p>
+                <div id="attachments"></div>
+                <label>Notes · 作品说明<textarea name="description" rows="5" maxlength="4000" placeholder="What is it, who made it, and where did it come from?"></textarea></label>
+                <button id="suggest" class="ghost" type="button">Suggest fields from notes · 从备注提取信息</button>
+                <button id="assist" type="button" class="ghost">Ask on-device AI · 本机 AI 辅助</button>
+                <small id="ai-help">Optional on supported devices. Reads notes and the first three JPG, PNG or WebP images only on request. · 仅在点击后分析备注及前三张支持的图片。</small>
+                <div id="suggestions" aria-live="polite"></div>
+              </article>
+              <article>
+                <h3>Artwork details · 作品资料</h3>
+                <small>Leave unknown fields blank. 未知的资料可留空。</small>
+                <div id="intake-fields"></div>
+              </article>
+            </div>
+            <p>Submit for private review. No public listing, transfer of rights or AI training. 提交后由工作室审核，不自动公开、授权或用于训练。</p>
+            <div class="intake-top"><button type="button" class="ghost" id="save-intake">Save draft · 保存草稿</button><button id="submit-intake">Submit for review · 提交审核</button><button type="button" id="to-media" hidden>Open media folder · 查看摄影档案</button></div>
+            <p id="intake-msg" role="status"></p>
+          </form>
+        </section>
         <section id="records" hidden>
           <h2>Registered works · 已登记作品</h2>
           <aside class="archive-guide">
@@ -204,7 +253,20 @@
           </section>
         </section>
         <section id="team" hidden>
-          <h2>Staff access · 团队权限</h2>
+          <h2>Access · 访问权限</h2>
+          <p>Admin manages the archive and accounts. Photographers see their own submissions. Collectors have no access to internal records.</p>
+          <p>管理员可管理档案与账号。摄影师仅查看本人的提交。藏家仅保留账号，暂无内部资料权限。</p>
+          <form id="grant-form">
+            <label>Account email · 受邀邮箱<input name="email" type="email" required maxlength="254"></label>
+            <label>Replace role · 设置或替换权限<select name="role" required>
+              <option value="">Choose role · 选择权限</option><option value="photographer">Photographer · 摄影师</option>
+              <option value="collector">Collector · 藏家</option><option value="admin">Admin · 管理员</option><option value="disabled">Disable access · 停用</option>
+            </select></label>
+            <button>Review change · 核对修改</button><small id="access-msg" role="status"></small>
+          </form>
+          <p>Share the studio address privately after saving. New members choose email verification first. 保存后请私下分享登录地址，新成员首次选择邮箱验证。</p>
+          <button id="copy-address" class="ghost">Copy login link · 复制登录地址</button>
+          <h3>Assignments · 授权记录</h3><ul id="assignments"></ul><h3>Staff accounts · 团队账号</h3>
           <div></div>
         </section>
         <section id="jobs" hidden>
