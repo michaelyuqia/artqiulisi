@@ -2,7 +2,7 @@ import {abbreviations,memo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 // Role-specific private workflows. All writes still use the registry's permission checks.
-export function workspace({client,root,role,user,views,hash,edit,register,media,record,details}){
+export function workspace({client,root,role,user,views,hash,proofs,edit,register,media,record,details}){
  const sort=initial(),batch=picker(client,()=>dashboard().catch(fail));
  const admin=role==='admin',photo=role==='photographer';
  let turn=0,albums=[],mode='incoming',q='',who='',busy=false,staged=[],draft=null,urls=[],offset=0;
@@ -247,7 +247,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
   const confirm=btn(r.code?'更新入库版本': '确认入库 / 关联已有作品',()=>register(card),!!r.files.length);
   confirm.disabled=!r.files.length;
   actions.classList.add('sticky-review');
-  actions.append(approve,btn('编辑作品资料',()=>edit(f)),confirm);
+  actions.append(approve,btn('编辑作品资料',()=>edit(f)),btn('Supporting files · 佐证资料 PDF / 视频',()=>proofs(f)),confirm);
   const back=row(btn('← 全部档案',dashboard),btn('摄影档案 · 调整角度或退回',()=>media(f)));
   if(submitted)back.append(btn('原始提交',()=>details(source.id)));
   if(r.code)back.append(btn(r.code+' ↗',()=>record(r.code)));

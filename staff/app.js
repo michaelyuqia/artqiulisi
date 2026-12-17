@@ -1,3 +1,5 @@
+import {proofBook} from './work-proof.mjs';
+function proofs(f,cite){return proofBook({client,admin,user:memberId,hash},f,cite)}
 import {viewing} from './viewing.mjs';
 import {entryModes,application,contacts} from './portal.mjs';
 import './locale.mjs';
@@ -20,6 +22,7 @@ let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
+  document.querySelectorAll('.proof-book').forEach(d=>d.close());
   document.querySelector('.viewing-dialog')?.close();
   for(const id of ['room','portal','crm']){el(id).replaceChildren();el(id).hidden=true}
   el('account-settings').open=false;
@@ -343,6 +346,7 @@ el('comment').onsubmit = async (e) => {
 };
 const prepareEditor=editor(folderForm,folderDialog,()=>({client,admin,user:memberId,hash}));
 function editFolder(f) {
+  el('edit-proof').hidden=!f;el('edit-proof').onclick=f?()=>proofs(f):null;
   folderForm.reset();
   el('folder-error').textContent = '';
   el('editor-title').textContent = f
@@ -686,6 +690,7 @@ async function evidenceBook() {
   const msg=el('claim-msg'), fields=el('evidence-fields');
   claimForm.hidden=true;
   el('evidence-heading').textContent=f.info.title+' · '+f.card;
+  el('cite-proof').onclick=()=>proofs(f,ref=>{cf.source.value=ref;cf.value.focus()});
   ledger.showModal();
   msg.textContent='Loading · 读取中…';
   const {data,error}=await client.rpc('qs_evidence',{p_card:f.card,p_entry:null});
@@ -759,6 +764,7 @@ async function evidenceBook() {
   msg.textContent='';
 }
 el('evidence-open').onclick=evidenceBook;
+el('proof-open').onclick=()=>folder&&proofs(folder);
 
 const reg = el('registration'), regForm = el('reg-form'), rf = regForm.elements;
 let regSeq = 0;
@@ -802,6 +808,7 @@ async function inspectRegistration(card) {
   section('Archive no. / Series memo · 档案号 / 系列简称',archiveMemo(source)||card);
   section([d.title,d.titleEn,d.series,d.year].filter(Boolean).join(' · '),
     [d.medium,d.technique,d.specs,...['height','width','depth'].map(k=>d[k] && k+' '+d[k]+' '+d.unit)].filter(Boolean).join(' · ') || 'Specifications pending · 规格待核');
+  body.append(button('Supporting files · 佐证资料 PDF / 视频',()=>proofs(source)));
   section('Studio description · 工作室说明', [d.description,d.descriptionEn].filter(Boolean).join('\n') || 'Pending · 待补充');
   const previews = r.files.filter(f=>!f.path.includes('/')).length;
   section('Evidence · 已内部通过', r.files.length+' files · '+previews+' previews / 预览 · '+r.files.filter(f=>!f.credit).length+' credits pending / 署名待核');
@@ -876,7 +883,7 @@ function viewWork(code){
 }
 function mount(role,user,details){
  const root=el('flow');
- flow=workspace({client,root,role,user,views,hash,details,record:viewWork,
+ flow=workspace({client,root,role,user,views,hash,details,proofs,record:viewWork,
  edit:f=>{folder=f;editFolder(f)},register:inspectRegistration,media:f=>{mediaButton.click();openFolder(f)}});
  if(role!=='admin'){
   root.hidden=false;el('desk').querySelector('h1').textContent=role==='collector'?'Collector':'Photography';

@@ -905,3 +905,17 @@ dialog.viewing-dialog[open]{position:fixed;inset:0;width:100vw;max-width:none;he
 .shelf-rail button span{overflow:hidden;text-overflow:ellipsis}
 .shelf-rail b{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;background:#2445380d;border-radius:20px;padding:3px 9px}
 @media(max-width:600px){.shelf-head strong{width:100%}#desk .shelf-rail button{min-height:60px;padding:10px 14px}}
+
+dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,42px);background:#faf9f5;color:#173337;overflow-wrap:anywhere}
+.proof-book>button:first-child{float:right}
+.proof-book small{color:#256454;letter-spacing:.08em}
+.proof-book h2,.proof-book h4{margin:12px 0}
+.proof-book form,.proof-book article{background:white;border:1px solid #dce4df;padding:20px;border-radius:16px;margin:14px 0}
+.proof-book form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.proof-book form>:is(:first-child,:nth-child(4),:nth-child(5),button){grid-column:1/-1}
+.proof-book :is(label,input,select,textarea){display:block;width:100%;min-width:0;font-size:15px}
+.proof-book article :is(button,a){display:inline-block;margin:8px 10px 8px 0}
+.proof-book article :is(img,video){display:block;max-height:52vh;max-width:100%;margin:auto}
+.proof-book details{font-size:14px;margin:10px 0}
+.proof-book a{text-decoration:underline;color:#174d57}
+@media(max-width:600px){.proof-book form{grid-template-columns:1fr}.proof-book article,.proof-book form{padding:12px}}

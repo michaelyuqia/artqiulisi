@@ -172,7 +172,7 @@
               <button id="edit-folder">Edit details · 编辑资料</button>
             </section>
             <section id="work-info">
-              <button id="evidence-open" type="button" class="ghost">Provenire · 证据档案 →</button>
+              <button type="button" id="proof-open">Supporting files · 佐证资料 PDF / 视频</button><button id="evidence-open" type="button" class="ghost">Provenire · 证据档案 →</button>
               <button id="review-work" type="button" hidden>核对照片并入库 →</button><button id="register" type="button">Identity &amp; history · 登记与追溯 →</button>
               <p class="work-copy" id="work-description"></p>
               <details>
@@ -274,6 +274,7 @@
         <button type="button" id="dismiss" class="ghost">Close ×</button>
         <h2 id="editor-title">Artwork folder</h2>
         <p>Private working details · 内部资料。保存不会登记或发布作品。</p>
+        <button type="button" class="ghost" id="edit-proof" hidden>Supporting files · 佐证资料 PDF / 视频</button>
         <form id="folder-form"><section class="wide" id="voice-tools"></section>
           <label
             >Title / folder · 中文标题或文件夹名称<input
@@ -356,7 +357,7 @@
           <h3>Add evidence · 补充依据</h3>
           <label>Field · 字段<select name="field"></select></label>
           <label>Statement · 具体内容<textarea name="value" required maxlength="2000"></textarea></label>
-          <label>Source · 提供人、日期或文件页码<textarea name="source" required maxlength="600"></textarea></label>
+          <button type="button" class="ghost" id="cite-proof">Cite verified file · 引用已核验文件</button><label>Source · 提供人、日期或文件页码<textarea name="source" required maxlength="600"></textarea></label>
           <label>Supporting media · 关联已审素材<select name="photo"></select></label>
           <button id="claim-save">Save evidence · 保存依据</button>
         </form>
