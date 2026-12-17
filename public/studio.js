@@ -224,3 +224,87 @@ if (lot) {
     window.print();
   });
 }
+
+for(const group of document.querySelectorAll('.collecting')){
+ const cards=[...group.querySelectorAll('details')]
+ for(const card of cards)card.querySelector('summary').addEventListener('click',event=>{
+  event.preventDefault()
+  for(const other of cards)other.open=other===card
+ })
+}
+
+function spacePreview(figure,source){
+ const zh=document.documentElement.lang.startsWith('zh')
+ const t=(en,cn)=>zh?cn:en
+ const width=Number(figure.dataset.width),height=Number(figure.dataset.height)
+ if(!(width>0&&height>0)||!source)return
+ const make=(parent,tag,name,text)=>{
+  const node=document.createElement(tag)
+  node.className=name
+  if(text)node.textContent=text
+  parent.append(node)
+  return node
+ }
+ const launch=make(figure,'button','space-launch',t('View in a room  ↗','空间预览  ↗'))
+ launch.type='button'
+ const modal=make(document.body,'dialog','space-modal')
+ modal.setAttribute('aria-label',launch.textContent)
+ const header=make(modal,'div','space-head')
+ make(header,'span','',document.querySelector('.lot h1').textContent+'   /   '+width+' × '+height+' cm')
+ const close=make(header,'button','',t('Close ×','关闭 ×'))
+ close.onclick=()=>modal.close()
+ const stage=make(modal,'div','space-stage')
+ const wall=make(stage,'div','space-wall')
+ make(wall,'div','space-floor')
+ const art=make(wall,'img','space-art')
+ art.alt=source.alt
+ const human=figure.querySelector('svg').cloneNode(true)
+ human.setAttribute('viewBox','0 0 50 175')
+ human.replaceChildren(human.querySelector('.scale-person'))
+ human.firstElementChild.removeAttribute('transform')
+ wall.append(human)
+ const controls=make(modal,'div','space-tools')
+ const slider=(label,min,max,value,step)=>{
+  const text=make(controls,'label','',label)
+  const out=make(text,'output','')
+  const input=make(text,'input','')
+  Object.assign(input,{type:'range',min,max,step,value})
+  input.oninput=render
+  return {input,out,value}
+ }
+ const minimum=Math.ceil((width+120)/10)/10
+ const size=slider(t('Wall width','墙面宽度'),minimum,Math.max(12,minimum+4),Math.max(5,minimum),0.1)
+ const angle=slider(t('View angle','视角'),-32,32,0,1)
+ const colors=make(controls,'div','space-colors')
+ const palette=[['#e6dfd1',t('Limestone','米色')],['#8b9490',t('Sage','灰绿')],['#32434b',t('Ink','墨蓝')]]
+ function paint(color){
+  wall.style.backgroundColor=color
+  human.style.fill=color===palette[2][0]?'#d9d4c9':'#494a45'
+  for(const b of colors.children)b.setAttribute('aria-pressed',String(b.dataset.color===color))
+ }
+ for(const [color,title] of palette){
+  const b=make(colors,'button','')
+  b.title=title;b.setAttribute('aria-label',title);b.style.backgroundColor=b.dataset.color=color
+  b.onclick=()=>paint(color)
+ }
+ const reset=make(controls,'button','',t('Reset','重置'))
+ reset.onclick=()=>{for(const item of [angle,size])item.input.value=item.value;paint(palette[0][0]);render()}
+ make(modal,'p','space-caption',t('175 cm figure · Approximate placement using catalogue dimensions.','人物高 175 厘米 · 根据图录尺寸模拟陈设，仅供参考。'))
+ function render(){
+  const w=Number(size.input.value)*100,h=Math.max(310,height+90)
+  const unit=Math.min(stage.clientWidth*.82/w,stage.clientHeight*.76/h)
+  size.out.value=(w/100).toFixed(1)+' m'
+  angle.out.value=angle.input.value+'°'
+  Object.assign(wall.style,{width:w*unit+'px',height:h*unit+'px',transform:'rotateY('+angle.input.value+'deg)'})
+  Object.assign(art.style,{width:width*unit+'px',height:height*unit+'px',left:((w-width-65)/2)*unit+'px',bottom:((h-height)/2)*unit+'px'})
+  Object.assign(human.style,{height:175*unit+'px',width:50*unit+'px',right:((w-width-90)/4)*unit+'px'})
+ }
+ let drag
+ stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,+angle.input.value]}
+ stage.onpointermove=e=>{if(drag){angle.input.value=drag[1]+(e.clientX-drag[0])*90/stage.clientWidth;render()}}
+ stage.onlostpointercapture=()=>{drag=null}
+ launch.onclick=()=>{art.src=source.currentSrc||source.src;modal.showModal();reset.click();window.addEventListener('resize',render)}
+ modal.onclose=()=>window.removeEventListener('resize',render)
+}
+const dimensionsFigure=document.querySelector('.lot-scale')
+if(dimensionsFigure)spacePreview(dimensionsFigure,document.querySelector('[data-lot-image] img'))

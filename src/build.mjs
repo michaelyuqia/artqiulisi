@@ -485,7 +485,7 @@ for (const lang of ['en', 'zh']) {
     if (![height,width].every(value => Number.isFinite(value) && value > 0)) return '';
     const baseline = Math.max(height,175) + 8;
     const diagramWidth = width + 100;
-    return '<figure class="lot-scale"><svg viewBox="0 0 ' + diagramWidth + ' ' + (baseline + 8) +
+    return '<figure class="lot-scale" data-width="' + width + '" data-height="' + height + '"><svg viewBox="0 0 ' + diagramWidth + ' ' + (baseline + 8) +
       '" aria-hidden="true" focusable="false"><path class="scale-ground" d="M0 ' + baseline + 'H' + diagramWidth +
       '"/><rect class="scale-work" x="8" y="' + (baseline - height) + '" width="' + width + '" height="' + height +
       '"/><g class="scale-person" transform="translate(' + (width + 34) + ' ' + (baseline - 175) + ')">' +
@@ -768,6 +768,13 @@ for (const lang of ['en', 'zh']) {
   }).join('');
   await page('/editions/',l('Ceramic editions','陶瓷版次'),heading(l('The studio','工作室'),l('Ceramic editions','陶瓷版次'),
     l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')) +
+    '<section class="wrap collecting" aria-label="'+l('Collecting guide','收藏指南')+'"><div><p class="kicker">'+l('Collecting guide','收藏指南')+'</p>'+
+    [
+      [l('Original works','原作'),l('Explore the unique ceramic works and see their dimensions in a gallery setting.','浏览独立原作，在模拟展墙中感受作品的实际尺度。'),'infinite','/works/qs-c-001/'],
+      [l('Bespoke commissions','私人定制'),l('Discuss a space with the studio. Scale, glaze and relief are considered together for each commission.','从陈设空间出发，与工作室共同讨论尺寸、釉色与浮雕层次。'),'dragon-and-phoenix',inquiriesPath],
+      [l('Limited editions','限量收藏'),l('Ask the studio about edition sizes, signatures and certificates for a particular design.','选择心仪的作品，向工作室了解具体版数、签名及收藏证书。'),'river-and-mountains',inquiriesPath],
+      [l('Objects for daily life','日用艺术'),l('Explore how a ceramic motif might translate to a smaller object or a gift.','了解陶瓷作品中的图案如何走进日用器物和礼品。'),'spirit',inquiriesPath]
+    ].map(([name,copy,img,target],i)=>'<details name="collecting"'+(i?'':' open')+'><summary><small>0'+(i+1)+'</small>'+name+'</summary><p>'+copy+'</p><a href="'+link(target)+'">'+(i?l('Contact the studio','联系工作室'):l('View work','查看作品'))+' ↗</a><figure><img loading="lazy" src="/artworks/'+img+'-960.webp" alt=""><figcaption>'+l('Artwork detail · For illustration','作品局部 · 示意图')+'</figcaption></figure></details>').join('')+'</div></section>'+
     (publicEditions.length ? '<p class="wrap edition-intro">' +
       l('Browse derivatives and editions by series.','按系列浏览衍生品与版次。') + '</p>' + editionGroups : ''));
 

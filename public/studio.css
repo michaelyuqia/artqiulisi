@@ -956,3 +956,52 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
  .header .wordmark strong{font-size:1.02rem}
  .header-access .staff-login {font-size:.75rem}
 }
+
+.collecting{position:relative;margin-block:clamp(36px,7vw,110px);min-height:clamp(490px,45vw,680px);display:grid;align-items:center}
+.collecting>div{width:44%}
+.collecting details{border-top:1px solid #8886;padding:1.2rem 0}
+.collecting details:last-child{border-bottom:1px solid #8886}
+.collecting summary{display:flex;align-items:center;gap:1em;cursor:pointer;font:normal clamp(24px,2.4vw,48px)/1.18 'EB Garamond',Georgia,serif}
+.collecting summary::-webkit-details-marker{display:none}
+.collecting summary:after{content:'+';margin-left:auto;font:300 21px system-ui}
+.collecting details[open] summary:after{content:'−'}
+.collecting summary small,.collecting figcaption{font:12px/1.5 system-ui;letter-spacing:.12em}
+.collecting p:not(.kicker){margin:1rem 0;max-width:46ch;line-height:1.65}
+.collecting details a{font-size:14px;text-decoration:underline;text-underline-offset:5px}
+.collecting figure{position:absolute;right:0;top:0;width:50%;height:100%;margin:0;overflow:hidden;background:#e8e6df}
+.collecting figure img{width:100%;height:100%;object-fit:cover}
+.collecting figcaption{position:absolute;bottom:0;left:0;width:100%;color:white;padding:45px 24px 20px;background:linear-gradient(transparent,#141914ab)}
+.space-launch,.space-modal button{padding:11px 18px;border:1px solid #7778;border-radius:30px;font:14px/1.25 system-ui;cursor:pointer;color:inherit;background:transparent}
+.space-launch{margin-top:16px;background:#1c363c;color:white}
+.space-modal{background:#f6f4ee;color:#24353c;border:0;padding:0;width:min(1150px,96vw);max-height:95dvh;margin:auto}
+.space-modal::backdrop{background:#10191ad9}
+.space-head,.space-tools,.space-colors{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.space-head,.space-tools,.space-caption{padding:16px clamp(14px,3vw,34px)}
+.space-head{font:clamp(18px,2vw,28px)/1.15 'EB Garamond',Georgia,serif}
+.space-head button{flex:none}
+.space-stage{display:grid;place-items:center;perspective:1300px;height:min(57dvh,630px);background:linear-gradient(#908b83,#d2cabb 76%,#948b7e);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.space-stage:active{cursor:grabbing}
+.space-wall{position:relative;transform-style:preserve-3d;background-image:radial-gradient(ellipse at 40% 0,#fffcf48f,transparent 60%),linear-gradient(90deg,#14141417,transparent 15%,transparent 90%,#14141422);box-shadow:0 2px 14px #0002}
+.space-floor{position:absolute;top:100%;left:-80%;width:260%;height:120%;transform-origin:top;transform:rotateX(76deg);background:linear-gradient(#0004,transparent 12%),repeating-linear-gradient(90deg,#ccc2b1,#c2b6a5 4%,#aa9d8c 4.1%)}
+.space-wall .space-art{position:absolute;object-fit:contain;max-width:none;max-height:none;transform:translateZ(3px);filter:drop-shadow(2px 5px 4px #201b154d);pointer-events:none}
+.space-wall svg{position:absolute;bottom:0;opacity:.78;transform:translateZ(2px)}
+.space-wall .scale-person{fill:inherit}
+.space-tools{flex-wrap:wrap}
+.space-tools label{font:14px system-ui;flex:1 1 160px}
+.space-tools output{float:right;font-variant-numeric:tabular-nums}
+.space-tools input{display:block;width:100%;margin:10px 0 0;accent-color:#234248}
+.space-colors button{width:28px;height:28px;padding:0}
+.space-colors button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:3px}
+.space-caption{padding-top:0;margin:0;font:13px/1.5 system-ui}
+@media(prefers-reduced-motion:no-preference){
+ .collecting details[open] img{animation:edition-reveal .8s ease-out}
+ .space-modal[open]{animation:edition-reveal .35s ease-out}
+ .space-wall{transition:background-color .4s ease}
+ @keyframes edition-reveal{from{opacity:.45;transform:scale(1.04)}to{opacity:1;transform:none}}
+}
+@media(max-width:760px){
+ .collecting>div{width:100%}
+ .collecting figure{position:relative;width:100%;height:260px;margin-top:20px}
+ .space-stage{height:40dvh}
+ .space-tools label{flex:1 1 42%}
+}
