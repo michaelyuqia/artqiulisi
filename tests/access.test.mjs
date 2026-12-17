@@ -99,6 +99,8 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
   await db.exec(`begin; reset role;
     insert into storage.objects(bucket_id,name,created_at)
     values ('archive-private','${ref}',now());
+    insert into registry.preview_details values ('${ref}','File A',1);
+    update registry.folders set info=info || '{"description":"作品说明"}'::jsonb where card='TEST-001';
     set role authenticated;`);
   const cover = async () =>
     (await db.query("select info from qs_folders('TEST-001',0)")).rows[0].info.coverPath;
@@ -107,6 +109,13 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
       [ref, rev, card, state])).rows[0].id;
   const first = await check(0, 'TEST-001', 'pending');
   assert.equal(await cover(), ref);
+  const details = (await db.query("select qs_folder_images('TEST-001',$1,'',0) image", [ref])).rows[0].image;
+  assert.equal(details.description, '作品说明');
+  assert.equal(details.note, 'Verify');
+  assert.equal(details.source_note, 'File A');
+  assert.equal(details.turns, 1);
+  assert.equal(details.credit, null);
+  assert.equal((await db.query("select info from qs_folders('TEST-001',0)")).rows[0].info.coverTurns, 1);
   const second = await check(first, 'TEST-001', 'returned');
   assert.equal(await cover(), undefined);
   await check(second, 'TEST-002', 'pending');

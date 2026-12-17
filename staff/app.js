@@ -53,6 +53,23 @@ const hash = async (file) =>
     ),
     (b) => b.toString(16).padStart(2, '0'),
   ).join('');
+// Render only after verifying the stored bytes. Never replace a source object.
+async function oriented(blob, turns) {
+  if (!turns) return blob;
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const canvas = document.createElement('canvas');
+    const odd = turns % 2;
+    canvas.width = odd ? bitmap.height : bitmap.width;
+    canvas.height = odd ? bitmap.width : bitmap.height;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(turns * Math.PI / 2);
+    ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+    return await new Promise((resolve) =>
+      canvas.toBlob((result) => resolve(result || blob), 'image/webp', 0.95));
+  } finally { bitmap.close(); }
+}
 const bucket = () => client.storage.from('archive-private');
 const isVideo = (name) => /\.(mp4|mov|webm)$/i.test(name);
 let personal = null;
@@ -108,6 +125,7 @@ function clearLibrary() {
     'thread',
     'folder-title',
     'folder-notes',
+    'work-description',
     'spec',
     'folder-error',
   ])
@@ -185,7 +203,9 @@ async function listFolders(offset = 0) {
         img.onload = () => {
           if (seq === librarySeq) frame.replaceChildren(img);
         };
-        img.src = URL.createObjectURL(data);
+        const cover = await oriented(data, f.info.coverTurns);
+        if (seq !== librarySeq || !frame.isConnected) return;
+        img.src = URL.createObjectURL(cover);
         thumbs.push(img.src);
       };
       observer.observe(frame);
@@ -217,12 +237,13 @@ function showInfo() {
     .filter(Boolean)
     .join(' × ');
   el('spec').textContent = i
-    ? [folder.card, i.series, i.year, i.medium, i.technique, size]
+    ? [folder.card, i.series, i.year, i.medium, i.technique, size || i.specs]
         .filter(Boolean)
         .join('  ·  ')
     : 'Find an existing image and assign it to a folder by reference.';
+  el('work-description').textContent = i ? (i.description || 'Description pending · 作品说明待补充') : '';
   el('folder-notes').textContent =
-    [i?.specs, i?.notes].filter(Boolean).join('\n\n') || 'No notes';
+    [size && i?.specs, i?.notes].filter(Boolean).join('\n\n') || 'No notes';
 }
 function openFolder(f) {
   librarySeq++;
@@ -377,6 +398,7 @@ function photoGrid(items, offset, seq) {
         'span',
         [f.card, views[f.shot], mark].filter(Boolean).join(' · '),
       ),
+      textNode('span', f.credit || 'Credit pending · 署名待确认'),
       textNode('small', f.status),
     );
     b.dataset.state = f.status;
@@ -389,7 +411,9 @@ function photoGrid(items, offset, seq) {
       frame.loadPreview = async () => {
         const { data, error } = await bucket().download(f.path);
         if (error || !data || seq !== request) return;
-        const url = URL.createObjectURL(data);
+        const image = await oriented(data, f.turns);
+        if (seq !== request || !frame.isConnected) return;
+        const url = URL.createObjectURL(image);
         thumbs.push(url);
         const img = document.createElement('img');
         img.alt = '';
@@ -441,7 +465,12 @@ async function page(id, offset) {
         { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
         f.state + (f.version ? ' · v' + f.version : ''),
       ]);
-    table(id, rows, 'No matches · 暂无记录');
+    const searching = form.get('q').trim() || form.get('filter') || offset;
+    table(id, rows, searching ? 'No registered match · 没有符合条件的已登记作品' :
+      'No permanent IDs yet · 尚未分配永久作品编号。请先在摄影档案核对资料。');
+    el('find-drafts').textContent = form.get('q').trim()
+      ? 'Search this term in Media · 在摄影档案搜索此关键词 →'
+      : 'Browse source folders · 浏览摄影档案 →';
   }
   bar.append(
     button('← Previous', () => page(id, offset - 40), !offset),
@@ -470,7 +499,7 @@ function clearReview() {
   el('download').removeAttribute('href');
   el('preview').hidden = el('download').hidden = true;
   decision.reset();
-  for (const id of ['filename', 'photo-info', 'feedback'])
+  for (const id of ['filename', 'photo-info', 'feedback', 'source-work', 'source-description', 'source-note'])
     el(id).textContent = '';
 }
 el('close').onclick = clearReview;
@@ -479,11 +508,17 @@ async function review(f, offset) {
   clearReview();
   selected = f;
   const previewOnly = /^[a-f0-9]{64}[.]webp$/.test(f.path);
+  el('context').hidden = !!personal;
+  el('source-work').textContent = [f.card, f.work_title, f.specs].filter(Boolean).join(' · ');
+  el('source-description').textContent = f.description || 'Description pending · 作品说明待补充';
+  el('source-details').open = false;
+  el('source-details').hidden = !f.source_note;
+  el('source-note').textContent = f.source_note || '';
   el('filename').textContent = f.original_name || f.label || f.path;
   el('download').textContent = previewOnly
     ? 'Download preview · 下载预览图'
     : 'Download original · 下载原文件';
-  el('photo-info').textContent = (f.credit || 'No credit') + ' · ' + f.status;
+  el('photo-info').textContent = (f.credit || 'Photographer unconfirmed · 署名待确认') + ' · ' + f.status;
   const fields = decision.elements,
     save = decision.querySelector('button');
   fields.caption.value = f.label || f.original_name || '';
@@ -512,9 +547,11 @@ async function review(f, offset) {
     return;
   }
   if (selected !== f) return;
-  previewURL = URL.createObjectURL(blob);
+  const display = await oriented(blob, f.turns);
+  if (selected !== f) return;
+  previewURL = URL.createObjectURL(display);
   el('download').href = previewURL;
-  el('download').download = f.path.split('/').pop();
+  el('download').download = f.turns ? f.card + '-preview.webp' : f.path.split('/').pop();
   el('download').hidden = false;
   el('feedback').textContent =
     previewOnly
@@ -609,6 +646,10 @@ async function openDesk(session) {
       return;
     const b = document.createElement('button');
     b.textContent = labels[i];
+    if (id === 'files' && !personal) el('find-drafts').onclick = () => {
+      el('folder-search').elements.q.value = el('records-search').elements.q.value.trim();
+      b.click();
+    };
     b.onclick = () => {
       sections.forEach((k) => (el(k).hidden = k !== id));
       for (const btn of nav.children)

@@ -106,3 +106,7 @@ Production CI passed after PR #8. External pilot remains blocked by an Auth emai
 ## P0-B · pp. 16–19 · preview intake and review
 
 Apply db/covers.sql after media.sql. Root-level SHA-256 WebP files are private reference previews. Originals uploaded through the studio stay under intake/. The folder grid resolves covers from live assignments, skips returns and reshoots, and prefers picks. Check a multi-file folder, back navigation, search and preview download before accepting this milestone. Photography review alone never creates or publishes an artwork.
+
+## P0-B · pp. 16–19 · source and work metadata
+
+Apply db/preview-details.sql after covers.sql. Imports store provenance and preview orientation privately. The work description belongs to the folder, photographer credit to the image, and feedback to the review. An absent credit is unconfirmed. Works searches permanent records and offers a separate search in Media. Assigning permanent identities remains a separate registry operation.

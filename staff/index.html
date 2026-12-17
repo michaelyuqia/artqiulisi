@@ -49,7 +49,13 @@
         <h1 class="desk-title">Studio archive</h1>
         <nav aria-label="Studio sections"></nav>
         <section id="records" hidden>
-          <h2>Registered works · 作品档案</h2>
+          <h2>Registered works · 已登记作品</h2>
+          <aside class="archive-guide">
+            <strong>Work identity · 作品登记</strong>
+            <p>One permanent studio ID per original, edition design or numbered copy. Photos and exhibition folders stay in Media. Approval of a photo does not register or publish a work.</p>
+            <p>登记前请核对实物、重复记录、系列或无题标识、年份、材质和高宽深。原作、版本设计与独立版次分别编号。摄影审核不会自动登记或公开作品。</p>
+            <button id="find-drafts" class="ghost">Find source folders · 查找待核资料 →</button>
+          </aside>
           <form class="tools" id="records-search">
             <input
               type="search"
@@ -112,6 +118,7 @@
               <button id="edit-folder">Edit details · 编辑资料</button>
             </section>
             <section id="work-info">
+              <p class="work-copy" id="work-description"></p>
               <details>
                 <summary>Notes & comments · 备注与评论</summary>
                 <p id="folder-notes"></p>
@@ -259,7 +266,8 @@
             ></textarea>
           </label>
           <label class="wide"
-            >Internal notes · 内部备注<textarea
+            >Work description · 作品说明<textarea name="description" maxlength="3000"></textarea></label>
+          <label class="wide">Internal notes · 内部备注<textarea
               name="notes"
               maxlength="3000"
             ></textarea>
@@ -281,12 +289,17 @@
         <p id="playback" role="status"></p>
         <img hidden id="preview" alt="Private photography preview" />
         <a id="download" hidden>Download original · 下载原文件</a>
+        <section id="context" class="archive-guide" hidden>
+          <strong id="source-work"></strong>
+          <p class="work-copy" id="source-description"></p>
+          <details id="source-details"><summary>Source file &amp; checksum · 文件来源与校验码</summary><p id="source-note"></p></details>
+        </section>
         <form id="decision">
           <label
             >Display name · 素材名称<input name="caption" maxlength="255"
           /></label>
           <label
-            >Credit · 拍摄署名<input name="credit" required maxlength="120"
+            >Photographer / studio · 摄影师或机构署名<input name="credit" placeholder="Unconfirmed · 署名待确认" maxlength="120"
           /></label>
           <label
             >Flag · 标记<select name="flag">
@@ -303,7 +316,7 @@
           /></label>
           <label>View · 角度<select name="shot" id="angle"></select></label>
           <label
-            >Notes · 审核意见<textarea name="note" maxlength="500"></textarea>
+            >Review notes · 审核意见<textarea placeholder="Quality, framing or reshoot request · 清晰度、构图或补拍要求" name="note" maxlength="500"></textarea>
           </label>
           <label
             >Review · 审核<select name="status">
