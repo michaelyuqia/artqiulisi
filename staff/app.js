@@ -1,3 +1,6 @@
+import {entryModes,application,contacts} from './portal.mjs';
+import './locale.mjs';
+entryModes();
 import {picker} from './selection.mjs';
 let mediaBatch;
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
@@ -10,11 +13,15 @@ import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
 const say = (msg) => (el('notice').textContent = msg);
 const sections = ['records', 'files', 'team', 'jobs'];
-const labels = ['入库作品 · Works', '摄影档案 · Media', '成员 · Staff', '发布 · Publishing'];
+const labels = ['入库作品 · Works', '摄影档案 · Media', '成员与客户 · Members / CRM', '发布 · Publishing'];
 let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
+  for(const id of ['portal','crm']){el(id).replaceChildren();el(id).hidden=true}
+  el('account-settings').open=false;
+  el('login').elements.password.value='';
+
   marker = null;Object.assign(mediaSort,initial());el('media-sort').replaceChildren();
   version++;
   mediaBatch?.destroy();mediaBatch=null;
@@ -43,7 +50,7 @@ function reset() {
   }
 }
 function table(id, rows, empty) {
-  const node = el(id).querySelector('.results, div');
+  const node = el(id).querySelector('.results')||el(id).querySelector('div');
   node.replaceChildren();
   if (!rows.length) node.textContent = empty;
   for (const cells of rows) {
@@ -872,14 +879,18 @@ async function openDesk(session) {
     el('identity').textContent=session.user.email+' · Collector';
     document.querySelector('nav').replaceChildren();
     mount('collector',session.user);
+    application(client,session,true,()=>v===version,openDesk);
     return;
   }
   const { data, error } = await client.rpc('qs_staff_workspace');
   if (v !== version) return;
   if (error || !data?.roles?.length) {
-    say(
-      'Access unavailable. Contact your studio administrator. · 暂无权限，请联系工作室。',
-    );
+    if(access.error)return say('Session unavailable · 登录已失效');
+    el('entry').hidden=true; el('desk').hidden=false;
+    el('identity').textContent=session.user.email;
+    document.querySelector('nav').replaceChildren();say('');
+    el('desk').querySelector('h1').textContent='My account · 我的账户';
+    await application(client,session,false,()=>v===version,openDesk);
     return;
   }
   el('identity').textContent =
@@ -919,6 +930,7 @@ async function openDesk(session) {
     };
     b.onclick = () => {
       el('flow').hidden=true;el('submissions').hidden=true;
+      if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments);
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
       for (const btn of nav.children)
@@ -964,7 +976,7 @@ async function openDesk(session) {
     el('from-library').hidden=el('work-incoming').hidden=el('work-new').hidden=!admin;
     if(admin){
       const details=id=>{
-        if(dirtyDraft||uploading||recording||state.textContent.startsWith('Saving')){entry.click();say('请先保存当前草稿。');return}
+        if(dirtyDraft||uploading||recording||/^(Saving|保存中)/.test(state.textContent)){entry.click();say('请先保存当前草稿。');return}
         entry.click();compose(id);
       };
       mount('admin',session.user,details);
@@ -1182,6 +1194,7 @@ el('login').onsubmit = async (e) => {
     return;
   }
   if (b.disabled) return;
+  localStorage.setItem('qs-entry',el('login').dataset.mode);
   const label = b.textContent;
   b.disabled = true;
   b.textContent = 'Sending… · 发送中';
@@ -1191,6 +1204,7 @@ el('login').onsubmit = async (e) => {
       email: new FormData(e.target).get('email').trim(),
       options: {
         shouldCreateUser: true,
+        data:{entry:el('login').dataset.mode},
         emailRedirectTo: location.origin + '/studio/',
       },
     });
@@ -1438,7 +1452,7 @@ function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Edit
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
 el('show-inbox').onclick=async()=>{if(uploading||recording)return say('Finish upload or recording first · 请先完成上传或录音');if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||state.textContent.startsWith('Saving')){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
  if(!editable()||uploading||recording||!files.length)return;
  const id=seqId,msg=el('transfer'),shot=el('view-type').value;

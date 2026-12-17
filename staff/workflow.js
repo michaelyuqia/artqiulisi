@@ -27,7 +27,7 @@ export function workspace({client,root,role,user,views,hash,edit,register,media,
  const heading=(title,sub)=>block(el('h2',title),el('p',sub,'flow-sub'));
  function collector(){
   clear();
-  const message=block(el('h3','暂无已分享作品'),el('p','No works have been shared with you yet.'),el('p','本页仅为藏家预留。作品与证书查阅功能将在后续开放。'));
+  const message=block(el('h3','暂无已分享作品'),el('p','本页仅为藏家预留。作品与证书查阅功能将在后续开放。'));
   message.className='collector-empty';
   show(heading('My collection · 我的收藏','QIULI SI   /   PRIVATE COLLECTION'),message);
  }

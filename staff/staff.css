@@ -853,3 +853,33 @@ dialog::backdrop{background:#081f2a70;backdrop-filter:blur(4px)}
 .pick-dialog p{white-space:pre-line}
 .pick-dialog button{margin:4px}
 .pick-dialog button[aria-pressed=true]{background:#215d51;color:white}
+
+/* Studio entrance and owner review */
+#locale{margin-left:auto;margin-right:10px}
+#entry{border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #1738470b}
+#entry h1{font-size:clamp(34px,4vw,58px);line-height:1.12;margin:18px 0 28px}
+#entry article{padding:clamp(22px,3.4vw,54px);min-width:0}
+#modes{display:flex;padding:4px;border-radius:16px;background:#edf2f1;gap:3px}
+#modes button{background:transparent;color:#34545b;border:0;border-radius:12px;flex:1;font-size:14px;padding:12px 5px;min-width:0;overflow-wrap:anywhere}
+#modes button[aria-pressed=true]{background:#173940;color:white;box-shadow:0 3px 8px #10374622}
+#hint{color:#51636b;font-size:15px;min-height:3.2em}
+#login button,#login input{border-radius:12px}
+#portal,#crm{margin:1.4rem 0;clear:both}
+#portal details,#crm details{padding:20px;background:white;border:1px solid #dae3df;border-radius:16px;margin:10px 0;overflow-wrap:anywhere}
+#portal summary,#crm summary{cursor:pointer;font-weight:600;color:#183e40}
+#crm summary>*{display:inline-block;margin-right:22px}
+#crm summary small{color:#226254}
+#crm .crm-bar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#crm .crm-bar input{flex:1 1 240px}
+#portal form,#crm form{max-width:680px;display:grid;gap:14px;margin:20px 0}
+#portal fieldset{display:grid;gap:14px;border:0;padding:0;margin:0;min-width:0}
+#portal input,#portal select,#portal textarea,#crm input,#crm select{width:100%;border-radius:12px}
+#crm input[type=checkbox]{width:20px;margin-left:14px}
+#portal textarea{min-height:100px}
+@media(max-width:650px){#entry figure img{height:165px;object-fit:cover}#entry article{padding:22px}#modes button{font-size:13px}header #locale,header #exit{padding:8px 10px;font-size:13px}}
+#login{max-width:none;margin:20px 0 0}
+#portal select,#crm select{font:inherit;background:white;padding:12px;border:1px solid #b6c8d2}
+#crm summary{display:list-item}
+#crm summary span{font-weight:400}
+#crm .literal{white-space:pre-wrap}
+#team #crm form button{width:100%}
