@@ -12,6 +12,7 @@ export const migration = [
   'select count(*) as empty_registry from registry.assets;',
   'commit;',
   sql('photo-review'),
+  sql('folders'),
 ].join('\n');
 if (process.argv[1]?.endsWith('assemble-studio.mjs'))
   process.stdout.write(migration);

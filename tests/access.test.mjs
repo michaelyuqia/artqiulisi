@@ -67,7 +67,33 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
   const id = (await review(0, 'returned', 'Check focus')).rows[0].id;
   await assert.rejects(review(0, 'accepted'), /Refresh required/);
   assert.equal((await photos('test-001', 'returned'))[0].note, 'Check focus');
-  await review(id, 'accepted');
+  const accepted = (await review(id, 'accepted')).rows[0].id;
+  const save = (rev, title, width = '12') =>
+    db.query("select qs_save_folder('TEST-001',$1,$2)", [
+      rev,
+      JSON.stringify({ title, width, unit: 'in' }),
+    ]);
+  await save(0, 'Folder');
+  await assert.rejects(save(0, 'Duplicate'));
+  await assert.rejects(save(1, 'Bad', '-1'));
+  await save(1, '重命名');
+  await assert.rejects(save(1, 'Stale'));
+  await db.exec("select qs_comment('TEST-001','Check edge')");
+  assert.equal(
+    (await db.query("select * from qs_thread('TEST-001',0)")).rows[0].body,
+    'Check edge',
+  );
+  assert.equal(
+    (await db.query("select * from qs_folders('重命名',0)")).rows[0].total,
+    1,
+  );
+  await db.query(
+    "select qs_edit_photo($1,$2,'TEST-001','front','accepted','','Profile','Studio','pick')",
+    [path, accepted],
+  );
+  const grid = () =>
+    db.query("select qs_folder_images('TEST-001','Profile','pick',0) as photo");
+  assert.equal((await grid()).rows[0].photo.credit, 'Studio');
   await db.exec(`
     reset role;
     insert into storage.objects(bucket_id,name,created_at,user_metadata)
@@ -94,6 +120,8 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
     'reset role;update registry.staff set active=false;set role authenticated',
   );
   await assert.rejects(read());
+  await assert.rejects(save(2, 'Denied'));
+  assert.equal((await grid()).rows.length, 0);
   assert.equal((await photos()).length, 0);
   assert.equal(
     (await db.query('select * from storage.objects')).rows.length,

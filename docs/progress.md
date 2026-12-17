@@ -82,3 +82,11 @@ Upgrade an existing access.sql installation once with db/photo-review.sql before
 Maintain one private record per object. Separate the series, original, design and physical edition. Give an untitled work a stable reference without inventing a title. Put approved highlights on the public site by series and year. Treat Baker House as an ordered exhibition checklist linking to permanent records. Prepare Dallas as an expiring client-specific selection. Supply auction specialists with separately authorized object documentation, condition, provenance and rights-cleared images. Keep quotes and ownership evidence private. Reuse the object ID across these contexts. Do not treat selection in one as permission to appear in another.
 
 Production migration verified with no new works or reviews, row security enabled and anonymous photo-list execution denied. The studio CSP permits local blob images for on-demand previews.
+
+## 16 December · P0-B · artwork photography folders · pp. 16–19
+
+Upgrade existing photo-review installations once with db/folders.sql. Verified RLS, no anonymous folder listing, active administrator and zero production works/folders on installation. No other accounts added.
+
+In Photography, use New folder for a physical work, enter the temporary reference exactly once and choose a working name. Add series, date, medium, technique, height, width, depth, unit, specifications and private notes. Batch select files, check the angles and credit, then upload. Review accepts, returns and flags are independent of publication. Use All photos to locate older files and enter an existing folder reference when saving. Staff comments remain private. Names and credits are display attributes. File paths and original filenames are preserved. Only admins and archivists access this library. Only admins can accept or return. Photographer-only assignment remains pending.
+
+Local synthetic checks cover rename, size validation, duplicate cards, comments, stale edits, role revocation, flags, 2,000 works and 3,001 files. The editor was checked with a local simulated login. TIFF and larger files use on-demand opening instead of automatic full-size grid downloads. Live upload acceptance, resumable transfer above 50 MB, full-resolution thumbnail generation and binding to approved catalogue records remain open.
