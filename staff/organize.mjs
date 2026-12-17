@@ -51,6 +51,7 @@ export function arrange(list,s){
 }
 export function controls(host,list,state,redraw){
  host.replaceChildren();host.className='organize';
+ const paintFolders=folders(host,list,state,redraw);
  function select(label,key,opts){
   const field=document.createElement('label'),sel=document.createElement('select');
   field.append(label,sel);host.append(field);
@@ -64,7 +65,7 @@ export function controls(host,list,state,redraw){
   menu.append(title,box);host.append(menu);sync();
   for(const [k,name] of opts){
    const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=state[key].includes(k);
-   c.onchange=()=>{state[key]=c.checked?[...state[key],k]:state[key].filter(x=>x!==k);sync();redraw()};
+   c.onchange=()=>{state[key]=c.checked?[...state[key],k]:state[key].filter(x=>x!==k);sync();paintFolders();redraw()};
    l.append(c,name);box.append(l);
   }
  }
@@ -76,4 +77,48 @@ export function controls(host,list,state,redraw){
  select('排序 · Sort','order',[['size','小 → 大'],['large','大 → 小'],['year','年份 · 新 → 旧'],['yearAsc','年份 · 旧 → 新'],['recent','最近更新']]);
  const reset=document.createElement('button');reset.type='button';reset.className='ghost';reset.textContent='重置';
  reset.onclick=()=>{Object.assign(state,initial());controls(host,list,state,redraw);redraw()};host.append(reset);
+}
+
+// Folder views use the same records and filters as the grid. No file copies.
+export function folderGroups(list,key){
+ const groups=new Map()
+ for(const {info,sorting:x} of list){
+  let values=key==='series'?seriesOf(info):key==='year'?[x.year||'?']:[x.size]
+  if(key==='year'&&x.year&&(x.candidate||x.ref&&+x.year!==x.ref[0]))values.push('?')
+  if(!values.length)values=['']
+  for(const v of values)groups.set(v,(groups.get(v)||0)+1)
+ }
+ const order=['small','middle','large','unknown']
+ return [...groups].sort(([a],[b])=>key==='size'?order.indexOf(a)-order.indexOf(b):
+  key==='year'?(Number(b)||0)-(Number(a)||0):!a?1:!b?-1:a.localeCompare(b,'zh'))
+}
+function folders(host,list,state,redraw){
+ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el}
+ const section=node('section','','shelf'),header=node('div','','shelf-head'),rail=node('div','','shelf-rail')
+ const action=(text,fn,pressed)=>{
+  const b=node('button',text);b.type='button';b.onclick=fn;b.setAttribute('aria-pressed',String(pressed));return b
+ }
+ const titles={size:'尺寸 · Size',series:'系列 · Series',year:'年份 · Year'}
+ const labels={small:'小于 1 米 · Under 1 m',middle:'1–3 米 · 1–3 m',large:'大于 3 米 · Over 3 m',unknown:'尺寸待核 · Size pending'}
+ const paint=()=>{
+  const key=state.folderBy||'size'
+  header.replaceChildren(node('strong','文件夹 · Folders'))
+  for(const [k,title] of Object.entries(titles))header.append(action(title,()=>{state.folderBy=k;paint()},key===k))
+  const open=value=>{
+   state[key]=value===null?[]:[value]
+   controls(host,list,state,redraw);redraw()
+  }
+  const all=action('全部 · All',()=>open(null),!state[key].length)
+  all.append(node('b',String(list.length)));rail.replaceChildren(all)
+  for(const [value,count] of folderGroups(list,key)){
+   const b=action('',()=>open(value),state[key].includes(value))
+   const name=key==='size'?labels[value]:key==='series'?value||'未分系列 · Unassigned':value==='?'?'年份待核 · Year pending':value
+   const label=node('span',name,key==='series'&&value?'literal':'')
+   b.append(label,node('b',String(count)));rail.append(b)
+  }
+  const chosen=rail.querySelector('[aria-pressed=true]')
+  if(chosen)rail.scrollLeft=Math.max(0,chosen.offsetLeft-12)
+ }
+ section.append(header,rail);host.append(section);paint()
+ return paint
 }

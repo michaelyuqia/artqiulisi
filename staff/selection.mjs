@@ -18,13 +18,13 @@ function select(items){
 }
 export function picker(client,reload){
  const chosen=new Map(),cards=new Map();
- let active=false,all=[],matches=[],bar,dialog,saving=false,closed=false,message='';
+ let creating=false,active=false,all=[],matches=[],bar,dialog,saving=false,closed=false,message='';
  function refresh(){
   if(!bar)return;
   bar.replaceChildren();bar.className='pickbar'+(active?' picking':'');
-  if(!active)bar.append(btn('✓ 选择作品 · Select',()=>{active=true;message='';refresh()}),node('span',message));
+  if(!active)bar.append(btn('✓ 选择作品 · Select',()=>{creating=false;active=true;message='';refresh()}),btn('＋ 新建系列文件夹 · New series folder',()=>{creating=true;active=true;message='';refresh()}),node('span',message));
   else{
-   const edit=btn('批量分类',review);edit.disabled=!chosen.size;
+   const edit=btn(creating?'命名文件夹 · Name folder':'批量分类',review);edit.disabled=!chosen.size;
    bar.append(node('strong','已选 '+chosen.size+' 件'),btn('全选筛选结果 ('+matches.length+')',()=>{for(const f of matches)if(!chosen.has(f.card))chosen.set(f.card,f);refresh()}),edit,
     btn('清空',()=>{chosen.clear();refresh()}),btn('完成',()=>{active=false;chosen.clear();refresh()}));
   }
@@ -37,6 +37,7 @@ export function picker(client,reload){
  function review(){
   const d=dialog=node('dialog');d.className='pick-dialog';
   const op=select({add:'添加系列',set:'替换系列',remove:'移出系列',clear:'清空系列'}),tags=node('input'),year=node('input'),size=select({'':'尺寸分组保持不变',auto:'恢复按实测自动分组',...sizes});
+  if(creating)op.disabled=true;
   const choices=node('div'),preview=node('div'),status=node('p'),controls=node('section');
   status.setAttribute('role','status');choices.className='flow-row';
   tags.placeholder='输入系列，多个用顿号分开';year.placeholder='创作年份，留空保持不变';year.inputMode='numeric';year.maxLength=4;
@@ -48,9 +49,11 @@ export function picker(client,reload){
   tags.oninput=()=>{for(const b of choices.children)b.setAttribute('aria-pressed',String(seriesOf({series:tags.value}).includes(b.dataset.name)))};
   op.onchange=()=>tags.disabled=choices.inert=op.value==='clear';
   controls.append(field('系列 · Series',op),tags,choices,field('年份 · Year',year),field('尺寸分类 · Size',size),node('small','分类不改变实测尺寸。仅修改内部档案，已入库版本需另行确认。'));
+  if(creating){tags.placeholder='系列名称 · Series name';choices.hidden=true;year.parentElement.hidden=true;size.parentElement.hidden=true}
   const close=btn('取消',()=>d.close());
   const plan=btn('预览修改 →',()=>{
    status.textContent='';preview.replaceChildren();
+   if(creating&&seriesOf({series:tags.value}).length!==1){status.textContent='请输入一个系列名称 · Enter one series name';return}
    if(year.value&&!/^(19|20)\d\d$/.test(year.value)){status.textContent='请输入 4 位年份。';return}
    const updates=[];
    try{
@@ -89,7 +92,7 @@ export function picker(client,reload){
    preview.append(back,save);
   });
   d.oncancel=e=>{if(saving)e.preventDefault()};d.onclose=()=>d.remove();
-  d.append(node('h2','批量分类 · '+chosen.size+' 件'),controls,preview,status,plan,close);document.body.append(d);d.showModal();
+  d.append(node('h2',creating?'新建系列文件夹 · New series folder':'批量分类 · '+chosen.size+' 件'),controls,preview,status,plan,close);document.body.append(d);d.showModal();
  }
  return {begin(host,folders,filtered){bar=host;all=folders;matches=filtered;cards.clear();refresh()},
   bind(el,f){cards.set(el,f);const toggle=e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();if(!chosen.delete(f.card))chosen.set(f.card,f);refresh()};

@@ -892,3 +892,16 @@ dialog::backdrop{background:#081f2a70;backdrop-filter:blur(4px)}
 dialog.viewing-dialog[open]{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:0;margin:0;display:grid;grid-template-rows:auto 1fr;background:#14292a}
 .viewing-dialog button{justify-self:end;padding:9px 20px;background:transparent;color:white;border:0}
 .viewing-dialog iframe{width:100%;height:100%;border:0;background:white}
+.organize .shelf{flex:1 0 100%;min-width:0;max-width:100%;padding-bottom:14px;border-bottom:1px solid #15383320}
+.shelf-head,.shelf-rail{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.shelf-head strong{margin-right:auto;font-size:17px;color:#173831}
+#desk .shelf button{display:flex;align-items:center;gap:9px;padding:8px 14px;min-height:36px;border:0;border-radius:24px;background:transparent;color:#284943;white-space:nowrap;font-size:14px}
+#desk .shelf button[aria-pressed=true]{background:#173934;color:white}
+.shelf-rail{position:relative;overflow-x:auto;flex-wrap:nowrap;gap:12px;padding:14px 0 5px;scrollbar-width:thin;scrollbar-color:#a5bfb4 transparent}
+#desk .shelf-rail button{min-height:76px;flex:1 0 auto;max-width:330px;justify-content:flex-start;padding:14px 18px;background:#fff;border:1px solid #17393415;border-radius:15px;transition:background .2s,box-shadow .2s}
+#desk .shelf-rail button[aria-pressed=true]{background:#d1e9dc;border-color:#80ab99;color:#123932}
+#desk .shelf-rail button:hover{box-shadow:inset 0 0 0 1px #527d6c}
+.shelf-rail button:before{content:'';width:28px;height:22px;flex:none;background:linear-gradient(160deg,#9db6aa 40%,#618577 42%);clip-path:polygon(0 0,38% 0,49% 16%,100% 16%,100% 100%,0 100%);border-radius:4px}
+.shelf-rail button span{overflow:hidden;text-overflow:ellipsis}
+.shelf-rail b{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;background:#2445380d;border-radius:20px;padding:3px 9px}
+@media(max-width:600px){.shelf-head strong{width:100%}#desk .shelf-rail button{min-height:60px;padding:10px 14px}}

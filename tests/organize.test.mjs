@@ -36,3 +36,10 @@ test('Multi-select preserves measurements, earlier series, custom fields and sou
  assert.equal(arrange(list,{series:['火','土'],year:['2021','2025'],size:['large']})[0].card,'B');
  assert.equal(arrange(list,{series:['山'],size:['middle','large']}).length,2);
 });
+import {folderGroups} from '../staff/organize.mjs';
+test('Folders count a work once per series, preserve missing fields and separate sizes',()=>{
+ const list=[{info:{series:'山、海、海'},sorting:{size:'small',year:'2024'}},{info:{series:'山'},sorting:{size:'middle',year:'2021',candidate:'2021'}},{info:{},sorting:{size:'unknown',year:''}}];
+ assert.deepEqual(Object.fromEntries(folderGroups(list,'series')),{'山':2,'海':1,'':1});
+ assert.deepEqual(folderGroups(list,'size'),[['small',1],['middle',1],['unknown',1]]);
+ for(const [v,count] of folderGroups(list,'year'))assert.equal(arrange(list,{year:[v]}).length,count);
+});
