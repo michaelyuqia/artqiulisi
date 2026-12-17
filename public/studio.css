@@ -983,7 +983,7 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 .space-stage:active{cursor:grabbing}
 .space-wall{position:relative;transform-style:preserve-3d;background-image:radial-gradient(ellipse at 40% 0,#fffcf48f,transparent 60%),linear-gradient(90deg,#14141417,transparent 15%,transparent 90%,#14141422);box-shadow:0 2px 14px #0002}
 .space-floor{position:absolute;top:100%;left:-80%;width:260%;height:120%;transform-origin:top;transform:rotateX(76deg);background:linear-gradient(#0004,transparent 12%),repeating-linear-gradient(90deg,#ccc2b1,#c2b6a5 4%,#aa9d8c 4.1%)}
-.space-wall .space-art{position:absolute;object-fit:contain;max-width:none;max-height:none;transform:translateZ(3px);filter:drop-shadow(2px 5px 4px #201b154d);pointer-events:none}
+.space-wall .space-art{position:absolute;background:#f6f0e6;outline:1px solid #6c5c43;object-fit:contain;max-width:none;max-height:none;transform:translateZ(3px);filter:drop-shadow(2px 5px 4px #201b154d);pointer-events:none}
 .space-wall svg{position:absolute;bottom:0;opacity:.78;transform:translateZ(2px)}
 .space-wall .scale-person{fill:inherit}
 .space-tools{flex-wrap:wrap}

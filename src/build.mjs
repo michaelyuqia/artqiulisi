@@ -771,7 +771,7 @@ for (const lang of ['en', 'zh']) {
     const image=safeImage(item.image);
     if(!dims||!image||item.draft||!Number(dims[1])||!Number(dims[2]))return [];
     const wide=item.id==='qs-c-016';
-    return ['<option data-art="'+esc(image)+'" data-height="'+dims[wide?2:1]+'" data-width="'+dims[wide?1:2]+'" value="'+link(workPath(item))+'">'+esc(artName(item))+'</option>'];
+    return ['<option '+(item.id==='qs-c-004'?'selected ':'')+'data-art="'+esc(image)+'" data-height="'+dims[wide?2:1]+'" data-width="'+dims[wide?1:2]+'" value="'+link(workPath(item))+'">'+esc(artName(item))+'</option>'];
   }).join('');
   const atelier=galleryChoices?'<section id="atelier" class="atelier"><div class="wrap"><div class="atelier-heading"><div><p class="kicker">'+l('Spatial study','陈设研究')+'</p><h2>'+l('In the room','置于空间')+'</h2></div>'+
     '<label>'+l('Choose a work','选择作品')+'<select data-room-works>'+galleryChoices+'</select></label></div><div data-room-scene></div></div></section>':'';

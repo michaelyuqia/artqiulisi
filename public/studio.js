@@ -335,7 +335,7 @@ function spacePreview(figure,source,picker){
   angleView.setAttribute('aria-pressed',String(+angle.input.value!==0))
   sizes.forEach((b,i)=>b.setAttribute('aria-pressed',String(pct===[100,75,50][i])))
   measurement.textContent=fmt(width*ratio)+' × '+fmt(height*ratio)
-  caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. Reduced sizes illustrate scale only.','  ·  拖动旋转视角。缩小比例仅为陈设示意。')
+  caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. The frame shows the scaled catalogue size. Installation photos retain their perspective. For visual reference only.','  ·  拖动旋转视角。外框按图录尺寸等比显示，现场照片保留原透视。仅供陈设参考。')
   compare.disabled=pct===100
   ghost.hidden=compare.disabled||compare.getAttribute('aria-pressed')!=='true'
   Object.assign(wall.style,{width:w*unit+'px',height:h*unit+'px',transform:'rotateY('+angle.input.value+'deg)'})
