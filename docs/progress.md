@@ -80,3 +80,5 @@ Upgrade an existing access.sql installation once with db/photo-review.sql before
 ### Collection policy for the next stages
 
 Maintain one private record per object. Separate the series, original, design and physical edition. Give an untitled work a stable reference without inventing a title. Put approved highlights on the public site by series and year. Treat Baker House as an ordered exhibition checklist linking to permanent records. Prepare Dallas as an expiring client-specific selection. Supply auction specialists with separately authorized object documentation, condition, provenance and rights-cleared images. Keep quotes and ownership evidence private. Reuse the object ID across these contexts. Do not treat selection in one as permission to appear in another.
+
+Production migration verified with no new works or reviews, row security enabled and anonymous photo-list execution denied. The studio CSP permits local blob images for on-demand previews.
