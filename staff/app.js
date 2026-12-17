@@ -1,3 +1,6 @@
+import {classify,controls,initial,arrange,caption} from './organize.mjs';
+import {editor} from './dictation.mjs';
+const mediaSort=initial();
 import { workspace } from './workflow.js';
 let flow, showArchive;
 import { analyze, groups, terms } from './evidence.mjs';
@@ -10,7 +13,7 @@ let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
-  marker = null;
+  marker = null;Object.assign(mediaSort,initial());el('media-sort').replaceChildren();
   version++;
   flow?.destroy();flow=showArchive=null;el('flow').hidden=true;
   el('desk').querySelector('h1').textContent='Studio archive';
@@ -33,7 +36,7 @@ function reset() {
   el('upload').reset();
   for (const id of sections) {
     el(id).hidden = true;
-    el(id).querySelector('.results, div').replaceChildren();
+    (el(id).querySelector('.results')||el(id).querySelector('div')).replaceChildren();
   }
 }
 function table(id, rows, empty) {
@@ -176,21 +179,26 @@ async function listFolders(offset = 0) {
     bar = el('folder-pages');
   grid.textContent = 'Loading…';
   bar.replaceChildren();
-  const { data, error } = await client.rpc('qs_folders', {
-    p_query: query,
-    p_offset: offset,
-  });
-  if (seq !== librarySeq) return;
-  if (error) {
-    grid.textContent = 'Unable to load folders. Check access.';
-    return;
+  const folders=[];
+  for(;;){
+    const {data:batch,error}=await client.rpc('qs_folders',{p_query:query,p_offset:folders.length});
+    if(seq!==librarySeq)return;
+    if(error){grid.textContent='Unable to load folders. Check access.';return}
+    folders.push(...batch.slice(0,24));
+    if(batch.length<=24)break;
   }
+  await classify(folders);
+  if(seq!==librarySeq)return;
+  controls(el('media-sort'),folders,mediaSort,()=>listFolders(0));
+  const sorted=arrange(folders,mediaSort);
+  if(offset>=sorted.length)offset=folderOffset=0;
+  const data=sorted.slice(offset,offset+25);
   grid.replaceChildren();
   if (!data.length)
     grid.append(
       textNode(
         'h3',
-        offset || el('folder-search').elements.q.value
+        offset || folders.length || el('folder-search').elements.q.value
           ? 'No matches · 暂无匹配'
           : 'Create a folder for your first work · 新建作品文件夹',
       ),
@@ -229,7 +237,7 @@ async function listFolders(offset = 0) {
       textNode('strong', f.info.title),
       textNode(
         'span',
-        [f.info.series, f.info.year, f.info.specs?.replace(/\n/g, ' / ')].filter(Boolean).join(' · '),
+        [caption(f),f.info.series, f.info.specs?.replace(/\n/g, ' / ')].filter(Boolean).join(' · '),
       ),
       textNode('span', f.total + ' files　 /　' + f.accepted + ' accepted'),
     );
@@ -318,6 +326,7 @@ el('comment').onsubmit = async (e) => {
   form.reset();
   thread();
 };
+const prepareEditor=editor(folderForm,folderDialog);
 function editFolder(f) {
   folderForm.reset();
   el('folder-error').textContent = '';
@@ -335,7 +344,7 @@ function editFolder(f) {
       )
         field.value = value;
     }
-  folderDialog.showModal();
+  prepareEditor(f);folderDialog.showModal();folderDialog.scrollTop=0;
 }
 el('dismiss').onclick = () => folderDialog.close();
 el('new-folder').onclick = () => editFolder(null);
@@ -366,7 +375,7 @@ folderForm.onsubmit = async (e) => {
     }
   }
   const rev = folderForm.elements.card.readOnly ? folder.rev : 0,
-    b = folderForm.querySelector('button'),
+    b = folderForm.querySelector('button[type=submit]'),
     v = version;
   if (!card || !info.title)
     return (el('folder-error').textContent = 'Enter a name and reference.');

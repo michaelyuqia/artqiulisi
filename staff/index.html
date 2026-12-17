@@ -132,7 +132,7 @@
             <button id="new-folder">＋ New folder · 新建文件夹</button>
           </section>
           <section id="folders">
-            <form id="folder-search" class="tools">
+            <section id="media-sort"></section><form id="folder-search" class="tools">
               <input
                 name="q"
                 type="search"
@@ -269,7 +269,7 @@
         <button type="button" id="dismiss" class="ghost">Close ×</button>
         <h2 id="editor-title">Artwork folder</h2>
         <p>Private working details · 内部资料。保存不会登记或发布作品。</p>
-        <form id="folder-form">
+        <form id="folder-form"><section class="wide" id="voice-tools"></section>
           <label
             >Title / folder · 中文标题或文件夹名称<input
               required
@@ -338,7 +338,7 @@
               maxlength="3000"
             ></textarea>
           </label>
-          <button>保存资料 · Save details</button><output id="folder-error"></output>
+          <button type="submit">保存资料 · Save details</button><output id="folder-error"></output>
         </form>
       </dialog>
       <dialog id="ledger" aria-labelledby="evidence-heading">

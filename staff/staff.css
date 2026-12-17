@@ -823,3 +823,14 @@ dialog::backdrop{background:#081f2a70;backdrop-filter:blur(4px)}
  .flow-row>select{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){#desk button,.album{transition:none}}
+.organize{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px 20px;border-radius:16px;background:#eaeeea;margin:16px 0}
+.organize label{flex:1 1 145px;font-size:13px;color:#395451}
+.organize select{display:block;width:100%;margin:6px 0 0}
+#voice-tools{background:#edf5f0;border-radius:16px;padding:16px;min-width:0}
+#voice-tools summary{cursor:pointer;font-weight:600}
+#voice-tools details{margin:5px 0}
+#voice-tools p,#voice-tools span{font-size:14px;color:#345e54}
+#voice-tools textarea,#voice-tools audio{display:block;width:100%;margin:10px 0}
+#voice-tools article{border-top:1px solid #c6d6cf;padding:10px 0}
+#voice-tools button{margin:3px}
+#voice-tools a{color:#153f48}

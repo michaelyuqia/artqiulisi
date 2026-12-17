@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {longest,sizeGroup,reference,arrange,classify} from '../staff/organize.mjs';
+import {suggestions} from '../staff/dictation.mjs';
+test('Measure by longest side, keeping ambiguous measurements separate',()=>{
+ assert.equal(longest({specs:'240×120 cm'}),240);
+ assert.equal(longest({specs:'520×260 cm / 530×270 cm'}),null);
+ assert.equal(longest({height:420,width:1000,unit:'mm'}),100);
+ assert.equal(longest({specs:'1.5 米 × 300厘米'}),300);
+ assert.deepEqual([null,99,100,300,301].map(sizeGroup),['unknown','small','middle','middle','large']);
+});
+test('Year suggestions require reference and matching title, never size',async()=>{
+ assert.equal((await reference('LIST-02','《生命》'))[0],2026);
+ assert.equal((await reference('LIST-005','生命'))[0],2023);
+ assert.equal(await reference('BH-03','天坑'),undefined);
+ assert.equal(await reference('BH-03','飞天'),undefined);
+ const folders=await classify([{card:'BH-01',info:{title:'《天坑》',specs:'240×120cm'}},{card:'BH-03',info:{title:'飞天',specs:'240×120cm'}},{card:'BH-02',info:{title:'无极',year:'2022年'}}]);
+ assert.equal(folders[0].info.year,undefined);
+ assert.deepEqual(arrange(folders,{order:'year'}).map(f=>f.sorting.year),['2022','2018','']);
+ assert.equal(arrange(folders,{year:'2018'}).length,1);
+});
+test('Dictation only suggests explicit metadata',()=>{
+ const d=suggestions('创作于2018年。材质是陶瓷，尺寸为240乘120厘米。');
+ assert.equal(d.year,'2018');assert.equal(d.medium,'陶瓷');assert.equal(d.specs,'240×120厘米');
+ assert.equal(suggestions('展览于2019年').year,'');
+ assert.equal(suggestions('创作于2018年，完成于2020年').year,'');
+});
