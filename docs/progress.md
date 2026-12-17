@@ -66,3 +66,7 @@ This update supersedes the local-only status above. Page 24 acceptance remains o
 - E05/E06 (pp. 14, 18, 20, 22) — No production issuance or collector invitations in this release.
 
 Use scripts/assemble-studio.mjs only for an empty registry. Never rerun the bootstrap against the installed schema. Revoke a staff role by disabling the corresponding registry.staff row. No service key is needed by the browser or build.
+
+### Live verification · 16 December · dd13ab8
+
+Six tests passed. Vercel served the staff login, production callback and catalogue. Supabase confirmed one active invited administrator, two private buckets and zero registry assets. Account activation and authenticated upload verification remain pending. GitHub caught missing CSP on the trailing-slash login route. This follow-up explicitly matches /studio/ and keeps the deployment check mandatory.
