@@ -38,7 +38,23 @@
         <nav aria-label="Studio sections"></nav>
         <section id="records" hidden>
           <h2>Registered works · 作品档案</h2>
-          <div></div>
+          <form class="tools" id="records-search">
+            <input
+              type="search"
+              name="q"
+              placeholder="Code, series or title · 编号、系列或标题"
+              aria-label="Code, series or title · 编号、系列或标题"
+              maxlength="100"
+            />
+            <select name="filter" aria-label="Filter records">
+              <option value="">All types</option>
+              <option value="O">Originals · 原作</option>
+              <option value="D">Designs · 设计</option>
+              <option value="U">Edition units · 版次</option></select
+            ><button>Search · 搜索</button>
+          </form>
+          <div class="results"></div>
+          <footer id="records-pages"></footer>
         </section>
         <section id="files" hidden>
           <h2>Private intake · 私有资料</h2>
@@ -48,20 +64,52 @@
           </p>
           <form id="upload">
             <label
+              >Temporary work reference · 临时作品编号<input
+                name="card"
+                required
+                maxlength="80"
+            /></label>
+            <label
+              >View · 拍摄角度<select name="shot" id="shot"></select
+            ></label>
+            <label
               >Photo credit · 摄影署名<input
                 name="credit"
                 required
                 maxlength="120" /></label
             ><label
-              >JPEG, PNG, WebP or TIFF · up to 50 MB<input
+              >JPEG, PNG, WebP or TIFF · up to 50 MB each<input
                 type="file"
                 name="file"
+                multiple
                 accept=".jpg,.jpeg,.webp,.png,.tif,.tiff"
                 required /></label
-            ><button>Upload privately</button>
+            ><button>Upload batch · 批量上传</button>
           </form>
-          <h3>Latest 200 files</h3>
-          <div></div>
+          <p>
+            Use one reference and view per batch. Change individual views during
+            review. Acceptance is private.
+          </p>
+          <output id="progress"></output>
+          <ul id="issues"></ul>
+          <h3>Photo review · 摄影审核</h3>
+          <form class="tools" id="files-search">
+            <input
+              type="search"
+              name="q"
+              placeholder="Reference, view, filename or credit · 编号、角度、文件名或署名"
+              aria-label="Reference, view, filename or credit · 编号、角度、文件名或署名"
+              maxlength="100"
+            />
+            <select name="filter" aria-label="Filter files">
+              <option value="">All stages</option>
+              <option value="pending">Pending · 待审</option>
+              <option value="returned">Returned · 退回</option>
+              <option value="accepted">Accepted · 通过</option></select
+            ><button>Search · 搜索</button>
+          </form>
+          <div class="results"></div>
+          <footer id="files-pages"></footer>
         </section>
         <section id="team" hidden>
           <h2>Staff access · 团队权限</h2>
@@ -72,6 +120,34 @@
           <div></div>
         </section>
       </section>
+      <dialog id="review">
+        <button type="button" id="close">Close ×</button>
+        <h2 id="filename"></h2>
+        <p id="photo-info"></p>
+        <img hidden id="preview" alt="Private photography preview" />
+        <a id="download" hidden>Download original · 下载原图</a>
+        <form id="decision">
+          <label
+            >Temporary reference · 临时编号<input
+              required
+              name="card"
+              maxlength="80"
+          /></label>
+          <label>View · 角度<select name="shot" id="angle"></select></label>
+          <label
+            >Notes · 审核意见<textarea name="note" maxlength="500"></textarea>
+          </label>
+          <label
+            >Review · 审核<select name="status">
+              <option value="pending">Pending · 待审</option>
+              <option value="returned">Return · 退回</option>
+              <option value="accepted">Accept privately · 内部通过</option>
+            </select></label
+          >
+          <button disabled>Save review · 保存</button
+          ><output id="feedback"></output>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>

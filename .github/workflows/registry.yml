@@ -1,7 +1,7 @@
 name: Registry checks
 on:
   push:
-    branches: [studio/archive-foundation, main]
+    branches: [studio/archive-foundation, studio/photo-review, main]
   workflow_dispatch:
 permissions:
   contents: read

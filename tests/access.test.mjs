@@ -51,10 +51,50 @@ test('Supabase staff adapter rejects anonymous, unassigned, revoked, expired and
     (await db.query('select * from public.qs_archive_files()')).rows.length,
     1,
   );
+  const photos = (q = '', status = '', offset = 0) =>
+    db
+      .query('select * from public.qs_photos($1,$2,$3)', [q, status, offset])
+      .then((x) => x.rows);
+  const path = (await photos())[0].path;
+  const review = (rev, status, note = '') =>
+    db.query("select qs_check_photo($1,$2,'TEST-001','front',$3,$4) id", [
+      path,
+      rev,
+      status,
+      note,
+    ]);
+  await assert.rejects(review(0, 'returned'));
+  const id = (await review(0, 'returned', 'Check focus')).rows[0].id;
+  await assert.rejects(review(0, 'accepted'), /Refresh required/);
+  assert.equal((await photos('test-001', 'returned'))[0].note, 'Check focus');
+  await review(id, 'accepted');
+  await db.exec(`
+    reset role;
+    insert into storage.objects(bucket_id,name,created_at,user_metadata)
+    select 'archive-private','intake/'||lpad(i::text,64,'0')||'.jpg',now(),
+    jsonb_build_object('original_name',i||'.jpg','card','TEMP-照片')
+    from generate_series(1,3000) i;
+    insert into registry.series(code) values('TEST-AB');
+    insert into registry.assets(kind,code,series_id)
+    select 'O','TEST-'||i,s.id from registry.series s,generate_series(1,2000) i;
+    set role authenticated;`);
+  assert.equal((await photos('照片', 'pending', 2960)).length, 40);
+  assert.equal((await photos('', 'accepted')).length, 1);
+  assert.equal((await photos()).length, 41);
+  assert.equal((await read()).rows[0].w.archive.length, 0);
+  assert.equal(
+    (await db.query("select * from qs_works('AB','O',1960)")).rows.length,
+    40,
+  );
+  await db.exec(
+    "reset role;update registry.staff set role='archivist';set role authenticated",
+  );
+  await assert.rejects(review(id, 'accepted'), /insufficient/i);
   await db.exec(
     'reset role;update registry.staff set active=false;set role authenticated',
   );
   await assert.rejects(read());
+  assert.equal((await photos()).length, 0);
   assert.equal(
     (await db.query('select * from storage.objects')).rows.length,
     0,

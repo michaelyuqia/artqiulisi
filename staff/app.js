@@ -7,6 +7,13 @@ let client,
   version = 0;
 function reset() {
   version++;
+  clearReview();
+  for (const id of ['files', 'records']) {
+    el(id + '-search').reset();
+    el(id + '-pages').replaceChildren();
+  }
+  el('progress').textContent = '';
+  el('issues').replaceChildren();
   el('desk').hidden = true;
   el('entry').hidden = false;
   el('exit').hidden = true;
@@ -44,39 +51,162 @@ const hash = async (file) =>
     (b) => b.toString(16).padStart(2, '0'),
   ).join('');
 const bucket = () => client.storage.from('archive-private');
-async function loadFiles(v) {
-  const { data, error } = await client.rpc('qs_archive_files');
-  if (v !== version) return;
-  if (error) throw error;
-  table(
-    'files',
-    data.map((f) => {
-      const b = document.createElement('button');
-      b.textContent = 'Download';
-      b.onclick = async () => {
-        const { data: blob, error } = await bucket().download(f.path);
-        if (
-          error ||
-          !blob ||
-          !f.path.startsWith('intake/' + (await hash(blob)) + '.')
-        )
-          return say('Access denied or checksum mismatch.');
-        if (v !== version) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = f.path.split('/').pop();
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      };
-      return [
-        f.original_name || f.path,
-        f.credit,
-        new Date(f.uploaded).toLocaleDateString(),
-        b,
-      ];
-    }),
-    'No files uploaded · 暂无资料',
+let admin = false,
+  previewURL,
+  request = 0,
+  selected;
+const views = {
+  front: 'Front · 正面',
+  back: 'Back · 背面',
+  side: 'Side · 侧面',
+  detail: 'Detail · 局部',
+  signature: 'Signature · 签名',
+  condition: 'Condition · 品相',
+  scale: 'Scale · 比例',
+  installation: 'Installation · 展陈',
+  other: 'Other · 其他',
+};
+for (const id of ['angle', 'shot'])
+  for (const [key, label] of Object.entries(views))
+    el(id).add(new Option(label, key));
+function button(label, action, disabled = false) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.onclick = action;
+  b.disabled = disabled;
+  return b;
+}
+async function page(id, offset) {
+  const v = version,
+    seq = ++request,
+    files = id === 'files';
+  const form = new FormData(el(id + '-search')),
+    bar = el(id + '-pages');
+  bar.replaceChildren();
+  table(id, [], 'Loading…');
+  const { data, error } = await client.rpc(files ? 'qs_photos' : 'qs_works', {
+    p_query: form.get('q').trim(),
+    [files ? 'p_status' : 'p_kind']: form.get('filter'),
+    p_offset: offset,
+  });
+  if (v !== version || seq !== request) return;
+  if (error) return table(id, [], 'Could not load records. Search again.');
+  const rows = data
+    .slice(0, 40)
+    .map((f) =>
+      files
+        ? [
+            f.original_name || f.path,
+            f.card || 'Unassigned',
+            views[f.shot] || 'Other',
+            f.status,
+            button('Review · 查看', () => review(f, offset)),
+          ]
+        : [
+            f.code,
+            f.series,
+            f.title_en || f.title_zh || '—',
+            { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
+            f.state + (f.version ? ' · v' + f.version : ''),
+          ],
+    );
+  table(id, rows, 'No matches · 暂无记录');
+  bar.append(
+    button('← Previous', () => page(id, offset - 40), !offset),
+    'Page ' + (1 + offset / 40),
+    button('Next →', () => page(id, offset + 40), data.length <= 40),
   );
+}
+for (const id of ['files', 'records'])
+  el(id + '-search').onsubmit = (e) => {
+    e.preventDefault();
+    page(id, 0);
+  };
+const dialog = el('review'),
+  decision = el('decision');
+function clearReview() {
+  selected = null;
+  dialog.close();
+  URL.revokeObjectURL(previewURL);
+  el('preview').removeAttribute('src');
+  el('download').removeAttribute('href');
+  el('preview').hidden = el('download').hidden = true;
+  decision.reset();
+  for (const id of ['filename', 'photo-info', 'feedback'])
+    el(id).textContent = '';
+}
+el('close').onclick = clearReview;
+dialog.oncancel = clearReview;
+async function review(f, offset) {
+  clearReview();
+  selected = f;
+  el('filename').textContent = f.original_name || f.path;
+  el('photo-info').textContent = (f.credit || 'No credit') + ' · ' + f.status;
+  const fields = decision.elements,
+    save = decision.querySelector('button');
+  fields.card.value = f.card;
+  fields.shot.value = f.shot;
+  fields.note.value = f.note || '';
+  fields.status.value = admin ? f.status : 'pending';
+  fields.status.disabled = !admin;
+  save.disabled = true;
+  el('feedback').textContent = 'Verifying original…';
+  dialog.showModal();
+  const { data: blob, error } = await bucket().download(f.path);
+  if (selected !== f) return;
+  if (
+    error ||
+    !blob ||
+    !f.path.startsWith('intake/' + (await hash(blob)) + '.')
+  ) {
+    if (selected === f)
+      el('feedback').textContent = 'Download or checksum failed.';
+    return;
+  }
+  if (selected !== f) return;
+  previewURL = URL.createObjectURL(blob);
+  el('download').href = previewURL;
+  el('download').download = f.path.split('/').pop();
+  el('download').hidden = false;
+  el('feedback').textContent =
+    'Check the original before accepting. A return requires a note.';
+  if (!/\.tiff?$/i.test(f.path)) {
+    el('preview').onerror = () => {
+      el('preview').hidden = true;
+    };
+    el('preview').src = previewURL;
+    el('preview').hidden = false;
+  }
+  save.disabled = !admin && f.status === 'accepted';
+  decision.onsubmit = async (e) => {
+    e.preventDefault();
+    if (selected !== f || save.disabled) return;
+    if (
+      !fields.card.value.trim() ||
+      (fields.status.value === 'returned' && !fields.note.value.trim())
+    )
+      return (el('feedback').textContent =
+        'Enter a reference and a reason for returns.');
+    save.disabled = true;
+    const { error } = await client.rpc('qs_check_photo', {
+      p_path: f.path,
+      p_previous: f.revision,
+      p_card: fields.card.value.trim(),
+      p_shot: fields.shot.value,
+      p_status: fields.status.value,
+      p_note: fields.note.value.trim(),
+    });
+    if (selected !== f) return;
+    if (error) {
+      save.disabled = false;
+      el('feedback').textContent =
+        'Unable to save. Refresh results and check access.';
+      return;
+    }
+    clearReview();
+    page('files', offset);
+  };
 }
 async function openDesk(session) {
   reset();
@@ -94,6 +224,7 @@ async function openDesk(session) {
   }
   el('identity').textContent =
     session.user.email + ' · ' + data.roles.join(' / ');
+  admin = data.roles.includes('admin');
   const nav = document.querySelector('nav');
   nav.replaceChildren();
   sections.forEach((id, i) => {
@@ -104,21 +235,10 @@ async function openDesk(session) {
       sections.forEach((k) => (el(k).hidden = k !== id));
       for (const btn of nav.children)
         btn.setAttribute('aria-pressed', String(btn === b));
-      if (id === 'files')
-        loadFiles(v).catch(() => say('Unable to load files.'));
+      if (id === 'files' || id === 'records') page(id, 0);
     };
     nav.append(b);
   });
-  table(
-    'records',
-    (data.archive || []).map((a) => [
-      a.code,
-      a.kind,
-      a.state,
-      a.version ? 'v' + a.version : '',
-    ]),
-    'No registered works · 暂无登记作品',
-  );
   table(
     'team',
     (data.staff || []).map((a) => [
@@ -142,34 +262,53 @@ el('upload').onsubmit = async (e) => {
   e.preventDefault();
   const form = e.target,
     b = form.querySelector('button'),
-    f = new FormData(form),
-    file = f.get('file'),
-    credit = f.get('credit').trim();
-  const ext = file.name.toLowerCase().split('.').pop();
-  if (
-    !credit ||
-    !file.size ||
-    file.size > 50000000 ||
-    !['jpg', 'jpeg', 'png', 'tif', 'tiff', 'webp'].includes(ext)
-  )
-    return say('Check file type, size and credit.');
+    v = version,
+    fields = new FormData(form);
+  const credit = fields.get('credit').trim(),
+    card = fields.get('card').trim(),
+    shot = fields.get('shot'),
+    files = fields.getAll('file');
+  if (!credit || !card)
+    return say('Enter the work reference and photo credit.');
   b.disabled = true;
-  const v = version;
+  let done = 0;
+  el('issues').replaceChildren();
   try {
-    say('Checking file…');
-    const path = 'intake/' + (await hash(file)) + '.' + ext;
+    for (const [i, file] of files.entries()) {
+      if (v !== version) return;
+      el('progress').textContent =
+        'Uploading ' + (i + 1) + ' / ' + files.length;
+      try {
+        const ext = file.name.toLowerCase().split('.').pop();
+        if (
+          !file.size ||
+          file.size > 50000000 ||
+          !['jpg', 'jpeg', 'png', 'tif', 'tiff', 'webp'].includes(ext)
+        )
+          throw Error();
+        const path = 'intake/' + (await hash(file)) + '.' + ext;
+        if (v !== version) return;
+        const { error } = await bucket().upload(path, file, {
+          upsert: false,
+          metadata: { original_name: file.name, credit, card, shot },
+        });
+        if (error) throw error;
+        done++;
+      } catch {
+        if (v !== version) return;
+        const item = document.createElement('li');
+        item.textContent =
+          file.name +
+          ' — skipped. Check duplicate, size, format or connection.';
+        el('issues').append(item);
+      }
+    }
     if (v !== version) return;
-    say('Uploading…');
-    const { error } = await bucket().upload(path, file, {
-      upsert: false,
-      metadata: { original_name: file.name, credit },
-    });
-    if (error) throw error;
-    form.reset();
-    await loadFiles(v);
-    say('Private upload complete.');
-  } catch {
-    say('Upload failed. Check for a duplicate file or expired access.');
+    el('progress').textContent =
+      done + ' / ' + files.length + ' uploaded privately · 已上传';
+    form.elements.file.value = '';
+    el('files-search').reset();
+    page('files', 0);
   } finally {
     b.disabled = false;
   }
