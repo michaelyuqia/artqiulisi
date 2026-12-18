@@ -620,6 +620,14 @@ for (const lang of ['en', 'zh']) {
         '<p class="source-page">' + arrow(subjectPath(infiniteDetail),l('View the glaze and relief detail','查看釉色与浮雕局部')) +
         '</p>' : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' +
         arrow('/journal/kindheartedness-vatican-archive/',l('Read the archive story','阅读档案专题')) + '</p>' : ''),true) +
+      (item.draft ? '' : disclosure('Digital record & QR code','数字档案与二维码',
+        '<p class="kicker">' + l('Catalogue reference','图录编号') + ' · ' + esc(item.id.toUpperCase()) + '</p>' +
+        '<p>' + esc(title) + (edition ? ' · ' + esc(edition) : '') + '</p>' +
+        (parent ? '<p>' + l('Original work','原作') + ' · ' + parentLink + '</p>' : '') +
+        related.filter(e=>!e.draft).map(e=>'<p>'+arrow(workPath(e),artName(e)+' · '+e.id.toUpperCase())+'</p>').join('') +
+        '<img width="156" height="156" loading="lazy" src="' + qr + '" alt="' + l('Scan to open the catalogue record','扫码打开图录档案') + '">' +
+        '<p><a download="' + esc(item.id) + '.svg" href="' + qr + '">' + l('Download QR code (SVG)','下载二维码（SVG）') + '</a></p>' +
+        '<p>' + l('This code identifies the catalogue entry. It does not authenticate an individual object or establish ownership.','二维码指向图录条目，不能作为单件实物的鉴定或权属证明。') + '</p>')) +
       originalWork + (derivative ? '' : disclosure('Exhibited','展览记录',shown.length ? shown.map(e =>
         '<div class="work-exhibition">' + arrow(exhibitPath(e),choose(e.title)) + credit(e) + '</div>').join('') :
         '<p>' + l('Details available on request','详情可询') + '</p>') +

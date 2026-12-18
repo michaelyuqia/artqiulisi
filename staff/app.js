@@ -539,7 +539,7 @@ async function page(id, offset) {
     const rows = data
       .slice(0, 40)
       .map((f) => [
-        button([f.code,...refs.filter(x=>x.code===f.code).map(x=>x.number)].join(' · '), () => workSources(f.code)),
+        button([f.code,...refs.filter(x=>x.code===f.code).map(x=>x.number)].join(' · '), () => workSources(f.code,f.kind)),
         f.series,
         f.title_en || f.title_zh || '—',
         { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
@@ -894,13 +894,42 @@ async function inspectRegistration(card) {
 }
 el('register').onclick = () => { if (folder) inspectRegistration(folder.card); };
 el('review-work').onclick=()=>{if(admin&&folder)showArchive(folder.card)};
-async function workSources(code) {
+async function workSources(code,kind) {
   const seq=startReg();
   const {data,error}=await client.rpc('qs_work_sources',{p_code:code});
   if(seq!==regSeq || !reg.open) return;
   el('reg-title').textContent=code;
   el('reg-status').textContent=error?'Access unavailable · 暂时无法读取':data.length?'Primary first · 主档案在前，点击查看证据与记录。':'No linked folder · 暂无关联';
-  for(const card of data) el('reg-body').append(button(card+' →',()=>inspectRegistration(card)));
+  if(error)return;
+  const body=el('reg-body');
+  for(const card of data) body.append(button(card+' →',()=>inspectRegistration(card)));
+  const parent=kind==='U' && code.match(/^([A-Z]+-[A-Z]+-D-\d{3,})-U-(\d{5,})$/);
+  if(parent){
+    body.append(textNode('p','Unit serial · 单件流水号 '+parent[2]),
+      button('View design · 查看设计 '+parent[1],()=>workSources(parent[1],'D')));
+  }
+  if(kind!=='D')return;
+  const panel=document.createElement('section');
+  body.append(panel);
+  let requestId=0;
+  async function units(offset){
+    const id=++requestId;
+    panel.replaceChildren(textNode('p','Loading units · 正在读取单件…'));
+    const prefix=code+'-U-';
+    const {data:rows,error}=await client.rpc('qs_works',{p_query:prefix,p_kind:'U',p_offset:offset});
+    if(seq!==regSeq||!reg.open||id!==requestId)return;
+    if(error||!Array.isArray(rows)){
+      panel.replaceChildren(button('Retry loading units · 重试读取单件',()=>units(offset)));
+      return;
+    }
+    const list=rows.slice(0,40).filter(w=>w.kind==='U'&&w.code.startsWith(prefix));
+    panel.replaceChildren(textNode('strong','Registered units · 已登记单件'));
+    if(!list.length)panel.append(textNode('p','No matching units on this page · 本页暂无匹配单件'));
+    for(const w of list)panel.append(button(w.code+' · '+w.state,()=>workSources(w.code,'U')));
+    if(offset)panel.append(button('← Previous · 上页',()=>units(offset-40)));
+    if(rows.length>40)panel.append(button('Next · 下页 →',()=>units(offset+40)));
+  }
+  await units(0);
 }
 
 function viewWork(code){
