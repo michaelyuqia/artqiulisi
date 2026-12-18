@@ -26,6 +26,63 @@ export function checkIdentity(op,prefix,target,records){
  if(op==='link'&&!records.has(target))return '请选择已有原作或设计编号。'
  return ''
 }
+
+// Search only the private records already loaded for this review.
+const compact=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[\s《》·‐‑–—-]+/gu,'')
+export function findWorks(records,op,query){
+ const terms=query.trim().split(/\s+/).map(compact).filter(Boolean)
+ const result=[]
+ for(const w of records.values()){
+  if(w.kind!=='O' && !(op==='link'&&w.kind==='D'))continue
+  const fields=[w.code,w.series,w.title_zh,w.title_en].map(compact)
+  if(terms.every(term=>fields.some(f=>f.includes(term))))result.push(w)
+ }
+ const key=compact(query)
+ return key?result.sort((a,b)=>Number(compact(b.code)===key)-Number(compact(a.code)===key)):result
+}
+function workPicker({body,rf,records,button,textNode,reset}){
+ const group=document.createElement('section'),title=textNode('strong','')
+ const search=document.createElement('input'),summary=textNode('p','')
+ const list=document.createElement('div'),selection=textNode('p','')
+ search.type='search'
+ search.placeholder='Title, ID or series · 中英文作品名、编号或系列代码'
+ search.setAttribute('aria-label',search.placeholder)
+ summary.setAttribute('role','status')
+ selection.setAttribute('role','status')
+ group.append(title,search,summary,list,selection)
+ body.append(group)
+ let start=0
+ function draw(){
+  const op=rf.op.value
+  group.hidden=!['D','link'].includes(op)
+  list.replaceChildren()
+  if(group.hidden)return
+  title.textContent=op==='D'?'Choose the original · 选择衍生设计对应的原作':'Find an existing work · 选择照片所属的原作或衍生设计'
+  const items=findWorks(records,op,search.value)
+  const end=Math.min(start+5,items.length)
+  summary.textContent=items.length?(start+1)+'–'+end+' / '+items.length:'No matches · 未找到匹配作品'
+  for(const w of items.slice(start,end)){
+   const label=[w.code,w.kind==='O'?'Original 原作':'Design 衍生设计',w.title_zh,w.title_en,w.version?'v'+w.version:''].filter(Boolean).join(' · ')
+   const pick=button(label,()=>{
+    rf.target.value=w.code
+    reset()
+    rf.target.focus()
+   })
+   pick.className='ghost'
+   pick.style.cssText='display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin-bottom:6px'
+   list.append(pick)
+  }
+  if(start)list.append(button('← Previous · 上页',()=>{start-=5;draw()}))
+  if(end<items.length)list.append(button('Next · 下页 →',()=>{start+=5;draw()}))
+ }
+ function clear(){rf.target.value='';reset()}
+ search.oninput=()=>{start=0;clear();draw()}
+ search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+ return {
+  update(){search.value='';start=0;clear();draw()},
+  show(w){selection.textContent=w?'Selected · 已选 '+[w.code,w.title_zh,w.title_en].filter(Boolean).join(' · '):'Select a result or enter its ID below · 点击选择或在下方填写编号'}
+ }
+}
 export function identityPanel({rf,body,targets,records,series,code,button,textNode}){
  const tags=candidates(series)
  const prefixes=new Set([...records.values()].map(w=>w.series))
@@ -33,6 +90,7 @@ export function identityPanel({rf,body,targets,records,series,code,button,textNo
  hint.setAttribute('role','status')
  body.append(box,hint)
  const reset=()=>{rf.confirmed.checked=false;render()}
+ const picker=code?null:workPicker({body,rf,records,button,textNode,reset})
  const use=value=>{rf.prefix.value=value;reset()}
  if(!code){
   box.append(textNode('strong','选择永久系列代码 · Series prefix'))
@@ -52,6 +110,7 @@ export function identityPanel({rf,body,targets,records,series,code,button,textNo
   const p=rf.prefix.value.trim().toUpperCase()
   const matches=[...records.values()].filter(w=>w.series===p)
   const target=records.get(rf.target.value.trim().toUpperCase())
+  picker?.show(op==='D'&&target?.kind!=='O'?null:target)
   const label=w=>[w.code,w.title_zh||w.title_en].filter(Boolean).join(' · ')
   hint.textContent=code?'保留正式编号 '+code+'，仅更新版本。':creating?
    (/^QS-[A-Z]{2,16}$/.test(p)?[p+'-'+op+'-… · '+(op==='O'?'原作':'衍生设计')+'，序号由数据库签发。',
@@ -61,11 +120,12 @@ export function identityPanel({rf,body,targets,records,series,code,button,textNo
     '关联已有作品，不签发新编号。'+(target?label(target):'')
  }
  function change(){
+  picker?.update()
   targets.replaceChildren(...[...records.values()].filter(w=>rf.op.value!=='D'||w.kind==='O').map(w=>new Option(w.title_zh||w.title_en||w.code,w.code)))
   reset()
  }
  rf.prefix.oninput=()=>{rf.prefix.value=rf.prefix.value.toUpperCase();reset()}
- rf.target.oninput=reset
+ rf.target.oninput=()=>{rf.target.value=rf.target.value.toUpperCase();reset()}
  rf.prefix.value=''
  change()
  return change
