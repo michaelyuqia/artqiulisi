@@ -217,7 +217,7 @@ for (const lang of ['en', 'zh']) {
   const layout = (path, title, body, { noindex = false, description, artwork } = {}) => {
     const nav = Object.entries(labels).map(([section,name]) => '<a href="' + link(section) + '"' +
       (path === section ? ' aria-current="page"' : path.startsWith(section) ? ' aria-current="location"' : '') + '>' + txt(name) + '</a>').join('');
-    const staffLink = sandbox ? '' : '<a class="staff-login" href="/studio/">' + l('Sign in','登录') + '</a>';
+    const staffLink = sandbox ? '' : '<a class="staff-login" href="https://qiulisistudio.vercel.app/studio/">' + l('Sign in','登录') + '</a>';
     const navLang = (lang === 'en' ? '/zh' : '') + path;
     const language = '<a class="language" href="' + navLang + '" lang="' +
       (lang === 'en' ? 'zh-Hans">中文' : 'en">EN') + '</a>';

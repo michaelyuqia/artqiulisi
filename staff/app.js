@@ -1282,14 +1282,30 @@ el('exit').onclick = async () => {
   const { error } = await client.auth.signOut({ scope: 'local' });
   say(error ? 'Unable to sign out. Close this tab.' : 'Signed out.');
 };
+const studioOrigin='https://qiulisistudio.vercel.app';
+function retryLogin(){
+  say('Could not connect to the studio. · 连接工作室失败，请检查网络。');
+  el('notice').append(' ',button('Retry · 重试',()=>location.reload()));
+}
 async function start() {
-  const { url, key } = await (
-    await fetch('/studio/config.json', { cache: 'no-store' })
-  ).json();
-  if (!key || !url || location.origin !== 'https://qiulisistudio.vercel.app') {
-    say('Sign in at qiulisistudio.vercel.app/studio/');
+  if(location.origin!==studioOrigin){
+    // Never copy auth fragments, credentials or arbitrary redirect targets across origins.
+    const target=new URL('/studio/',studioOrigin);
+    if(new URLSearchParams(location.search).get('view')==='provenire')target.searchParams.set('view','provenire');
+    el('login').hidden=true;
+    el('modes').hidden=true;
+    el('hint').textContent='Opening studio sign-in… · 正在打开工作室登录页…';
+    const link=document.createElement('a');
+    link.href=target.href;
+    link.textContent='Continue to studio → · 前往工作室登录 →';
+    el('notice').replaceChildren(link);
+    location.replace(target.href);
     return;
   }
+  const response=await fetch('/studio/config.json',{cache:'no-store',signal:AbortSignal.timeout?.(12000)});
+  if(!response.ok)return retryLogin();
+  const {url,key}=await response.json();
+  if(url!=='https://ltinelrzizomqzlycgaq.supabase.co'||!key?.startsWith('sb_publishable_'))return retryLogin();
   client = createClient(url, key, {
     auth: {
       storage: sessionStorage,
@@ -1314,11 +1330,7 @@ async function start() {
     if (event === 'SIGNED_OUT') reset();
   });
 }
-function boot(){start().catch(() =>
-  say('Studio connection unavailable. Please try again later.'),
-);
-
-}
+function boot(){start().catch(retryLogin)}
 // Refresh the same private source from either entrance. Never replace an editor.
 function canRefresh() {
   return !mediaBatch?.active && el('flow').hidden && el('submissions').hidden && marker !== null && !document.hidden && !busy && !queue.length &&

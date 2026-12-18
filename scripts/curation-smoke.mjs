@@ -81,4 +81,23 @@ try{
  await room.locator('[data-lot-thumb]').last().click()
  assert.match(await room.locator('[data-lot-image]').getAttribute('href'),/tiankeng-frame/)
  console.log('Verified Tiankeng gallery, unframed relief and frame dimensions on desktop and mobile')
+ // Exercise the production sign-in interface without submitting a password or requesting mail.
+ const signIn=await browser.newPage()
+ const canonical=base+'/studio/'
+ const alias='https://artqiulisi.vercel.app'
+ await signIn.route(alias+'/**',async route=>{
+  const uri=new URL(route.request().url())
+  if(uri.pathname.endsWith('config.json'))throw Error('Alias must redirect before loading config')
+  const response=await route.fetch({url:base+uri.pathname})
+  await route.fulfill({response})
+ })
+ await signIn.goto(alias+'/studio/?next=ignored#example=ignored',{waitUntil:'commit'})
+ await signIn.waitForURL(canonical)
+ await signIn.waitForFunction(()=>['password-login','email-login'].every(id=>!document.getElementById(id)?.disabled))
+ for(const id of ['password-login','email-login'])assert.ok(await signIn.locator('#'+id).isVisible())
+ await signIn.route(canonical+'config.json',route=>route.fulfill({json:{}}),{times:1})
+ await signIn.reload()
+ await signIn.locator('#notice button').click()
+ await signIn.waitForFunction(()=>!document.getElementById('password-login')?.disabled)
+ console.log('Verified alias redirect, password and email buttons, and config retry')
 }finally{await browser?.close();rmSync(dir,{recursive:true,force:true})}

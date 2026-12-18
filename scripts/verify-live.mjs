@@ -20,7 +20,7 @@ for(const id of ['folder-form','folder-grid','queue','comment'])assert.ok(html.i
 assert.match(html,/id="files-search"/);
 assert.match(html,/id="player"/);
 assert.match(login.headers.get('content-security-policy')||'',/media-src 'self' blob:/);
-for(const route of ['/','/zh/'])assert.match(await (await get(route)).text(),/class="staff-login" href="\/studio\/"/);
+for(const route of ['/','/zh/'])assert.ok((await (await get(route)).text()).includes('class="staff-login" href="https://qiulisistudio.vercel.app/studio/"'));
 const config=await (await get('/studio/config.json')).json();
 assert.equal(config.url,'https://ltinelrzizomqzlycgaq.supabase.co');
 assert.ok(config.key?.startsWith('sb_publishable_'));
