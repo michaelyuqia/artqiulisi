@@ -1,3 +1,4 @@
+import {metadata} from './proof-index.mjs'
 // Folder coverage only. Neither a registration check nor a publication grant.
 const filled=v=>!!String(v??'').trim()&&!/^(待定|未知|待核实|待确认|待补充|unknown|tbd|[-—])$/i.test(String(v).trim())
 export function basics(i){
@@ -32,7 +33,7 @@ export function photoFlags(files){
 }
 export function proofFlags(data){
  if(!Array.isArray(data?.items))throw Error('Missing evidence metadata')
- const certs=data.items.filter(x=>x.info?.kind==='certificate')
+ const certs=data.items.filter(x=>metadata(x).kind==='certificate')
  return {proof:data.items.length>0,certificate:certs.length>0,checked:certs.some(x=>x.history?.[0]?.state==='checked')}
 }
 export async function voiceFlag(f,sources,get){

@@ -1,3 +1,4 @@
+import {proofBook,proofLibrary} from './work-proof.mjs'
 import {basics,fields,coverage,scan,summarize} from './progress.mjs';
 import {abbreviations,memo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
@@ -179,6 +180,10 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const [,indexed]=await Promise.all([classify(folders),loadNumbers(client,folders).catch(()=>false)]);if(seq!==turn)return;
   controls(sorting,folders,sort,()=>{offset=0;render()});
   albums=folders.map(f=>({...f,coverage:coverage(f,indexed),source:byCard.get(f.card)}));
+  if(admin)top.append(btn('证书与历史佐证 · Evidence library',()=>proofLibrary(
+   albums,card=>rpc('qs_work_proofs',{p_card:card,p_review:null}),
+   (f,cite,path)=>proofBook({client,admin,user:user.id,hash},f,cite,path),
+   ()=>seq===turn&&root.isConnected&&!root.hidden)))
   const people=option([['','全部提交人'],...[...new Set(items.filter(x=>x.card).map(x=>x.email))].map(x=>[x,x])],who);
   people.setAttribute('aria-label','按提交人筛选');who=people.value;tools.append(people,btn('未归档照片',loose),btn('刷新 ↻',dashboard));
   const groups={incoming:['全部档案',albums],review:['需核验',albums.filter(f=>+f.total>+f.accepted)],submitted:['来自提交',albums.filter(f=>f.source)],ready:['已有通过照片',albums.filter(f=>+f.accepted)]};
@@ -355,7 +360,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   actions.append(el('strong','照片审核 · Photo review'),hint,
    el('small','点击放大，勾选属于这件作品的照片。 · Enlarge and select photos of this work.'),approve,
    el('strong','作品资料 · Work details'),btn('编辑作品资料 · Edit details',()=>edit(f)),
-   btn('Supporting files · 佐证资料 PDF / 视频',()=>proofs(f)),
+   btn('证书与历史佐证 · Supporting evidence',()=>proofs(f)),
    el('strong','内部入库 · Registration'),
    el('small',r.code?'已入库 · Registered':r.files.length?'入库包含所有已通过素材，不会公开。 · All approved media stay private on registration.':'请先通过至少一张照片。 · Approve at least one photo first.'),confirm);
   const body=block(gallery,actions);body.className='review-body';
