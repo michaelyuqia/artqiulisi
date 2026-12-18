@@ -1,3 +1,4 @@
+import {interviewEditor,interviewStatus} from './baker-interview.mjs'
 import {moveDraft,ownDraft,trashed,displayTitle,hasContent,allSubmissions} from './draft-trash.mjs'
 import {batchIntake} from './batch-intake.mjs'
 import {submissionVoice,audioFile} from './submission-voice.mjs';
@@ -291,6 +292,7 @@ async function listFolders(offset = 0) {
 }
 function showInfo() {
   const i = folder?.info;
+  el('edit-folder').textContent=interviewStatus(folder)?(i?.bakerInterview?.trim()?'编辑资料（访谈已记录） · Edit details (interview recorded)':'编辑资料（访谈待补充） · Edit details (interview pending)'):'Edit details · 编辑资料';
   el('folder-title').textContent = i?.title || 'All media · 全部素材';
   const size = ['height', 'width', 'depth']
     .map((k, j) => (i?.[k] ? 'HWD'[j] + ' ' + i[k] + ' ' + i.unit : ''))
@@ -369,6 +371,7 @@ const prepareEditor=editor(folderForm,folderDialog,()=>({client,admin,user:membe
 function editFolder(f) {
   el('edit-proof').hidden=!f;el('edit-proof').onclick=f?()=>proofs(f):null;
   folderForm.reset();
+  interviewEditor(folderForm,f);
   el('folder-error').textContent = '';
   el('editor-title').textContent = f
     ? 'Edit folder · 编辑资料'
@@ -419,6 +422,9 @@ folderForm.onsubmit = async (e) => {
       if(typeof value==='string'&&!(key in info)&&key!=='coverPath')info[key]=value;
     }
   }
+  if(!info.bakerInterview)delete info.bakerInterview;
+  if(info.bakerInterview && JSON.stringify(info).length+2*Object.keys(info).length>16000)
+    return (el('folder-error').textContent='资料过长，请缩短文字或填写录音文件名。 · Please shorten the text or enter the recording filename.');
   const rev = folderForm.elements.card.readOnly ? folder.rev : 0,
     b = folderForm.querySelector('button[type=submit]'),
     v = version;

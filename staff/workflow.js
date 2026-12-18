@@ -1,3 +1,4 @@
+import {interviewStatus} from './baker-interview.mjs'
 import {ownDraft,moveDraft,trashed,displayTitle} from './draft-trash.mjs'
 import {proofBook,proofLibrary} from './work-proof.mjs'
 import {basics,fields,coverage,scan,summarize} from './progress.mjs';
@@ -387,6 +388,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const gallery=block(tools,grid);
   actions.className='review-panel';
   actions.append(checklist(info));
+  if(interviewStatus(f))actions.append(btn(interviewStatus(f),()=>edit(f)));
   const description=submitted?.details.context||info.description;
   if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));
   actions.append(el('strong','照片审核 · Photo review'),hint,
