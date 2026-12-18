@@ -26,3 +26,10 @@ assert.equal(config.url,'https://ltinelrzizomqzlycgaq.supabase.co');
 assert.ok(config.key?.startsWith('sb_publishable_'));
 for(const route of ['/','/zh/','/studio/app.js','/works/qs-c-001/','/qr/qs-c-001.svg'])assert.equal((await get(route)).status,200,route);
 console.log('Verified production revision, studio sign-in, catalogue, QR and bilingual entry points.');
+
+for(const path of ['/voice/check/','/voice/check.js','/voice/local-worker.js','/voice/local-voice.mjs'])assert.equal((await get(path)).status,200,path);
+if(process.env.GITHUB_EVENT_PATH){
+ const {readFileSync}=await import('node:fs');
+ const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+ if(event.head_commit?.message?.includes('[test-voice]'))await import('./voice-smoke.mjs');
+}
