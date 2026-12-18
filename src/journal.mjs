@@ -37,6 +37,29 @@ export const bakerHouseAnnouncement = {
 
 export const stories = [
   {
+    id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
+    title:t('Qiuli Si’s Youjing at Shanghai Jiahe’s evening sale','司秋利《幽静》亮相上海嘉禾当代艺术夜场'),
+    description:t('Three months after its exhibition at Tai Art Museum, Qiuli Si’s 2022 ceramic work appeared as Lot 0732 in Shanghai Jiahe’s autumn auction.','继9月在上海泰美术馆展出后，司秋利于2022年创作的《幽静》以第0732号拍品亮相上海嘉禾秋拍。'),
+    hero:picture('/press/jiahe-2026.webp','The auction room at Shanghai Jiahe’s 2026 autumn sale. Photograph courtesy of Qiuli Si Studio.','上海嘉禾2026秋季艺术品拍卖会现场。图片由司秋利工作室提供。'),
+    facts:[
+      [t('Work','作品'),t('Youjing (幽静), 2022','《幽静》，2022年')],
+      [t('Medium','材质'),t('Ceramic and mixed media','陶瓷、综合材料')],
+      [t('Dimensions','尺寸'),t('190 × 280 cm','190 × 280 厘米')],
+      [t('Lot','拍品编号'),t('0732','0732')]
+    ],
+    sections:[
+      part('From the museum to the saleroom','从泰美术馆到嘉禾夜场',
+        'Shanghai Jiahe presented Youjing on 17 December 2026 in Jiahe Times, its evening sale of 20th-century and contemporary art. The catalogue traces the work back to Measuring Fire, Qiuli Si’s exhibition at Tai Art Museum in Shanghai, which opened on 16 September.',
+        '2026年12月17日，《幽静》登上上海嘉禾《Jiahe Times》二十世纪及当代艺术夜场。翻开拍卖图录，作品的展览记录指向同年9月16日在上海泰美术馆开幕的「丈量之火」。'),
+      part('A change of distance','走近《幽静》',
+        'From across the room, blue and violet run into one another along the uneven outline of the ceramic panel. Closer up, the eye settles on a patch of ochre at the centre. Fine lines thread between raised dots. A passage that looked like a wash of colour from a few steps away begins to read as relief.',
+        '隔着几步看，蓝与紫沿着瓷板不规则的边缘洇开。走近一些，视线会落在画面中央的黄褐色上。细线穿过一颗颗凸起的圆点，远看连成一片的色泽，在眼前有了高低。')
+    ],
+    links:[['/exhibitions/shanghai-tai-art-museum/',t('Measuring Fire at Tai Art Museum','回看泰美术馆「丈量之火」展览')]],
+    sources:[source('Artron · Lot 0732','雅昌拍卖图录 · 第0732号拍品','https://auction.artron.net/paimai-art5271870732?platform=tulu&os=android','司秋利 2022年作 幽静','zh-Hans'),
+      source('Shanghai Jiahe · Evening sale on Artron','上海嘉禾 · 雅昌夜场图录','https://auction.artron.net/special_detail/PZ2101056'),cns]
+  },
+  {
     id:'shanghai-tai-art-museum', place:'exhibitions', date:'2026-09-16', category:t('Exhibition','展览纪实'),
     title:t('Measuring Fire: Qiuli Si’s monumental ceramics','丈量之火：司秋利的巨幅陶瓷'),
     description:t('At Shanghai’s Tai Art Museum, a survey curated by Du Xiyun followed more than a decade of work with large, high-fired ceramic panels.','由杜曦云策划的上海泰美术馆展览，呈现了司秋利十余年对巨幅高温瓷板的探索。'),

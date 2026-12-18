@@ -88,7 +88,8 @@ const seriesEditions = new Map(publicSeries.map(item => {
   return [item.id, publicEditions.filter(edition => memberIds.has(edition.parentId))];
 }));
 const lots = [...works, ...editions];
-const [shanghai, ...journalFeatures] = stories;
+const [journalLead, ...journalFeatures] = stories;
+const shanghai = stories.find(story => story.id === 'shanghai-tai-art-museum');
 const featuredWork = works.find(item => item.id === 'qs-c-004');
 const selectedWorks = ['qs-c-001', 'qs-c-003', 'qs-c-002', 'qs-c-005']
   .map(id => works.find(item => item.id === id))
@@ -792,7 +793,7 @@ for (const lang of ['en', 'zh']) {
   await page('/journal/',l('Journal & Press','故事与媒体'),
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Journal & Press','故事与媒体'),
       l('Exhibition features, interviews and coverage of Qiuli Si’s work.','司秋利的展览专题、访谈与媒体报道。')) +
-    announcementFeature() + '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
+    '<section class="wrap section exhibition-archive">' + storyFeature(journalLead) + '</section>' + announcementFeature() +
     '<section class="wrap section"><h2>' + l('More stories','更多专题') + '</h2>' + storyCards(journalFeatures.slice(0,6)) +
     (journalFeatures.length > 6 ? storyRows(journalFeatures.slice(6)) : '') + '</section>');
   await page(announcementPath,choose(bakerHouseAnnouncement.title),
@@ -839,7 +840,7 @@ for (const lang of ['en', 'zh']) {
     const original = item.sources[0];
     const originalCoverage = '<div class="editorial-original"><time datetime="' + esc(item.date) + '">' +
       esc(storyDate(item.date)) + '</time><a class="arrow" href="' + esc(original.url) + '">' +
-      l('Read the original','阅读原文') + ' <span aria-hidden="true">↗</span></a><span>' +
+      (item.id==='youjing-shanghai-jiahe-2026'?l('View catalogue entry','查看拍品图录'):l('Read the original','阅读原文')) + ' <span aria-hidden="true">↗</span></a><span>' +
       txt(original.name) + '</span>' + headline(original) + '</div>';
     const relatedStories = stories.filter(story => story.id !== item.id).slice(0,3);
     await page(storyPath(item),choose(item.title),
