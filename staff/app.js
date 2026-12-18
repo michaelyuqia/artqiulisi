@@ -105,6 +105,14 @@ async function oriented(blob, turns) {
       canvas.toBlob((result) => resolve(result || blob), 'image/webp', 0.95));
   } finally { bitmap.close(); }
 }
+// Imported workbook previews have no intake path. Prefer the verified front
+// photographs on these folders, leaving the source and review history intact.
+const frontPhotos = new Map([
+  ['LIST-15', '0f632e474e4c865458d667d66aa5ea252891e0ef42744ebf9c442b36ebc69bec'],
+  ['LIST-17', '6d4abf39f71499deaf54695e8ebf9ba7baa86cad7893a99aaa4ee1bc7ce91c0c'],
+  ['ED-01', 'e943556182cd06a74cee6b6ada9ccb698a2ed27344b51c225bc219e4985acb81'],
+  ['ED-02', '5f77199cb4081df99df3ed34e9fad4ae69e2eab2ec0f6775754b1b342710bb40'],
+]);
 const bucket = () => client.storage.from('archive-private');
 const isVideo = (name) => /\.(mp4|mov|webm)$/i.test(name);
 let personal = null;
@@ -242,14 +250,20 @@ async function listFolders(offset = 0) {
     const path = f.info.coverPath;
     if (f.total && /^[a-f0-9]{64}[.]webp$/.test(path)) {
       frame.loadPreview = async () => {
-        const { data, error } = await bucket().download(path);
+        const front = f.total > 1 && frontPhotos.get(f.card);
+        let photo;
+        if (front) {
+          const result = await bucket().download('intake/' + front + '.webp');
+          if (result.data && (await hash(result.data)) === front) photo = result.data;
+        }
+        const { data, error } = photo ? { data: photo } : await bucket().download(path);
         if (error || !data || seq !== librarySeq || !frame.isConnected) return;
         const img = document.createElement('img');
         img.alt = '';
         img.onload = () => {
           if (seq === librarySeq) frame.replaceChildren(img);
         };
-        const cover = await oriented(data, f.info.coverTurns);
+        const cover = photo || await oriented(data, f.info.coverTurns);
         if (seq !== librarySeq || !frame.isConnected) return;
         img.src = URL.createObjectURL(cover);
         thumbs.push(img.src);

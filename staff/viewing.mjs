@@ -105,6 +105,15 @@ export async function viewing(client,valid){
  })
  else add(bar,'small','No active gallery · 尚未启用展厅')
  if(!info.owner)return
+ if(info.live)button('Download current HTML · 下载当前版本',async()=>{
+  const file=await download(info.live)
+  if(!valid())return
+  const url=URL.createObjectURL(new Blob([file],{type:'text/html'}))
+  const a=add(panel,'a','',{href:url,download:'Dallas-'+info.live.digest.slice(0,12)+'.html'})
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ })
  if(info.live)button('Pause access · 暂停开放',async()=>{if(confirm('Pause access? 暂停全部访客访问？'))await refresh({op:'pause'})})
  const upload=add(panel,'div',null,{className:'room-bar'})
  const file=add(add(upload,'label','Self-contained HTML · 单文件网页'),'input',null,{type:'file',accept:'.html,.htm'})
