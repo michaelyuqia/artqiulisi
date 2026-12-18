@@ -1,3 +1,4 @@
+import {moveDraft,trashed} from '../staff/draft-trash.mjs'
 import { PGlite } from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -45,7 +46,20 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  await q("insert into storage.objects(bucket_id,name) values('archive-private',$1)",[path]);
  await q("insert into storage.objects(bucket_id,name) values('studio-docs',$1)",[path.replace('.jpg','.pdf')]);
  await assert.rejects(q("insert into storage.objects(bucket_id,name) values('studio-docs',$1)",[path.replace(d.author,d.id).replace('.jpg','.pdf')]));
- let done=await q("select public.qs_inbox('submit',$1,1) v",[d.id]);
+ const api=({p_action,p_id,p_rev=0,p_data})=>q("select public.qs_inbox($1,$2,$3,$4) v",[p_action,p_id,p_rev,p_data?JSON.stringify(p_data):null])
+ const move=item=>moveDraft(api,item,d.author,()=>true,()=>true)
+ const listing=async()=> (await q("select public.qs_inbox() v")).find(x=>x.id===d.id)
+ const before=await listing()
+ await move(before)
+ await assert.rejects(move(before))
+ const removed=await listing()
+ assert.equal(trashed(removed),true)
+ await move(removed)
+ const restored=await api({p_action:'get',p_id:d.id})
+ assert.deepEqual(restored.details,d.details)
+ assert.equal(restored.files.length,2)
+ let done=await api({p_action:'submit',p_id:d.id,p_rev:restored.rev})
+ await assert.rejects(move(done))
  assert.equal(done.files.length,2);
  await assert.rejects(q("select public.qs_inbox('submit',$1,1)",[d.id]));
  await switchUser('1');

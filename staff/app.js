@@ -1,3 +1,4 @@
+import {moveDraft,ownDraft,trashed,displayTitle,hasContent,allSubmissions} from './draft-trash.mjs'
 import {batchIntake} from './batch-intake.mjs'
 import {submissionVoice,audioFile} from './submission-voice.mjs';
 import {curatorial} from './curate.mjs';
@@ -1387,6 +1388,7 @@ el('view-type').value='other';
 let entry=null,dirtyDraft=false,saveTimer,chain=Promise.resolve(),uploading=false,recording,seqId=0,urls=[],listOffset=0;
 function releasePreviews(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
 function resetIntake(){
+ trashMode=false;trashButton.hidden=true;deleteDraft.hidden=true;
  batch.reset();el("batch-intake").open=false;
  speech.clear();memo.disabled=false;memo.classList.remove("recording");
  seqId++;clearTimeout(saveTimer);releasePreviews();entry=memberId=mediaButton=null;
@@ -1442,29 +1444,84 @@ const batch=batchIntake(el('batch-root'),()=>{
    if(body)speech.typed(body)
   }}
 })
+let trashMode=false
+const trashButton=button('Trash · 回收站',()=>{trashMode=!trashMode;inbox(0)})
+trashButton.className='ghost'
+el('compose').before(trashButton)
+const deleteDraft=button('Delete draft · 删除草稿',async()=>{
+ if(!editable()||!ownDraft(entry,memberId)||blocked())return
+ const id=seqId
+ intake.inert=true
+ try{
+  clearTimeout(saveTimer)
+  await chain.catch(()=>{})
+  if(id!==seqId||!editable())return
+  if(!entry.id){
+   if(!confirm('放弃未保存的草稿？ Discard this unsaved draft?'))return
+  }else{
+   if(dirtyDraft)await saveDraft()
+   if(id!==seqId||!await moveDraft(rpc,entry,memberId,()=>id===seqId&&editable()))return
+   batch.forget(entry.id)
+  }
+  if(id!==seqId)return
+  dirtyDraft=false;clearTimeout(saveTimer);speech.clear();intake.reset()
+  await inbox(listOffset)
+ }catch(e){if(id===seqId)note.textContent=e.message}
+ finally{intake.inert=false;if(id===seqId&&dirtyDraft)changed()}
+})
+deleteDraft.className='ghost trash-draft'
+el('show-inbox').parentElement.append(deleteDraft)
+function blocked(){
+ if(uploading||recording||speech.running()||batch.busy()){
+  note.textContent='请先完成录音、转写或上传 · Finish recording, transcription or upload first';return true
+ }
+ return false
+}
 async function inbox(offset=0){
- el('batch-intake').hidden=false;
+ el('batch-intake').hidden=trashMode
+ trashButton.hidden=false
  const id=++seqId;entry=null;listOffset=offset;releasePreviews();intake.hidden=true;
- el('compose').hidden=false;
+ el('compose').hidden=trashMode;
  const list=el('inbox-list'),pages=el('inbox-pages'),msg=el('inbox-msg');
  list.replaceChildren();pages.replaceChildren();msg.textContent='Loading…';
  try{
-  const data=await rpc({p_offset:offset});if(seqId!==id)return;
-  msg.textContent=data.length?'':'No submissions here yet · 暂无提交';
+  const all=await allSubmissions(rpc,()=>id===seqId);if(seqId!==id)return;
+  const bin=all.filter(x=>trashed(x)&&ownDraft(x,memberId))
+  trashButton.textContent=trashMode?'← All submissions · 返回提交列表':'Trash ('+bin.length+') · 回收站（'+bin.length+'）'
+  const visible=trashMode?bin:all.filter(x=>!trashed(x))
+  offset=listOffset=Math.min(offset,Math.floor(Math.max(0,visible.length-1)/30)*30)
+  const data=visible.slice(offset,offset+30)
+  msg.textContent=trashMode?(bin.length?'附件保留，可恢复草稿。 · Files are retained. Restore to edit.':'回收站为空 · Trash is empty'):data.length?'':'No submissions here yet · 暂无提交';
   for(const item of data){
    if(admin&&item.title?.startsWith('🎙 ')&&!item.card){
     const voice=textNode('div',item.title+' · 作品原音 ');voice.className='inbox-item';
     voice.append(button('打开作品',()=>showArchive(item.title.slice('🎙 '.length))));list.append(voice);continue;
    }
    const line=document.createElement('div'),meta=document.createElement('div');line.className='inbox-item';
-   meta.append(textNode('strong',item.title),textNode('small',[item.email,new Date(item.changed).toLocaleString(),item.card||'Draft · 草稿'].join(' · ')));
-   line.append(meta,button(item.card?'Review · 查看':'Open · 打开',()=>compose(item.id)));if(item.card&&admin)line.append(button('核对照片 →',()=>showArchive(item.card,item)));list.append(line);
+   const title=textNode('strong',displayTitle(item));title.className='literal'
+   meta.append(title,textNode('small',[item.email,new Date(item.changed).toLocaleString(),item.card||(trashMode?'Trash · 回收站':'Draft · 草稿')].join(' · ')));
+   line.append(meta)
+   if(!trashMode)line.append(button(item.card?'Review · 查看':'Open · 打开',()=>compose(item.id)))
+   if(ownDraft(item,memberId)){
+    const move=button(trashMode?'Restore · 恢复':'Delete · 删除',async()=>{
+     if(batch.busy()){msg.textContent='请先暂停批量建档 · Pause batch intake first';return}
+     list.inert=true
+     try{
+      if(await moveDraft(rpc,item,memberId,()=>id===seqId&&!batch.busy())&&id===seqId){
+       batch.forget(item.id);await inbox(offset)
+      }
+     }catch(e){if(id===seqId)msg.textContent=e.message}
+     finally{list.inert=false}
+    })
+    move.className=trashMode?'ghost':'ghost trash-draft';line.append(move)
+   }
+   if(item.card&&admin)line.append(button('核对照片 →',()=>showArchive(item.card,item)));list.append(line);
   }
   if(offset)pages.append(button('Previous · 上一页',()=>inbox(offset-30)));
-  if(data.length===30)pages.append(button('Next · 下一页',()=>inbox(offset+30)));
+  if(offset+30<visible.length)pages.append(button('Next · 下一页',()=>inbox(offset+30)));
  }catch(e){if(seqId===id)msg.textContent=e.message}
 }
-function editable(){return entry&&!entry.card&&entry.author===memberId}
+function editable(){return entry&&!entry.card&&!trashed(entry)&&entry.author===memberId}
 async function checkedFile(f){
  const {data,error}=await client.storage.from(f.bucket).download(f.path);
  if(error||!data||await hash(data)!==f.path.split('/').pop().split('.')[0])throw Error('File verification failed · 校验失败');
@@ -1511,6 +1568,8 @@ async function compose(key){
  try{
   const data=key?await rpc({p_action:'get',p_id:key}):{author:memberId,details:{},files:[],rev:0};
   if(id!==seqId)return;
+  if(trashed(data)){trashMode=true;await inbox();return}
+  trashMode=false;trashButton.hidden=true;deleteDraft.hidden=!ownDraft(data,memberId)
   el('batch-intake').hidden=true
   entry=data;dirtyDraft=false;intake.reset();clearTimeout(saveTimer);
   el('inbox-list').replaceChildren();el('inbox-pages').replaceChildren();el('compose').hidden=true;
@@ -1525,11 +1584,15 @@ async function compose(key){
  }catch(e){if(seqId===id)el('inbox-msg').textContent=e.message}
 }
 el('compose').onclick=()=>compose();
-function saveDraft(){
+function saveDraft(requireId=false){
  clearTimeout(saveTimer);const id=seqId;
  chain=chain.catch(()=>{}).then(async()=>{
   if(id!==seqId||!editable()||!dirtyDraft&&entry.id)return;
   let details=Object.fromEntries(new FormData(intake));
+  if(trashed({title:details.title.trim()})){note.textContent='请换用其他标题 · Reserved draft prefix';throw Error('Reserved prefix')}
+  if(!entry.id&&!requireId&&!hasContent(details)){
+   dirtyDraft=false;state.textContent='Empty draft not saved · 空白草稿未保存';return
+  }
   details.title=details.title.trim()||'Untitled · 待命名';
   state.textContent='Saving… · 保存中';dirtyDraft=false;
   try{
@@ -1552,7 +1615,8 @@ async function addFiles(files){
  uploading=true;el('submit-intake').disabled=true;el('materials').disabled=true;
  const errors=[];let added=0;
  try{
-  await saveDraft();if(seqId!==id)return;
+  if(!files.some(f=>f.size>0&&f.size<=50000000&&/\.(heic|heif|glb|pdf|mp3|m4a|wav|ogg|opus|weba|jpg|jpeg|webp|tif|tiff|png|mp4|mov|webm)$/i.test(f.name))){msg.textContent='格式不支持或文件超过 50 MB · Unsupported or empty files, or over 50 MB';return}
+  await saveDraft(true);if(seqId!==id)return;
   for(const file of files){
     if(id!==seqId)return;
     const ext=file.name.split('.').pop().toLowerCase();

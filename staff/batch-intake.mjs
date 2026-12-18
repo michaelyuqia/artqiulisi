@@ -1,3 +1,4 @@
+import {trashed} from './draft-trash.mjs'
 import {decodeVoice,formatSpeech} from './local-voice.mjs'
 import {audioFile} from './submission-voice.mjs'
 const docs=/^(heic|heif|glb|pdf|mp3|m4a|wav|ogg|opus|weba)$/
@@ -95,7 +96,7 @@ export async function saveGroup(item,{rpc,client,user,hash,active}){
  }
  check()
  const saved=await rpc({p_action:'get',p_id:item.id})
- if(saved.author!==user||saved.card)throw Error('locked')
+ if(saved.author!==user||saved.card||trashed(saved))throw Error('locked')
  const known=new Set(saved.files.map(f=>f.path))
  for(const f of item.files){
   check()
@@ -280,5 +281,9 @@ export function batchIntake(root,access){
   }
  }
  controls()
- return {reset,busy:()=>busy}
+ return {reset,busy:()=>busy,forget(id){
+  for(const row of rows.filter(x=>x.id===id))row.use.closest('.batch-item').remove()
+  rows=rows.filter(x=>x.id!==id)
+  if(known&&!busy)update()
+ }}
 }

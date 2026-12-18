@@ -1016,3 +1016,7 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .review-panel .coverage-note{font-size:14px}
 @media(max-width:1100px){.coverage-grid:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.archive-progress{padding:14px}.coverage-grid:not(:empty){gap:7px}.coverage-grid>div{padding:10px;font-size:13px}.coverage-grid b{font-size:21px}#desk .coverage-grid button.ghost{padding:6px}}
+
+#desk button.trash-draft{background:transparent;border:1px solid #dbb7af;color:#96392d;padding:10px 18px;border-radius:24px}
+#desk button.trash-draft:hover,#desk button.trash-draft:focus-visible{background:#f9e9e5;border-color:#96392d}
+#desk button.trash-draft[hidden]{display:none!important}
