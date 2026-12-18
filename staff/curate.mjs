@@ -43,6 +43,7 @@ export function curatorial(root,client,hash,oriented,archive){
  el(intro,'h2','视觉策展 · Curation')
  const tools=el(header,'div','','cu-row')
  const tabs=el(root,'div','','cu-row cu-tabs')
+ const guide=el(root,'div','','cu-guide')
  const alert=el(root,'p','正在载入档案… · Loading…','cu-status');alert.setAttribute('role','status')
  const plane=el(root,'div','','cu-plane'),left=el(plane,'div'),right=el(plane,'aside')
  let grid,search,year,series,size,state
@@ -91,7 +92,27 @@ export function curatorial(root,client,hash,oriented,archive){
   alert.textContent=k==='dallas'?tr('仅显示在已授权的 Dallas 私享厅内','Only visible in the authorized Dallas room'):tr('选作品 → 排顺序 → 核对双语与授权 → 发布到官网','Choose works → arrange → review titles and rights → publish')
   render()
  }
+ function issues(i){
+  const f=files.find(x=>x.card===i.card),checks=[]
+  if(!f?.archive?.code)checks.push(tr('核对照片并入库','Review photos and register'))
+  if(!i.approved||restricted.includes(i.role))checks.push(tr('选择审核通过的展示图','Choose an approved image'))
+  if(!i.zh.trim()||!i.en.trim())checks.push(tr('补齐双语作品名','Complete both titles'))
+  if(slot==='recent'&&!/^[0-9]{4}$/.test(i.year))checks.push(tr('补创作年份','Add creation year'))
+  return checks
+ }
+ function guideText(){
+  guide.replaceChildren()
+  const text={
+   hero:tr('选择 1 件作品，替换官网首页第一屏。再次选图会更换主视觉。','Choose one work for the first screen on the homepage. A new selection replaces the previous choice.'),
+   featured:tr('多选作品，替换官网首页的「作品选览」。第一件会放大显示。','Select several works to replace Selected works on the homepage. The first image leads.'),
+   recent:tr('按创作年份筛选并挑选新作。只有选中的作品会出现在首页近期作品栏。','Filter by creation year. Only selected works appear in Recent works on the homepage.'),
+   dallas:tr('只在已授权的 Dallas 私享厅中展示，官网不可见。','Visible only in the authorized Dallas room.')
+  }
+  el(guide,'strong',text[slot]||tr('为官网首页建立独立展览或系列，排在第一的作品用作封面。','Build a homepage collection. The first work becomes its cover.'))
+  el(guide,'p',tr('选图和保存草稿仅团队可见。先预览，再由管理员确认发布。','Selections and drafts stay private. Preview before confirming release.'))
+ }
  function render(){
+  guideText()
   tabs.replaceChildren()
   for(const k of new Set([...Object.keys(names),...Object.keys(db),slot])){
    if(k==='roles')continue
@@ -124,7 +145,7 @@ export function curatorial(root,client,hash,oriented,archive){
      draft.items.push(i)
     }
     clean();draw();tray()
-   }),'cu-card literal')
+   }),'cu-card ghost literal')
    b.setAttribute('aria-pressed',String(pos>=0))
    thumb(b,{card:f.card,source:f.info.coverPath,turns:f.info.coverTurns,zh:f.info.title})
    el(b,'em',pos>=0?'✓ '+(pos+1):'＋')
@@ -148,8 +169,17 @@ export function curatorial(root,client,hash,oriented,archive){
   right.replaceChildren()
   el(right,'small',active().live_id?'● '+tr('有已发布版本','Live version available'):tr('工作室草稿','Private draft'))
   el(right,'h3',tr('已选作品','Selection')+'  /  '+draft.items.length)
+  const readyCount=draft.items.filter(i=>!issues(i).length).length
+  const step=el(right,'div','','cu-step')
+  if(!draft.items.length)el(step,'strong',tr('点击左侧作品上的 ＋ 开始排版','Select a work with + to begin'))
+  else if(readyCount<draft.items.length){
+   el(step,'strong',tr('可预览 · 还有 ','Preview available · ')+(draft.items.length-readyCount)+tr(' 件待完善',' to review'))
+   el(step,'p',draft.items.some(i=>!files.find(f=>f.card===i.card)?.archive?.code)
+    ?tr('点击「去核对入库」，通过照片、完善资料并确认入库。回到视觉策展后自动核对进度。','Open registration, approve photos, complete the record and register. Return here for updated progress.')
+    :tr('点击「图与标题」，选择已通过的图片并补全中英文作品名。','Use Edit to select an approved image and complete labels.'))
+  }else el(step,'strong',tr('已完成初检，请预览并核对发布范围','Ready for preview and release checks'))
   const titles=el(right,'div','','cu-pair')
-  for(const k of ['zh','en'])input(titles,k==='zh'?'中文栏目名称':'Section title',draft[k],v=>{draft[k]=v;clean()})
+  for(const k of ['zh','en'])input(titles,k==='zh'?'栏目中文名 · Chinese heading':'栏目英文名 · English heading',draft[k],v=>{draft[k]=v;clean()})
   el(right,'p',slot==='hero'?tr('点击一件作品设为首页主视觉。','Choose one hero artwork.'):tr('拖动或用箭头排序。第一件用作封面。','Drag or use arrows. First work is the cover.'))
   const rows=el(right,'div','','cu-order')
   draft.items.forEach((i,j)=>{
@@ -160,15 +190,22 @@ export function curatorial(root,client,hash,oriented,archive){
    const group=el(row,'div')
    el(group,'strong',(j+1)+'  '+(cn()?i.zh:i.en||i.zh),'literal')
    const f=files.find(x=>x.card===i.card)
-   el(group,'small',!f?.archive?.code?tr('待入库','Unregistered'):!i.approved||restricted.includes(i.role)?tr('请换审核图','Choose approved photo'):!i.zh||!i.en?tr('补双语标题','Add titles'):roles[i.role])
+   const checks=issues(i)
+   el(group,'small',checks.length?checks.join('  /  '):tr('✓ 可预览发布','✓ Ready for preview'),'cu-check')
+   if(!f?.archive?.code)btn(group,'去核对入库 ↗ · Register ↗',guard(async()=>{
+    if(dirty)await persist('save')
+    if(valid)archive(i.card)
+   }),'primary')
    btn(group,'图与标题 · Edit',guard(()=>edit(i)))
-   btn(group,'↑',()=>move(j,j-1));btn(group,'↓',()=>move(j,j+1))
-   btn(group,'×',()=>{draft.items.splice(j,1);clean();render()})
-   if(!f?.archive?.code)btn(group,'核对入库 ↗ · Register ↗',()=>archive(i.card))
+   if(draft.items.length>1){
+    btn(group,'↑',()=>move(j,j-1)).disabled=!j
+    btn(group,'↓',()=>move(j,j+1)).disabled=j===draft.items.length-1
+   }
+   btn(group,'移除 · Remove',()=>{draft.items.splice(j,1);clean();render()})
   })
   const actions=el(right,'div','','cu-row')
   btn(actions,'保存草稿 · Save draft',guard(()=>persist('save')),'primary')
-  btn(actions,'预览 · Preview',preview).disabled=!draft.items.length
+  btn(actions,readyCount&&readyCount===draft.items.length?'预览与发布 · Preview & release':'预览草稿 · Preview draft',preview,'primary').disabled=!draft.items.length
   btn(actions,'版本 · History',guard(history))
   if(active().live_id)btn(actions,'撤回 · Withdraw',guard(()=>persist('withdraw')))
  }
@@ -196,6 +233,7 @@ export function curatorial(root,client,hash,oriented,archive){
  function preview(){
   const m=modal(),bar=el(m,'div','','cu-row'),frame=el(m,'div','','show-wall literal')
   let lang=cn()?'zh':'en'
+  const info=el(bar,'strong',slot==='dallas'?tr('Dallas 私享厅预览','Private Dallas preview'):tr('官网栏目预览','Website section preview'))
   function drawPreview(){
    frame.replaceChildren();el(frame,'h2',draft[lang])
    const g=el(frame,'div','','show-grid')
@@ -206,8 +244,16 @@ export function curatorial(root,client,hash,oriented,archive){
   btn(bar,'中文 / EN',()=>{lang=lang==='zh'?'en':'zh';drawPreview()})
   btn(bar,'手机 / Desktop',()=>frame.classList.toggle('compact'))
   drawPreview()
-  const errors=draft.items.filter(i=>!files.find(f=>f.card===i.card)?.archive?.code||!i.approved||restricted.includes(i.role)||!i.zh.trim()||!i.en.trim()||(slot==='recent'&&!i.year))
-  if(errors.length){el(m,'p',tr('发布前请补齐入库、审核图及双语展签。近期作品需年份。','Complete registration, approved image and both titles. Recent works require a year.'));return}
+  const errors=draft.items.filter(i=>issues(i).length)
+  if(errors.length){
+   const todo=el(m,'div','','cu-step')
+   frame.before(todo)
+   el(todo,'strong',tr('预览不会发布。请先完成以下项目','Private preview. Complete these steps before release'))
+   for(const i of errors)el(todo,'p',(i.zh||i.en||i.card)+' — '+issues(i).join(' / '),'literal')
+   btn(todo,'返回修改 · Return to edit',()=>m.close())
+   return
+  }
+  if(!draft.zh.trim()||!draft.en.trim())el(bar,'strong',tr('请补齐栏目中英文名','Both collection titles are required'))
   const send=btn(m,slot==='dallas'?'发布至 Dallas · Release privately':'发布至官网 · Publish publicly',guard(async()=>{m.close();await persist('publish')}),'primary')
   send.disabled=!draft.zh.trim()||!draft.en.trim()
  }
@@ -238,16 +284,22 @@ export function curatorial(root,client,hash,oriented,archive){
   dirty=false;open(slot)
   alert.textContent=({save:'✓ 已保存草稿 · Draft saved',publish:'✓ 已发布 · Published',withdraw:'已撤回 · Withdrawn'})[op]
  }
- async function start(){
+ async function start(keep=false){
+  const previous=keep&&draft?draft:null
   const [saved,all]=await Promise.all([call({}),list('qs_folders',{p_query:''},24)])
   if(!await loadNumbers(client,all))throw Error()
   if(!valid)return
   meta.clear();tools.replaceChildren();left.replaceChildren()
   btn(tools,'刷新档案 · Refresh',guard(async()=>{
-   if(dirty&&!confirm(tr('刷新会丢失修改，请先保存草稿。继续？','Refresh and discard unsaved changes?')))return
-   dirty=false;await start()
+   await start(true)
   }))
-  db=Object.fromEntries(saved.map(v=>[v.slot,v]))
+  const fresh=Object.fromEntries(saved.map(v=>[v.slot,v]))
+  if(previous&&dirty&&active().id!==fresh[slot]?.id){
+   if(!confirm(tr('其他管理员已保存新版本。放弃你的未保存修改并载入新版？','Another editor saved a newer version. Discard local changes to reload?'))){
+    fresh[slot]=active()
+   }else dirty=false
+  }
+  db=fresh
   files=all.sort((a,b)=>(Number(b.info.year)||0)-(Number(a.info.year)||0))
   el(tools,'span',files.length+tr(' 份档案',' records')+'   /   '+files.filter(f=>f.archive?.code).length+tr(' 已入库',' registered'))
   const filters=el(left,'div','','cu-filters')
@@ -258,8 +310,30 @@ export function curatorial(root,client,hash,oriented,archive){
   size=filter('长边 · Size',[['small','< 1 m'],['middle','1–3 m'],['large','> 3 m'],['unknown','—']])
   state=filter('入库 · Status',[['yes',tr('已入库','Registered')],['no',tr('待入库','Pending')]])
   grid=el(left,'div')
-  open(slot)
+  if(previous&&(dirty||!active().draft)){
+   draft=previous;page=0;render()
+  }else open(slot)
+  if(previous){
+   for(const i of draft.items){
+    const f=files.find(x=>x.card===i.card)
+    if(!f)continue
+    const images=await media(i.card)
+    if(!valid)return
+    const match=images.find(x=>x.path===i.source)
+    if(match&&ready(match)&&!restricted.includes(i.role)){
+     if(!i.approved||match.revision!==i.revision){
+      i.approved=true;i.revision=match.revision;i.turns=match.turns||0;i.credit=match.credit||i.credit||'';clean()
+     }
+    }else if(i.approved){i.approved=false;clean()}
+    for(const [k,v] of [['zh',f.info.title],['en',f.info.titleEn],['year',f.info.year]]){
+     if(!i[k]&&v){i[k]=String(v);clean()}
+    }
+   }
+   tray()
+  }
  }
- start().catch(fail)
- return ()=>{valid=false;dialog?.close();io?.disconnect();urls.forEach(URL.revokeObjectURL);root.replaceChildren()}
+ guard(()=>start())()
+ const dispose=()=>{valid=false;dialog?.close();io?.disconnect();urls.forEach(URL.revokeObjectURL);root.replaceChildren()}
+ dispose.refresh=guard(()=>start(true))
+ return dispose
 }

@@ -19,3 +19,6 @@ test('Do not infer rights, unverified dates, contradictory values or crate measu
  assert.ok(audioFile('folder/Memo-1.weba'))
  assert.ok(!audioFile('art.jpg'))
 })
+test('Natural phrasing keeps orientation and units as spoken',()=>{
+ assert.deepEqual(fields('这件作品的名字叫力量，长四米四，宽两米三，采用的是陶瓷。'),{title:'力量',specs:'长四米四，宽两米三',medium:'陶瓷'})
+})

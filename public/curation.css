@@ -45,3 +45,14 @@ dialog.cu-modal{width:min(96vw,1080px);max-height:90dvh;overflow:auto;padding:cl
 .show-zoom::backdrop{background:#081110ed}
 .show-zoom img{display:block;max-width:90vw;max-height:82vh;object-fit:contain}
 .show-zoom button{display:block;color:white;margin:0 0 10px auto;background:transparent;border:0;padding:10px;cursor:pointer}
+.cu-guide{margin:16px 0 0;padding:16px 20px;border-left:3px solid #488578;background:#edf3ec;font:15px/1.6 system-ui;color:#183633}
+.cu-guide p,.cu-step p{margin:5px 0 0}
+.cu-step{padding:12px 15px;background:#f6f2e7;color:#513d21;border-radius:12px;margin:10px 0 14px;font:14px/1.55 system-ui}
+.cu-step button{margin-top:12px}
+#desk #curate-root .cu-item button.primary{font-size:14px;padding:7px 12px;margin:7px 6px 0 0}
+#desk #curate-root .cu-item .cu-check{margin-top:5px;color:#825524;letter-spacing:0;font-size:13px;line-height:1.5}
+#desk #curate-root button.cu-card strong{color:#113431;font-size:16px}
+#desk #curate-root button.cu-card small{color:#3b5b56}
+.cu-pair input{box-sizing:border-box}
+.cu-item>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:860px){.cu-plane:has(.cu-item) aside{order:-1}.cu-order{max-height:36vh}}

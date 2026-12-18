@@ -39,15 +39,24 @@ export function speechFields(raw){
    add('specs',size[1]+(size[2]&&size[2]!==size[4]?size[2]:'')+' × '+size[3]+' '+size[4],quote)
   }
   const take=(key,re)=>{const m=quote.match(re);if(m)add(key,m[1],quote)}
-  take('title',/^(?:(?:这|這)(?:一)?[件幅张張](?:作品|画|畫)?|作品|画作|它)?(?:的)?(?:作品名称|作品名|中文名|名称|名稱|名字|题目|題目|标题|標題|名叫|叫做|叫作|叫|名为|名為)(?:是|为|為|[:：])?\s*(《[^》]+》|.{1,35}$)/)
+  take('title',/^(?:(?:这|這)(?:一)?[件幅张張](?:作品|画|畫)?|作品|画作|它)?(?:的)?(?:作品名称|作品名|中文名|名称|名稱|名字|题目|題目|标题|標題|名叫|叫做|叫作|叫|名为|名為)(?:叫做|叫|是|为|為|[:：])?\s*(《[^》]+》|.{1,35}$)/)
   if(/^《[^》]+》$/.test(quote))add('title',quote,quote)
   take('titleEn',/^(?:英文名(?:称|稱|字)?|English title)\s*(?:是|叫|為|为|[:：])?\s*([a-zA-Z][\w '-]{0,80})$/i)
   take('maker',/^(?:艺术家|藝術家|作者|创作者|創作者)(?:是|为|為|[:：])?\s*([\u3400-\u9fff]{2,6}?|[A-Za-z ]{2,45})(?:创作|創作|创作的|創作的)?$/)
   take('series',/^(?:这幅画|這幅畫|这件作品|這件作品|作品)?(?:属于|屬於|来自|來自|系列名?称?|系列名稱|隶属于)(?:是|为|為|[:：])?\s*(.{1,40})$/)
   if(/^.{1,14}系列$/.test(quote)&&!found.has('series'))add('series',quote,quote)
-  take('medium',/^(?:作品的?)?(?:材[质質](?:工[艺藝])?|材料|使用的材料|工[艺藝]|采用|採用|用的是|媒介)(?:是|为|為|[:：])?\s*(.{1,65})$/)
+  take('medium',/^(?:作品的?)?(?:材[质質](?:工[艺藝])?|材料|使用的材料|工[艺藝]|采用的是|採用的是|采用|採用|用的是|媒介)(?:是|为|為|[:：])?\s*(.{1,65})$/)
   take('signature',/^(?:[签簽]名(?:位置)?|落款)(?:是|为|為|[:：])?\s*(.{1,55})$/)
   take('reference',/^(?:作品编[号號]|作品編號|拍摄批次|作品ID)(?:是|为|為|[:：])?\s*([a-z0-9 -]{1,40})$/i)
+ }
+ // Preserve width/height order and colloquial units exactly as dictated.
+ for(let j=0;j<clauses.length-1;j++){
+  const side=/^(?:尺寸是?)?([长長宽寬高])(?:是|为|為|度)?[0-9.零〇一二两兩三四五六七八九十百千点點]+(?:公分|厘米|釐米|毫米|米|cm|mm|m)[零一二三四五六七八九0-9]*$/
+  const first=clauses[j].match(side),second=clauses[j+1].match(side)
+  if(first&&second&&normalize(first[1])!==normalize(second[1])){
+   const original=clauses.slice(j,j+2).join('，')
+   add('specs',original,original)
+  }
  }
  const narrative=text.match(/(?:我希望|我想表达|我想表達|我的灵感|创作背景|創作背景|这件作品的灵感|這件作品的靈感|我在创作|创作时|創作時|希望观众|希望觀眾)[^。！？\n]*[。！？]?/g)
  if(narrative)add('context',narrative.join(' '),narrative.join(' '))

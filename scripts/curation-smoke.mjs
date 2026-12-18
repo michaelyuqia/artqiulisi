@@ -17,7 +17,8 @@ try{
  page.on('dialog',d=>d.accept())
  await page.route('**/*',r=>{
   const path=new URL(r.request().url()).pathname
-  if(path==='/')return r.fulfill({contentType:'text/html',body:'<html lang="en"><link rel="stylesheet" href="/style.css"><div id="curate-root"></div></html>'})
+  if(path==='/')return r.fulfill({contentType:'text/html',body:'<html lang="en"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/staff.css"><div id="desk"><div id="curate-root"></div></div></html>'})
+  if(path==='/staff.css')return r.fulfill({path:'staff/staff.css'})
   if(path==='/style.css')return r.fulfill({path:'public/curation.css'})
   if(/^\/[a-z-]+\.mjs$/.test(path))return r.fulfill({path:'staff'+path,contentType:'text/javascript'})
   return r.abort()
@@ -29,11 +30,22 @@ try{
   const blob=await new Promise(r=>document.createElement('canvas').toBlob(r))
   const client={storage:{from:()=>({download:async()=>({data:blob}),upload:async()=>({})})},rpc:async(n,a)=> {
    if(n==='qs_curate'&&a.p.op){window.saved=structuredClone(a.p);return {data:{id:1}}}
-   return {data:({qs_folders:folders,qs_curate:[],qs_archive_index:{A:{code:'1'},B:{code:'2'}},qs_folder_images:[{path:'abc.png',status:'accepted',revision:1}]})[n]}
+   return {data:({qs_folders:folders,qs_curate:[],qs_archive_index:window.ready?{A:{code:'1'},B:{code:'2'}}:{},qs_folder_images:[{path:'abc.png',status:'accepted',revision:1}]})[n]}
   }}
-  curatorial(document.querySelector('#curate-root'),client,async()=>'abc',async x=>x,()=>{})
+  window.dispose=curatorial(document.querySelector('#curate-root'),client,async()=>'abc',async x=>x,card=>{window.registering=card})
  })
  const click=t=>page.getByRole('button',{name:t}).first().click()
+ const first=page.locator('.cu-card').first()
+ await first.click()
+ assert.equal(await first.locator('strong').evaluate(x=>getComputedStyle(x).color),'rgb(17, 52, 49)')
+ await click('Preview draft')
+ assert.equal(await page.getByRole('button',{name:/Publish publicly/}).count(),0)
+ await click('Return to edit')
+ await page.locator('.cu-item .primary').first().click()
+ assert.deepEqual(await page.evaluate(()=>[window.saved.op,window.registering]),['save','A'])
+ await page.evaluate(async()=>{window.ready=true;await window.dispose.refresh()})
+ await page.getByText('Ready for preview and release checks').waitFor()
+ console.log('Verified private draft, registration handoff, selection contrast and return')
  await click('Featured works')
  await page.locator('.cu-card').first().click()
  await page.locator('.cu-card').last().click()

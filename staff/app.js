@@ -962,6 +962,7 @@ async function openDesk(session) {
     };
     b.onclick = () => {
       el('flow').hidden=true;el('submissions').hidden=true;
+      if(id==='curate'&&admin&&endCuration&&el('curate').hidden)endCuration.refresh()
       if(id==='curate'&&admin&&!endCuration)endCuration=curatorial(el('curate-root'),client,hash,oriented,card=>showArchive(card));
       if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments);
       if(id==='files')mediaButton=b;
@@ -1545,7 +1546,11 @@ async function addFiles(files){
    const saved=entry.files.filter(f=>audios.has(f.path))
    if(saved.length===1)speech.run(saved[0],audios.get(saved[0].path))
    else if(saved.length>1)el('speech-status').textContent='Choose an audio file below to organize. · 已保存多条录音，请在下方逐条转写。'
-   else if(audios.size)el('speech-status').textContent='Audio not confirmed saved. Check upload. · 未确认原音已保存，请检查上传。'
+   else if(files.length===1&&audioFile(files[0].name)){
+    const feedback=el('speech-status')
+    feedback.textContent='Audio not confirmed saved. Stay on this page. · 原音尚未确认保存，请勿离开。'
+    feedback.append(button('Retry save · 重试保存',()=>{if(id===seqId&&!uploading&&!recording&&!speech.running()){feedback.textContent='…';addFiles(files)}}))
+   }
  }}
 }
 el('materials').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
