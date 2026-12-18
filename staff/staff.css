@@ -1034,3 +1034,28 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .shoot-result p{flex-basis:100%;margin:0;color:#79470e}
 .review-panel textarea{width:100%;box-sizing:border-box}
 .shoot-form .flow-status{overflow-wrap:anywhere}
+
+/* Photography desk */
+#desk .shoot-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0;padding:0 0 14px;border-bottom:1px solid var(--line);clear:both}
+#desk .shoot-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid transparent;padding:9px 14px;border-radius:11px;color:#45605d}
+#desk .shoot-tabs button[aria-pressed=true]{background:#1c4544;color:#fff}
+.shoot-count{background:#e1ede7;color:#205049;font-size:12px;line-height:21px;min-width:21px;padding:0 5px;border-radius:12px;font-variant-numeric:tabular-nums}
+#desk .shoot-form{display:grid;gap:16px;padding:clamp(14px,2vw,26px)}
+#desk .shoot-form>*{margin:0;min-width:0}
+#desk .shoot-form :empty:is(div,p){display:none}
+#desk .shoot-form .shoot-drop{position:relative;display:grid;gap:6px;padding:24px 12px;color:#21554d;font-size:16px;font-weight:550}
+#desk .shoot-form .shoot-drop:focus-within{outline:3px solid #699e96}
+#desk .shoot-form input.shoot-file{position:absolute;inset:0;height:100%;width:100%;margin:0;opacity:0;cursor:pointer}
+#desk .shoot-entry{padding:16px 18px;border-radius:14px;background:white;border:1px solid var(--line);margin:8px 0}
+.shoot-entry>div:first-child{display:grid;gap:4px;overflow-wrap:anywhere;color:#183945}
+.shoot-entry details{border-top:1px solid #e5ebe6}
+.shoot-empty{padding:36px 12px;border:1px dashed #b9cdc5;border-radius:14px;text-align:center}
+#desk .shoot-form [hidden],#desk .shoot-tabs [hidden]{display:none!important}
+@media(max-width:700px){
+ #desk .shoot-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #desk .shoot-tabs button{padding:10px 3px;font-size:13px;background:#eaf0eb}
+ #desk .shoot-entry{padding:12px}
+ #desk .shoot-form .flow-row button{flex:1 1 120px}
+ #desk .shoot-form :is(input,textarea,select){font-size:16px}
+}
+@media(max-width:700px){#desk .shoot-tabs button:last-child:nth-child(odd){grid-column:1/-1}}

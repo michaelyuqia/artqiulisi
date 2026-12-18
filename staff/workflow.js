@@ -7,7 +7,7 @@ import {abbreviations,memo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 // Role-specific private workflows. All writes still use the registry's permission checks.
-export function workspace({client,root,role,user,views,hash,proofs,edit,register,media,record,details}){
+export function workspace({client,root,role,user,views,hash,proofs,edit,register,media,record,details,reviewBatch}){
  const sort=initial(),batch=picker(client,()=>dashboard().catch(fail));
  const admin=role==='admin',photo=role==='photographer';
  let turn=0,albums=[],mode='incoming',q='',who='',busy=false,staged=[],draft=null,urls=[],offset=0;
@@ -62,15 +62,15 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    watch.disconnect();storedImage(f,frame,seq).catch(e=>frame.textContent=e.message);
   });watch.observe(frame);return frame;
  }
- let refreshUploads;
+ let refreshUploads,storyBox,opened=false;
  function photographer(){
   const seq=clear();
   const form=el('form',null,'shoot-form'),title=input('例如《天坑》或拍摄批次'),ref=input('作品 ID / 临时编号，可留空',120),credit=input('摄影师或工作室',120),notes=el('textarea');
-  notes.maxLength=1800;notes.placeholder='拍摄日期、作品状况或需要管理员核对的地方';notes.rows=3;
+  notes.maxLength=1800;notes.placeholder='拍摄日期、作品状况或需要管理员核对的地方';notes.rows=2;
   credit.value='';title.required=credit.required=true;
-  const picker=el('input');picker.type='file';picker.multiple=true;picker.accept='.jpg,.jpeg,.webp,.png,.tif,.tiff';
+  const picker=el('input');picker.type='file';picker.className='shoot-file';picker.multiple=true;picker.accept='.jpg,.jpeg,.webp,.png,.tif,.tiff';
   const drop=field('选择照片或拖入此处 · Add photos',picker);drop.className='shoot-drop';
-  drop.append(el('small','JPG / PNG / WebP / TIFF · 每张最多 50 MB'));
+  drop.append(el('small','JPG / PNG / WebP / TIFF — 每张最多 50 MB · JPG / PNG / WebP / TIFF — 50 MB each'));
   const tray=el('div',null,'shoot-tray'),report=el('p','','flow-status'),send=el('button','提交给管理员 · Submit photos','primary'),history=el('div',null,'flow-history');
   const discard=btn('放弃本次填写 · Discard',async()=>{
    if(busy)return
@@ -109,7 +109,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    const pending=staged.filter(x=>!x.shot).length
    const mb=(staged.reduce((sum,x)=>sum+x.file.size,0)/1e6).toFixed(1)
    tally.textContent='待上传 '+staged.length+' ('+mb+' MB)，未选角度 '+pending+' · '+staged.length+' queued ('+mb+' MB), '+pending+' missing views'
-   fill.hidden=!pending
+   tally.hidden=!staged.length;discard.hidden=root.dataset.unsaved!=='true'&&!draft;fill.hidden=!pending
   }
   function add(files){
    const invalid=[];
@@ -173,41 +173,109 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     draft=null;photographer();status.textContent='已送审 · '+result.details.title+' · '+result.files.length+' 份素材。无需再次上传。';root.scrollIntoView({block:'start'});
    })}catch(err){report.textContent=err.message;savedFiles()}
   };
-  show(storyDesk(client,user.id),heading('摄影上传 · Photo upload','每次只提交一件作品。正面、背面、签名和细节照可一起上传。'),form,el('h3','我的拍摄记录 · My uploads'),history);draw();
+  const tabs=el('div',null,'shoot-tabs'),buttons=new Map(),counts=new Map()
+  const upload=block(el('p','每批上传一件作品，可一起选择多个角度的照片。 · Choose all views of one artwork in each batch.','flow-sub'),form)
+  const interviews=storyBox??=storyDesk(client,user.id)
+  const search=input('搜索作品、摄影师或编号'),refresh=btn('刷新 · Refresh',()=>refreshHistory())
+  search.type='search';search.setAttribute('aria-label','搜索 · Search')
+  const binButton=btn('回收站 · Trash',()=>activate(trash?'drafts':'trash'))
+  const tools=row(search,refresh,binButton)
+  const reviewFilter=option([['all','全部 · All'],['pending',reviewBatch?'未全部通过 · Incomplete':'待审 · Pending'],['approved','全部通过 · Approved']], 'all')
+  reviewFilter.setAttribute('aria-label','审核状态 · Review status')
+  tools.insertBefore(reviewFilter,refresh)
+  const list=block(tools,history)
+  let page=0,section=reviewBatch&&!opened?'team':'upload',trash=false,historySeq=0,items=[],team=[],grouped=new Map(),offline=false,loaded=false
+  opened=true
+  for(const [key,label] of [
+   ...(reviewBatch?[['team','团队审核 · Team review']]:[]),
+   ['upload','上传照片 · Upload'],['drafts','草稿 · Drafts'],['history','已提交 · Submitted'],['returns','补拍记录 · Reshoots'],['stories','访谈 · Interviews']
+  ]){
+   const b=btn(label,()=>activate(key)),count=el('span','','shoot-count')
+   count.hidden=true;b.append(count);buttons.set(key,b);counts.set(key,count);tabs.append(b)
+  }
+  function activate(key){
+   section=key;trash=key==='trash';page=0;search.value='';reviewFilter.value='all'
+   for(const [k,b] of buttons)b.setAttribute('aria-pressed',String(k===(trash?'drafts':key)))
+   upload.hidden=key!=='upload';interviews.hidden=key!=='stories';list.hidden=!upload.hidden||!interviews.hidden
+   if(!interviews.hidden)interviews.open=true
+   binButton.hidden=key!=='drafts'&&!trash;reviewFilter.hidden=!['history','team'].includes(key)
+   search.placeholder=key==='team'?'搜索作品、摄影师或编号':'搜索作品名称 · Search by title'
+   if(!list.hidden)renderHistory()
+  }
+  search.oninput=reviewFilter.onchange=()=>{page=0;renderHistory()}
+  show(tabs,upload,list,interviews);draw();activate(section)
   async function changeDraft(item){
    if(busy)return false
    return wait(async()=>moveDraft(inbox,item,user.id,()=>seq===turn))
   }
-  let trash=false,historySeq=0
   async function refreshHistory(){
    const run=++historySeq
-   const items=(await pages(p_offset=>inbox({p_offset}),30,seq)).filter(item=>item.author===user.id)
-   if(turn!==seq)return
-   const grouped=new Map()
-   let offline=false
+   const [all,folders]=await Promise.all([pages(p_offset=>inbox({p_offset}),30,seq),
+    reviewBatch?pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq):[]])
+   if(turn!==seq||run!==historySeq)return
+   const map=new Map(),byCard=new Map(all.filter(x=>x.card).map(x=>[x.card,x]))
+   let failed=false
    try{
     for(const x of await pages(p_offset=>rpc('qs_shoot_results',{p_offset}),100,seq)){
-     if(!grouped.has(x.submission))grouped.set(x.submission,[])
-     grouped.get(x.submission).push(x)
+     if(!map.has(x.submission))map.set(x.submission,[])
+     map.get(x.submission).push(x)
     }
-   }catch{offline=true}
+   }catch{failed=true}
    if(turn!==seq||run!==historySeq)return
-   const bin=items.filter(x=>trashed(x)&&ownDraft(x,user.id))
-   history.replaceChildren(btn(trash?'← 我的拍摄记录 · My uploads':'回收站（'+bin.length+'） · Trash ('+bin.length+')',async()=>{trash=!trash;await refreshHistory()}))
-   history.append(btn('刷新审核进度 · Refresh reviews',refreshHistory))
-   if(offline)history.append(el('p','暂时无法读取审核结果 · Review details unavailable'))
-   const shown=trash?bin:items.filter(x=>!trashed(x))
-   const urgent=x=>grouped.get(x.id)?.some(v=>v.status==='returned')?1:0
-   shown.sort((a,b)=>urgent(b)-urgent(a))
-   if(!shown.length)history.append(el('p',trash?'回收站为空 · Trash is empty':'还没有上传记录。'))
-   for(const item of shown){
-    const b=row(el('strong',displayTitle(item),'literal'),el('small',item.card?'已提交 · Submitted':trash?'回收站 · Trash':'未提交 · Draft'))
+   grouped=map;offline=failed;loaded=true
+   items=all.filter(x=>x.author===user.id)
+   team=folders.filter(f=>byCard.has(f.card)&&+f.total>0).map(f=>({...byCard.get(f.card),folder:f}))
+   team.sort((a,b)=>Number(complete(a))-Number(complete(b)))
+   for(const key of ['team','drafts','returns','history']){
+    const badge=counts.get(key)
+    if(!badge)continue
+    badge.hidden=offline&&key==='returns'
+    badge.textContent=rows(key).length
+   }
+   renderHistory()
+  }
+  const resultsFor=x=>grouped.get(x.id)||[]
+  function complete(x){return x.folder?+x.folder.total===+x.folder.accepted:resultsFor(x).length>0&&resultsFor(x).every(r=>r.status==='accepted')}
+  function rows(key){
+   if(key==='team')return team
+   if(key==='returns')return items.filter(x=>x.card&&resultsFor(x).some(r=>r.status==='returned'))
+   if(key==='history')return items.filter(x=>x.card)
+   return items.filter(x=>ownDraft(x,user.id)&&trashed(x)===(key==='trash'))
+  }
+  function renderHistory(){
+   history.replaceChildren()
+   if(!loaded){history.append(el('p','读取中… · Loading…'));return}
+   if(list.hidden)return
+   const bin=rows('trash')
+   binButton.textContent=trash?'← 草稿 · Back to drafts':'回收站 '+bin.length+' · Trash '+bin.length
+   if(offline&&['history','returns'].includes(section))history.append(el('p','暂时无法读取审核结果 · Review details unavailable'))
+   const term=search.value.trim().toLowerCase()
+   const matches=rows(section).filter(x=>{
+    if(![displayTitle(x),x.folder?.info.title,x.card,x.email,...resultsFor(x).map(r=>r.name)].join(' ').toLowerCase().includes(term))return false
+    if(reviewFilter.value==='approved')return complete(x)
+    if(reviewFilter.value==='pending')return x.folder?!complete(x):reviewBatch?!complete(x):resultsFor(x).some(r=>r.status==='pending')
+    return true
+   })
+   page=Math.min(page,Math.max(0,Math.ceil(matches.length/12)-1))
+   if(!matches.length&&!(offline&&section==='returns'))history.append(el('p',term||reviewFilter.value!=='all'?'没有匹配记录 · No matching batches':({
+    drafts:'暂无草稿 · No drafts',trash:'回收站为空 · Trash is empty',history:'暂无提交 · No submissions yet',returns:'暂无补拍记录 · No reshoot requests',team:'暂无团队照片提交 · No team photo batches'
+   })[section],'shoot-empty'))
+   for(const item of matches.slice(page*12,page*12+12)){
+    const name=block(el('strong',item.folder?.info.title||displayTitle(item),'literal'),el('small',[item.changed?.slice(0,10),item.folder&&item.email].filter(Boolean).join(' · '),'literal'))
+    const b=row(name);b.classList.add('shoot-entry')
+    if(item.folder){
+     const f=item.folder
+     b.append(el('span',f.accepted+' / '+f.total+' 已通过 · '+f.accepted+' / '+f.total+' approved'),btn('核对 → · Review →',()=>reviewBatch(item.card,item)))
+     history.append(b);continue
+    }
     if(ownDraft(item,user.id)){
      if(!trash)b.append(btn('继续上传 · Resume',async()=>{
-      if(staged.length||title.value||credit.value||ref.value||notes.value||draft)return fail(Error('请先完成当前拍摄批次。'))
+      if(item.id===draft?.id)return activate('upload')
+      if(root.dataset.unsaved==='true')return fail(Error('请先保存当前拍摄批次。 · Save your current batch first.'))
       const d=await inbox({p_action:'get',p_id:item.id});if(seq!==turn)return
+      if(root.dataset.unsaved==='true'||section!=='drafts')return
       if(!ownDraft(d,user.id)||trashed(d))return refreshHistory()
-      draft=d;title.value=d.details.title;credit.value=d.details.credit||'';ref.value=d.details.reference||'';notes.value=d.details.context||'';savedFiles();form.scrollIntoView()
+      draft=d;title.value=d.details.title;credit.value=d.details.credit||'';ref.value=d.details.reference||'';notes.value=d.details.context||'';savedFiles();activate('upload');tabs.scrollIntoView({block:'nearest'})
      }))
      const move=btn(trash?'恢复 · Restore':'删除 · Delete',async()=>{
       if(item.id===draft?.id){discard.click();return}
@@ -219,31 +287,38 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     const results=grouped.get(item.id)||[]
     if(item.card&&results.length){
      const n=key=>results.filter(x=>x.status===key).length
-     const section=el('details');section.open=n('returned')>0
-     section.append(el('summary','通过 '+n('accepted')+' / 待审 '+n('pending')+' / 补拍 '+n('returned')+' · Approved '+n('accepted')+' / Pending '+n('pending')+' / Reshoot '+n('returned')))
+     const breakdown=el('details');breakdown.open=n('returned')>0
+     breakdown.append(el('summary','通过 '+n('accepted')+' / 待审 '+n('pending')+' / 补拍 '+n('returned')+' · Approved '+n('accepted')+' / Pending '+n('pending')+' / Reshoot '+n('returned')))
      for(const result of results){
+      if(section==='returns'&&result.status!=='returned')continue
       const line=el('div',null,'shoot-result')
       line.append(el('strong',result.name||result.path.split('/').pop(),'literal'),el('small',shotLabel(result.shot)),el('span',result.status==='returned'?'补拍 · Reshoot':result.status==='accepted'?'已通过 · Approved':'待审 · Pending'))
       if(result.instruction)line.append(el('p',result.instruction,'literal'))
       if(result.status==='returned')line.append(btn('新建补拍批次 · Start reshoot',async()=>{
-       if(staged.length||title.value||credit.value||ref.value||notes.value||draft)return fail(Error('请先完成当前批次 · Finish the current batch first'))
+       if(root.dataset.unsaved==='true')return fail(Error('请先保存当前拍摄批次。 · Save your current batch first.'))
        const old=await inbox({p_action:'get',p_id:item.id})
-       if(seq!==turn||staged.length||title.value||credit.value||ref.value||notes.value||draft)return
+       if(seq!==turn||root.dataset.unsaved==='true'||!['history','returns'].includes(section))return
+       draft=null;saved.replaceChildren()
        title.value=old.details.title;credit.value=old.details.credit||'';ref.value=old.details.reference||item.card
        notes.value=('补拍 / Reshoot — '+item.card+' — '+(result.name||'')+' '+shotLabel(result.shot)).slice(0,1800)
        report.textContent=result.instruction||'请选择新照片 · Select a replacement photo'
-       draw();form.scrollIntoView({block:'start'})
+       draw();activate('upload');tabs.scrollIntoView({block:'nearest'})
       }))
-      section.append(line)
+      breakdown.append(line)
      }
-     b.append(section)
+     b.append(breakdown)
     }
     history.append(b)
+   }
+   if(matches.length>12){
+    const prev=btn('上一页 · Previous',()=>{page--;renderHistory();tabs.scrollIntoView()}),next=btn('下一页 · Next',()=>{page++;renderHistory();tabs.scrollIntoView()})
+    prev.disabled=!page;next.disabled=(page+1)*12>=matches.length
+    history.append(row(prev,el('span',(page+1)+' / '+Math.ceil(matches.length/12)),next))
    }
   }
   refreshUploads=()=>refreshHistory().catch(fail)
   refreshUploads()
-  root.oninput=e=>{if(!form.contains(e.target))return;nextBatch.hidden=true;root.dataset.unsaved=String(!!(title.value||credit.value||staged.length||ref.value||notes.value))};
+  root.oninput=e=>{if(!form.contains(e.target))return;nextBatch.hidden=true;discard.hidden=false;root.dataset.unsaved=String(!!(title.value||credit.value||staged.length||ref.value||notes.value))};
  }
  async function pages(fetchPage,size,seq){
   const list=[];

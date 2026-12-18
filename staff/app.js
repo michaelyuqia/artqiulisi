@@ -963,7 +963,7 @@ function mount(role,user,details){
  flow=workspace({client,root,role,user,views,hash,details,proofs,record:viewWork,
  edit:f=>{folder=f;editFolder(f)},register:inspectRegistration,media:f=>{mediaButton.click();openFolder(f)}});
  if(role!=='admin'){
-  root.hidden=false;el('desk').querySelector('h1').textContent=role==='collector'?'Collector':'Photography';
+  root.hidden=false;el('desk').querySelector('h1').textContent=role==='collector'?'Collector':'摄影工作台 · Photography desk';
   document.querySelector('nav').replaceChildren();el('entry').hidden=true;el('desk').hidden=false; say('');flow.home();
  }
 }
@@ -1094,7 +1094,7 @@ async function openDesk(session) {
         for(const b of nav.children)b.setAttribute('aria-pressed',String(b===photos));
         photoRoot.hidden=false;
         if(!photoDesk){
-          photoDesk=workspace({client,root:photoRoot,role:'photographer',user:session.user,views,hash});
+          photoDesk=workspace({client,root:photoRoot,role:'photographer',user:session.user,views,hash,reviewBatch:(card,src)=>showArchive(card,src)});
           photoDesk.home();
         }else photoDesk.refreshUploads();
       });
