@@ -1,3 +1,4 @@
+import {storyPanel} from './story-panel.mjs'
 import {interviewEditor,interviewStatus} from './baker-interview.mjs'
 import {moveDraft,ownDraft,trashed,displayTitle,hasContent,allSubmissions} from './draft-trash.mjs'
 import {batchIntake} from './batch-intake.mjs'
@@ -292,7 +293,7 @@ async function listFolders(offset = 0) {
 }
 function showInfo() {
   const i = folder?.info;
-  el('edit-folder').textContent=interviewStatus(folder)?(i?.bakerInterview?.trim()?'编辑资料（访谈已记录） · Edit details (interview recorded)':'编辑资料（访谈待补充） · Edit details (interview pending)'):'Edit details · 编辑资料';
+  el('edit-folder').textContent=interviewStatus(folder)?'编辑资料与访谈 · Edit details and interview':'Edit details · 编辑资料';
   el('folder-title').textContent = i?.title || 'All media · 全部素材';
   const size = ['height', 'width', 'depth']
     .map((k, j) => (i?.[k] ? 'HWD'[j] + ' ' + i[k] + ' ' + i.unit : ''))
@@ -372,6 +373,16 @@ function editFolder(f) {
   el('edit-proof').hidden=!f;el('edit-proof').onclick=f?()=>proofs(f):null;
   folderForm.reset();
   interviewEditor(folderForm,f);
+  if(interviewStatus(f)){
+    const section=el('baker-interview')
+    const legacy=section.lastElementChild
+    const holder=document.createElement('div')
+    holder.className='wide'
+    legacy.before(holder)
+    storyPanel(holder,client,memberId,f.card)
+    legacy.hidden=!f.info.bakerInterview
+    section.querySelector('small').textContent='可合并回答四个问题，录音或留言单独送审。 · Answer all four together. Interview submissions save separately.'
+  }
   el('folder-error').textContent = '';
   el('editor-title').textContent = f
     ? 'Edit folder · 编辑资料'

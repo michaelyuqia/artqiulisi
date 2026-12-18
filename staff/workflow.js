@@ -1,3 +1,4 @@
+import {storyDesk} from './story-panel.mjs'
 import {interviewStatus} from './baker-interview.mjs'
 import {ownDraft,moveDraft,trashed,displayTitle} from './draft-trash.mjs'
 import {proofBook,proofLibrary} from './work-proof.mjs'
@@ -138,7 +139,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     draft=null;photographer();status.textContent='已送审 · '+result.details.title+' · '+result.files.length+' 份素材。无需再次上传。';root.scrollIntoView({block:'start'});
    })}catch(err){report.textContent=err.message;savedFiles()}
   };
-  show(heading('摄影上传 · Photo upload','每次只提交一件作品。正面、背面、签名和细节照可一起上传。'),form,el('h3','我的拍摄记录 · My uploads'),history);draw();
+  show(storyDesk(client,user.id),heading('摄影上传 · Photo upload','每次只提交一件作品。正面、背面、签名和细节照可一起上传。'),form,el('h3','我的拍摄记录 · My uploads'),history);draw();
   async function changeDraft(item){
    if(busy)return false
    return wait(async()=>moveDraft(inbox,item,user.id,()=>seq===turn))
@@ -199,7 +200,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const grid=el('div',null,'flow-grid'),search=input('搜索作品、摄影师或编号'),filters=row(),tools=row(search);
   search.type='search';search.value=q;
   const top=row(heading('档案管理 · Archive','六位档案号固定，系列简称随分类更新。正式编号在核对入库后签发。 · Archive numbers stay fixed. Series initials follow your tags. Registration assigns the permanent work ID.'),btn('＋ 新建提交',()=>details(null),true));
-  const sorting=block(),bar=block(),overview=el('section',null,'archive-progress'),summary=row();show(top,overview,sorting,filters,tools,summary,bar,grid);grid.textContent='正在读取摄影档案…';
+  const sorting=block(),bar=block(),overview=el('section',null,'archive-progress'),summary=row();show(top,storyDesk(client,user.id),overview,sorting,filters,tools,summary,bar,grid);grid.textContent='正在读取摄影档案…';
   let folders,items;try{[folders,items]=await Promise.all([pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq),pages(p_offset=>inbox({p_offset}),30,seq)])}catch{
    if(seq===turn)grid.replaceChildren(el('p','读取失败，请重试 · Could not load records'),btn('刷新 ↻',dashboard))
    return
@@ -388,7 +389,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const gallery=block(tools,grid);
   actions.className='review-panel';
   actions.append(checklist(info));
-  if(interviewStatus(f))actions.append(btn(interviewStatus(f),()=>edit(f)));
+  if(interviewStatus(f))actions.append(btn('访谈录音与审核 · Interview and review',()=>edit(f)));
   const description=submitted?.details.context||info.description;
   if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));
   actions.append(el('strong','照片审核 · Photo review'),hint,

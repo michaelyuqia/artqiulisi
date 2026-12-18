@@ -265,6 +265,12 @@ for (const lang of ['en', 'zh']) {
     pages++;
   };
 
+  for(let i=1;i<=5;i++){
+    const card='BH-0'+i
+    const path='/baker-story/'+card.toLowerCase()+'/'
+    await page(path,l('Studio interview','工作室访谈'),'<article class="wrap section"><p class="kicker">QIULI SI STUDIO / BAKER HOUSE</p><div data-story-page data-interview="'+card+'">'+l('Loading…','正在加载…')+'</div><a class="arrow" href="'+(lang==='zh'?path:'/zh'+path)+'">'+l('中文','English')+'</a></article><script src="/baker-story.js" defer></script>',{noindex:true})
+    if(lang==='en')await save('/qr/'+card.toLowerCase()+'.svg',await QRCode.toString(origin+path,{type:'svg',margin:4,errorCorrectionLevel:'M'}))
+  }
   const sourcePage = number => {
     const spread = spreadFor(number);
     return spread ? '<p class="source-page">' + arrow(spreadPath(spread),l('Studio catalogue · PDF page ','工作室图册 · PDF 第 ') + number + l('',' 页')) + '</p>' : '';
@@ -635,6 +641,7 @@ for (const lang of ['en', 'zh']) {
       disclosure('Provenance','来源','<p>' + l('Available on request','可向工作室查询') + '</p>') +
       disclosure('Condition','作品状况','<p>' + l('Condition report available on request','可向工作室索取状况报告') + '</p>')) +
       '</div></div>' + lightbox +
+      (['qs-c-001','qs-c-008'].includes(item.id)?'<section hidden class="section" data-interview="'+(item.id==='qs-c-008'?'BH-01':'BH-02')+'"></section><script src="/baker-story.js" defer></script>':'')+
       derivativeSection(related,'section lot-derivatives') +
       '<nav class="lot-neighbors" aria-label="' + (derivative ? l('Browse editions','浏览版次') : l('Browse works','浏览作品')) + '">' +
       neighborLink(index >= 0 ? neighbors[index - 1] : null,
@@ -916,6 +923,6 @@ await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
   [...sitemapPaths].sort().map(path => '  <url><loc>' + esc(origin + path) + '</loc></url>\n').join('') +
   '</urlset>\n');
 await save('/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');
-console.log('Built ' + pages + ' pages and ' + lots.length + ' QR images.');
+console.log('Built ' + pages + ' pages and ' + (lots.length+5) + ' QR images.');
 console.log('Supabase published entries loaded: ' + remote.size);
 if (!sandbox) await (await import('../scripts/build-staff.mjs')).buildStaff();

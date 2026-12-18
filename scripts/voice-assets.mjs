@@ -81,3 +81,19 @@ btn.onclick=async()=>{
  }catch{stream?.getTracks().forEach(t=>t.stop());p.textContent='请开启麦克风权限或选择本机录音 · Allow microphone access or choose a recording';busy(false)}
 }
 processVoice(null,progress,ctrl.signal).then(()=>{p.textContent='本机语音模型已就绪 · Ready';busy(false)}).catch(()=>{p.textContent='模型未就绪，试录时会重试 · Model unavailable. Record or choose audio to retry.';busy(false)});`);
+
+await copyFile('staff/baker-translate.js',target+'/baker-translate.js')
+const translator='Xenova/opus-mt-zh-en'
+const local=target+'/models/'+translator
+await mkdir(local+'/onnx',{recursive:true})
+try{
+ await Promise.all(['config.json','tokenizer.json','tokenizer_config.json','onnx/encoder_model_quantized.onnx','onnx/decoder_model_merged_quantized.onnx'].map(async f=>{
+  const r=await fetch('https://huggingface.co/'+translator+'/resolve/main/'+f,{signal:AbortSignal.timeout(60000)})
+  if(!r.ok)throw Error(f+' '+r.status)
+  const buf=Buffer.from(await r.arrayBuffer())
+  if(f.endsWith('json'))JSON.parse(buf.toString())
+  await writeFile(local+'/'+f,buf)
+ }))
+ console.log('Baker translator ready')
+}catch(err){console.warn('Browser translation only:',err.message)}
+await writeFile(target+'/NOTICE.txt','OPUS-MT zh-en, Helsinki-NLP, ONNX conversion by Xenova https://huggingface.co/Xenova/opus-mt-zh-en\n',{flag:'a'})
