@@ -1114,3 +1114,12 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 
 .space-tools .space-custom{flex:0 1 145px}
 .space-tools .space-custom input{display:block;background:#fff;color:#182a24;border:1px solid #929d95;border-radius:6px;padding:7px 10px;font:16px system-ui;width:100%;margin-top:6px}
+
+/* Keep the raised silhouette above the rectangular panel. The source photo is unchanged. */
+.space-views .tk-view[hidden]{display:none}
+.space-art.tk-panel{background:transparent;outline:0;overflow:visible}
+.space-art.tk-panel .photo-plane:not(.measured) img{
+ position:absolute;left:-2.94%;top:-10.6%;width:106.08%;height:116.3%;max-width:none;max-height:none;object-fit:fill;
+ clip-path:polygon(2.8% 9.15%,38% 9.15%,38.5% 8%,39.3% 7.2%,40.5% 5.3%,40.35% 4.45%,39.8% 5.1%,40.35% 3.8%,41.8% 2%,42% 3.3%,42.5% 3.3%,43% 2.6%,44.4% 4.55%,45.4% 6%,46.3% 6.35%,47.2% 7.9%,47.8% 8.7%,48.5% 6.3%,49.6% 7.2%,49.5% 8%,50% 9.15%,97% 9.15%,97% 95.05%,2.8% 95.05%);
+}
+.panel-size{font:14px/1.6 system-ui;color:#40514b}

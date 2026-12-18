@@ -65,7 +65,7 @@ export const works = [
     description: bilingual('The catalogue relates heaven and earth to the cycles of yin and yang.', '天地玄黄，阴阳之变，天地之道。'),
   })),
   work('007', 'Kindheartedness', '仁爱', 2019, '380 × 180 cm', 2, artwork('kindheartedness')),
-  work('008', 'Stone from Space', '天坑', 2018, '120 × 240 cm', 10, artwork('stone-from-space')),
+  work('008', 'Stone from Space', '天坑', 2018, '120 × 240 cm', 10, artwork('tiankeng-panel', { gallery: ['/artworks/tiankeng-frame.webp'] })),
   work('009', 'Hot Love', '火热的爱情', 2014, '200 × 200 cm', 17, artwork('hot-love', { medium: 'oil' })),
   work('010', 'Buddha Light', '佛光普照', 2017, '136 × 60 cm', 19, artwork('buddha-light', { medium: 'ink' })),
   work('011', 'Jiao', '蛟', 2019, '300 × 150 cm', 9, artwork('jiao')),

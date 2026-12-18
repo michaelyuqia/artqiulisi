@@ -525,7 +525,7 @@ for (const lang of ['en', 'zh']) {
     const image = safeImage(item.image);
     const alt = choose(item.imageAlt) || title;
     const extraImages = [...(item.id === 'qs-c-001' ? infiniteDetail.items : []),
-      ...(Array.isArray(item.gallery) ? item.gallery.filter(src => safeImage(src)).map((src,n) => ({ image:src, title:bilingual('Image ' + (n + 2),'图 ' + (n + 2)) })) : [])];
+      ...(Array.isArray(item.gallery) ? item.gallery.filter(src => safeImage(src)).map((src,n) => ({ image:src, title:item.id==='qs-c-008'?bilingual('Framed installation','含框现场照'):bilingual('Image ' + (n + 2),'图 ' + (n + 2)) })) : [])];
     const thumb = (src, description, label, current = false) => '<a href="' + esc(src) +
       '" data-lot-thumb aria-label="' + esc(label) + '" data-alt="' + esc(description) + '"' +
       (current ? ' aria-current="true"' : '') + '>' + imageTag(src,'',{ sizes:'64px' }) + '</a>';
@@ -613,6 +613,7 @@ for (const lang of ['en', 'zh']) {
       mailto + '">' + inquire + '</a><a class="button" href="' + link(inquiriesPath) +
       '?work=' + encodeURIComponent(item.id.toUpperCase()) + '#form">' +
       l('Contact the studio','联系工作室') + '</a></div></div>' + controls + '</div>' +
+      (item.id==='qs-c-008'?'<p class="panel-size">'+l('Artwork (W × H) 240 × 120 cm. Outer frame approximately 310 × 168 cm, estimated from the photograph without the pedestal.','画芯（宽 × 高）240 × 120 cm。含框约 310 × 168 cm，按照片估算，不含底座。')+'</p>':'') +
       scaleDiagram(dimensions,widthFirst) + '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
       disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (item.id === 'qs-c-001' ?
         '<p class="source-page">' + arrow(subjectPath(infiniteDetail),l('View the glaze and relief detail','查看釉色与浮雕局部')) +

@@ -7,7 +7,7 @@ const artPlanes={
  jiao:[136,178,150/300,17,1,104,1,104,174,17,174],
  'river-and-mountains':[198,141,870/280,27,44,161,1,161,92,27,81],
  'respect-for-life':[192,178,300/200,3,14,186,29,191,138,7,149],
- 'stone-from-space':[198,110,2,0,10,198,10,198,110,0,110]
+
 }
 function framePhoto(img,room=false){
  const key=()=>img.getAttribute('src')?.split('/').pop().replace(/(-480|-960)?\.webp$/,'')
@@ -15,7 +15,9 @@ function framePhoto(img,room=false){
  box.className='photo-plane'
  img.before(box);box.append(img)
  function layout(){
-  const view=artPlanes[key()]
+  // The installation photo stays intact in the gallery. In the wall study
+  // project only the outer frame, excluding its pedestal and surroundings.
+  const view=room&&key()==='tiankeng-frame'?[960,640,310/168,131,25,832,25,830,400,131,400]:artPlanes[key()]
   box.classList.toggle('measured',!!view)
   if(!view){img.style.removeProperty('transform');box.style.removeProperty('aspect-ratio');return}
   const [sw,sh,aspect,...corners]=view
@@ -298,6 +300,18 @@ function spacePreview(figure,source,picker){
  const front=make(nav,'button','',t('Front','正面'))
  const angleView=make(nav,'button','',t('Angle','斜角'))
  const swap=make(nav,'button','',t('Feet','英尺'))
+ let tiankeng=false,framed=false
+ const panelView=make(nav,'button','tk-view',t('Artwork only','画芯'))
+ const frameView=make(nav,'button','tk-view',t('With frame','含框'))
+ function selectMount(value){
+  framed=value
+  panelView.setAttribute('aria-pressed',String(!framed))
+  frameView.setAttribute('aria-pressed',String(framed))
+  boundary.classList.toggle('tk-panel',tiankeng&&!framed)
+  if(tiankeng)art.src='/artworks/tiankeng-'+(framed?'frame':'panel')+'.webp'
+ }
+ panelView.onclick=()=>{selectMount(false);render()}
+ frameView.onclick=()=>{selectMount(true);render()}
  const stage=make(modal,'div','space-stage')
  const wall=make(stage,'div','space-wall')
  make(wall,'div','space-floor')
@@ -381,6 +395,10 @@ function spacePreview(figure,source,picker){
    art.src=source.currentSrc||source.src;art.alt=source.alt
    heading.textContent=document.querySelector('.lot h1').textContent
   }
+  tiankeng=/\/tiankeng-(?:panel|frame)(?:-480|-960)?\.webp$/.test(art.src)
+  panelView.hidden=frameView.hidden=!tiankeng
+  human.style.display=tiankeng?'none':''
+  selectMount(tiankeng&&art.src.includes('tiankeng-frame'))
   scale.value=Math.max(width,height)
   scale.input.max=Math.max(700,scale.value)
   scale.input.min=Math.min(40,Math.ceil(scale.value/4))
@@ -399,7 +417,9 @@ function spacePreview(figure,source,picker){
  function render(){
   const long=+scale.input.value, ratio=long/Math.max(width,height),pct=100*ratio
   const factor=compare.getAttribute('aria-pressed')==='true'?Math.max(1,ratio):ratio
-  const w=Math.max(Number(size.input.value)*100,width*factor+135),h=Math.max(310,height*factor+90)
+  const outerW=framed?310:width,outerH=framed?168:height
+  const margin=tiankeng?0:65
+  const w=Math.max(Number(size.input.value)*100,outerW*factor+135),h=Math.max(310,outerH*factor+90)
   const unit=Math.min(stage.clientWidth*.86/w,stage.clientHeight*.8/h)
 
   customLabel.firstChild.nodeValue=imperial?t('Custom length · ft','自定长边 · 英尺'):t('Custom length · cm','自定长边 · 厘米')
@@ -415,12 +435,17 @@ function spacePreview(figure,source,picker){
   sizes.forEach((b,i)=>b.setAttribute('aria-pressed',String(pct===[100,75,50][i])))
   measurement.textContent=t('W × H  ','宽 × 高  ')+fmt(width*ratio)+' × '+fmt(height*ratio)
   caption.textContent=t('Figure','人物')+' '+fmt(175)+t('  ·  Drag to rotate. The frame follows catalogue dimensions. Installation images are approximate. Scale study only.','  ·  拖动旋转视角。外框按图录尺寸等比显示，现场图为近似效果，仅供陈设参考。')
+  if(tiankeng){
+   measurement.textContent=t('Artwork ','画芯 ')+fmt(width*ratio)+' × '+fmt(height*ratio)
+   if(framed)measurement.textContent+=t('  /  Framed ≈ ','  /  含框约 ')+fmt(outerW*ratio)+' × '+fmt(outerH*ratio)
+   caption.textContent=t('Width × height. The slider controls the artwork. Frame dimensions are proportional estimates, excluding the pedestal.','宽 × 高。滑杆调整画芯长边。含框尺寸按现场照片比例估算，不含底座。')
+  }
   compare.disabled=pct===100
   ghost.hidden=compare.disabled||compare.getAttribute('aria-pressed')!=='true'
   Object.assign(wall.style,{width:w*unit+'px',height:h*unit+'px',transform:'rotateY('+angle.input.value+'deg)'})
   for(const item of [ghost,boundary]){
    const factor=item===ghost?1:ratio
-   Object.assign(item.style,{width:width*unit*factor+'px',height:height*unit*factor+'px',left:((w-width*factor-65)/2)*unit+'px',bottom:((h-height*factor)/2)*unit+'px'})
+   Object.assign(item.style,{width:outerW*unit*factor+'px',height:outerH*unit*factor+'px',left:((w-outerW*factor-margin)/2)*unit+'px',bottom:((h-outerH*factor)/2)*unit+'px'})
   }
   Object.assign(human.style,{height:175*unit+'px',width:50*unit+'px',right:((w-width*factor-90)/4)*unit+'px'})
  }
@@ -443,7 +468,14 @@ function spacePreview(figure,source,picker){
 const dimensionsFigure=document.querySelector('.lot-scale')
 if(dimensionsFigure)spacePreview(dimensionsFigure,document.querySelector('[data-lot-image] img'))
 const chooser=document.querySelector('[data-room-works]')
-if(chooser)spacePreview(document.querySelector('[data-room-scene]'),null,chooser)
+if(chooser){
+ const requested=new URLSearchParams(location.search).get('work')
+ if(requested&&/^qs-c-\d{3}$/.test(requested)){
+  const match=[...chooser.options].find(o=>o.value.endsWith('/works/'+requested+'/'))
+  if(match)chooser.value=match.value
+ }
+ spacePreview(document.querySelector('[data-room-scene]'),null,chooser)
+}
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const reveal=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){
