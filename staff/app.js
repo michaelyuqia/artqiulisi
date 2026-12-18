@@ -1,3 +1,4 @@
+import {batchIntake} from './batch-intake.mjs'
 import {submissionVoice,audioFile} from './submission-voice.mjs';
 import {curatorial} from './curate.mjs';
 let endCuration;
@@ -1380,6 +1381,7 @@ el('view-type').value='other';
 let entry=null,dirtyDraft=false,saveTimer,chain=Promise.resolve(),uploading=false,recording,seqId=0,urls=[],listOffset=0;
 function releasePreviews(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
 function resetIntake(){
+ batch.reset();el("batch-intake").open=false;
  speech.clear();memo.disabled=false;memo.classList.remove("recording");
  seqId++;clearTimeout(saveTimer);releasePreviews();entry=memberId=mediaButton=null;
  chain=Promise.resolve();dirtyDraft=uploading=false;
@@ -1421,7 +1423,21 @@ async function rpc(args){
  if(error)throw Error('Unable to save or load. Check your access and reload before overwriting newer edits. · 请检查权限或版本。');
  return data;
 }
+const batch=batchIntake(el('batch-root'),()=>{
+ const who=memberId,v=version
+ return {client,user:who,rpc,hash,
+  allowed:()=>!!who&&v===version&&memberId===who&&intake.hidden,
+  refresh:()=>{if(v===version&&intake.hidden)inbox(0)},
+  review:async row=>{
+   if(v!==version||!intake.hidden)return
+   await compose(row.id)
+   if(entry?.id!==row.id||!editable())return
+   const body=[row.text,row.transcript].filter(Boolean).join('\n')
+   if(body)speech.typed(body)
+  }}
+})
 async function inbox(offset=0){
+ el('batch-intake').hidden=false;
  const id=++seqId;entry=null;listOffset=offset;releasePreviews();intake.hidden=true;
  el('compose').hidden=false;
  const list=el('inbox-list'),pages=el('inbox-pages'),msg=el('inbox-msg');
@@ -1483,17 +1499,19 @@ function displayFiles(){
  }
 }
 async function compose(key){
+ if(batch.busy()){el('inbox-msg').textContent='Pause batch intake first · 请先暂停批量建档';return}
  speech.clear();
  const id=++seqId;
  try{
   const data=key?await rpc({p_action:'get',p_id:key}):{author:memberId,details:{},files:[],rev:0};
   if(id!==seqId)return;
+  el('batch-intake').hidden=true
   entry=data;dirtyDraft=false;intake.reset();clearTimeout(saveTimer);
   el('inbox-list').replaceChildren();el('inbox-pages').replaceChildren();el('compose').hidden=true;
   for(const k of ['intake-msg','inbox-msg','transfer','suggestions'])el(k).replaceChildren();
   for(const c of intake.elements){if(c.name)c.value=entry.details[c.name]||'';if(c.tagName!=='BUTTON')c.disabled=!editable()}
   el('view-type').value='other';
-  for(const k of ['add-material','memo','suggest','assist','ai-help','save-intake','submit-intake'])el(k).hidden=!editable();
+  for(const k of ['add-material','memo','speech-organize','suggest','assist','ai-help','save-intake','submit-intake'])el(k).hidden=!editable();
   el('to-media').hidden=!entry.card||!!personal;
   el('to-media').onclick=()=>{if(admin)return showArchive(entry.card,entry);el('folder-search').elements.q.value=entry.card;mediaButton.click()};
   state.textContent=entry.card||(!key?'New draft · 新草稿':editable()?'Saved · 已保存':'Read only · 仅查看');
@@ -1520,7 +1538,7 @@ function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Edit
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
 el('show-inbox').onclick=async()=>{if(speech.running()||uploading||recording){note.textContent='Finish recording, upload or transcription first · 请先完成录音、上传或转写。';return}speech.clear();if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(batch.busy()||el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
  if(!editable()||uploading||recording||speech.running()||!files.length)return;
  const audios=new Map();
@@ -1600,23 +1618,12 @@ memo.onclick=async()=>{
  finally{if(id===seqId)memo.disabled=speech.running()}
 };
 el('suggest').onclick=()=>{
- const target=el('suggestions');target.replaceChildren();
- const sources=[intake.elements.description.value,...entry.files.map(f=>f.label||'')];
- const patterns={year:/\b(?:19|20)\d{2}\b|(?:19|20)\d{2}(?=年)/,specs:/\d+(?:\.\d+)?\s*[×xX*]\s*\d+(?:\.\d+)?(?:\s*[×xX*]\s*\d+(?:\.\d+)?)?\s*(?:cm|mm|inches|in|厘米|毫米|英寸)/i,maker:/司秋利|Qiuli Si/i,medium:/陶瓷|瓷板|ceramic(?: relief)?/i,title:/《([^》]{1,160})》/};
- const seen=new Set();
- for(const source of sources)for(const [key,rx] of Object.entries(patterns)){
-  const m=source.match(rx);if(!m)continue;
-  const value=m[1]||m[0];if(seen.has(key+value))continue;seen.add(key+value);
-  const line=document.createElement('article');
-  line.append(textNode('strong',(fieldNames[key]||'Title · 作品名')+' · '+value),textNode('p',source.slice(Math.max(0,m.index-25),m.index+m[0].length+30)),
-    button('Use · 采用',()=>{const c=intake.elements[key];if(!c.value||confirm('Replace current value? · 替换当前内容？')){c.value=value;changed();line.remove()}}),button('Ignore · 忽略',()=>line.remove()));
-  target.append(line);
- }
- if(!seen.size)target.textContent='No matches in notes or filenames. · 备注或文件名中未找到可用信息。';
+ speech.typed(intake.elements.description.value)
+ el('speech-source').scrollIntoView({block:'center'})
 };
 intake.onsubmit=async e=>{
  e.preventDefault();if(!editable()||uploading||recording||speech.running())return;
- if(!intake.elements.title.value.trim()||!intake.elements.credit.value.trim()||!intake.elements.description.value.trim()&&!entry.files.length){
+ if(!intake.elements.title.value.trim()||intake.elements.title.value.startsWith('Untitled · 待命名')||!intake.elements.credit.value.trim()||!intake.elements.description.value.trim()&&!entry.files.length){
   note.textContent='Enter a title, source and at least one file or note. · 请填写标题、来源并添加文件或备注。';return;
  }
  if(!confirm('Send for internal review? This draft will be locked. · 确认提交？提交后草稿将锁定。'))return;

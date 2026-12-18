@@ -20,6 +20,7 @@ self.onmessage=async({data})=>{
   postMessage({step:'zh'});
   const zh=(await model(data.samples,{...options,task:'transcribe'})).text.trim();
   if(!zh){postMessage({error:'empty'});return}
+  if(data.onlyChinese){postMessage({transcript:zh});return}
   postMessage({step:'en',zh});
   const en=(await model(data.samples,{...options,task:'translate'})).text.trim();
   postMessage({result:{transcript:zh,zh,en}});

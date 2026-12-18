@@ -67,6 +67,12 @@
         <section id="submissions" hidden>
           <div class="intake-top"><h2>Submissions · 资料提交</h2><button id="from-library" class="ghost">从摄影档案选用 · Existing photos</button><button id="compose">New submission · 新建提交</button></div>
           <p>One artwork per submission. Private to you and archive staff. 每件作品单独提交，草稿仅本人及档案管理人员可见。</p>
+          <details id="batch-intake">
+            <summary>Batch intake · 批量建档（最多 100 件）</summary>
+            <p>Choose a parent folder with a subfolder per work. Loose files share a draft only when prefixed with the same ID, such as BH-01 or 000001. Check the groups first. · 选择总文件夹，每件作品放在独立子文件夹。散文件用相同编号开头分组，例如 BH-01 或 000001。请先核对分组。</p>
+            <small>50 MB per file. UTF-8 TXT becomes draft notes (4,000 characters). One recording per group is transcribed on device. Review before leaving the page. · 每份文件最多 50 MB。每组 UTF-8 文本合计最多 4000 字，存为草稿说明。每组仅有一条录音时自动转写。转写建议仅在本页保留，请及时核对。</small>
+            <div id="batch-root"></div>
+          </details>
           <p id="inbox-msg" role="status"></p>
           <div id="inbox-list"></div>
           <footer id="inbox-pages"></footer>
@@ -76,13 +82,15 @@
             <div class="intake-grid">
               <article>
                 <section class="speech-studio">
-                  <small>01　 /　 VOICE</small>
-                  <h3>Speak in Mandarin · 中文口述建档</h3>
+                  <small>01　 /　 STUDIO NOTES</small>
+                  <h3>Dictate or type · 口述或文字建档</h3>
                   <p>Say the title, artist, year, series, material and dimensions with units. · 请说出作品名、艺术家、创作年份、系列、材质和带单位的尺寸。</p>
                   <p class="speech-example">“This work is called… I made it in… I hope visitors notice…” · “这件作品叫……，创作于……年，尺寸是……厘米乘……厘米。我希望大家留意……”</p>
                   <button type="button" id="memo">Record &amp; organize · 录音并整理</button>
                   <button type="button" id="speech-cancel" class="ghost" hidden>Stop processing · 停止处理</button>
-                  <small>Up to 5 minutes. Audio is saved privately. AI fills empty draft fields on this device. · 单次最多 5 分钟。原音私有保存，本机自动转写，只填空白草稿字段。</small>
+                  <small>Audio saved privately, up to 5 minutes. Only applied edits are saved in the draft. · 原音私有保存，单段最多 5 分钟。校对稿仅本页可见，采用后写入草稿。</small>
+                  <label>Review copy · 文字与转写校对稿<textarea id="speech-source" rows="4" maxlength="6000" placeholder="Type here or edit the transcript · 直接打字，或在这里修改转写错词"></textarea></label>
+                  <button type="button" id="speech-organize" class="ghost">Organize information · 整理信息与作品说明</button>
                   <div id="speech-status" role="status"></div>
                   <div id="speech-results"></div>
                 </section>
@@ -96,15 +104,15 @@
 
                 <p id="transfer" role="status"></p>
                 <div id="attachments"></div>
-                <label>Notes · 作品说明<textarea name="description" rows="5" maxlength="4000" placeholder="Voice transcript or typed notes · 自动填入中文转写，也可手动补充"></textarea></label>
-                <button id="suggest" class="ghost" type="button">Suggest fields from notes · 从备注提取信息</button>
                 <button id="assist" type="button" class="ghost">Analyze images &amp; notes · 分析图片和备注</button>
                 <small id="ai-help">Optional on supported devices. Reads notes and the first three JPG, PNG or WebP images only on request. · 仅在点击后分析备注及前三张支持的图片。</small>
                 <div id="suggestions" aria-live="polite"></div>
               </article>
               <article>
                 <h3>Review details · 核对作品资料</h3>
-                <small>Check voice entries against the recording. Leave unknowns blank. · 绿色字段来自口述，请回听核对。未知资料留空。</small>
+                <small>Applied fields are highlighted. Review before submitting. · 绿色字段为已采用的建议，提交前请核对。</small>
+                <label>Description · 作品说明<textarea name="description" rows="6" maxlength="4000" placeholder="Write directly or apply suggestions · 直接填写，或采用整理后的说明"></textarea></label>
+                <button id="suggest" class="ghost" type="button">Organize this description · 用这段说明整理资料</button>
                 <div id="intake-fields"></div>
               </article>
             </div>

@@ -1,5 +1,5 @@
 import {processVoice,decodeVoice,formatSpeech,reviewDraft} from './local-voice.mjs'
-import {speechFields,localClaims} from './speech-fields.mjs'
+import {reviewText,organizeNotes,corrections,languageReview} from './organize-notes.mjs'
 export const audioFile=path=>/\.(mp3|m4a|wav|ogg|opus|weba)$/i.test(path)
 const node=(p,tag,text='',css='')=>{const e=document.createElement(tag);e.className=css;e.textContent=text;p.append(e);return e}
 const action=(p,label,fn)=>{const b=node(p,'button',label,'ghost');b.type='button';b.onclick=fn;return b}
@@ -9,75 +9,151 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio}
  const fields=form.elements
  function busy(on){
   form.setAttribute('aria-busy',String(on))
-  cancel.hidden=!on
+  cancel.hidden=!on;organizeButton.disabled=on;source.readOnly=on
   for(const b of form.querySelectorAll('#memo,#materials,#submit-intake,.speech-run'))b.disabled=on||loading()
  }
  function stop(){
   generation++;controller?.abort();controller=null;busy(false)
  }
  function clear(){
-  stop();current=null;status.textContent='';results.replaceChildren()
+  stop();current=null;status.textContent='';results.replaceChildren();source.value='';source.oninput=null
   links.forEach(u=>URL.revokeObjectURL(u));links=[]
   form.querySelectorAll('.speech-fill').forEach(x=>x.classList.remove('speech-fill'))
  }
  cancel.onclick=()=>{stop();current=null;status.textContent='Stopped. You can retry from the audio below. · 已停止，可从下方录音重新转写。'}
- function show(text,signal){
-  results.replaceChildren()
+ function show(text,signal,voice=true){
   const panel=node(results,'div','','speech-paper')
-  node(panel,'strong','Mandarin transcript · 中文转写')
-  const raw=node(panel,'textarea');raw.rows=4;raw.value=text;raw.setAttribute('aria-label','中文转写 / Transcript')
-  const rows=node(panel,'div','','speech-rows')
-  const labels={title:'Title · 作品名',description:'Notes · 作品说明',...names}
-  function populate({key,value,quote,review},auto){
-   const field=fields.namedItem(key)
-   if(!field||!value||value.length>field.maxLength)return
-   const row=node(rows,'div','','speech-fact')
-   const label=node(row,'div');node(label,'small',labels[key]);node(label,'strong',value,'literal')
-   if(quote!==value)node(label,'small','“'+quote+'”','literal')
-   const controls=node(row,'div')
-   const before=field.value
-   const empty=!before.trim()||(key==='title'&&before==='Untitled · 待命名')
-   function use(){
-    if(!editable())return
-    if(field.value.trim()&&field.value!==value&&!(key==='title'&&field.value==='Untitled · 待命名')&&!confirm('替换该字段的现有内容？ / Replace this field?'))return
-    const previous=field.value
-    field.value=value;changed();field.classList.add('speech-fill')
-    controls.replaceChildren();node(controls,'small','Filled · 已填入')
-    action(controls,'Undo · 撤销',()=>{
-     if(field.value===value&&editable()){field.value=previous;field.classList.remove('speech-fill');changed()}
-     row.remove()
-    })
+  const raw=source
+  raw.value=reviewText(text)
+  const original=node(panel,'details','','source-record')
+  node(original,'summary',voice?'Original transcript · 原始转写':'Original notes · 原始文字')
+  node(original,'p',text,'literal')
+  const labels={title:'Title · 作品名',description:'Description · 作品说明',...names}
+  const review=node(panel,'div','','review-area')
+  const notices=node(review,'div','','word-checks')
+  const origin=node(review,'small')
+  const rows=node(review,'div','','review-fields')
+  const footer=node(review,'div','','review-action')
+  let pass=0,undoList=[],choices=[],version,model
+  const note=node(footer,'div');note.setAttribute('role','status')
+  const overwrite=(field)=>field.value.trim()&&!(field.name==='title'&&field.value.startsWith('Untitled · 待命名'))
+  const undo=action(footer,'Undo autofill · 撤销本次填写',()=>{
+   if(!editable())return
+   for(const {field,old,value} of undoList)if(field.value===value){
+    field.value=old;field.classList.remove('speech-fill')
    }
-   if(!editable()){node(controls,'small','Read only · 只读');return}
-   if(before===value){node(controls,'small','Matches · 一致');return}
-   if(empty&&auto&&!review){use();return}
-   action(controls,empty?'Use · 采用':'Review change · 核对替换',use)
-   action(controls,'Skip · 忽略',()=>row.remove())
+   changed();undoList=[];undo.hidden=true;organize()
+  })
+  undo.hidden=true
+  const apply=action(footer,'Autofill from provided information · 根据所提供的信息自动填写',()=>{
+   if(!editable()||raw.value!==version||loading())return
+   const selected=choices.filter(x=>x.tick.checked&&x.edit.value.trim()&&x.field.value!==x.edit.value.trim())
+   if(!selected.length){note.textContent='Select a suggestion first · 请先勾选要填写的建议';return}
+   if(selected.some(x=>x.key==='titleEn'&&!/^[a-zA-Z][a-zA-Z0-9 ’&:,.'-]*$/.test(x.edit.value.trim()))){note.textContent='Check the English title · 请核对英文名';return}
+   const conflicts=selected.filter(x=>overwrite(x.field))
+   if(conflicts.length&&!confirm('替换以下已有内容？ / Replace existing values?\n'+conflicts.map(x=>labels[x.key]+' — '+x.field.value.slice(0,70)+' → '+x.edit.value.trim().slice(0,70)).join('\n')))return
+   undoList=[]
+   for(const {field,edit,tick} of selected){
+    const value=edit.value.trim()
+    undoList.push({field,old:field.value,value})
+    field.value=value;field.classList.add('speech-fill');tick.checked=false
+   }
+   changed();undo.hidden=false
+   note.textContent='Filled '+selected.length+' fields. Review before submitting. · 已填入 '+selected.length+' 项，请核对后提交。'
+   status.textContent='Applied to private draft · 已填入私有草稿'
+   update()
+  })
+  apply.className='apply-speech'
+  function update(){
+   const count=choices.filter(c=>c.tick.checked&&c.edit.value.trim()).length
+   apply.disabled=!count||raw.value!==version
+   apply.hidden=!editable()
+   apply.textContent='Autofill from provided information ('+count+') · 根据所提供的信息自动填写（'+count+'）'
   }
-  let pass=0
-  function organize(auto){
-   const n=++pass,source=raw.value.trim()
-   rows.replaceChildren()
-   if(!source)return
-   const claims=speechFields(source)
-   for(const item of claims)populate(item,auto)
-   populate({key:'description',value:source,quote:source},auto)
-   if(!claims.length)node(rows,'small','No clear fields yet. Add labels to the transcript and try again. · 未识别到明确字段，可补上“作品名、创作年份、材质”等再整理。')
-   localClaims(source,signal).then(extra=>{
-    if(n!==pass||signal.aborted||raw.value.trim()!==source)return
-    for(const item of extra)if(!claims.some(c=>c.key===item.key))populate(item,false)
+  function add({key,value,quote,review}){
+   const field=fields.namedItem(key)
+   if(!field||!value||value.length>field.maxLength||choices.some(x=>x.key===key))return
+   const card=node(rows,'div','','claim-row')
+   card.dataset.key=key
+   const label=node(card,'label')
+   const tick=node(label,'input');tick.type='checkbox'
+   tick.checked=!!editable()&&!review&&!overwrite(field)
+   tick.disabled=!editable()
+   tick.onchange=update
+   node(label,'strong',labels[key])
+   if(overwrite(field))node(card,'small',field.value===value?'Matches current value · 与现有内容一致':'Existing value kept unless selected · 默认保留已有内容')
+   else if(review)node(card,'small','Check inference before selecting · 推断建议，请核对后勾选')
+   const edit=node(card,['description','context'].includes(key)?'textarea':'input')
+   edit.setAttribute('aria-label',labels[key]);edit.maxLength=field.maxLength
+   if(edit.tagName==='TEXTAREA')edit.rows=key==='description'?4:2
+   edit.value=value;edit.readOnly=!editable()
+   edit.oninput=()=>{tick.checked=!!edit.value.trim();update()}
+   if(quote){
+    const proof=node(card,'details')
+    node(proof,'summary','Source · 查看依据')
+    node(proof,'p',quote,'literal')
+   }
+   choices.push({key,field,edit,tick})
+   update()
+   return card
+  }
+  function correction({from,to}){
+   if(!editable()||notices.querySelectorAll('button').length>=10)return
+   const b=action(notices,'“'+from+'” → “'+to+'”',()=>{
+    if(raw.value!==version)return
+    raw.value=raw.value.replaceAll(from,to)
+    organize()
    })
+   b.classList.add('literal')
   }
-  action(panel,'Review edited transcript · 按修改后的转写重新提取',()=>organize(false))
-  action(panel,'View details → · 查看作品资料 →',()=>form.querySelector('#intake-fields').scrollIntoView({block:'center'}))
-  organize(true)
+  function organize(){
+   const n=++pass;version=raw.value
+   const source=version.trim()
+   model?.abort();model=new AbortController()
+   notices.replaceChildren();rows.replaceChildren();note.textContent='';choices=[]
+   const changes=corrections(source)
+   node(notices,'small','Click a correction to apply it to the review copy. · 如有错词，点击建议修正校对稿，或在上方直接修改。')
+   changes.forEach(correction)
+   const items=organizeNotes(source)
+   for(const item of items)add(item)
+   if(!items.some(x=>x.key==='description')&&source){
+    node(rows,'p','Add a visual detail, a material or the story behind the work to draft a description. · 请补充画面细节、材质或创作缘由，再整理作品说明。')
+   }
+   update()
+   origin.textContent='Checking for additional suggestions on this device… · 正在检查本机能否进一步润色…'
+   const local=model
+   const timer=setTimeout(()=>local.abort(),35000)
+   languageReview(source,local.signal).then(r=>{
+    if(n!==pass||signal.aborted||!panel.isConnected||version!==raw.value)return
+    origin.textContent=r?'Review the draft and select fields below. · 请核对下方说明并勾选字段。':'Basic editing available. Local language model unavailable. · 已用基础规则整理，本机语言模型暂不可用。'
+    if(!r||undoList.length)return
+    r.edits.filter(x=>!changes.some(y=>x.from===y.from)).forEach(correction)
+    for(const item of r.extra)add(item)
+    const d=choices.find(x=>x.key==='description')
+    if(r.description&&d&&r.description!==d.edit.value){
+     const box=node(d.edit.parentElement,'div','','polished')
+     node(box,'small','On-device AI alternative · 本机 AI 润色建议')
+     node(box,'p',r.description,'literal')
+     if(editable())action(box,'Use this wording · 换用此稿',()=>{
+      d.edit.value=r.description;d.tick.checked=!overwrite(d.field);update()
+     })
+    }else if(r.description&&!d)add({key:'description',value:r.description,quote:source,review:true})
+   }).finally(()=>clearTimeout(timer))
+  }
+  signal.addEventListener('abort',()=>{pass++;model?.abort()},{once:true})
+  raw.oninput=()=>{
+   pass++;model?.abort();apply.disabled=true;review.hidden=true
+   status.textContent='Source changed. Organize again to refresh. · 校对稿已修改，请重新整理。'
+  }
+  if(editable())action(footer,'Review fields → · 查看填写结果 →',()=>form.querySelector('#intake-fields').scrollIntoView({block:'center'}))
+  organize()
   return en=>{
-   const box=node(panel,'details')
-   node(box,'summary','English draft · 英文参考稿')
+   const box=node(panel,'details','','speech-en')
+   node(box,'summary','English translation of original audio · 原音英文参考稿')
    const translated=node(box,'textarea');translated.rows=4;translated.value=en;translated.setAttribute('aria-label','English draft')
    const flags=reviewDraft(text,en)
    if(flags.length)node(box,'p','请回听核对 / Please check — '+flags.join('、'),'literal')
-   if(editable())action(box,'Append to notes · 追加到作品说明',()=>{
+   if(editable())action(box,'Append to description · 追加到作品说明',()=>{
     const f=fields.description,v=translated.value.trim()
     if(!editable()||!v||f.value.includes(v))return
     const both=[f.value,v].filter(Boolean).join('\n\n')
@@ -86,6 +162,20 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio}
    })
   }
  }
+ const source=form.querySelector('#speech-source')
+ const organizeButton=form.querySelector('#speech-organize')
+ function typed(value){
+  if(!editable()||loading()||current||!value.trim()){status.textContent='Add notes first · 请先输入文字或录音';return}
+  controller?.abort();controller=new AbortController()
+  const previous=results.querySelector('.speech-paper')
+  const initial=previous?.querySelector('.source-record'),english=previous?.querySelector('.speech-en')
+  previous?.remove()
+  show(value,controller.signal,false)
+  if(initial)results.querySelector('.source-record').replaceWith(initial)
+  if(english)results.querySelector('.speech-paper').append(english)
+  status.textContent='Review before autofill · 请先核对，再自动填写'
+ }
+ organizeButton.onclick=()=>typed(source.value)
  async function run(f,blob){
   if(current||loading())return
   clear();current=f.path
@@ -108,12 +198,12 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio}
    const draft=await processVoice(samples,p=>{
     if(!active())return
     if(p.zh&&!translate)translate=show(formatSpeech(p.zh),signal)
-    status.textContent=p.step==='load'?'Loading model '+p.progress+'% · 加载模型文件 '+p.progress+'%':p.step==='zh'?'Transcribing Mandarin… · 正在转写中文…':'Review the highlighted fields. Translating… · 请核对高亮字段，正在翻译英文…'
+    status.textContent=p.step==='load'?'Loading model '+p.progress+'% · 加载模型文件 '+p.progress+'%':p.step==='zh'?'Transcribing Mandarin… · 正在转写中文…':'Review suggestions while translation runs… · 建议已生成，正在翻译英文…'
    },signal)
    if(!active())return
    translate??=show(formatSpeech(draft.transcript),signal)
    translate(draft.en)
-   status.textContent=editable()?'Check the highlighted fields before submitting. · 已整理，请核对高亮字段后提交。':'Transcript ready. Read only. · 转写完成，仅查看。'
+   status.textContent=editable()?'Review suggestions before autofill · 已整理，请确认建议后自动填写。':'Transcript ready. Read only. · 转写完成，仅查看。'
   }catch(e){
    if(!active())return
    status.textContent=translate?'Mandarin ready. English unavailable. · 中文已转写，英文未完成。':
@@ -123,5 +213,5 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio}
     'Could not read audio. Retry in Chrome or Safari. · 原音读取或解码失败，请用 Chrome 或 Safari 重试。'
   }finally{if(active()){current=null;busy(false)}}
  }
- return {run,clear,running:()=>!!current}
+ return {run,clear,typed,running:()=>!!current}
 }
