@@ -70,6 +70,14 @@ try{
  window.checkDraft=()=>record
  window.batchStats=()=>[records.size,[...records.values()].filter(d=>d.details.reference===d.details.description&&d.files.length===1&&d.files[0].label.startsWith(d.details.reference)).length]
  window.openSaved=()=>compose('test')
+ window.queueClip=()=>{
+  const picker=el('batch-root').querySelector('input:not([webkitdirectory])')
+  const files=new DataTransfer()
+  const blob=[...objects.values()][0]
+  files.items.add(new File([blob],'000101.weba',{type:blob.type}))
+  picker.files=files.files;picker.dispatchEvent(new Event('change'))
+ }
+ window.openWork=()=>editFolder({card:'TEST-01',info:{title:'已核对标题',year:'2015',series:'星空'}})
  compose()
  `
  const bundled=await build({stdin:{contents:readFileSync('staff/app.js','utf8').replace(/boot\(\);\s*$/,fake),resolveDir:join(process.cwd(),'staff')},bundle:true,write:false,platform:'browser'})
@@ -136,4 +144,25 @@ try{
  assert.equal(await field('reference').inputValue(),'000080')
  assert.equal(await field('description').inputValue(),'000080')
  console.log('Verified corrections, undo, 100 private drafts with 200 simulated files, and opening draft 80')
+ await ui.locator('#show-inbox').click()
+ ui.once('dialog',d=>d.accept())
+ await ui.evaluate(()=>window.queueClip())
+ await ui.locator('.batch-bar button').nth(2).click()
+ await ui.locator('.batch-item button').waitFor({timeout:90000})
+ await ui.locator('.batch-item button').click()
+ await ui.locator('#intake').waitFor()
+ assert.match(await ui.locator('#speech-source').inputValue(),/蓝/)
+ assert.equal(await field('description').inputValue(),'')
+ console.log('Verified batch Mandarin transcription using a synthetic clip')
+ await ui.evaluate(()=>window.openWork())
+ const tools=ui.locator('#voice-tools')
+ await tools.locator('summary').filter({hasText:/整理文字资料|Organize typed notes/}).click()
+ await tools.locator('textarea').first().fill('这件作品叫风，创作于二〇一八年，材质是陶瓷。我希望观众留意蓝色的釉。')
+ await tools.locator('button').filter({hasText:/整理信息与作品说明|Organize information/}).click()
+ await tools.locator('.apply-speech').click()
+ assert.equal(await ui.locator('#folder-form [name=title]').inputValue(),'已核对标题')
+ assert.equal(await ui.locator('#folder-form [name=year]').inputValue(),'2015')
+ assert.equal(await ui.locator('#folder-form [name=medium]').inputValue(),'陶瓷')
+ assert.equal(await ui.locator('#folder-form [name=description]').inputValue(),'')
+ console.log('Verified archive editor review and existing work protection')
 }finally{await browser?.close();rmSync(dir,{recursive:true,force:true})}

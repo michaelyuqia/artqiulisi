@@ -943,17 +943,17 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #desk #attachments .audio-row button:not(.speech-run){color:#254c49;background:transparent;border:0}
 #desk #attachments .speech-run{padding:10px 16px}
 .speech-studio #speech-source{padding:14px;width:100%;background:#fff;font-size:16px;line-height:1.75}
-#desk #speech-results .claim-row{padding:13px 0;border-bottom:1px solid #ccdbd4}
-#desk #speech-results .claim-row label{display:flex;align-items:center;gap:8px;margin:0 0 6px}
-#desk #speech-results .claim-row input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;accent-color:#17564b}
+:is(#desk #speech-results,#voice-tools .archive-review) .claim-row{padding:13px 0;border-bottom:1px solid #ccdbd4}
+:is(#desk #speech-results,#voice-tools .archive-review) .claim-row label{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+:is(#desk #speech-results,#voice-tools .archive-review) .claim-row input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;accent-color:#17564b}
 .claim-row :is(input:not([type=checkbox]),textarea){width:100%;background:white;line-height:1.65;padding:10px}
-#speech-results .claim-row details{font-size:13px;color:#395e56;margin-top:6px}
-#speech-results details p{overflow-wrap:anywhere;white-space:pre-wrap}
-#speech-results .review-action{margin-top:14px}
-#desk #speech-results .apply-speech{display:block;width:100%;padding:13px;font-weight:600;font-size:15px}
-#speech-results .polished{padding:12px;background:#fff;border-radius:12px;margin:10px 0}
-#speech-results .word-checks button{color:#7b421a;background:#fff6dc}
-#speech-results .review-fields:empty{display:none}
+:is(#speech-results,.archive-review) .claim-row details{font-size:13px;color:#395e56;margin-top:6px}
+:is(#speech-results,.archive-review) details p{overflow-wrap:anywhere;white-space:pre-wrap}
+:is(#speech-results,.archive-review) .review-action{margin-top:14px}
+:is(#desk #speech-results,#voice-tools .archive-review) .apply-speech{display:block;width:100%;padding:13px;font-weight:600;font-size:15px}
+:is(#speech-results,.archive-review) .polished{padding:12px;background:#fff;border-radius:12px;margin:10px 0}
+:is(#speech-results,.archive-review) .word-checks button{color:#7b421a;background:#fff6dc}
+:is(#speech-results,.archive-review) .review-fields:empty{display:none}
 #batch-intake{border:1px solid #c7dad0;border-radius:16px;padding:16px 20px;margin:18px 0;background:#f1f5f1}
 #batch-intake>summary{font-size:18px;color:#143d36;cursor:pointer}
 #batch-intake small{display:block;letter-spacing:normal;line-height:1.65}
@@ -963,3 +963,8 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .batch-item details{flex:1;min-width:100px}
 #desk .batch-item input[type=checkbox]{width:19px;height:19px;padding:0;margin:0;accent-color:#164c46}
 #desk .batch-item button{font-size:13px;padding:6px 15px}
+
+#voice-tools [hidden],#batch-intake [hidden]{display:none!important}
+#folder-form .speech-fill{border-color:#52947f;background:#eef9f0;box-shadow:inset 3px 0 #459074}
+#voice-tools .archive-review .claim-row textarea{min-height:80px}
+#voice-tools .archive-review .claim-row input[type=checkbox]{display:inline-block}

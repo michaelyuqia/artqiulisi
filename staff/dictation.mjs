@@ -1,14 +1,13 @@
-import {processVoice,decodeVoice,reviewDraft} from './local-voice.mjs';
-import {analyze,terms} from './evidence.mjs';
+import {processVoice,decodeVoice} from './local-voice.mjs';
+import {archiveReview} from './submission-voice.mjs';
+import {organizeNotes} from './organize-notes.mjs';
 import {reference} from './organize.mjs';
 
 export function suggestions(text,english=false){
- const raw=text.trim();
- const years=[...new Set([...raw.matchAll(/(?:创作于|完成于|创作年份|作于|created in|made in|painted in|完成时间)[：:\s]*(19\d\d|20\d\d)(?!\d)/gi)].map(m=>m[1]))];
- const medium=raw.match(/(?:材质|材料|medium)\s*(?:是|为|[:：])\s*([^。！？，,;；\n.]{1,65})/i)?.[1];
- const specs=raw.match(/(?:尺寸|dimensions?)\s*(?:是|为|[:：])?\s*(\d+(?:\.\d+)?\s*[×x*乘]\s*\d+(?:\.\d+)?\s*(?:毫米|厘米|公分|米|mm|cm|in|m))/i)?.[1];
- return {year:years.length===1?years[0]:'',medium:medium||'',specs:specs?.replace('乘','×')||'',
- [english?'descriptionEn':'description']:raw.replace(/\s+/g,' ').replace(/([。！？.!?])\s*/g,english?'$1 ':'$1').trim()};
+ const items=Object.fromEntries(organizeNotes(text).map(x=>[x.key,x.value]))
+ return {year:items.year||'',medium:items.medium||'',specs:items.specs?.replace(/\s+/g,'')||'',
+  [english?'descriptionEn':'description']:items.description||''}
+
 }
 
 export function editor(form,dialog,access){
@@ -27,6 +26,7 @@ export function editor(form,dialog,access){
  return function prepare(f){
   const {signal}=controller=new AbortController();
   const id=++seq,card=f?.card,ref=node('div'),{client,admin,user,hash}=access();
+  form.querySelectorAll('.speech-fill').forEach(field=>field.classList.remove('speech-fill'))
   box.replaceChildren(ref);
   if(!card){ref.textContent='保存档案后即可录制口述。';return}
   reference(card,f.info.title).then(r=>{
@@ -47,30 +47,9 @@ export function editor(form,dialog,access){
    if(id!==seq)return;
    const player=node('audio');player.controls=true;player.src=URL.createObjectURL(blob);urls.push(player.src);container.replaceChildren(player);
   }
-  function showDraft(result,container,source){
-   container.replaceChildren();
-   const raw=node('textarea'),zh=node('textarea'),en=node('textarea');
-   raw.value=result.transcript;raw.readOnly=true;zh.value=result.zh;en.value=result.en;zh.maxLength=en.maxLength=3000;
-   const label=(name,el)=>{const l=node('label',name);l.append(el);return l};
-   const accept=button('确认采用中英文 → · Use both drafts →',()=>{
-    if(!zh.value.trim()||!en.value.trim()||zh.value.length>3000||en.value.length>3000){alert('请填写中英文草稿，每段最多 3000 字。');return}
-    if(inspect()&&!confirm('中英文可能不一致，已对照原音核实？ / Confirm you checked the flagged terms against the recording.'))return;
-    if((fields.description.value||fields.descriptionEn.value)&&!confirm('替换表单内已有的中英文说明？保存资料后才生效。'))return;
-    fields.description.value=zh.value.trim();fields.descriptionEn.value=en.value.trim();
-    accept.textContent='已填入，请在下方保存资料';
-    fields.description.scrollIntoView({block:'center'});
-   });
-   const warning=node('p');
-   const inspect=()=>{const flags=reviewDraft(zh.value,en.value);warning.textContent=flags.length?'请回听并核对 / Check against audio — '+flags.join('、'):'';return flags.length};
-   zh.oninput=en.oninput=inspect;inspect();
-   container.append(warning,label('原音转写 · 待核对',raw),label('中文草稿 · 请核对人名、年份和尺寸',zh),label('English draft · 请对照中文核对',en),accept);
-   const s=suggestions(result.transcript);
-   for(const c of analyze(card,{title:f.info.title,year:s.year,medium:s.medium,specs:s.specs},[],[],null).claims){
-    const target=fields.namedItem(({date:'year',dimensions:'specs',medium:'medium'})[c.key]);
-    if(!target||!c.value||target.value)continue;
-    const b=button(terms[c.key]+' · '+c.value,()=>{if(!target.value){target.value=c.value;b.remove()}});
-    container.append(b);
-   }
+  function showDraft(result,container){
+   container.replaceChildren()
+   archiveReview(container,form,result,signal)
   }
   function row(entry,blob){
    if(id!==seq)return;
@@ -174,7 +153,13 @@ export function editor(form,dialog,access){
   const check=node('a','试录与检测（不入库） · Test voice without saving');
   check.href='/voice/check/';check.target='_blank';check.rel='noopener noreferrer';
   panel.append(node('summary','口述作品说明 · Provenire'),prompt,talk,check,node('small','停止后私密保存原音。本机免费转写与翻译，首次加载需下载模型。完成前请保留编辑窗口。请先取得说话人同意。 · Get speaker consent first. Stop to save privately. Local transcription and translation require a model download. Keep the editor open.'),status,history);
-  box.append(panel);
+  const typed=node('details')
+  typed.append(node('summary','整理文字资料 · Organize typed notes'))
+  panel.insertBefore(typed,history)
+  box.append(panel)
+  typed.addEventListener('toggle',()=>{
+   if(typed.open&&typed.children.length===1)archiveReview(typed,form,null,signal)
+  })
   talk.disabled=true;load().catch(()=>{status.textContent='历史原音读取失败，请重新打开。'}).finally(()=>{talk.disabled=false});
  };
 }
