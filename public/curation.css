@@ -1,0 +1,47 @@
+.cu-row,.cu-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#curate-root>header{justify-content:space-between;padding:24px 0 14px;border:0}
+#curate-root h2{margin:6px 0;font-size:clamp(30px,3vw,46px)}
+#curate-root small,.cu-modal small{display:block;font-size:12px;letter-spacing:.05em;color:#54716b}
+.cu-tabs{padding:12px 0;border-block:1px solid #d5dfd9}
+.cu-status{font-size:14px;color:#47675f}
+.cu-plane{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,31%);gap:22px;align-items:start}
+.cu-plane aside{position:sticky;top:10px;padding:22px;background:#fff;border:1px solid #dfe4db;border-radius:20px;box-shadow:0 12px 34px #25383109}
+.cu-plane aside h3{font-size:24px;margin:6px 0 15px}
+.cu-plane aside p{font-size:14px;color:#526661}
+.cu-filters{padding:14px;background:#e6ede7;border-radius:16px}
+.cu-filters label{flex:1;min-width:86px}
+.cu-filters label:first-child{flex:2;min-width:130px}
+.cu-filters :is(input,select),.cu-pair input,.cu-modal select{width:100%;min-width:0}
+.cu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));gap:14px;padding:17px 0}
+.cu-grid>div{min-width:0;overflow-wrap:anywhere}
+#desk #curate-root button.cu-card{width:100%;position:relative;border-radius:16px;text-align:left;padding:8px 8px 16px;background:#fff;color:#163437;border:2px solid transparent;white-space:normal;overflow-wrap:anywhere;transition:transform .18s,border-color .18s}
+#desk #curate-root button.cu-card:hover{transform:translateY(-3px);border-color:#95b5a6}
+#desk #curate-root button.cu-card[aria-pressed=true]{border-color:#136455;background:#e5f4e9}
+.cu-card em{position:absolute;right:14px;top:14px;border-radius:50%;font:16px/32px system-ui;text-align:center;width:32px;background:#ffffffe6;color:#193a34}
+.cu-card[aria-pressed=true] em{background:#136455;color:white}
+.cu-grid img{display:block;width:100%;aspect-ratio:1.14;object-fit:contain;background:#edf0ec;border-radius:10px}
+.cu-card :is(small,strong){display:block;margin:8px 5px 0}
+.cu-order{max-height:48vh;overflow:auto;margin-bottom:16px}
+.cu-item{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;cursor:grab;padding:12px 0;border-top:1px solid #e0e6df}
+.cu-item img{width:74px;height:82px;object-fit:contain;background:#f3f3ed;border-radius:8px}
+#desk .cu-item button.ghost{font-size:13px;padding:4px 9px;margin:6px 3px 0 0}
+.cu-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog.cu-modal{width:min(96vw,1080px);max-height:90dvh;overflow:auto;padding:clamp(16px,3vw,36px);color:#143433}
+.cu-modal>button:first-child{float:right}
+.show-wall{container-type:inline-size;max-width:1360px;margin:24px auto;background:#f7f5ef;color:#122e31;padding:clamp(16px,4vw,56px);box-sizing:border-box}
+.show-wall.compact{max-width:390px;padding:16px}
+.show-wall h2{font:400 clamp(26px,4cqw,58px)/1.2 Georgia,serif;margin:0 0 24px;color:inherit}
+.show-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.show-grid figure{margin:0;min-width:0}
+.show-grid figure:first-child{grid-column:1/-1}
+.show-grid img{width:100%;height:25cqw;object-fit:contain;display:block;background:#edece6}
+.show-grid figure:first-child img{height:clamp(250px,48cqw,72vh)}
+.show-grid figcaption{font:16px/1.6 Georgia,serif;margin-top:12px;overflow-wrap:anywhere}
+@container(max-width:560px){.show-grid{grid-template-columns:1fr}.show-grid img{height:74cqw}}
+@media(max-width:860px){.cu-plane{display:flex;flex-direction:column}.cu-plane>*{width:100%}.cu-plane aside{position:static}.cu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cu-order{max-height:none}}
+[data-showcase][hidden],.selected[hidden],.show-wall[hidden]{display:none!important}
+.show-grid img[role=button]{cursor:zoom-in}
+.show-zoom{background:#101a19;border:none;padding:14px;color:white}
+.show-zoom::backdrop{background:#081110ed}
+.show-zoom img{display:block;max-width:90vw;max-height:82vh;object-fit:contain}
+.show-zoom button{display:block;color:white;margin:0 0 10px auto;background:transparent;border:0;padding:10px;cursor:pointer}

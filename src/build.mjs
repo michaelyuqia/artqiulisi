@@ -399,7 +399,7 @@ for (const lang of ['en', 'zh']) {
     '</p>' + arrow('/catalogue/',l('Explore the studio catalogue','浏览工作室图册')) +
     '</div><div class="catalogue-feature-image">' + photo(spreadFor(1)) + '</div></div></section>';
   await page('/', l('Home','首页'), '<div class="home-page">' +
-    hero + '<nav class="atelier-links wrap"><a href="'+link('/editions/')+'"><span>01</span>'+l('Collecting Qiuli Si','收藏司秋利')+' ↗</a><a href="'+link('/editions/')+'#atelier"><span>02</span>'+l('View art in a room','空间模拟')+' ↗</a></nav>' + exhibitionFeature + selection + pressFeature + seriesFeature + catalogueFeature + '</div>');
+    '<link rel="stylesheet" href="/curation.css"><script defer src="/curation.js"></script>' + hero + '<nav class="atelier-links wrap"><a href="'+link('/editions/')+'"><span>01</span>'+l('Collecting Qiuli Si','收藏司秋利')+' ↗</a><a href="'+link('/editions/')+'#atelier"><span>02</span>'+l('View art in a room','空间模拟')+' ↗</a></nav>' + exhibitionFeature + selection + pressFeature + seriesFeature + catalogueFeature + '</div>');
   await page('/series/', l('Series','系列'), heading(l('The collection','作品档案'),l('Series','系列'),l('Explore the artist’s work through the series documented in the studio catalogue.','从工作室图册收录的系列了解司秋利的创作。')) + '<section class="wrap section">' + '<div class="series-grid">' + publicSeries.map(seriesCard).join('') + '</div>' + '</section>');
   for (const [index, item] of publicSeries.entries()) {
     const related = seriesMembers(item);

@@ -13,16 +13,15 @@ async function call(client,p={}){
 }
 function display(html,client,live){
  const dialog=add(document.body,'dialog','',{className:'viewing-dialog'})
+ const close=()=>{clearInterval(timer);dialog.close();dialog.remove()}
  const timer=setInterval(async()=>{
-  try{const r=await call(client);if((live?r.live?.digest!==live:!r.owner)||!dialog.isConnected)dialog.close()}catch{dialog.close()}
+  try{const r=await call(client);if((live?r.live?.digest!==live:!r.owner)||!dialog.isConnected)close()}catch{close()}
  },30000)
- dialog.onclose=()=>{clearInterval(timer);dialog.remove()}
- add(dialog,'button','Close · 关闭',{type:'button',onclick:()=>dialog.close()})
- const frame=document.createElement('iframe')
- frame.title='Private viewing'
+ dialog.onclose=close
+ add(dialog,'button','Close · 关闭',{type:'button',onclick:close})
+ const frame=add(dialog,'iframe','',{title:'Private viewing'})
  frame.onload=()=>frame.contentWindow.postMessage({gallery:html},location.origin)
  frame.src='/room-host/'
- dialog.append(frame)
  dialog.showModal()
 }
 export async function viewing(client,valid){
@@ -34,8 +33,47 @@ export async function viewing(client,valid){
  const panel=document.createElement('details')
  root.hidden=false;root.replaceChildren(panel)
  panel.open=!info.owner
- add(panel,'summary','Dallas Private Room · Dallas 私享厅')
+ add(panel,'summary','Dallas · 私享厅')
  const bar=add(panel,'div',null,{className:'room-bar'}),status=add(panel,'p','',{role:'status'})
+ if(info.live){
+  const wall=add(panel,'section','',{className:'show-wall',hidden:true})
+  let urls=[],epoch=0,stamp='',timer
+  function clear(){
+   epoch++;stamp='';clearTimeout(timer)
+   wall.hidden=true;wall.replaceChildren()
+   urls.forEach(url=>URL.revokeObjectURL(url));urls=[]
+  }
+  async function update(){
+   if(!panel.open||!panel.isConnected||!valid())return clear()
+   const token=++epoch
+   try{
+    const {data,error}=await client.rpc('qs_show',{p_room:true})
+    if(token!==epoch)return
+    if(error||!valid()||!panel.isConnected||!panel.open)return clear()
+    const s=data?.find(x=>x.slot==='dallas')
+    if(!s?.items?.length)return clear()
+    const lang=document.documentElement.lang.startsWith('zh')?'zh':'en'
+    if(stamp!==lang+JSON.stringify(s)){
+     clear();stamp=lang+JSON.stringify(s)
+     const id=epoch
+     add(wall,'h2',s[lang]);wall.hidden=false
+     const grid=add(wall,'div','',{className:'show-grid'})
+     for(const i of s.items){
+      if(!/^dallas\/[a-f0-9]{64}\.webp$/.test(i.key))continue
+      const f=add(grid,'figure'),img=add(f,'img','',{alt:i[lang]})
+      add(f,'figcaption',[i[lang],i.year,i.credit].filter(Boolean).join(' / '))
+      client.storage.from('show-images').download(i.key).then(({data,error})=>{
+       if(!valid()||id!==epoch||!f.isConnected||error||!data)return f.remove()
+       img.src=URL.createObjectURL(data);urls.push(img.src)
+      }).catch(()=>f.remove())
+     }
+    }
+    timer=setTimeout(update,30000)
+   }catch{clear()}
+  }
+  panel.ontoggle=()=>{clear();if(panel.open)update()}
+  if(panel.open)update()
+ }
  let busy=false
  const button=(label,fn,target=bar)=>add(target,'button',label,{type:'button',onclick:async()=>{
   if(busy)return
@@ -43,7 +81,7 @@ export async function viewing(client,valid){
   try{await fn();status.textContent=''}catch(e){status.textContent=e.message||'Try again · 请重试'}finally{busy=false}
  }})
  const refresh=async p=>{
-  if(p)await call(client,p)
+  await call(client,p)
   if(!valid())return
   await viewing(client,valid)
   if(valid())root.querySelector('details').open=true
@@ -109,5 +147,5 @@ export async function viewing(client,valid){
    if(confirm(r.email+' — '+(enabled?'Revoke? 撤销？':'30 days? 授权 30 天？')))await refresh({op:enabled?'revoke':'allow',id:r.id})
   },row)
  }
- button('Refresh · 刷新',()=>refresh())
+ button('Refresh · 刷新',()=>viewing(client,valid).then(()=>{if(valid())root.querySelector('details').open=true}))
 }

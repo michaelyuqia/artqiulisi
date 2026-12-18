@@ -31,5 +31,6 @@ for(const path of ['/voice/check/','/voice/check.js','/voice/local-worker.js','/
 if(process.env.GITHUB_EVENT_PATH){
  const {readFileSync}=await import('node:fs');
  const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+ if(event.head_commit?.message?.includes("[test-curation]"))await import("./curation-smoke.mjs");
  if(event.head_commit?.message?.includes('[test-voice]'))await import('./voice-smoke.mjs');
 }

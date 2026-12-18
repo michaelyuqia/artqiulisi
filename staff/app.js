@@ -1,3 +1,5 @@
+import {curatorial} from './curate.mjs';
+let endCuration;
 import {proofBook} from './work-proof.mjs';
 function proofs(f,cite){return proofBook({client,admin,user:memberId,hash},f,cite)}
 import {viewing} from './viewing.mjs';
@@ -16,12 +18,13 @@ import { analyze, groups, terms } from './evidence.mjs';
 import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
 const say = (msg) => (el('notice').textContent = msg);
-const sections = ['records', 'files', 'team', 'jobs'];
-const labels = ['入库作品 · Works', '摄影档案 · Media', '成员与客户 · Members / CRM', '发布 · Publishing'];
+const sections = ['records', 'files', 'curate', 'team', 'jobs'];
+const labels = ['入库作品 · Works', '摄影档案 · Media', '视觉策展 · Curation', '成员与客户 · Members / CRM', '发布管理 · Publishing'];
 let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
+  endCuration?.();endCuration=null;
   document.querySelectorAll('.proof-book').forEach(d=>d.close());
   document.querySelector('.viewing-dialog')?.close();
   for(const id of ['room','portal','crm']){el(id).replaceChildren();el(id).hidden=true}
@@ -947,7 +950,7 @@ async function openDesk(session) {
   nav.replaceChildren();
   sections.forEach((id, i) => {
     if (
-      [data.archive, data.archive ?? personal, data.staff, data.jobs][i] == null
+      [data.archive, data.archive ?? personal, admin?true:null, data.staff, data.jobs][i] == null
     )
       return;
     const b = document.createElement('button');
@@ -958,6 +961,7 @@ async function openDesk(session) {
     };
     b.onclick = () => {
       el('flow').hidden=true;el('submissions').hidden=true;
+      if(id==='curate'&&admin&&!endCuration)endCuration=curatorial(el('curate-root'),client,hash,oriented,card=>showArchive(card));
       if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments);
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
