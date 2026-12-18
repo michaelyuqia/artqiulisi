@@ -1,3 +1,4 @@
+import {basics,fields,coverage,scan,summarize} from './progress.mjs';
 import {abbreviations,memo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
@@ -148,27 +149,102 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   return list;
  }
  const images=(card,seq)=>pages(p_offset=>rpc('qs_folder_images',{p_card:card,p_query:'',p_status:'',p_offset}),40,seq);
+ function checklist(info,compact=false){
+  const gaps=Object.entries(basics(info)).filter(([,v])=>!v).map(([k])=>k)
+  const node=el('div',null,'coverage-note')
+  node.append(el('b','基础资料 '+(6-gaps.length)+'/6 · Core fields '+(6-gaps.length)+'/6'))
+  if(compact){node.firstChild.textContent='基础资料 / Core   '+(6-gaps.length)+' / 6';node.title=gaps.map(k=>fields[k]).join(' • ');return node}
+  if(gaps.length)node.append(el('span','待补 · Missing'),...gaps.map(k=>el('span',fields[k])))
+  return node
+ }
+ let focus=null;
  async function dashboard(){
+  offset=0;
+  if(focus?.deep)focus=null;
   const seq=clear();
   const grid=el('div',null,'flow-grid'),search=input('搜索作品、摄影师或编号'),filters=row(),tools=row(search);
   search.type='search';search.value=q;
   const top=row(heading('档案管理 · Archive','六位档案号固定，系列简称随分类更新。正式编号在核对入库后签发。 · Archive numbers stay fixed. Series initials follow your tags. Registration assigns the permanent work ID.'),btn('＋ 新建提交',()=>details(null),true));
-  const sorting=block(),bar=block();show(top,sorting,filters,tools,bar,grid);grid.textContent='正在读取摄影档案…';
-  const [folders,items]=await Promise.all([pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq),pages(p_offset=>inbox({p_offset}),30,seq)]);
+  const sorting=block(),bar=block(),overview=el('section',null,'archive-progress'),summary=row();show(top,overview,sorting,filters,tools,summary,bar,grid);grid.textContent='正在读取摄影档案…';
+  let folders,items;try{[folders,items]=await Promise.all([pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq),pages(p_offset=>inbox({p_offset}),30,seq)])}catch{
+   if(seq===turn)grid.replaceChildren(el('p','读取失败，请重试 · Could not load records'),btn('刷新 ↻',dashboard))
+   return
+  }
   if(seq!==turn)return;
+  // A concurrent upload can reorder offset-based pages while reading.
+  if(new Set(folders.map(f=>f.card)).size!==folders.length||new Set(items.map(i=>i.id)).size!==items.length){
+   grid.replaceChildren(el('p','档案正在更新，请刷新 · Records changed. Refresh to recount.'),btn('刷新 ↻',dashboard));return
+  }
   const byCard=new Map(items.filter(x=>x.card).map(x=>[x.card,x]));
-  await Promise.all([classify(folders),loadNumbers(client,folders)]);if(seq!==turn)return;
+  const [,indexed]=await Promise.all([classify(folders),loadNumbers(client,folders).catch(()=>false)]);if(seq!==turn)return;
   controls(sorting,folders,sort,()=>{offset=0;render()});
-  albums=folders.map(f=>({...f,source:byCard.get(f.card)}));
+  albums=folders.map(f=>({...f,coverage:coverage(f,indexed),source:byCard.get(f.card)}));
   const people=option([['','全部提交人'],...[...new Set(items.filter(x=>x.card).map(x=>x.email))].map(x=>[x,x])],who);
   people.setAttribute('aria-label','按提交人筛选');who=people.value;tools.append(people,btn('未归档照片',loose),btn('刷新 ↻',dashboard));
   const groups={incoming:['全部档案',albums],review:['需核验',albums.filter(f=>+f.total>+f.accepted)],submitted:['来自提交',albums.filter(f=>f.source)],ready:['已有通过照片',albums.filter(f=>+f.accepted)]};
+  const core={complete:'基础资料齐全 · All six fields',uploaded:'已上传素材 · Media uploaded',approved:'有通过素材 · Media approved',registered:'已关联入库编号 · Linked to registry'}
+  const more={...fields,english:'英文名及说明 · English title and text'}
+  const deep={front:'正面照 · Front photo',verifiedFront:'通过的正面照 · Approved front',voice:'已附原音 · Recording attached',proof:'佐证材料 · Evidence attached',certificate:'已标为收藏证书 · Certificate attached',checked:'已核验证书 · Certificate checked'}
+  const names={...core,...more,...deep},states={yes:'已具备 · Present',no:'待补 · Missing',unknown:'未能核对 · Unknown'}
+  const stats=block(),extra=el('details'),breakdown=block(),checks=block(),readout=el('small')
+  stats.className=breakdown.className=checks.className='coverage-grid'
+  readout.setAttribute('role','status')
+  function choose(key,state){
+   focus={key,state,deep:!!deep[key]};mode='incoming';q=who=people.value=search.value='';offset=0
+   Object.assign(sort,initial());sorting.replaceChildren();controls(sorting,folders,sort,()=>{offset=0;render()})
+   render();summary.scrollIntoView({block:'nearest'})
+  }
+  function metrics(target,labels){
+   target.replaceChildren()
+   for(const key of Object.keys(labels)){
+    const {yes,no,unknown}=summarize(albums,key)
+    const meter=el('progress');meter.max=albums.length||1;meter.value=yes.length;meter.setAttribute('aria-label',labels[key])
+    const card=block(el('span',labels[key]),el('b',yes.length+' / '+albums.length),meter)
+    const links=row()
+    for(const [state,rows] of Object.entries({no,yes,unknown})){
+     if(!rows.length)continue
+     const [zh,en]=(state==='no'&&key==='approved'?'暂无通过 · None approved':state==='no'&&key==='registered'?'未关联 · Unlinked':states[state]).split(' · ')
+     const b=btn(zh+' '+rows.length+' · '+en+' '+rows.length,()=>choose(key,state))
+     b.dataset.state=state;b.setAttribute('aria-label',labels[key]+' '+b.textContent);links.append(b)
+    }
+    card.append(links);target.append(card)
+   }
+  }
+  const review=btn('需核验 '+groups.review[1].length+' · Review '+groups.review[1].length,()=>{
+   focus=null;mode='review';q=who=people.value=search.value='';offset=0
+   Object.assign(sort,initial());controls(sorting,folders,sort,()=>{offset=0;render()})
+   render();filters.scrollIntoView({block:'nearest'})
+  })
+  review.disabled=!groups.review[1].length
+  const scanButton=btn('检查正面照、录音与佐证 · Check front photos, audio and evidence',async()=>{
+   scanButton.disabled=true
+   const active=()=>turn===seq&&overview.isConnected&&!root.hidden
+   try{
+    readout.textContent='读取素材记录… · Reading media…'
+    await scan(albums,items,{images:()=>images(null,seq),proofs:p_card=>rpc('qs_work_proofs',{p_card,p_review:null}),
+     get:p_id=>inbox({p_action:'get',p_id}),active,tick:n=>readout.textContent=n+' / '+albums.length})
+    if(!active()){readout.textContent='检查中止，请重试 · Interrupted, retry';return}
+    metrics(checks,deep);readout.textContent='已检查 '+albums.length+' 份档案 · Checked '+albums.length+' records'
+    scanButton.textContent='重新检查 · Recheck'
+    if(focus&&deep[focus.key]){offset=0;render()}
+   }finally{scanButton.disabled=false}
+  })
+  scanButton.disabled=!albums.length
+  metrics(stats,core);metrics(breakdown,more)
+  extra.append(el('summary','查看各字段完整度 · Review individual fields'),breakdown)
+  overview.append(el('h3','工作台  /  '+albums.length+' 份档案 · Dashboard  /  '+albums.length+' records'),
+   el('small','按档案统计，点击数字筛选。基础资料只看填写情况，入库和发布另行审核。 · Counts are per folder. Select a count to filter. Field coverage does not certify or publish a work.'),
+   stats,extra,row(review,scanButton,readout),checks)
+  if(!albums.length)overview.append(el('p','暂无档案，请先新建提交。 · No records yet. Start a submission.'))
   function render(){
    filters.replaceChildren();grid.replaceChildren();
    for(const [k,[label,entries]] of Object.entries(groups)){
     const b=btn(label+'  '+entries.length,()=>{mode=k;offset=0;render()});b.setAttribute('aria-pressed',String(mode===k));filters.append(b);
    }
-   const list=arrange(groups[mode][1],sort).filter(f=>(!who||f.source?.email===who)&&matchesFolder(f,q));
+   const scope=focus?summarize(groups[mode][1],focus.key)[focus.state]:groups[mode][1]
+   const list=arrange(scope,sort).filter(f=>(!who||f.source?.email===who)&&matchesFolder(f,q));
+   summary.replaceChildren()
+   if(focus)summary.append(el('strong',names[focus.key]),el('span',states[focus.state]),el('span',list.length+' 项 · '+list.length+' results'),btn('清除条件 × · Clear ×',()=>{focus=null;offset=0;render()}))
    batch.begin(bar,albums,list);
    if(!list.length)grid.append(el('p','暂无匹配档案。可切换筛选条件，或新建提交。'));
    for(const f of list.slice(offset,offset+12)){
@@ -186,7 +262,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     }
     const title=el('strong',f.info.title||f.card);
     card.append(cover,el('small',memo(f),'literal'),title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
-    batch.bind(card,f);grid.append(card);
+    card.insertBefore(checklist(f.info,true),card.lastChild);batch.bind(card,f);grid.append(card);
    }
    grid.parentNode.querySelector('.flow-pages')?.remove();const pager=row();
    if(offset)pager.append(btn('← 上一页',()=>{offset-=12;render();filters.scrollIntoView()}));
@@ -273,6 +349,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   }else grid.classList.add('large');
   const gallery=block(tools,grid);
   actions.className='review-panel';
+  actions.append(checklist(info));
   const description=submitted?.details.context||info.description;
   if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));
   actions.append(el('strong','照片审核 · Photo review'),hint,
