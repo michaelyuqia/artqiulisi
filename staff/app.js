@@ -1,3 +1,4 @@
+import {submissionVoice,audioFile} from './submission-voice.mjs';
 import {curatorial} from './curate.mjs';
 let endCuration;
 import {proofBook} from './work-proof.mjs';
@@ -1008,7 +1009,7 @@ async function openDesk(session) {
     el('from-library').hidden=el('work-incoming').hidden=el('work-new').hidden=!admin;
     if(admin){
       const details=id=>{
-        if(dirtyDraft||uploading||recording||/^(Saving|保存中)/.test(state.textContent)){entry.click();say('请先保存当前草稿。');return}
+        if(dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){entry.click();say('请先保存当前草稿。');return}
         entry.click();compose(id);
       };
       mount('admin',session.user,details);
@@ -1366,9 +1367,10 @@ el('view-type').value='other';
 let entry=null,dirtyDraft=false,saveTimer,chain=Promise.resolve(),uploading=false,recording,seqId=0,urls=[],listOffset=0;
 function releasePreviews(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
 function resetIntake(){
+ speech.clear();memo.disabled=false;memo.classList.remove("recording");
  seqId++;clearTimeout(saveTimer);releasePreviews();entry=memberId=mediaButton=null;
  chain=Promise.resolve();dirtyDraft=uploading=false;
- memo.textContent='Record voice memo · 录音';el('submit-intake').disabled=false;
+ memo.textContent='Record & organize · 录音并整理';el('submit-intake').disabled=false;
  if(recording){recording.onstop=null;recording.stream.getTracks().forEach(t=>t.stop());recording=null}
  for(const id of ['inbox-list','inbox-pages','assignments','attachments','suggestions','access-msg','password-result','transfer','intake-msg','inbox-msg','draft-state'])el(id).replaceChildren();
  for(const id of ['password-form','grant-form','login','intake'])el(id).reset();
@@ -1428,13 +1430,18 @@ async function inbox(offset=0){
  }catch(e){if(seqId===id)msg.textContent=e.message}
 }
 function editable(){return entry&&!entry.card&&entry.author===memberId}
+async function checkedFile(f){
+ const {data,error}=await client.storage.from(f.bucket).download(f.path);
+ if(error||!data||await hash(data)!==f.path.split('/').pop().split('.')[0])throw Error('File verification failed · 校验失败');
+ return data
+}
+const speech=submissionVoice({form:intake,names:fieldNames,changed,editable,loading:()=>uploading||!!recording,fetchAudio:checkedFile});
 function displayFiles(){
  releasePreviews();const id=seqId,box=el('attachments');box.replaceChildren();
  for(const f of entry.files){
   const line=document.createElement('article'),name=f.label||f.path.split('/').pop();
   async function read(){
-   const {data,error}=await client.storage.from(f.bucket).download(f.path);
-   if(error||!data||await hash(data)!==f.path.split('/').pop().split('.')[0])throw Error('File verification failed · 校验失败');
+   const data=await checkedFile(f);
    if(id!==seqId)return;
    const u=URL.createObjectURL(data);urls.push(u);return u;
   }
@@ -1442,12 +1449,28 @@ function displayFiles(){
     const img=document.createElement('img');img.alt='Preview';line.append(img);
     read().then(u=>{if(u)img.src=u}).catch(()=>img.remove());
   }
+  if(audioFile(f.path)){
+   line.className='audio-row';
+   const run=button('Transcribe & organize ↑ · 转写并整理 ↑',()=>{
+    if(id!==seqId||speech.running()||uploading||recording)return;
+    speech.run(f);el('speech-status').scrollIntoView({block:'center'})
+   });
+   run.className='speech-run';
+   line.append(run);
+   const listen=button('Play · 回听',async()=>{
+    try{listen.disabled=true;const u=await read();if(!u)return;
+     const a=document.createElement('audio');a.controls=true;a.src=u;listen.replaceWith(a);a.play().catch(()=>{})
+    }catch{listen.disabled=false;note.textContent='Cannot play audio · 暂时无法回听'}
+   });
+   line.append(listen)
+  }
   line.append(textNode('span',name+' · '+(Number(f.size)/1e6).toFixed(2)+' MB '),button('Download · 下载',async()=>{
     try{const u=await read();if(!u)return;const a=document.createElement('a');a.href=u;a.download='studio-'+f.path.split('/').pop();a.click()}catch(e){note.textContent=e.message}
   }));box.append(line);
  }
 }
 async function compose(key){
+ speech.clear();
  const id=++seqId;
  try{
   const data=key?await rpc({p_action:'get',p_id:key}):{author:memberId,details:{},files:[],rev:0};
@@ -1483,10 +1506,11 @@ function saveDraft(){
 function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Editing · 编辑中';clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveDraft().catch(()=>{}),950)}
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
-el('show-inbox').onclick=async()=>{if(uploading||recording)return say('Finish upload or recording first · 请先完成上传或录音');if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
+el('show-inbox').onclick=async()=>{if(speech.running()||uploading||recording){note.textContent='Finish recording, upload or transcription first · 请先完成录音、上传或转写。';return}speech.clear();if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
+window.addEventListener('beforeunload',e=>{if(el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
- if(!editable()||uploading||recording||!files.length)return;
+ if(!editable()||uploading||recording||speech.running()||!files.length)return;
+ const audios=new Map();
  const id=seqId,msg=el('transfer'),shot=el('view-type').value;
  uploading=true;el('submit-intake').disabled=true;el('materials').disabled=true;
  const errors=[];let added=0;
@@ -1502,6 +1526,7 @@ async function addFiles(files){
     msg.textContent='Uploading · 上传中 '+file.name;
     const path=['intake',memberId,entry.id,await hash(file)+'.'+ext].join('/');
     if(seqId!==id)return;
+    if(audioFile(path))audios.set(path,file);
     if(entry.files.some(f=>f.path===path))continue;
     const {error}=await client.storage.from(docs?'studio-docs':'archive-private').upload(path,file,{
       upsert:false,metadata:{original_name:file.name.slice(0,255),shot,credit:intake.elements.credit.value.trim(),card:'My uploads'}
@@ -1515,7 +1540,13 @@ async function addFiles(files){
   entry.files=r.files;displayFiles();
   msg.textContent='Added · 已添加 '+added+' / '+files.length+' · '+r.files.length+' saved · 已存档\n'+errors.join('\n');
  }catch(e){if(id===seqId)msg.textContent='Check saved files before retrying · 请核对已上传文件后重试。'}
- finally{if(id===seqId){uploading=false;el('materials').disabled=false;el('submit-intake').disabled=false}}
+ finally{if(id===seqId){
+   uploading=false;el('materials').disabled=false;el('submit-intake').disabled=false;
+   const saved=entry.files.filter(f=>audios.has(f.path))
+   if(saved.length===1)speech.run(saved[0],audios.get(saved[0].path))
+   else if(saved.length>1)el('speech-status').textContent='Choose an audio file below to organize. · 已保存多条录音，请在下方逐条转写。'
+   else if(audios.size)el('speech-status').textContent='Audio not confirmed saved. Check upload. · 未确认原音已保存，请检查上传。'
+ }}
 }
 el('materials').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
 for(const event of ['dragover','dragleave','drop'])el('add-material').addEventListener(event,e=>{
@@ -1524,23 +1555,32 @@ for(const event of ['dragover','dragleave','drop'])el('add-material').addEventLi
 });
 const memo=el('memo');
 memo.onclick=async()=>{
- if(recording){recording.stop();return}
- if(!editable()||uploading)return;
- const id=seqId;let stream;
+ if(recording){if(recording.state==='recording')recording.stop();return}
+ if(!editable()||uploading||speech.running())return;
+ const id=seqId,status=el('speech-status');let stream;
+ memo.disabled=true;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  if(id!==seqId||!editable()){stream.getTracks().forEach(t=>t.stop());return}
+  if(id!==seqId||!editable()||uploading||speech.running()){stream.getTracks().forEach(t=>t.stop());return}
   const r=new MediaRecorder(stream),chunks=[];recording=r;
-  r.ondataavailable=e=>chunks.push(e.data);
+  const start=Date.now()
+  const tick=()=>{const s=Math.floor((Date.now()-start)/1000);memo.textContent='■ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' Stop & organize · ■ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' 停止并整理'}
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   r.onstop=()=>{
    stream.getTracks().forEach(t=>t.stop());if(id!==seqId)return;
-   recording=null;memo.textContent='Record voice memo · 录音';
-   const ext=r.mimeType.includes('mp4')?'m4a':r.mimeType.includes('ogg')?'ogg':'weba';
-   addFiles([new File(chunks,'Memo-'+Date.now()+'.'+ext,{type:r.mimeType.split(';')[0]})]);
+   recording=null;memo.classList.remove('recording');memo.textContent='Record & organize · 录音并整理';
+   if(!chunks.length){status.textContent='No audio recorded · 未录到声音，请重试';return}
+   status.textContent='Saving audio… · 正在保存原音…';
+   const mime=(r.mimeType||chunks[0].type||'audio/webm').split(';')[0]
+   const ext=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':'weba';
+   const file=new File(chunks,'Memo-'+Date.now()+'.'+ext,{type:mime})
+   addFiles([file]);
   };
-  r.start();memo.textContent='Stop and upload · 停止并上传';
-  setTimeout(()=>{if(r.state==='recording')r.stop()},300000);
- }catch{stream?.getTracks().forEach(t=>t.stop());recording=null;note.textContent='Microphone unavailable · 请检查麦克风权限'}
+  r.start();memo.classList.add('recording');tick();
+  status.textContent='Listening… · 正在录音…';
+  const timer=setInterval(()=>{if(id!==seqId||r.state!=='recording')return clearInterval(timer);if(Date.now()-start>=300000)r.stop();else tick()},500)
+ }catch{stream?.getTracks().forEach(t=>t.stop());if(id===seqId){recording=null;status.textContent='Microphone unavailable · 请检查麦克风权限'}}
+ finally{if(id===seqId)memo.disabled=speech.running()}
 };
 el('suggest').onclick=()=>{
  const target=el('suggestions');target.replaceChildren();
@@ -1558,7 +1598,7 @@ el('suggest').onclick=()=>{
  if(!seen.size)target.textContent='No matches in notes or filenames. · 备注或文件名中未找到可用信息。';
 };
 intake.onsubmit=async e=>{
- e.preventDefault();if(!editable()||uploading||recording)return;
+ e.preventDefault();if(!editable()||uploading||recording||speech.running())return;
  if(!intake.elements.title.value.trim()||!intake.elements.credit.value.trim()||!intake.elements.description.value.trim()&&!entry.files.length){
   note.textContent='Enter a title, source and at least one file or note. · 请填写标题、来源并添加文件或备注。';return;
  }

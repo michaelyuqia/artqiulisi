@@ -19,7 +19,7 @@ export async function decodeVoice(blob){
  const context=new AudioContext();
  try{
   const source=await context.decodeAudioData(await blob.arrayBuffer());
-  if(source.duration<0.5||source.duration>190)throw Error('length');
+  if(source.duration<0.5||source.duration>310)throw Error('length');
   const offline=new OfflineAudioContext(1,Math.ceil(source.duration*16000),16000);
   const input=offline.createBufferSource();input.buffer=source;input.connect(offline.destination);input.start();
   const pcm=(await offline.startRendering()).getChannelData(0);

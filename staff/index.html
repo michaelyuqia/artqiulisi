@@ -75,25 +75,36 @@
             <label>Artwork or temporary title · 作品名称或临时标题<input name="title" required maxlength="160" placeholder="e.g. 无极 · Wuji"></label>
             <div class="intake-grid">
               <article>
-                <h3>Add your material · 上传资料</h3>
+                <section class="speech-studio">
+                  <small>01　 /　 VOICE</small>
+                  <h3>Speak in Mandarin · 中文口述建档</h3>
+                  <p>Say the title, artist, year, series, material and dimensions with units. · 请说出作品名、艺术家、创作年份、系列、材质和带单位的尺寸。</p>
+                  <p class="speech-example">“This work is called… I made it in… I hope visitors notice…” · “这件作品叫……，创作于……年，尺寸是……厘米乘……厘米。我希望大家留意……”</p>
+                  <button type="button" id="memo">Record &amp; organize · 录音并整理</button>
+                  <button type="button" id="speech-cancel" class="ghost" hidden>Stop processing · 停止处理</button>
+                  <small>Up to 5 minutes. Audio is saved privately. AI fills empty draft fields on this device. · 单次最多 5 分钟。原音私有保存，本机自动转写，只填空白草稿字段。</small>
+                  <div id="speech-status" role="status"></div>
+                  <div id="speech-results"></div>
+                </section>
+                <h3>Source materials · 原始资料</h3>
                 <label>Photo credit / source · 摄影或资料来源<input name="credit" maxlength="120"></label>
                 <label>View · 本批次拍摄角度<select id="view-type"></select></label>
                 <label id="add-material">Drag files here or choose files · 拖入或选择文件
                   <input type="file" id="materials" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.mp4,.mov,.webm,.glb,.pdf,.mp3,.m4a,.wav,.ogg,.opus,.weba">
                   <small>Photos, video, audio, GLB, PDF · 单件上限 50 MB</small>
                 </label>
-                <button type="button" class="ghost" id="memo">Record voice memo · 录音</button>
+
                 <p id="transfer" role="status"></p>
                 <div id="attachments"></div>
-                <label>Notes · 作品说明<textarea name="description" rows="5" maxlength="4000" placeholder="What is it, who made it, and where did it come from?"></textarea></label>
+                <label>Notes · 作品说明<textarea name="description" rows="5" maxlength="4000" placeholder="Voice transcript or typed notes · 自动填入中文转写，也可手动补充"></textarea></label>
                 <button id="suggest" class="ghost" type="button">Suggest fields from notes · 从备注提取信息</button>
-                <button id="assist" type="button" class="ghost">Ask on-device AI · 本机 AI 辅助</button>
+                <button id="assist" type="button" class="ghost">Analyze images &amp; notes · 分析图片和备注</button>
                 <small id="ai-help">Optional on supported devices. Reads notes and the first three JPG, PNG or WebP images only on request. · 仅在点击后分析备注及前三张支持的图片。</small>
                 <div id="suggestions" aria-live="polite"></div>
               </article>
               <article>
-                <h3>Artwork details · 作品资料</h3>
-                <small>Leave unknown fields blank. 未知的资料可留空。</small>
+                <h3>Review details · 核对作品资料</h3>
+                <small>Check voice entries against the recording. Leave unknowns blank. · 绿色字段来自口述，请回听核对。未知资料留空。</small>
                 <div id="intake-fields"></div>
               </article>
             </div>

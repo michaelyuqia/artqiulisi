@@ -919,3 +919,26 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .proof-book details{font-size:14px;margin:10px 0}
 .proof-book a{text-decoration:underline;color:#174d57}
 @media(max-width:600px){.proof-book form{grid-template-columns:1fr}.proof-book article,.proof-book form{padding:12px}}
+
+/* Voice intake */
+#desk .intake-grid>article{padding:clamp(16px,2vw,28px)}
+.speech-studio{background:#eaf2ed;color:#153b38;border-radius:18px;padding:clamp(14px,2vw,24px);margin-bottom:26px}
+.speech-studio h3{font:500 clamp(23px,2vw,31px)/1.3 Georgia,serif;margin:.4em 0}
+.speech-studio p{font-size:15px;line-height:1.7;margin:10px 0}
+.speech-studio small{display:block;margin-top:12px;font-size:13px;letter-spacing:.02em;line-height:1.65;color:#415f5b}
+.speech-studio .speech-example{color:#43635e;border-left:2px solid #91b5a9;padding-left:12px;margin:12px 0 20px}
+#desk #memo.recording{background:#92382b;font-variant-numeric:tabular-nums}
+#speech-status:not(:empty){font-size:15px;font-weight:600;margin:14px 0}
+#speech-results audio,#attachments audio{width:100%;display:block;margin:10px 0}
+#speech-results textarea{padding:12px;background:white;font-size:16px;line-height:1.6}
+.speech-paper{margin-top:14px}
+.speech-paper details{margin:12px 0 0}
+.speech-fact{border-bottom:1px solid #b9d1c8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;overflow-wrap:anywhere}
+.speech-fact>div:first-child{flex:1;min-width:min(150px,100%)}
+.speech-fact strong{font-size:15px;font-weight:500;white-space:pre-wrap;max-height:110px;overflow:auto;display:block}
+#desk #speech-results button{font-size:13px;padding:7px 12px;margin:6px 4px 0 0}
+#desk #intake .speech-fill{border:1px solid #52947f;background:#eef9f0;box-shadow:inset 3px 0 #459074}
+#desk #attachments article{border:none;border-bottom:1px solid #dfe5e0;border-radius:0;box-shadow:none}
+#attachments .audio-row span{display:block;margin-top:10px;font-size:13px}
+#desk #attachments .audio-row button:not(.speech-run){color:#254c49;background:transparent;border:0}
+#desk #attachments .speech-run{padding:10px 16px}

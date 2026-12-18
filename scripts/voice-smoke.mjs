@@ -42,4 +42,57 @@ try{
  const zh=await page.locator('#zh').innerText(),en=await page.locator('#en').innerText();
  console.log('Mandarin test',sample,'=>',zh,'/',en);
  assert.match(zh,/蓝|藍/);assert.match(en,/blue/i);
+ // Run the real submission UI with an isolated in-memory backend and the deployed model.
+ const {readFileSync}=await import('node:fs')
+ const {build}=await import('esbuild')
+ const fake=`
+ el('entry').hidden=true;el('desk').hidden=el('submissions').hidden=false
+ memberId='runner';admin=true
+ const objects=new Map()
+ let record={id:'test',author:memberId,rev:0,details:{},files:[]}
+ client={storage:{from:bucket=>({
+   async upload(path,file){objects.set(path,file);record.files.push({bucket,path,label:file.name,size:file.size});return {}},
+   async download(path){return {data:objects.get(path)}}
+ })},async rpc(n,args){
+   if(n!=='qs_inbox'||!['save','get'].includes(args.p_action))throw Error('Unexpected write')
+   if(args.p_action==='save'){record.details=args.p_data;record.rev++}
+   return {data:structuredClone(record)}
+ }}
+ window.checkDraft=()=>record
+ window.openSaved=()=>compose('test')
+ compose()
+ `
+ const bundled=await build({stdin:{contents:readFileSync('staff/app.js','utf8').replace(/boot\(\);\s*$/,fake),resolveDir:join(process.cwd(),'staff')},bundle:true,write:false,platform:'browser'})
+ const ui=await browser.newPage({locale:'zh-CN'})
+ ui.on('pageerror',e=>console.log('UI error',e.message.slice(0,160)))
+ const csp=JSON.parse(readFileSync('vercel.json','utf8')).headers.find(x=>x.source==='/studio/').headers.find(x=>x.key==='Content-Security-Policy').value
+ await ui.route('**/*',r=>{
+  const u=new URL(r.request().url())
+  if(u.origin!==new URL(pageURL).origin||r.request().method()!=='GET')return r.abort()
+  if(u.pathname.startsWith('/voice/'))return r.continue()
+  if(u.pathname==='/studio/')return r.fulfill({path:'staff/index.html',contentType:'text/html',headers:{'content-security-policy':csp}})
+  if(u.pathname==='/studio/app.js')return r.fulfill({contentType:'text/javascript',body:bundled.outputFiles[0].text})
+  if(u.pathname==='/studio/staff.css')return r.fulfill({path:'staff/staff.css'})
+  return r.abort()
+ })
+ await ui.goto(new URL('/studio/',pageURL).href)
+ await ui.locator('#intake [name=year]').fill('2017')
+ await ui.locator('#memo').click()
+ await ui.locator('#memo.recording').waitFor()
+ await ui.waitForTimeout(5500)
+ await ui.locator('#memo').click()
+ const finish=async()=>{
+  await ui.waitForFunction(()=>document.querySelector('#intake').getAttribute('aria-busy')==='false'&&document.querySelector('.speech-paper details'),null,{timeout:90000}).catch(async e=>{console.log('Speech status',await ui.locator('#speech-status').innerText());throw e})
+ }
+ await finish()
+ assert.match(await ui.locator('#intake [name=description]').inputValue(),/藍|蓝/)
+ assert.match(await ui.locator('#speech-results details textarea').inputValue(),/blue/i)
+ await ui.waitForFunction(()=>window.checkDraft().details.description)
+ console.log('New memo transcribed and saved',await ui.locator('#intake [name=context]').inputValue())
+ await ui.evaluate(()=>window.openSaved())
+ await ui.locator('.speech-run').click()
+ await finish()
+ assert.equal(await ui.locator('#intake [name=year]').inputValue(),'2017')
+ assert.equal(await ui.evaluate(()=>window.checkDraft().files.length),1)
+ console.log('Verified saved memo transcription and existing field protection')
 }finally{await browser?.close();rmSync(dir,{recursive:true,force:true})}
