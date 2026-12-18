@@ -37,3 +37,9 @@ test('Bilingual notes preserve original speech and uncertain dates',()=>{
  assert.equal(d.en,'I may have finished in 2018.\n\nI hope people look at the blue.');
  assert.throws(()=>draftSpeech(raw,''));
 });
+
+import {reviewDraft} from '../staff/local-voice.mjs';
+test('Flag terminology and years for review without rewriting speech',()=>{
+ assert.deepEqual(reviewDraft('这幅花里的蓝色，2018 年','A flower.'),['蓝色','这幅花','2018']);
+ assert.deepEqual(reviewDraft('这幅画里的蓝色，2018 年','Blue in the painting, 2018'),[]);
+});

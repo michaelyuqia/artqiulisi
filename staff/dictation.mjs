@@ -1,4 +1,4 @@
-import {processVoice,decodeVoice} from './local-voice.mjs';
+import {processVoice,decodeVoice,reviewDraft} from './local-voice.mjs';
 import {analyze,terms} from './evidence.mjs';
 import {reference} from './organize.mjs';
 
@@ -54,12 +54,16 @@ export function editor(form,dialog,access){
    const label=(name,el)=>{const l=node('label',name);l.append(el);return l};
    const accept=button('确认采用中英文 → · Use both drafts →',()=>{
     if(!zh.value.trim()||!en.value.trim()||zh.value.length>3000||en.value.length>3000){alert('请填写中英文草稿，每段最多 3000 字。');return}
+    if(inspect()&&!confirm('中英文可能不一致，已对照原音核实？ / Confirm you checked the flagged terms against the recording.'))return;
     if((fields.description.value||fields.descriptionEn.value)&&!confirm('替换表单内已有的中英文说明？保存资料后才生效。'))return;
     fields.description.value=zh.value.trim();fields.descriptionEn.value=en.value.trim();
     accept.textContent='已填入，请在下方保存资料';
     fields.description.scrollIntoView({block:'center'});
    });
-   container.append(label('原音转写 · 待核对',raw),label('中文草稿 · 请核对人名、年份和尺寸',zh),label('English draft · 请对照中文核对',en),accept);
+   const warning=node('p');
+   const inspect=()=>{const flags=reviewDraft(zh.value,en.value);warning.textContent=flags.length?'请回听并核对 / Check against audio — '+flags.join('、'):'';return flags.length};
+   zh.oninput=en.oninput=inspect;inspect();
+   container.append(warning,label('原音转写 · 待核对',raw),label('中文草稿 · 请核对人名、年份和尺寸',zh),label('English draft · 请对照中文核对',en),accept);
    const s=suggestions(result.transcript);
    for(const c of analyze(card,{title:f.info.title,year:s.year,medium:s.medium,specs:s.specs},[],[],null).claims){
     const target=fields.namedItem(({date:'year',dimensions:'specs',medium:'medium'})[c.key]);

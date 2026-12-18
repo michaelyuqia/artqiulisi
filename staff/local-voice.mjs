@@ -1,3 +1,9 @@
+export function reviewDraft(zh,en){
+ const terms=[['蓝色|藍色','blue'],['红色|紅色','red'],['白色','white'],['黑色','black'],['绿色|綠色','green'],['黄色|黃色','yellow'],['金色','gold'],['陶瓷','ceramic|porcelain|pottery'],['这幅花|這幅花','check homophone']];
+ const flags=terms.filter(([src,dst])=>new RegExp(src).test(zh)&&!new RegExp(dst,'i').test(en)).map(([src])=>zh.match(new RegExp(src))[0]);
+ for(const n of zh.match(/\d{4}/g)||[])if(!en.includes(n))flags.push(n);
+ return [...new Set(flags)];
+}
 export function draftSpeech(transcript,translation){
  const zh=formatSpeech(transcript).replace(/(^|[。！？])(?:嗯+|呃+|啊+)[，,、]\s*/g,'$1')
   .replace(/([。！？])(?=这件作品|创作时|创作背景|我希望|希望大家|画面中|作品中)/g,'$1\n\n').trim();
