@@ -62,6 +62,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    watch.disconnect();storedImage(f,frame,seq).catch(e=>frame.textContent=e.message);
   });watch.observe(frame);return frame;
  }
+ let refreshUploads;
  function photographer(){
   const seq=clear();
   const form=el('form',null,'shoot-form'),title=input('例如《天坑》或拍摄批次'),ref=input('作品 ID / 临时编号，可留空',120),credit=input('摄影师或工作室',120),notes=el('textarea');
@@ -180,7 +181,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   let trash=false,historySeq=0
   async function refreshHistory(){
    const run=++historySeq
-   const items=await pages(p_offset=>inbox({p_offset}),30,seq)
+   const items=(await pages(p_offset=>inbox({p_offset}),30,seq)).filter(item=>item.author===user.id)
    if(turn!==seq)return
    const grouped=new Map()
    let offline=false
@@ -240,7 +241,8 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     history.append(b)
    }
   }
-  refreshHistory().catch(fail)
+  refreshUploads=()=>refreshHistory().catch(fail)
+  refreshUploads()
   root.oninput=e=>{if(!form.contains(e.target))return;nextBatch.hidden=true;root.dataset.unsaved=String(!!(title.value||credit.value||staged.length||ref.value||notes.value))};
  }
  async function pages(fetchPage,size,seq){
@@ -515,7 +517,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
  }
  let current;
  const home=()=>{if(admin)return dashboard().catch(fail);if(photo)photographer();else collector()};
- return {home,loose:()=>loose().catch(fail),open:(card,src)=>open(card,src).catch(fail),
+ return {home,refreshUploads:()=>refreshUploads?.(),loose:()=>loose().catch(fail),open:(card,src)=>open(card,src).catch(fail),
   saved:f=>open(f.card,current?.source,'作品资料已保存。请核对后入库或关联已有编号。').catch(fail),
   registered:()=>current&&open(current.card,current.source,'已保存至内部台账。').catch(fail),
   destroy(){batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};

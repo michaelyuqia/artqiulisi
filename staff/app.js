@@ -19,7 +19,11 @@ import {classify,controls,initial,arrange,caption} from './organize.mjs';
 import {editor} from './dictation.mjs';
 const mediaSort=initial();
 import { workspace } from './workflow.js';
-let flow, showArchive;
+let flow, showArchive, photoDesk;
+const photoRoot=document.createElement('section');
+photoRoot.hidden=true;
+photoRoot.id='photographer';
+document.getElementById('flow').after(photoRoot);
 import { analyze, groups, terms } from './evidence.mjs';
 import { createClient } from '@supabase/supabase-js';
 const el = (id) => document.getElementById(id);
@@ -40,6 +44,7 @@ function reset() {
   marker = null;Object.assign(mediaSort,initial());el('media-sort').replaceChildren();
   version++;
   mediaBatch?.destroy();mediaBatch=null;
+  photoDesk?.destroy();photoDesk=null;photoRoot.hidden=true;
   flow?.destroy();flow=showArchive=null;el('flow').hidden=true;
   el('desk').querySelector('h1').textContent='Studio archive';
   resetIntake();
@@ -1029,7 +1034,7 @@ async function openDesk(session) {
       b.click();
     };
     b.onclick = () => {
-      el('flow').hidden=true;el('submissions').hidden=true;
+      photoRoot.hidden=true;el('flow').hidden=true;el('submissions').hidden=true;
       if(id==='curate'&&admin&&endCuration&&el('curate').hidden)endCuration.refresh()
       if(id==='curate'&&admin&&!endCuration)endCuration=curatorial(el('curate-root'),client,hash,oriented,card=>showArchive(card));
       if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments);
@@ -1068,6 +1073,7 @@ async function openDesk(session) {
   say(nav.children.length ? '' : 'No workspace assigned.');
   if(data.archive!=null || personal){
     const entry=button('资料提交 · Submissions',()=>{
+      photoRoot.hidden=true;
       el('flow').hidden=true;
       for(const id of sections) el(id).hidden=true;
       for(const item of nav.children)item.setAttribute('aria-pressed',String(item===entry));
@@ -1083,8 +1089,19 @@ async function openDesk(session) {
       };
       mount('admin',session.user,details);
       const start=button('档案管理 · Archive',()=>showArchive());
-      nav.prepend(start);
+      const photos=button('摄影师 · Photographer',()=>{
+        for(const id of [...sections,'submissions','flow'])el(id).hidden=true;
+        for(const b of nav.children)b.setAttribute('aria-pressed',String(b===photos));
+        photoRoot.hidden=false;
+        if(!photoDesk){
+          photoDesk=workspace({client,root:photoRoot,role:'photographer',user:session.user,views,hash});
+          photoDesk.home();
+        }else photoDesk.refreshUploads();
+      });
+      photos.dataset.panel='photographer';
+      nav.prepend(start,photos);
       showArchive=(card,src)=>{
+       photoRoot.hidden=true;
        for(const id of [...sections,'submissions'])el(id).hidden=true;
        for(const b of nav.children)b.setAttribute('aria-pressed',String(b===start));
        el('flow').hidden=false;
@@ -1667,7 +1684,7 @@ function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Edit
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
 el('show-inbox').onclick=async()=>{if(speech.running()||uploading||recording){note.textContent='Finish recording, upload or transcription first · 请先完成录音、上传或转写。';return}speech.clear();if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(batch.busy()||el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(batch.busy()||photoRoot.dataset.unsaved==='true'||photoRoot.inert||el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
  if(!editable()||uploading||recording||speech.running()||!files.length)return;
  const audios=new Map();

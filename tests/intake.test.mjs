@@ -24,6 +24,7 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
   await db.exec('create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[])');
   await db.exec(readFileSync(new URL('../db/studio-intake.sql',import.meta.url),'utf8'));
   await db.exec(readFileSync(new URL('../db/shoot-feedback.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../db/admin-photographer.sql',import.meta.url),'utf8'));
   await db.exec(readFileSync(new URL('../db/work-proof.sql',import.meta.url),'utf8'));
   await db.exec(`
  set test.uid='11111111-1111-1111-1111-111111111111';
@@ -223,4 +224,12 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  await room({op:'revoke',id:key});
  await switchUser('5');
  assert.equal(await readRoom(),0);
+ await switchUser('1');
+ const mine=await api({p_action:'save',p_id:null,p_data:{title:'Admin shoot',credit:'Studio'}})
+ const myPath='intake/'+mine.author+'/'+mine.id+'/'+'b'.repeat(64)+'.jpg'
+ await q("insert into storage.objects(bucket_id,name) values('archive-private',$1)",[myPath])
+ await api({p_action:'submit',p_id:mine.id,p_rev:mine.rev})
+ assert.deepEqual((await results()).map(x=>x.path),[myPath])
+ await switchUser('3')
+ assert.equal((await results()).some(x=>x.path===myPath),false)
 });
