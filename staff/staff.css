@@ -968,3 +968,30 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #folder-form .speech-fill{border-color:#52947f;background:#eef9f0;box-shadow:inset 3px 0 #459074}
 #voice-tools .archive-review .claim-row textarea{min-height:80px}
 #voice-tools .archive-review .claim-row input[type=checkbox]{display:inline-block}
+
+/* Archive detail */
+.review-head,.review-body{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) clamp(310px,30%,410px);gap:clamp(16px,2vw,32px);overflow-wrap:anywhere}
+.review-head{align-items:center;border-bottom:1px solid var(--line);padding:10px 0 18px;margin-bottom:18px}
+#desk .review-head h2{margin:0 0 5px}
+.review-head small{display:block;margin-top:4px}
+.review-head button{justify-self:end}
+.review-tools{margin:0 0 12px;min-height:40px}
+#desk .review-tools button{padding:7px 14px}
+.review-tools small{margin-right:auto}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px}
+.review-grid.large{grid-template-columns:minmax(0,1fr)}
+.review-grid .photo-frame{margin:0;aspect-ratio:1.25;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.review-grid.large .photo-frame{aspect-ratio:auto;height:clamp(290px,min(50vw,52vh),650px)}
+.review-grid .album label{justify-content:flex-start;flex-wrap:wrap;padding:0}
+.review-grid label strong{margin-right:auto}
+.review-grid .album small{margin-bottom:0}
+.review-panel{background:white;border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:clamp(16px,1.6vw,24px)}
+.review-panel p{margin:0;white-space:pre-line;max-height:10em;overflow:auto}
+.review-panel strong:not(:first-child){border-top:1px solid var(--line);padding-top:15px;margin-top:6px}
+.review-empty{border:1px dashed #a4b9b3;padding:35px;text-align:center;border-radius:16px}
+@media(max-width:800px){
+ .review-body,.review-head{grid-template-columns:minmax(0,1fr)}
+ .review-head button{justify-self:stretch}
+ .review-grid{grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr))}
+ .review-grid .album{padding:8px}
+}

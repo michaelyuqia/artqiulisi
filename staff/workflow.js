@@ -232,7 +232,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   await loadNumbers(client,[f]);if(seq!==turn)return;
   const meta=[memo(f),info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
   const grid=el('div',null,'flow-grid'),actions=row(),hint=el('p',message,'flow-status');
-  const approve=btn('通过所选并补资料',()=>wait(async()=>{
+  const approve=btn('通过所选并补资料 · Approve and edit',()=>wait(async()=>{
    let count=0;
    try{
     for(const x of selected){
@@ -244,17 +244,45 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    await open(card,source,'已通过 '+count+' 张。保存资料后可确认入库。');
    if(turn===seq+1)edit(f);
   }),true);approve.disabled=true;
-  const confirm=btn(r.code?'更新入库版本': '确认入库 / 关联已有作品',()=>register(card),!!r.files.length);
+  const confirm=btn(r.code?'更新入库版本 · Update registration': '确认入库 / 关联已有作品 · Register or link work',()=>register(card),!!r.files.length);
   confirm.disabled=!r.files.length;
-  actions.classList.add('sticky-review');
-  actions.append(approve,btn('编辑作品资料',()=>edit(f)),btn('Supporting files · 佐证资料 PDF / 视频',()=>proofs(f)),confirm);
+  const add=btn('＋ 添加照片或视频 · ＋ Add photos or video',()=>{
+   media(f);
+   const upload=document.getElementById('upload');
+   if(upload?.getClientRects().length){
+    upload.scrollIntoView({block:'center'});
+    upload.elements.file.click();
+   }
+  },true);
   const back=row(btn('← 全部档案',dashboard),btn('摄影档案 · 调整角度或退回',()=>media(f)));
-  if(submitted)back.append(btn('原始提交',()=>details(source.id)));
+  if(submitted)back.append(btn('原始提交 · Original submission',()=>details(source.id)));
   if(r.code)back.append(btn(r.code+' ↗',()=>record(r.code)));
-  show(back,heading(info.title||card,meta||'作品资料待补充'),el('small',[source?.email,submitted?.details.reference,card].filter(Boolean).join(' · ')),
-   el('p',submitted?.details.context||info.description||''),hint,
-   el('h3','01   核对照片 · '+r.files.length+' 张已通过'),el('p','点击放大。勾选同一件作品的照片，入库会包含本档案内全部已通过的素材。','flow-sub'),grid,
-   el('h3','02   完善资料与入库'),el('p',r.code?'已入库 · '+r.code:'确认后写入内部台账。已有作品可直接关联编号，不会公开。'),actions);
+  const identity=block(el('h2',info.title||card,'literal'),el('div',meta||'作品资料待补充','literal'),
+   el('small',[source?.email,submitted?.details.reference,card].filter(Boolean).join(' · '),'literal'));
+  const header=block(identity,add);header.className='review-head';
+  grid.className='review-grid';
+  const tools=row(el('strong','核对照片 · Review media'),el('small',r.files.length+' / '+files.length+' 已通过 · '+r.files.length+' / '+files.length+' approved'));
+  tools.classList.add('review-tools');
+  if(files.length>1){
+   const many=btn('网格 · Grid',()=>layout(false)),one=btn('大图 · Large',()=>layout(true));
+   function layout(large){
+    grid.classList.toggle('large',large);
+    many.setAttribute('aria-pressed',String(!large));one.setAttribute('aria-pressed',String(large));
+   }
+   layout(false);tools.append(many,one);
+  }else grid.classList.add('large');
+  const gallery=block(tools,grid);
+  actions.className='review-panel';
+  const description=submitted?.details.context||info.description;
+  if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));
+  actions.append(el('strong','照片审核 · Photo review'),hint,
+   el('small','点击放大，勾选属于这件作品的照片。 · Enlarge and select photos of this work.'),approve,
+   el('strong','作品资料 · Work details'),btn('编辑作品资料 · Edit details',()=>edit(f)),
+   btn('Supporting files · 佐证资料 PDF / 视频',()=>proofs(f)),
+   el('strong','内部入库 · Registration'),
+   el('small',r.code?'已入库 · Registered':r.files.length?'入库包含所有已通过素材，不会公开。 · All approved media stay private on registration.':'请先通过至少一张照片。 · Approve at least one photo first.'),confirm);
+  const body=block(gallery,actions);body.className='review-body';
+  show(back,header,body);
   root.scrollIntoView({block:'start'});
   for(const x of files){
    const tile=el('article',null,'album'),frame=fileFrame(x),check=el('input');
@@ -265,11 +293,15 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     const ready=new MutationObserver(()=>{if(frame.dataset.ready){check.disabled=false;ready.disconnect()}});
     ready.observe(frame,{attributes:true});
    }
-   check.onchange=()=>{check.checked?selected.add(x):selected.delete(x);approve.disabled=!selected.size;approve.textContent='通过所选并补资料 ('+selected.size+')'};
-   const label=field((accepted?'已通过':pending?'选用':'请到摄影档案核对')+' · '+shotLabel(x.shot),check);
-   tile.append(frame,label,el('strong',photoName(x)),el('small',[x.credit,x.note].filter(Boolean).join(' · ')));grid.append(tile);
+   check.onchange=()=>{check.checked?selected.add(x):selected.delete(x);approve.disabled=!selected.size;approve.textContent='通过所选并补资料 ('+selected.size+') · Approve and edit ('+selected.size+')'};
+   const label=field(accepted?'已通过 · Approved':pending?'选用 · Select':'待核对 · Check in Media',check);
+   label.prepend(el('strong',shotLabel(x.shot)));
+   const name=el('small',photoName(x),'literal');
+   tile.append(frame,label,name);
+   if(x.credit||x.note)tile.append(el('small',[x.credit,x.note].filter(Boolean).join(' · '),'literal'));
+   grid.append(tile);
   }
-  if(!files.length)grid.append(el('p','尚无可核验的照片。请在摄影档案补充素材。'));
+  if(!files.length)grid.append(el('p','暂无照片，请点击上方按钮添加素材。 · No photos yet. Add media above.','review-empty'));
   current={card,source};
  }
  let current;
