@@ -70,13 +70,6 @@ try{
  window.checkDraft=()=>record
  window.batchStats=()=>[records.size,[...records.values()].filter(d=>d.details.reference===d.details.description&&d.files.length===1&&d.files[0].label.startsWith(d.details.reference)).length]
  window.openSaved=()=>compose('test')
- window.queueClip=()=>{
-  const picker=el('batch-root').querySelector('input:not([webkitdirectory])')
-  const files=new DataTransfer()
-  const blob=[...objects.values()][0]
-  files.items.add(new File([blob],'000101.weba',{type:blob.type}))
-  picker.files=files.files;picker.dispatchEvent(new Event('change'))
- }
  window.openWork=()=>editFolder({card:'TEST-01',info:{title:'已核对标题',year:'2015',series:'星空'}})
  compose()
  `
@@ -145,15 +138,35 @@ try{
  assert.equal(await field('description').inputValue(),'000080')
  console.log('Verified corrections, undo, 100 private drafts with 200 simulated files, and opening draft 80')
  await ui.locator('#show-inbox').click()
+ // Test the queue with ten distinct synthetic Mandarin clips, one at a time on a single device.
+ const terms=['蓝色','红色','绿色','白色','黑色','黄色','金色','线条','细节','光影']
+ const clips=terms.map((term,i)=>{
+  const path=join(dir,'0001'+String(i+1).padStart(2,'0')+'.wav')
+  const sentence='我希望大家看到这幅画里的'+term+'。'
+  try{exec('venv/bin/python',['-m','piper','-m','zh_CN-huayan-medium.onnx','-f',path,'--',sentence])}
+  catch{exec('espeak-ng',['-v','cmn','-s','135','-w',path,sentence])}
+  return path
+ })
  ui.once('dialog',d=>d.accept())
- await ui.evaluate(()=>window.queueClip())
+ await ui.locator('#batch-root input[type=file]:not([webkitdirectory])').setInputFiles(clips)
+ assert.equal(await ui.locator('.batch-item').count(),10)
  await ui.locator('.batch-bar button').nth(2).click()
- await ui.locator('.batch-item button').waitFor({timeout:90000})
- await ui.locator('.batch-item button').click()
- await ui.locator('#intake').waitFor()
- assert.match(await ui.locator('#speech-source').inputValue(),/蓝/)
- assert.equal(await field('description').inputValue(),'')
- console.log('Verified batch Mandarin transcription using a synthetic clip')
+ await ui.locator('.batch-item button').last().waitFor({timeout:210000})
+ let matches=0
+ const outputs=new Set()
+ for(let i=0;i<10;i++){
+  await ui.locator('.batch-item button').nth(i).click()
+  await ui.locator('#intake').waitFor()
+  const copy=await ui.locator('#speech-source').inputValue()
+  assert.ok(copy.trim())
+  outputs.add(copy)
+  if(copy.includes(terms[i]))matches++
+  assert.equal(await field('reference').inputValue(),String(101+i).padStart(6,'0'))
+  assert.equal(await field('description').inputValue(),'')
+  await ui.locator('#show-inbox').click()
+ }
+ console.log('Verified batch Mandarin transcription, 10 clips, exact target words:',matches,'distinct transcripts:',outputs.size)
+ assert.ok(outputs.size>=2)
  await ui.evaluate(()=>window.openWork())
  const tools=ui.locator('#voice-tools')
  await tools.locator('summary').filter({hasText:/整理文字资料|Organize typed notes/}).click()

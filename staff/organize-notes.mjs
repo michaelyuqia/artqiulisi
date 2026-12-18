@@ -4,7 +4,7 @@ import {formatSpeech} from './local-voice.mjs'
 
 const probableName=/[斯思丝司四石施私史][秋丘邱球求][莉利丽黎力立里李俐梨历粒]/g
 const meta=/^(?:我叫|我是|这[件幅个]作品是|这幅画是|作品名称|作品名|艺术家|作者|英文名|创作于|完成于|创作年份|年份|年是|材质|材料|工艺是|尺寸|属于|系列是|签名|落款|编号|作品编号|摄影|这是我的艺术家)/
-const confidential=/证书|权属|合同|版权|授权|手机号|身份证|电话|保险|估价|报价|售价|藏家|邮箱|@|https?:|\d{9,}/i
+const confidential=/万元|万美|美元|人民币|微信|联系方式|地址|证书|权属|合同|版权|授权|手机号|身份证|电话|保险|估价|报价|售价|藏家|邮箱|@|https?:|\d{9,}/i
 const rejected=/这[幅个件]|这部作品|作品是|的作品|创作于|我希望|是我的|艺术家是|叫做|[。，！？；]/
 const uncertain=/大概|可能|不确定|也许|好像|忘了|记不清|估计|或者|待核|并非|不是|说错|不对|差不多/
 export function corrections(text){
@@ -23,13 +23,13 @@ function punctuate(s){
 }
 function cleanSource(text){
  return text.replace(/[\t ]*然后(?:呢)?[，, ]*/g,'，').replace(/([\u3400-\u9fff年])(?=我希望|(?<!我)希望观众|我想表达|我创作这|我创造这|我之所以|我的灵感|灵感来自|画面中|我想让|我用了|我用的是|创作背景|这是我的艺术家|年是\d)/g,'$1，')
- .replace(/([0-9]年)(?=[我这它])/g,'$1，').replace(/(?:^|[，,。\n])(?:嗯+|呃+|那个|就是说)[，, ]*/g,'，')
+ .replace(/([0-9]年)(?!我(?:做的|画的|创作的|完成的))(?=[我这它])/g,'$1，').replace(/(?:^|[，,。\n])(?:嗯+|呃+|那个|就是说)[，, ]*/g,'，')
  .replace(/我创造这部作品/g,'我创作这件作品').replace(/这部作品/g,'这件作品')
 }
 export function validField(key,value,source){
  if(!value||typeof value!=='string'||confidential.test(value))return false
  if(key==='titleEn')return /^[A-Za-z][A-Za-z0-9 '\u2019&:,.-]{0,89}$/.test(value)&&/(?:英文名|英文标题|English title)/i.test(source)
- if(key==='title')return value.length<=35&&!rejected.test(value)&&/(?:叫|题为|名为|作品名|名字|标题|《|名称|题目)/.test(source)
+ if(key==='title')return value.length<=35&&!rejected.test(value)&&/(?:叫|题为|名为|作品名|取名|名字|标题|《|名称|题目)/.test(source)
  if(key==='maker')return /^(?:[\u3400-\u9fff]{2,5}|[A-Za-z '-]{2,55})$/.test(value)&&!/作品|艺术家|作者|我的|本人|自己|是我/.test(value)&&!corrections(value).length
  if(key==='series')return !rejected.test(value)&&value.length<45&&(value.endsWith('系列')||/(?:系列名?称?)(?:是|为|[:：])/.test(source))
  if(key==='medium')return value.length<=55&&!/我|作品是|然后/.test(value)
@@ -49,7 +49,7 @@ export function organizeNotes(source){
  if(names.length===1&&names[0]==='司秋利'&&!uncertain.test(text)&&!/(?:艺术家是|作者是)/.test(text))put('maker',names[0],text.match(/[^，。]*司秋利的作品/)?.[0]||names[0])
  const years=unique([...text.matchAll(/(?:19|20)\d\d(?=\s*年)/g)].map(m=>m[0]))
  if(years.length===1&&!uncertain.test(text)){
-  const clause=clauses.find(s=>/(?:年是|年份是|作于|完成于|年创作|年完成|年画的)/.test(s)&&s.includes(years[0])&&!/拍卖|收藏|展览|拍摄/.test(s))
+  const clause=clauses.find(s=>/(?:年是|年份是|作于|完成于|年创作|年完成|年画的|年我(?:做的|画的|创作的|完成的))/.test(s)&&s.includes(years[0])&&!/拍卖|收藏|展览|拍摄/.test(s))
   if(clause)put('year',years[0],clause)
  }
  const year=find('year')?.value, title=find('title')?.value, maker=find('maker')?.value,medium=find('medium')?.value
@@ -62,14 +62,24 @@ export function organizeNotes(source){
   else if(maker)lines.push(work+'由'+maker+'创作。')
   if(medium)lines.push('作品采用'+medium+'。')
  }
- const notes=clauses.filter(s=>!meta.test(s)&&!confidential.test(s)&&!uncertain.test(s)&&!rows.some(r=>r.key!=='context'&&r.quote===s)&&!/^《[^》]+》$/.test(s)&&!/^\d{4}年/.test(s)&&!corrections(s).length&&!/拍卖|成交|拍摄|含框|包装|装箱|展览|成交|(?:19|20)\d\d年|[零〇一二三四五六七八九]{4}年/.test(s))
- const narrative=notes.filter(s=>/我希望|我想|我用|我在|我创作|灵感|画面|釉|肌理|纹理|观众|表达|呈现|希望大家|描绘|象征|这件作品的|灵魂|因为|源于|细节|创作时|像|色|线条|光影|让人|层次|对比|留白|看见|呈现|起伏|描写|映照|流动|灵动|构图|灵感|表现|描绘|想起|讲述|传达|记录了|这一刻|源自|来自于/.test(s))
- const detail=narrative.length?narrative:!lines.length?notes.filter(s=>!/^.{1,15}系列$/.test(s)):[]
- if(!find('context')&&narrative.length){
-  const phrases=narrative.filter(s=>/^(?:我想|我希望|我的灵感|灵感来自|我在创作|我创作这件作品|希望大家)/.test(s))
-  if(phrases.length)put('context',punctuate(phrases.join('，')),phrases.join('，'))
+ // Keep connected phrases and sentence boundaries. Cutting a subordinate clause
+ // such as “烧了好几次” can change the artist's explanation.
+ const eligible=s=>!meta.test(s)&&!confidential.test(s)&&!uncertain.test(s)&&
+  !rows.some(r=>r.key!=='context'&&r.quote===s)&&!/^《[^》]+》$/.test(s)&&
+  !corrections(s).length&&!/拍卖|成交|拍摄|含框|包装|装箱|展览|(?:19|20)\d\d年|[零〇一二三四五六七八九]{4}年/.test(s)&&
+  !/^(?:取名|叫做|叫|名为|这件作品叫|这幅画叫|这幅作品叫|作品叫|名称|作品是我创作的|这就是|好的$|谢谢|测试|未命名|第[一二三四五六七八九十\d]+件|\d+[.×x 0-9]*$)/.test(s)&&
+  !/^.{1,15}系列$/.test(s)
+ const narrative=/我希望|我想|我用|我在|我创作|灵感|画面|釉|肌理|纹理|观众|表达|呈现|希望大家|描绘|象征|这件作品的|灵魂|因为|源于|细节|创作时|像|色|线条|光影|让人|层次|对比|留白|看见|起伏|描写|映照|流动|灵动|构图|表现|想起|讲述|传达|记录了|这一刻|源自|来自于|烧制|烧了|窑变|那天|当时|那时|想让|感受|代表|仿佛/
+ const detail=text.split(/[。；;！？\n]+/).map(sentence=>{
+  const parts=sentence.split(/[，,]+/).map(s=>s.trim()).filter(s=>s&&eligible(s))
+  if(!parts.some(s=>narrative.test(s))&&lines.length)return ''
+  return parts.join(zh?'，':', ')
+ }).filter(Boolean)
+ if(!find('context')){
+  const phrases=detail.filter(s=>/^(?:我想|我希望|我的灵感|灵感来自|我在创作|我创作这件作品|希望大家)/.test(s))
+  if(phrases.length)put('context',phrases.map(punctuate).join(''),phrases.join('。'))
  }
- if(detail.length)lines.push(zh?punctuate(detail.join('，').replace(/我创作这件作品因为/g,'我创作这件作品，是因为')):detail.join('. '))
+ for(const line of detail)lines.push(punctuate(line.replace(/我创作这件作品因为/g,'我创作这件作品，是因为')))
  const description=unique(lines).join('')
  if(description&&description.length<=4000)rows.unshift({key:'description',value:description,quote:source})
  return rows

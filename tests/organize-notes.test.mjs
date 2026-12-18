@@ -82,3 +82,12 @@ test('100 private drafts, 400 files and one failed transfer retried without dupl
  await assert.rejects(saveGroup(items[1],{...deps,user:'stranger'}),/locked/)
  await assert.rejects(saveGroup(items[2],{...deps,active:()=>false}),/closed/)
 })
+test('A descriptive clause stays with its surrounding thought, despite absent field labels',()=>{
+ const a=fields('这是我在景德镇烧制的一幅瓷板画，取名叫《涌动》，当时海风很大，我想把风吹过水面的感觉留在这件作品里。')
+ assert.equal(a.title,'涌动')
+ assert.ok(a.description.includes('当时海风很大'))
+ const b=fields('作品名是云，创作于2021年。我用釉料反复叠加，烧了好几次，才有了现在这种层次。那天刚下过雨。')
+ assert.equal(b.description,'《云》创作于2021年。我用釉料反复叠加，烧了好几次，才有了现在这种层次。那天刚下过雨。')
+ assert.equal(fields('这个是2019年我做的，叫山河，主要用蓝色的釉料，想表达一种平静。').year,'2019')
+ assert.equal(fields('000080').description,undefined)
+})
