@@ -1026,3 +1026,11 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .story-panel summary{cursor:pointer;font-weight:600;padding:10px 0}
 .story-panel button{margin:6px 0}
 .story-panel p{white-space:pre-wrap}
+
+.flow-history .flow-row>details{flex:1 0 100%;min-width:0}
+.flow-history summary{cursor:pointer;color:#24554c;font-weight:600;padding:8px 0}
+.shoot-result{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-top:1px solid #d9e2de;background:#f5f8f6;overflow-wrap:anywhere}
+.shoot-result strong{flex:1 1 160px;min-width:0}
+.shoot-result p{flex-basis:100%;margin:0;color:#79470e}
+.review-panel textarea{width:100%;box-sizing:border-box}
+.shoot-form .flow-status{overflow-wrap:anywhere}

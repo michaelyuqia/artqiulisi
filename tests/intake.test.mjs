@@ -23,6 +23,7 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
   await db.exec(migration);
   await db.exec('create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[])');
   await db.exec(readFileSync(new URL('../db/studio-intake.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../db/shoot-feedback.sql',import.meta.url),'utf8'));
   await db.exec(readFileSync(new URL('../db/work-proof.sql',import.meta.url),'utf8'));
   await db.exec(`
  set test.uid='11111111-1111-1111-1111-111111111111';
@@ -66,6 +67,26 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  assert.equal((await q("select public.qs_inbox() v"))[0].card,done.card);
  assert.equal((await q("select total v from public.qs_folders('',0)")).toString(),'1');
  assert.equal(await q("select x->>'status' v from public.qs_folder_images($1,'','',0) x",[done.card]),'pending');
+ const results=async()=> (await db.query('select qs_shoot_results() x')).rows.map(r=>r.x)
+ const selection=[{path,revision:1}]
+ const review=(files,op,msg)=>q('select qs_review_shoot($1,$2,$3,$4) v',[done.card,JSON.stringify(files),op,msg])
+ assert.equal((await results()).length,0)
+ await switchUser('3')
+ assert.equal((await results())[0].status,'pending')
+ await assert.rejects(review(selection,'approve',''))
+ await switchUser('1')
+ await assert.rejects(review(selection,'reshoot',''))
+ await assert.rejects(review([...selection,{path:path+'z',revision:1}],'approve',''))
+ assert.equal(await review(selection,'reshoot','Please photograph the signature'),1)
+ await assert.rejects(review(selection,'approve',''))
+ await switchUser('3')
+ assert.equal((await results())[0].instruction,'Please photograph the signature')
+ await switchUser('1')
+ await q("select public.qs_edit_photo($1,(select (x->>'revision')::bigint from qs_folder_images($2,'','',0)x limit 1),$2,'front','pending','Internal only','','Studio','none')",[path,done.card])
+ await switchUser('3')
+ assert.equal((await results())[0].instruction,null)
+ assert.ok(!JSON.stringify(await results()).includes('Internal only'))
+ await switchUser('1')
  const proofs=(review=null)=>q("select public.qs_work_proofs($1,$2) v",[done.card,review]);
  assert.equal((await proofs()).items[0].bucket,'studio-docs');
  const proofPath='11111111-1111-1111-1111-111111111111/1/'+'c'.repeat(64)+'.pdf';

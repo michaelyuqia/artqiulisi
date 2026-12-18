@@ -80,31 +80,49 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    staged=[];draft=null;photographer()
   })
   discard.classList.add('trash-draft')
+  const tally=el('p','','flow-status')
+  const saveDraft=el('button','保存草稿 · Save draft','ghost')
+  saveDraft.type='submit'
+  const nextBatch=btn('开始下一批 · Start next batch',()=>{
+   if(root.dataset.unsaved==='true')return
+   draft=null;staged=[];photographer()
+  })
+  nextBatch.hidden=true
+  const fill=option([['','补齐未选角度 · Fill missing views'],...shots],'')
+  fill.setAttribute('aria-label','补齐未选角度 / Fill missing views')
+  fill.onchange=()=>{if(fill.value){for(const x of staged)if(!x.shot)x.shot=fill.value;fill.value='';draw()}}
   const draw=()=>{
+   nextBatch.hidden=true
    discard.textContent=draft?'删除草稿 · Delete draft':'放弃本次填写 · Discard'
    root.dataset.unsaved=String(!!(staged.length||title.value||credit.value||ref.value||notes.value));tray.replaceChildren();
    staged.forEach((item,i)=>{
     const line=el('article',null,'shoot-line'),img=el('img');img.alt='待上传';img.src=item.url;
     const name=input('图片名称',230),angle=option([['','选择角度'],...shots],item.shot);
     name.value=item.name;name.required=angle.required=true;
-    name.oninput=()=>item.name=name.value;angle.onchange=()=>item.shot=angle.value;
+    name.oninput=()=>item.name=name.value;angle.onchange=()=>{item.shot=angle.value;summary()};
     line.append(img,field('图片名称 · Name',name),field('角度 · View',angle),btn('移除',()=>{URL.revokeObjectURL(item.url);staged.splice(i,1);draw()}));tray.append(line);
    });
-   send.disabled=!staged.length&&!draft?.files.length;
+   send.disabled=saveDraft.disabled=!staged.length&&!draft?.files.length;summary();
   };
+  function summary(){
+   const pending=staged.filter(x=>!x.shot).length
+   const mb=(staged.reduce((sum,x)=>sum+x.file.size,0)/1e6).toFixed(1)
+   tally.textContent='待上传 '+staged.length+' ('+mb+' MB)，未选角度 '+pending+' · '+staged.length+' queued ('+mb+' MB), '+pending+' missing views'
+   fill.hidden=!pending
+  }
   function add(files){
-   let invalid=0;
+   const invalid=[];
    for(const file of files){
-    if(!file.size||file.size>50000000||!/[.](jpe?g|webp|png|tiff?)$/i.test(file.name)){invalid++;continue}
+    if(!file.size||file.size>50000000||!/[.](jpe?g|webp|png|tiff?)$/i.test(file.name)){invalid.push(file.name);continue}
     const guessed=shots.find(([key,label])=>file.name.toLowerCase().includes(key)||file.name.includes(label.split(' · ').pop()))?.[0]||'';
     staged.push({file,url:url(file),name:file.name,shot:guessed});
    }
-   report.textContent=invalid?invalid+' 张格式或大小不符合要求。':'';draw();
+   report.textContent=invalid.length?'请检查格式或大小 / Check format or size — '+invalid.join(', '):'';draw();
   }
   picker.onchange=()=>{add([...picker.files]);picker.value=''};
   drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();add([...e.dataTransfer.files])};
   const saved=block(),meta=block(field('作品名称 / 批次 · Title',title),field('作品编号 · Reference',ref),field('摄影署名 · Credit',credit));meta.className='shoot-meta';
-  form.append(meta,drop,saved,tray,field('给管理员的备注 · Notes',notes),report,row(send,discard));
+  form.append(meta,drop,tally,fill,saved,tray,field('给管理员的备注 · Notes',notes),report,row(send,saveDraft,nextBatch,discard));
   function savedFiles(){
    saved.replaceChildren(...(draft?.files||[]).map(f=>el('p','已上传 · '+photoName(f)+' · '+shotLabel(f.shot))));
    draw();
@@ -112,7 +130,18 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   form.onsubmit=async e=>{
    e.preventDefault();
    if(!title.value.trim()||!credit.value.trim()||staged.some(x=>!x.name.trim())){report.textContent='请填写作品名称、摄影署名和每张照片的名称。';return}
+   const onlySave=e.submitter===saveDraft
    try{await wait(async()=>{
+    const seen=new Set((draft?.files||[]).map(x=>x.path.split('/').pop().split('.')[0]))
+    const duplicates=[]
+    for(const [i,x] of staged.entries()){
+     report.textContent='检查重复照片 / Checking duplicates '+(i+1)+' / '+staged.length
+     x.digest??=await hash(x.file)
+     if(turn!==seq)return
+     if(seen.has(x.digest))duplicates.push(x.name)
+     seen.add(x.digest)
+    }
+    if(duplicates.length)throw Error('请移除重复照片 / Remove duplicates — '+duplicates.join(', '))
     const data={...draft?.details,title:title.value.trim(),reference:ref.value.trim(),credit:credit.value.trim(),context:notes.value.trim()};
     if(trashed(data))throw Error('请换用其他标题 · Reserved draft prefix')
     draft=await inbox({p_action:'save',p_id:draft?.id||null,p_rev:draft?.rev||0,p_data:data});
@@ -121,7 +150,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     while(staged.length){
      const item=staged[0],file=item.file;
      report.textContent='正在上传 '+(total-staged.length+1)+' / '+total;
-     const path=['intake',user.id,draft.id,await hash(file)+'.'+file.name.split('.').pop().toLowerCase()].join('/');
+     const path=['intake',user.id,draft.id,item.digest+'.'+file.name.split('.').pop().toLowerCase()].join('/');
      if(turn!==seq)return;
      const {error}=await client.storage.from('archive-private').upload(path,file,{upsert:false,metadata:{original_name:item.name.trim(),source_filename:file.name,shot:item.shot,credit:data.credit,card:'My uploads'}});
      if(turn!==seq)return;
@@ -130,10 +159,14 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
      if(turn!==seq)return;
      if(trashed(draft)||draft.card){draft=null;throw Error('草稿状态已变，请刷新。')}
      if(!draft.files.some(f=>f.path===path))throw Error('尚未确认文件入库，请重试。');
-     staged.shift();savedFiles();
+     URL.revokeObjectURL(item.url);staged.shift();savedFiles();
      if(error)throw Error('相同照片已经保存，本次未重复添加。请核对列表后再次提交。');
     }
     if(!draft.files.some(f=>f.bucket==='archive-private'))throw Error('请先选择照片。');
+    if(onlySave){
+     report.textContent='草稿和照片已保存，尚未送审。 · Draft saved privately. Not submitted.'
+     root.dataset.unsaved='false';nextBatch.hidden=false;await refreshHistory();return
+    }
     const result=await inbox({p_action:'submit',p_id:draft.id,p_rev:draft.rev});
     if(turn!==seq)return;
     draft=null;photographer();status.textContent='已送审 · '+result.details.title+' · '+result.files.length+' 份素材。无需再次上传。';root.scrollIntoView({block:'start'});
@@ -144,13 +177,27 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    if(busy)return false
    return wait(async()=>moveDraft(inbox,item,user.id,()=>seq===turn))
   }
-  let trash=false
+  let trash=false,historySeq=0
   async function refreshHistory(){
+   const run=++historySeq
    const items=await pages(p_offset=>inbox({p_offset}),30,seq)
    if(turn!==seq)return
+   const grouped=new Map()
+   let offline=false
+   try{
+    for(const x of await pages(p_offset=>rpc('qs_shoot_results',{p_offset}),100,seq)){
+     if(!grouped.has(x.submission))grouped.set(x.submission,[])
+     grouped.get(x.submission).push(x)
+    }
+   }catch{offline=true}
+   if(turn!==seq||run!==historySeq)return
    const bin=items.filter(x=>trashed(x)&&ownDraft(x,user.id))
    history.replaceChildren(btn(trash?'← 我的拍摄记录 · My uploads':'回收站（'+bin.length+'） · Trash ('+bin.length+')',async()=>{trash=!trash;await refreshHistory()}))
+   history.append(btn('刷新审核进度 · Refresh reviews',refreshHistory))
+   if(offline)history.append(el('p','暂时无法读取审核结果 · Review details unavailable'))
    const shown=trash?bin:items.filter(x=>!trashed(x))
+   const urgent=x=>grouped.get(x.id)?.some(v=>v.status==='returned')?1:0
+   shown.sort((a,b)=>urgent(b)-urgent(a))
    if(!shown.length)history.append(el('p',trash?'回收站为空 · Trash is empty':'还没有上传记录。'))
    for(const item of shown){
     const b=row(el('strong',displayTitle(item),'literal'),el('small',item.card?'已提交 · Submitted':trash?'回收站 · Trash':'未提交 · Draft'))
@@ -168,11 +215,33 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
      if(!trash)move.classList.add('trash-draft')
      b.append(move)
     }
+    const results=grouped.get(item.id)||[]
+    if(item.card&&results.length){
+     const n=key=>results.filter(x=>x.status===key).length
+     const section=el('details');section.open=n('returned')>0
+     section.append(el('summary','通过 '+n('accepted')+' / 待审 '+n('pending')+' / 补拍 '+n('returned')+' · Approved '+n('accepted')+' / Pending '+n('pending')+' / Reshoot '+n('returned')))
+     for(const result of results){
+      const line=el('div',null,'shoot-result')
+      line.append(el('strong',result.name||result.path.split('/').pop(),'literal'),el('small',shotLabel(result.shot)),el('span',result.status==='returned'?'补拍 · Reshoot':result.status==='accepted'?'已通过 · Approved':'待审 · Pending'))
+      if(result.instruction)line.append(el('p',result.instruction,'literal'))
+      if(result.status==='returned')line.append(btn('新建补拍批次 · Start reshoot',async()=>{
+       if(staged.length||title.value||credit.value||ref.value||notes.value||draft)return fail(Error('请先完成当前批次 · Finish the current batch first'))
+       const old=await inbox({p_action:'get',p_id:item.id})
+       if(seq!==turn||staged.length||title.value||credit.value||ref.value||notes.value||draft)return
+       title.value=old.details.title;credit.value=old.details.credit||'';ref.value=old.details.reference||item.card
+       notes.value=('补拍 / Reshoot — '+item.card+' — '+(result.name||'')+' '+shotLabel(result.shot)).slice(0,1800)
+       report.textContent=result.instruction||'请选择新照片 · Select a replacement photo'
+       draw();form.scrollIntoView({block:'start'})
+      }))
+      section.append(line)
+     }
+     b.append(section)
+    }
     history.append(b)
    }
   }
   refreshHistory().catch(fail)
-  root.oninput=()=>{root.dataset.unsaved=String(!!(title.value||credit.value||staged.length||ref.value||notes.value))};
+  root.oninput=e=>{if(!form.contains(e.target))return;nextBatch.hidden=true;root.dataset.unsaved=String(!!(title.value||credit.value||staged.length||ref.value||notes.value))};
  }
  async function pages(fetchPage,size,seq){
   const list=[];
@@ -347,18 +416,39 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   await loadNumbers(client,[f]);if(seq!==turn)return;
   const meta=[memo(f),info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
   const grid=el('div',null,'flow-grid'),actions=row(),hint=el('p',message,'flow-status');
-  const approve=btn('通过所选并补资料 · Approve and edit',()=>wait(async()=>{
-   let count=0;
-   try{
-    for(const x of selected){
-     if(seq!==turn)return;
-     await rpc('qs_edit_photo',{p_path:x.path,p_card:card,p_previous:x.revision,p_shot:x.shot||'other',p_status:'accepted',p_label:x.label||'',p_credit:x.credit||'',p_note:x.note||'',p_flag:x.flag||'none'});count++;
-    }
-   }catch(e){if(seq===turn)await open(card,source,'已通过 '+count+' 张，其余请重新核对。');return}
-   if(seq!==turn)return;
-   await open(card,source,'已通过 '+count+' 张。保存资料后可确认入库。');
-   if(turn===seq+1)edit(f);
-  }),true);approve.disabled=true;
+  const reason=el('textarea')
+  reason.rows=3;reason.maxLength=500;reason.placeholder='例如：请补拍右下角签名，避免反光。'
+  const picked=new Map()
+  const updateCount=()=>{
+   approve.disabled=reshoot.disabled=!selected.size||selected.size>200
+   count.textContent='已选 '+selected.size+' / '+picked.size+' · Selected '+selected.size+' / '+picked.size
+   if(selected.size>200)hint.textContent='每次最多审核 200 张 · Review up to 200 at a time'
+  }
+  const decide=async op=>{
+   const feedback=reason.value.trim(),yes=op==='approve'
+   if(!selected.size||selected.size>200||seq!==turn)return
+   if(!yes&&!feedback){hint.textContent='请填写补拍要求 · Add reshoot instructions';reason.focus();return}
+   const list=[...selected]
+   const note=yes?'仅内部通过，不公开。 · Private approval only.':'通过摄影师账号提交的照片，上传者可在记录中查看补拍要求。 · Feedback appears in the photographer’s submitted batch.'
+   if(!window.confirm([info.title||card,card,(yes?'通过 / Approve ':'补拍 / Reshoot ')+list.length,note,...list.slice(0,6).map(photoName),list.length>6?'…':'',yes?'':feedback].filter(Boolean).join('\n')))return
+   await wait(async()=>{
+    hint.textContent='保存中… · Saving…'
+    const {data,error}=await client.rpc('qs_review_shoot',{p_card:card,p_files:list.map(x=>({path:x.path,revision:x.revision})),p_action:op,p_feedback:yes?'':feedback})
+    if(seq!==turn)return
+    if(error||data!==list.length){hint.textContent='未确认保存，请重新打开核对。 · Reopen this folder to check the latest review.';return}
+    await open(card,source,(yes?'已内部通过 ':'已标记补拍 ')+data+' 张 · '+data+(yes?' approved privately':' marked for reshoot'))
+   })
+  }
+  const count=el('small'),approve=btn('通过所选 · Approve selected',()=>decide('approve'),true)
+  const reshoot=btn('要求补拍 · Request reshoot',()=>decide('reshoot'))
+  const pickReady=btn('选中已载入的待审照片 · Select loaded previews',()=>{
+   for(const [x,check] of picked)if(!check.disabled&&selected.size<200){check.checked=true;selected.add(x)}
+   updateCount()
+  })
+  pickReady.disabled=true
+  reason.oninput=()=>{if(reason.value.trim())hint.textContent=''}
+  const unpick=btn('取消选择 · Clear selection',()=>{for(const c of picked.values())c.checked=false;selected.clear();hint.textContent='';updateCount()})
+  updateCount()
   const confirm=btn(r.code?'更新入库版本 · Update registration': '确认入库 / 关联已有作品 · Register or link work',()=>register(card),!!r.files.length);
   confirm.disabled=!r.files.length;
   const add=btn('＋ 添加照片或视频 · ＋ Add photos or video',()=>{
@@ -393,7 +483,8 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const description=submitted?.details.context||info.description;
   if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));
   actions.append(el('strong','照片审核 · Photo review'),hint,
-   el('small','点击放大，勾选属于这件作品的照片。 · Enlarge and select photos of this work.'),approve,
+   el('small','核对预览后再选。通过仅供内部使用。 · Review the previews before selecting. Approval is private.'),count,pickReady,unpick,approve,
+   field('给摄影师的补拍要求 · Reshoot instructions for photographer',reason),reshoot,
    el('strong','作品资料 · Work details'),btn('编辑作品资料 · Edit details',()=>edit(f)),
    btn('证书与历史佐证 · Supporting evidence',()=>proofs(f)),
    el('strong','内部入库 · Registration'),
@@ -407,11 +498,12 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    const accepted=x.status==='accepted'&&x.flag!=='reshoot',pending=x.status==='pending'&&x.flag!=='reshoot';
    check.checked=accepted;
    if(pending){
-    const ready=new MutationObserver(()=>{if(frame.dataset.ready){check.disabled=false;ready.disconnect()}});
+    picked.set(x,check);updateCount();
+    const ready=new MutationObserver(()=>{if(frame.dataset.ready){check.disabled=false;pickReady.disabled=false;ready.disconnect()}});
     ready.observe(frame,{attributes:true});
    }
-   check.onchange=()=>{check.checked?selected.add(x):selected.delete(x);approve.disabled=!selected.size;approve.textContent='通过所选并补资料 ('+selected.size+') · Approve and edit ('+selected.size+')'};
-   const label=field(accepted?'已通过 · Approved':pending?'选用 · Select':'待核对 · Check in Media',check);
+   check.onchange=()=>{check.checked?selected.add(x):selected.delete(x);updateCount()};
+   const label=field(accepted?'已通过 · Approved':pending?'选用 · Select':x.flag==='reshoot'||x.status==='returned'?'待补拍 · Reshoot':'待核对 · Check in Media',check);
    label.prepend(el('strong',shotLabel(x.shot)));
    const name=el('small',photoName(x),'literal');
    tile.append(frame,label,name);
