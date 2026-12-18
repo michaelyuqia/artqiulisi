@@ -8,7 +8,8 @@ import {viewing} from './viewing.mjs';
 import {entryModes,application,contacts} from './portal.mjs';
 import './locale.mjs';
 entryModes();
-import {abbreviations,memo as archiveMemo,loadNumbers,matchesFolder} from './archive-id.mjs';
+import {identities,identityPanel,checkIdentity} from './identity.mjs';
+import {memo as archiveMemo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
 let mediaBatch;
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
@@ -835,13 +836,16 @@ async function inspectRegistration(card) {
   for (const opt of rf.op.options) opt.disabled = opt.hidden = (opt.value === 'revise') !== !!r.code;
   rf.op.value = r.code ? 'revise' : r.matches.length || el('flow').hidden ? 'link' : 'O';
   const targets=el('existing-works');
-  targets.replaceChildren(...r.matches.filter(m=>m.code).map(m=>new Option(m.title,m.code)));
-  client.rpc('qs_works',{p_query:'',p_kind:'',p_offset:0}).then(({data})=>{
-   if(seq===regSeq)for(const w of data||[])if(w.kind!=='U')targets.append(new Option(w.title_zh||w.title_en||w.code,w.code));
-  });
-  const tags=abbreviations(d.series)
-  rf.prefix.value=tags.length===1&&/^[A-Z]{2,16}$/.test(tags[0])&&!r.code?'QS-'+tags[0]:''
-  if(!r.code&&tags.length) section('Check series before registering · 入库前核对系列','Initials can overlap. Verify the permanent prefix. · 简称可能重名或含多音字，请核对永久系列代码。')
+  let records=new Map()
+  if(!r.code){
+   msg.textContent='正在核对已有编号…'
+   try{records=await identities(client,()=>seq===regSeq&&reg.open)}
+   catch{if(seq===regSeq)msg.textContent='编号清单未能加载，请重新打开核对。';return}
+   if(seq!==regSeq||!reg.open)return
+   msg.textContent=''
+  }
+  const updateIdentity=identityPanel({rf,body,targets,records,series:d.series,code:r.code,button,textNode})
+  rf.op.onchange=()=>{choice();updateIdentity()}
   choice();
   regForm.hidden = false;
   el('reg-save').disabled = false;
@@ -851,6 +855,8 @@ async function inspectRegistration(card) {
     const op=rf.op.value;
     const input={token:r.token, confirmed:rf.confirmed.checked, reason:rf.reason.value.trim(), kind:op,
       target:rf.target.disabled ? '' : rf.target.value.trim(), series:rf.prefix.disabled ? '' : rf.prefix.value.trim()};
+    const problem=checkIdentity(op,input.series,input.target.toUpperCase(),records)
+    if(problem){msg.textContent=problem;rf.confirmed.checked=false;return}
     el('reg-save').disabled = true;
     const result=await client.rpc('qs_registration',{p_card:card,p_action:['O','D'].includes(op)?'create':op,p_input:input});
     if (seq !== regSeq) return;

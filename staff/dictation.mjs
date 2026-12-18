@@ -91,7 +91,7 @@ export function editor(form,dialog,access){
      }
      if(seq!==id)return;
      showDraft(result,draft,entry.id);
-     msg.textContent=kept?'草稿已暂存，尚未写入作品。':'草稿仅在本页，请核对后采用。';
+     msg.textContent=(result.en?'':'中文已保留，英文翻译未完成。')+(kept?'草稿已暂存，尚未写入作品。':'草稿仅在本页，请核对后采用。');
     }catch(e){
      if(seq!==id)return;
      msg.textContent='原音已保存。'+(e.message==='empty'?'未检测到清晰人声。':'本机处理未完成，可重试或手动填写。');

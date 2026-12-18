@@ -10,7 +10,7 @@ const uncertain=/大概|可能|不确定|也许|好像|忘了|记不清|估计|�
 export function corrections(text){
  const options=new Map()
  for(const m of text.matchAll(probableName))if(m[0]!=='司秋利')options.set(m[0],'司秋利')
- for(const [a,b] of [['这幅花','这幅画'],['这副画','这幅画'],['这副作品','这幅作品'],['陶磁','陶瓷'],['浮凋','浮雕'],['油色','釉色'],['磁板画','瓷板画'],['创作与','创作于'],['右下脚','右下角'],['落宽','落款'],['这幅化','这幅画'],['瓷板花','瓷板画'],['游色','釉色'],['幼色','釉色'],['高温油','高温釉'],['烧至而成','烧制而成']]){
+ for(const [a,b] of [['这幅花','这幅画'],['这副画','这幅画'],['这副作品','这幅作品'],['陶磁','陶瓷'],['陶瓷服雕','陶瓷浮雕'],['瓷版画','瓷板画'],['釉下采','釉下彩'],['釉上采','釉上彩'],['浮凋','浮雕'],['油色','釉色'],['磁板画','瓷板画'],['创作与','创作于'],['右下脚','右下角'],['落宽','落款'],['这幅化','这幅画'],['瓷板花','瓷板画'],['游色','釉色'],['幼色','釉色'],['高温油','高温釉'],['烧至而成','烧制而成']]){
   if(text.includes(a))options.set(a,b)
  }
  return [...options].map(([from,to])=>({from,to}))
@@ -35,7 +35,24 @@ export function validField(key,value,source){
  if(key==='medium')return value.length<=55&&!/我|作品是|然后/.test(value)
  return ['context','year','specs','reference','signature'].includes(key)
 }
+const revised=/说错|不对(?:[，,。！]|$)|更正|改成|记错|口误|应该是|不是(?:[0-9一二三四五六七八九零〇两《]|.{1,16}[，,]而?是)/
+export function speechWarnings(source){
+ const text=reviewText(source)
+ const warnings=[]
+ if(revised.test(text))warnings.push('口述中有改口，请先修改校对稿。')
+ const groups=new Map()
+ for(const clause of text.split(/[，,。；;！？\n]+/)){
+  for(const {key,value} of speechFields(clause)){
+   if(!['year','specs','title','maker','series','medium'].includes(key))continue
+   if(!groups.has(key))groups.set(key,new Set())
+   groups.get(key).add(value)
+  }
+ }
+ for(const [key,values] of groups)if(values.size>1)warnings.push(({year:'年份',specs:'尺寸',title:'名称',maker:'作者',series:'系列',medium:'材质'})[key]+'有多个说法，请核对：'+[...values].join(' / '))
+ return warnings
+}
 export function organizeNotes(source){
+ if(revised.test(source))return []
  const text=cleanSource(reviewText(source))
  const clauses=text.split(/[，,。；;！？\n]+/).map(s=>s.trim()).filter(Boolean)
  const rows=speechFields(text).filter(x=>validField(x.key,x.value,text)&&!uncertain.test(x.quote)&&
@@ -52,6 +69,7 @@ export function organizeNotes(source){
   const clause=clauses.find(s=>/(?:年是|年份是|作于|完成于|年创作|年完成|年画的|年我(?:做的|画的|创作的|完成的))/.test(s)&&s.includes(years[0])&&!/拍卖|收藏|展览|拍摄/.test(s))
   if(clause)put('year',years[0],clause)
  }
+ if(speechWarnings(source).some(s=>s.startsWith('年份')))for(let i=rows.length-1;i>=0;i--)if(rows[i].key==='year')rows.splice(i,1)
  const year=find('year')?.value, title=find('title')?.value, maker=find('maker')?.value,medium=find('medium')?.value
  const lines=[]
  const zh=/[\u3400-\u9fff]/.test(text)
@@ -86,6 +104,7 @@ export function organizeNotes(source){
 }
 // Local generative suggestions are opt-in. No rights, identity or dimensions inferred.
 export function parseReview(obj,source){
+ if(speechWarnings(source).length)return {extra:[],edits:[],description:''}
  const extra=[]
  for(const key of ['title','titleEn','context','medium','series']){
   const v=obj?.[key]

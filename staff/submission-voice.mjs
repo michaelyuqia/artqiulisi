@@ -1,5 +1,6 @@
+import {measuredAxes} from './speech-fields.mjs'
 import {processVoice,decodeVoice,formatSpeech,reviewDraft} from './local-voice.mjs'
-import {reviewText,organizeNotes,corrections,languageReview} from './organize-notes.mjs'
+import {reviewText,organizeNotes,corrections,languageReview,speechWarnings} from './organize-notes.mjs'
 export const audioFile=path=>/\.(mp3|m4a|wav|ogg|opus|weba)$/i.test(path)
 const node=(p,tag,text='',css='')=>{const e=document.createElement(tag);e.className=css;e.textContent=text;p.append(e);return e}
 const action=(p,label,fn)=>{const b=node(p,'button',label,'ghost');b.type='button';b.onclick=fn;return b}
@@ -51,6 +52,9 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
    const selected=choices.filter(x=>x.tick.checked&&x.edit.value.trim()&&x.field.value!==x.edit.value.trim())
    if(!selected.length){note.textContent='Select a suggestion first · 请先勾选要填写的建议';return}
    if(selected.some(x=>x.key==='titleEn'&&!/^[a-zA-Z][a-zA-Z0-9 ’&:,.'-]*$/.test(x.edit.value.trim()))){note.textContent='Check the English title · 请核对英文名';return}
+   if(selected.some(x=>x.unit&&(x.unit!==fields.unit.value||!/^\d{1,7}(?:\.\d{1,4})?$/.test(x.edit.value.trim())||+x.edit.value<0.0001||+x.edit.value>9999999))){
+    note.textContent='请检查尺寸数值和单位。更改单位后，请重新整理。';return
+   }
    const conflicts=selected.filter(x=>overwrite(x.field))
    if(conflicts.length&&!confirm('替换以下已有内容？ / Replace existing values?\n'+conflicts.map(x=>labels[x.key]+' — '+x.field.value.slice(0,70)+' → '+x.edit.value.trim().slice(0,70)).join('\n')))return
    undoList=[]
@@ -71,9 +75,9 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
    apply.hidden=!editable()
    apply.textContent='Autofill from provided information ('+count+') · 根据所提供的信息自动填写（'+count+'）'
   }
-  function add({key,value,quote,review}){
+  function add({key,value,quote,review,unit}){
    const field=fields.namedItem(key)
-   if(!field||!value||value.length>field.maxLength||choices.some(x=>x.key===key))return
+   if(!field||!value||(field.maxLength>=0&&value.length>field.maxLength)||choices.some(x=>x.key===key))return
    const card=node(rows,'div','','claim-row')
    card.dataset.key=key
    const label=node(card,'label')
@@ -81,11 +85,11 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
    tick.checked=!!editable()&&!review&&!overwrite(field)
    tick.disabled=!editable()
    tick.onchange=update
-   node(label,'strong',labels[key])
+   node(label,'strong',labels[key]+(unit?' ('+unit+')':''))
    if(overwrite(field))node(card,'small',field.value===value?'Matches current value · 与现有内容一致':'Existing value kept unless selected · 默认保留已有内容')
    else if(review)node(card,'small','Check inference before selecting · 推断建议，请核对后勾选')
    const edit=node(card,['description','descriptionEn','context'].includes(key)?'textarea':'input')
-   edit.setAttribute('aria-label',labels[key]);edit.maxLength=field.maxLength
+   edit.setAttribute('aria-label',labels[key]);if(field.maxLength>=0)edit.maxLength=field.maxLength
    if(edit.tagName==='TEXTAREA')edit.rows=key==='description'?4:2
    edit.value=value;edit.readOnly=!editable()
    edit.oninput=()=>{tick.checked=!!edit.value.trim();update()}
@@ -94,7 +98,7 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
     node(proof,'summary','Source · 查看依据')
     node(proof,'p',quote,'literal')
    }
-   choices.push({key,field,edit,tick})
+   choices.push({key,field,edit,tick,unit})
    update()
    return card
   }
@@ -115,10 +119,13 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
    const changes=corrections(source)
    if(changes.length)node(notices,'small','Click a correction to apply it to the review copy. · 如有错词，点击建议修正校对稿，或在上方直接修改。')
    changes.forEach(correction)
+   const warnings=speechWarnings(source)
+   for(const warning of warnings)node(notices,'p',warning).setAttribute('role','status')
    const items=organizeNotes(source)
+   if(archive&&!warnings.length)items.push(...measuredAxes(source,fields.unit.value))
    const mismatches=items.filter(x=>{
     const field=fields.namedItem(x.key)
-    return ['year','title','maker','medium'].includes(x.key)&&field&&overwrite(field)&&
+    return ['year','title','maker','medium','specs','series','signature','reference'].includes(x.key)&&field&&overwrite(field)&&
      field.value.trim().replace(/[《》]/g,'')!==x.value
    })
    if(mismatches.length){
@@ -126,7 +133,7 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
     alert.setAttribute('role','status')
     for(const {key,value} of mismatches)node(notices,'small',fields.namedItem(key).value+' ≠ '+value,'literal')
    }
-   for(const item of items)add(mismatches.length&&item.key==='description'?{...item,review:true}:item)
+   for(const item of items)add(warnings.length||corrections(item.value).length||mismatches.length&&item.key==='description'?{...item,review:true}:item)
    if(archive?.translation){
     const en=add({key:'descriptionEn',value:archive.translation,review:true,quote:archive.original})
     if(en){
@@ -135,10 +142,11 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
      if(flags.length)node(en,'strong','请回听核对 / Check — '+flags.join('、'),'literal')
     }
    }
-   if(!items.some(x=>x.key==='description')&&source){
+   if(!warnings.length&&!items.some(x=>x.key==='description')&&source){
     node(rows,'p','Add a visual detail, a material or the story behind the work to draft a description. · 请补充画面细节、材质或创作缘由，再整理作品说明。')
    }
    update()
+   if(warnings.length){origin.textContent='请修改上方校对稿，再点「整理信息」。';return}
    origin.textContent='Checking for additional suggestions on this device… · 正在检查本机能否进一步润色…'
    const local=model
    const timer=setTimeout(()=>local.abort(),35000)
@@ -221,6 +229,7 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
    },signal)
    if(!active())return
    translate??=show(formatSpeech(draft.transcript),signal)
+   if(!draft.en){status.textContent='中文已保留，可核对并填表。英文翻译未完成。';return}
    translate(draft.en)
    status.textContent=editable()?'Review suggestions before autofill · 已整理，请确认建议后自动填写。':'Transcript ready. Read only. · 转写完成，仅查看。'
   }catch(e){
@@ -239,7 +248,7 @@ export function submissionVoice({form,names,changed,editable,loading,fetchAudio,
 // The archive and intake use the same review cards. Archive changes stay in
 // the editor until an administrator explicitly saves the work.
 export function archiveReview(container,form,result,signal){
- const names={titleEn:'English title · 英文名',year:'Year · 创作年份',series:'Series · 系列',
+ const names={height:'高 · Height',width:'宽 · Width',depth:'厚 · Depth',titleEn:'English title · 英文名',year:'Year · 创作年份',series:'Series · 系列',
   medium:'Material · 材质',specs:'Specifications · 规格说明',descriptionEn:'English description · 英文说明'}
  const label=node(container,'label','Review copy · 校对稿')
  const source=node(label,'textarea')

@@ -31,15 +31,21 @@ export function processVoice(samples,progress,signal){
  return new Promise((resolve,reject)=>{
   if(signal.aborted)return reject(Error('closed'));
   const worker=new Worker('/voice/local-worker.js',{type:'module'});
+  let chinese=''
   const cancel=()=>finish(null,'closed');
   const timer=setTimeout(()=>finish(null,'timeout'),600000);
   function finish(data,error){
    clearTimeout(timer);signal.removeEventListener('abort',cancel);worker.terminate();
+   if(error&&error!=='closed'&&chinese&&!signal.aborted){
+    resolve({transcript:chinese,zh:formatSpeech(chinese),en:''});return
+   }
    if(error)reject(Error(error));else resolve(data);
   }
   signal.addEventListener('abort',cancel,{once:true});
+  worker.onmessageerror=()=>finish(null,'model');
   worker.onerror=()=>finish(null,'model');
   worker.onmessage=({data})=>{
+   if(data.zh?.trim())chinese=data.zh.trim()
    if(data.error)return finish(null,data.error);
    if(data.ready)return finish(true);
    if(data.result){
