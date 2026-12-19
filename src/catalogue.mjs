@@ -2,12 +2,12 @@ export const bilingual = (en, zh) => ({ en, zh });
 
 export const exhibition = {
   id: 'baker-house',
-  title: bilingual('Qiuli Si at Baker House', '司秋利 · Baker House'),
-  location: 'Ithaca, New York',
+  title: bilingual('Qiuli Si at Baker House, Cornell University', '司秋利陶瓷作品展｜康奈尔大学贝克之家（Baker House）'),
+  location: bilingual('Baker House, Cornell University, Ithaca, New York', '美国纽约州伊萨卡市，康奈尔大学贝克之家'),
   date: bilingual('Planned for January 2027', '计划于 2027 年 1 月展出'),
   description: bilingual(
-    'Five works are planned for this presentation in Ithaca. The checklist and visitor details will follow as the installation is finalized.',
-    '本次伊萨卡展览计划呈现五件作品。待布展安排确定后，将公布参展清单与参观信息。',
+    'The studio is preparing five large-scale original ceramic works by Qiuli Si for an outdoor exhibition at Baker House. Visiting hours and directions will follow once installation plans are final.',
+    '工作室计划在贝克之家户外展出司秋利的五件大型陶瓷原作。布展方案确定后，将公布参观时间和路线。',
   ),
 };
 

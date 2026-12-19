@@ -24,10 +24,10 @@ const labaImage = (file,en,zh) => picture('https://static.wixstatic.com/media/c1
 
 export const bakerHouseAnnouncement = {
   url:'https://www.instagram.com/reel/Dgs069PI1dO/',
-  title:t('Baker House announces its 2027 art presentation','Baker House 公布2027年艺术展出计划'),
+  title:t('Qiuli Si at Baker House, Cornell University','司秋利陶瓷作品展｜康奈尔大学贝克之家（Baker House）'),
   description:t(
-    'In a video from its official Instagram account, Baker House announced plans to bring art from China to Ithaca in early 2027.',
-    'Baker House 在其官方 Instagram 发布视频，宣布计划于2027年初将来自中国的艺术作品带到伊萨卡展出。',
+    'Five large-scale original ceramic works by Qiuli Si are planned for an outdoor exhibition at Baker House in Ithaca, New York, in January 2027. In the video, Richard Baker introduces the project.',
+    '2027 年 1 月，司秋利的五件大型陶瓷原作计划在纽约州伊萨卡市康奈尔大学贝克之家户外展出。理查德·贝克在视频中介绍了此次展览计划。',
   ),
   caption:t(
     'Baker House described the planned presentation in its Instagram post as bringing $25 million worth of art from China.',

@@ -138,7 +138,7 @@ for (const lang of ['en', 'zh']) {
   const inquiryLink = () => arrow(inquiriesPath,l('Contact the studio','联系工作室'));
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
   const announcementPath = '/journal/baker-house-announcement/';
-  const announcementLabel = l('Baker House · Video announcement','Baker House · 视频公告');
+  const announcementLabel = l('January 2027 · Exhibition video','2027 年 1 月 · 展览预告视频');
   const announcementLink = () => arrow(announcementPath,l('Watch the Baker House announcement','观看 Baker House 公告'));
   const announcementPlayer = () => '<iframe src="' + esc(bakerHouseAnnouncement.url + 'embed/') +
     '" title="' + esc(announcementLabel) + '" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
@@ -151,7 +151,7 @@ for (const lang of ['en', 'zh']) {
   const announcementFeature = () => '<section class="wrap section"><article class="partner-spotlight">' +
     '<span class="partner-play" aria-hidden="true"></span><div><p class="kicker">' + esc(announcementLabel) +
     '</p><h2>' + txt(bakerHouseAnnouncement.title) + '</h2><p>' + txt(bakerHouseAnnouncement.description) +
-    '</p>' + announcementLink() + '</div></article></section>';
+    '</p><div class="exhibition-actions">' + announcementLink() + arrow(exhibitPath(exhibition),l('Exhibition details','展览详情')) + '</div></div></article></section>';
   const artName = (item, language = lang) => {
     if (item.titleStatus === 'untitled-in-catalogue') {
       return language === 'zh' ? '图册未题名陶瓷作品' : 'Untitled ceramic work';
@@ -268,7 +268,7 @@ for (const lang of ['en', 'zh']) {
   for(let i=1;i<=5;i++){
     const card='BH-0'+i
     const path='/baker-story/'+card.toLowerCase()+'/'
-    await page(path,l('Studio interview','工作室访谈'),'<article class="wrap section"><p class="kicker">QIULI SI STUDIO / BAKER HOUSE</p><div data-story-page data-interview="'+card+'">'+l('Loading…','正在加载…')+'</div><a class="arrow" href="'+(lang==='zh'?path:'/zh'+path)+'">'+l('中文','English')+'</a></article><script src="/baker-story.js" defer></script>',{noindex:true})
+    await page(path,l('Studio interview','工作室访谈'),'<article class="wrap section"><p class="kicker">QIULI SI STUDIO / BAKER HOUSE, CORNELL UNIVERSITY</p><div data-story-page data-interview="'+card+'">'+l('Loading…','正在加载…')+'</div><a class="arrow" href="'+(lang==='zh'?path:'/zh'+path)+'">'+l('中文','English')+'</a></article><script src="/baker-story.js" defer></script>',{noindex:true})
     if(lang==='en')await save('/qr/'+card.toLowerCase()+'.svg',await QRCode.toString(origin+path,{type:'svg',margin:4,errorCorrectionLevel:'M'}))
   }
   const sourcePage = number => {
@@ -392,7 +392,7 @@ for (const lang of ['en', 'zh']) {
     selectedWorks.map(item => workCard(item)).join('') + '</div></section>';
   const exhibitionFeature = '<section class="exhibition-band"><div class="wrap feature"><div class="section-heading"><p class="kicker">' +
     l('Upcoming exhibition','展览预告') + '</p><h2>' + txt(exhibition.title) + '</h2></div><div class="feature-note"><p class="exhibition-date">' +
-    txt(exhibition.date) + ' · ' + esc(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
+    txt(exhibition.date) + ' · ' + txt(exhibition.location) + '</p><p>' + txt(exhibition.description) + '</p>' +
     '<div class="exhibition-actions">' + arrow(exhibitPath(exhibition),l('View exhibition','查看展览')) +
     announcementLink() + inquiryLink() + '</div></div></div></section>';
   const seriesFeature = '<section class="wrap section selected home-series"><div class="section-heading"><h2>' + l('Explore by series','探索系列') +
@@ -752,7 +752,7 @@ for (const lang of ['en', 'zh']) {
     heading(l('The exhibition programme','展览计划'),l('Exhibitions','展览')) +
     '<section class="wrap section exhibition-archive">' + storyFeature(shanghai) + '</section>' +
     '<section class="wrap section"><h2>' + l('Upcoming','展览预告') + '</h2>' +
-    rows(exhibitions,exhibitPath,e=>choose(e.title),e=>[choose(e.date),e.location].filter(Boolean).join(' · ')) +
+    rows(exhibitions,exhibitPath,e=>choose(e.title),e=>[choose(e.date),choose(e.location)].filter(Boolean).join(' · ')) +
     '</section><section class="wrap section"><h2>' + l('Exhibition and fair stories','展览与艺博会故事') + '</h2>' +
     storyCards(journalFeatures.filter(item=>['songzhuang-arts-festival-2019','jingdezhen-ceramics-expo-2018','beijing-art-expo-2018'].includes(item.id))) +
     '</section>');
