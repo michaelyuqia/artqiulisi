@@ -102,7 +102,7 @@ export async function viewing(client,valid){
  if(info.live)button('Enter private room · 进入私享厅',async()=>{
   const html=await (await download(info.live)).text()
   if(valid())display(html,client,info.live.digest)
- })
+ }).dataset.enterRoom="yes"
  else add(bar,'small','No active gallery · 尚未启用展厅')
  if(!info.owner)return
  if(info.live)button('Download current HTML · 下载当前版本',async()=>{

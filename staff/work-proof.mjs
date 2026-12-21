@@ -1,3 +1,4 @@
+import {readShoot} from './shoot-media.mjs'
 const types={pdf:'application/pdf',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}
 import {categories as kinds,states,validDate,decision,readDecision,metadata as effective,filterRows,collect} from './proof-index.mjs'
 const ext=name=>name.split('.').pop().toLowerCase()
@@ -73,7 +74,7 @@ export async function proofBook({client,admin,user,hash},f,cite,focusPath){
    const view=tag('div'),open=action('Inspect original · 查阅原件',async()=>{
     open.disabled=true;view.textContent='Checking SHA-256… · 正在校验文件…'
     try{
-     const {data:blob,error}=await client.storage.from(x.bucket).download(x.path)
+     const {data:blob,error}=await readShoot(client,x.path,x.bucket)
      if(error||await hash(blob)!==digest(x))throw Error()
      if(!dialog.open||!article.isConnected)return
      const mime=types[ext(x.path)],url=URL.createObjectURL(blob.slice(0,blob.size,mime))

@@ -1,3 +1,4 @@
+import {readShoot} from './shoot-media.mjs'
 import {loadNumbers,matchesFolder} from './archive-id.mjs'
 import {seriesOf} from './selection.mjs'
 import {longest,sizeGroup} from './organize.mjs'
@@ -54,7 +55,7 @@ export function curatorial(root,client,hash,oriented,archive){
   if(!path)throw Error()
   const k=path+'@'+turns
   if(!cache.has(k))cache.set(k,(async()=>{
-   const {data,error}=await client.storage.from('archive-private').download(path)
+   const {data,error}=await readShoot(client,path)
    if(error||await hash(data)!==path.split('/').pop().split('.')[0])throw Error()
    const raw=await oriented(data,turns)
    const bitmap=await createImageBitmap(raw)

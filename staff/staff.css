@@ -786,7 +786,7 @@ body:has(#desk:not([hidden])) :is(header,main){max-width:1480px;padding:18px 5vw
 #desk .shoot-form :is(input,select,textarea){width:100%;display:block;margin-top:8px}
 .shoot-meta,.shoot-line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:16px}
 .shoot-line{grid-template-columns:110px 2fr 1fr auto;border-bottom:1px solid #edf0eb;padding:12px 0}
-.shoot-line img{width:100%;height:90px;object-fit:contain;border-radius:10px;background:#f0f1ed}
+.shoot-line :is(img,video){width:100%;height:90px;object-fit:contain;border-radius:10px;background:#f0f1ed}
 .flow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
 .flow-row>div:first-child,.flow-row>input[type=search],.inbox-item>div:first-child{flex:1 1 250px;margin:0;min-width:0}
 .flow-row>select{margin:0;width:auto}
@@ -818,7 +818,7 @@ dialog::backdrop{background:#081f2a70;backdrop-filter:blur(4px)}
  #desk nav{display:grid;grid-template-columns:1fr 1fr}
  #desk nav button{font-size:13px;padding:10px 2px;white-space:normal}
  .shoot-meta,.shoot-line{grid-template-columns:1fr}
- .shoot-line img{height:160px}
+ .shoot-line :is(img,video){height:160px}
  .sticky-review button{flex:1 1 125px}
  .flow-row>select{max-width:100%}
 }
@@ -1059,3 +1059,13 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
  #desk .shoot-form :is(input,textarea,select){font-size:16px}
 }
 @media(max-width:700px){#desk .shoot-tabs button:last-child:nth-child(odd){grid-column:1/-1}}
+
+#desk #assignments li,.member-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#desk #assignments li>span{flex:1 1 230px}
+#desk #team .results .row{display:grid;grid-template-columns:minmax(160px,2fr) 1fr 1fr auto;align-items:center;gap:10px;overflow-wrap:anywhere}
+.member-desk{width:min(690px,94vw);max-height:86dvh;overflow:auto;border:0;border-radius:18px;padding:22px;background:#f6f5f0;color:#183945;overflow-wrap:anywhere}
+.member-desk .flow-row strong{flex:1}
+.member-desk form{display:grid;gap:10px;max-width:none}
+.member-desk :is(input,textarea){width:100%}
+.member-desk .shoot-entry{background:white;border-radius:12px;padding:4px 14px;margin:8px 0}
+@media(max-width:850px){#desk #team .results .row{grid-template-columns:1fr 1fr}#team .results .row>:is(:first-child,:last-child){grid-column:1/-1}}

@@ -88,11 +88,11 @@ export async function application(client,session,collector,valid,reopen){
   await reopen(session)
  }
 }
-export async function contacts(client,valid,assignments){
+export async function contacts(client,valid,assignments,memberActions){
  const box=get('crm')
  const root=document.createElement('article')
  box.hidden=false;box.replaceChildren(root)
- const reload=()=>contacts(client,valid,assignments)
+ const reload=()=>contacts(client,valid,assignments,memberActions)
  const {data,error}=await client.rpc('qs_portal',{p:{op:'list'}})
  if(!valid()||!root.isConnected)return
  if(error){root.textContent='Application review requires owner access · 仅负责人可审核申请';return}
@@ -119,6 +119,7 @@ export async function contacts(client,valid,assignments){
    node(head,'span',roles[r.requested]||'Collector · 藏家')
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
+   if(memberActions&&r.current)card.append(memberActions({email:r.email,role:r.current}))
    if(r.phone)node(card,'p',r.phone,{className:'literal'})
    for(const value of [r.purpose,r.proof,r.decision])if(value)node(card,'p',value,{className:'literal'})
    if(r.state!=='pending')continue

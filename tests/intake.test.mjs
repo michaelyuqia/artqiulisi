@@ -140,6 +140,7 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  await db.exec("reset role");
  await db.exec(readFileSync(new URL('../db/portal.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../db/portal-project.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../db/member-media.sql',import.meta.url),'utf8'));
  const portal=p=>q('select public.qs_portal($1) v',[JSON.stringify(p)]);
  const request={op:'apply',person:'Test',role:'photographer',project:'Dallas',org:'Studio',purpose:'Document the works',proof:'https://example.com/work'};
  await switchUser('3');
@@ -232,4 +233,28 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  assert.deepEqual((await results()).map(x=>x.path),[myPath])
  await switchUser('3')
  assert.equal((await results()).some(x=>x.path===myPath),false)
+ const desk=(email,record,edit)=>q('select qs_member_desk($1,$2,$3,$4) v',[email,record?.id,record?.rev,edit])
+ await assert.rejects(desk('photo@example.invalid'))
+ await switchUser('1')
+ await q("select qs_access('photo@example.invalid','photographer')")
+ await switchUser('3')
+ const batch=await api({p_action:'save',p_id:null,p_data:{title:'Clip',credit:'Photographer'}})
+ const chunk='intake/'+batch.author+'/'+batch.id+'/'+'d'.repeat(64)+'.mp4/0.bin'
+ await q("insert into storage.objects(bucket_id,name) values('shoot-parts',$1)",[chunk])
+ await assert.rejects(q("insert into storage.objects(bucket_id,name) values('shoot-parts',$1)",[chunk.replace(batch.author,batch.id)]))
+ await switchUser('1')
+ const mail='photo@example.invalid'
+ assert.equal((await desk(mail)).items[0].id,batch.id)
+ await assert.rejects(desk(mail,batch,{card:'fake'}))
+ await assert.rejects(desk('test@example.invalid',batch,{title:'Other'}))
+ await assert.rejects(desk(mail,done,{title:'Submitted'}))
+ await desk(mail,batch,{title:'New clip'})
+ await assert.rejects(desk(mail,batch,{title:'Stale'}))
+ await switchUser('3')
+ const edited=await api({p_action:'get',p_id:batch.id})
+ assert.equal(edited.details.title,'New clip')
+ assert.equal(edited.details.credit,'Photographer')
+ assert.equal(edited.files.length,0)
+ await switchUser('5')
+ assert.equal(await q("select count(*)::int v from storage.objects where bucket_id='shoot-parts'"),0)
 });
