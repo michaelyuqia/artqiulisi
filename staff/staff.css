@@ -1179,3 +1179,24 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #crm article summary:focus-visible,#crm article summary:focus{outline:3px solid #226454;outline-offset:4px}
 #crm .crm-bar label{min-width:0;max-width:100%}
 #crm .crm-bar select{max-width:100%}
+
+.buyer-desk .bq-visibility {background:white;border:1px solid #bdccc8;border-radius:1rem;padding:1rem;overflow-wrap:anywhere}
+.buyer-desk .bq-visibility h4 {margin:0 0 .5rem;font-size:1.1rem}
+.buyer-desk .bq-visibility .bq-row {margin-top:.85rem}
+.buyer-desk .bq-visibility section:not(:empty) {margin-top:1rem;border-top:1px solid #bdccc8;padding-top:1rem}
+#entry.collector-invite{display:grid;grid-template-columns:1.12fr 1fr;align-items:stretch;border:1px solid #dce3e8;background:white}
+#entry.collector-invite .invitation{display:flex;flex-direction:column;justify-content:center;background:#133552;color:white;padding:clamp(24px,5vw,74px)}
+#entry.collector-invite .invitation h1{font:normal clamp(2rem,4.7vw,4.2rem)/1.06 Georgia,serif;color:#faf8f1;letter-spacing:-.025em}
+.invitation span,.invitation small{color:#dfc7a7;font:600 .74rem/1.6 system-ui,sans-serif;letter-spacing:.15em}
+.invitation p{color:#e7eeee;max-width:34ch}
+.invitation small{border-top:1px solid #ffffff4d;padding-top:18px;margin-top:18px}
+.sample-notice{padding:12px 0;color:#37565b}
+.buyer-desk .bq-visibility>strong{display:inline-block;padding:5px 12px;background:#eef1f2;color:#3f535c;border-radius:24px;font-size:.91rem}
+.buyer-desk .bq-visibility[data-state="open"]>strong{color:#155445;background:#def2e9}
+.buyer-desk .bq-visibility[data-state="pending"]>strong{color:#7c5018;background:#fbf0d8}
+@media(max-width:760px){#entry.collector-invite{grid-template-columns:1fr}.invitation small{display:none}#entry.collector-invite .invitation h1{margin:12px 0}.invitation p{margin:0}}
+
+.sample-notice small.literal{letter-spacing:.015em;font-size:.85rem;line-height:1.5}
+.sample-notice #switch{background:#153b47;border-radius:999px;padding:12px 22px}
+#entry.collector-invite #approval{border:1px solid #b8c8c9;color:#173849;background:white}
+#entry.collector-invite #approval:hover{background:#edf5f1}

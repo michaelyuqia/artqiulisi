@@ -5,6 +5,7 @@ import pg from 'pg'
 import assert from 'node:assert/strict'
 import {setTimeout as pause} from 'node:timers/promises'
 import {populateDisposableFixture} from './buyer-seed.mjs'
+import {install09} from './buyer-visibility.mjs'
 import {newLine} from '../buyer/model.mjs'
 import {publication} from '../staff/buyer-desk.mjs'
 
@@ -33,7 +34,7 @@ if(env.CI!=='true'||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='michae
    and not exists(select from pg_proc where pronamespace='public'::regnamespace) as ok`)
   assert.equal(check.ok,true,'Expected an empty, independent service')
   const db={exec:s=>one.query(s),query:(s,p)=>one.query(s,p)}
-  const {user,portal,first}=await populateDisposableFixture(db)
+  const {user,portal,first,change,decide}=await install09(await populateDisposableFixture(db),true)
   await user(2)
   await portal({op:'apply',role:'collector',person:'Synthetic race'})
   await two.query("set test.uid='00000000-0000-4000-8000-000000000002';set test.sid='00000000-0000-4000-8100-000000000002';set role authenticated")
@@ -80,6 +81,10 @@ if(env.CI!=='true'||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='michae
   await race('reviewer reply versus withdrawal',publication(claimed,claimed.lines[0],'needs_info','Which wall?'),
    {op:'withdraw',id:receipt.id,line:1,rev:2},'Stale version')
   assert.ok((await rpc(two,{op:'catalog'})).some(x=>x.id===first.id))
+  const hide=await change(first.id,'hide')
+  await race('hide after buyer preflight',hide,{...send,key:crypto.randomUUID(),rev:4},'Selection changed')
+  assert.ok(!(await rpc(two,{op:'catalog'})).some(x=>x.id===first.id))
+  await decide(first.id,'open')
   await race('retirement after buyer preflight',{op:'retire',id:first.id,version:first.version,confirmed:true},
    {...send,key:crypto.randomUUID(),rev:4},'Selection changed')
   const mine=await rpc(two,{op:'mine'})
@@ -87,6 +92,6 @@ if(env.CI!=='true'||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='michae
   assert.equal(mine.requests.length,3)
   assert.equal(mine.requests.find(r=>r.id===receipt.id).lines[0].messages.length,1)
   assert.doesNotMatch(JSON.stringify(mine),/contactId|coordinator|candidates/)
-  console.log('PASS: 3 connections, 6 observed waits, 3 receipts, one response, no stale submission')
+  console.log('PASS: 3 connections, 7 observed waits, 3 receipts, one response, no stale submission')
  }finally{await Promise.allSettled(sessions.map(s=>s.end()))}
 }

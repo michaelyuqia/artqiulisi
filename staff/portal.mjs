@@ -99,7 +99,19 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  box.hidden=false;box.replaceChildren(...(previous?[previous]:[]),root)
  const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork})
  const alive=()=>valid()&&root.isConnected
+ let legacy=false
  const fetchPage=async query=>{
+  if(legacy){
+   const {data,error}=await client.rpc('qs_portal',{p:{op:'list'}})
+   if(error||!Array.isArray(data))throw error||Error('Invalid directory')
+   const pending=data.filter(r=>r.state==='pending'&&r.requested!=='collector')
+   const state=query.state||(pending.length?'pending':'all')
+   const term=(query.search||'').toLowerCase()
+   const rows=data.filter(r=>(state==='all'||r.state===state)&&
+    [r.person,r.email,r.phone,r.org,r.project_name||r.project,r.requested].join(' ').toLowerCase().includes(term))
+   return {rows,state,more:false,pending:pending.length,unsent:pending.filter(r=>r.mail!=='accepted').length,
+    rooms:pending.filter(r=>r.project==='Dallas'&&r.requested==='partner'&&r.sms_state!=='accepted').length}
+  }
   const {data,error}=await client.rpc('qs_buyer',{p:{op:'contacts',scope:buyerOnly?'buyers':'studio',...query}})
   if(error)throw error
   if(!Array.isArray(data?.rows)||data.rows.length>25)throw Error('Invalid contact page')
@@ -113,17 +125,24 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  }
  const start=node(root,'p','Checking Studio access… · 正在核实权限…',{role:'status'})
  let page
- try{page=await fetchPage({})}catch{stop();return}
+ try{page=await fetchPage({})}catch(e){
+  // Only the existing full Studio contacts view can use the pre-rollout owner RPC.
+  // No fallback on authorization, network or unexpected response errors.
+  if(!alive()||buyerOnly||e?.code!=='PGRST202'){stop();return}
+  legacy=true
+  try{page=await fetchPage({})}catch{stop();return}
+ }
  if(!alive())return
  start.remove()
  const host=previous||document.createElement('div')
- if(!previous){
+ if(legacy)node(root,'p','Buyer inquiries unavailable. Existing Studio contacts are shown. · 买家咨询尚未启用，当前显示原工作室联系人。',{role:'status'})
+ if(!legacy&&!previous){
   host.className='buyer-inquiries'
   box.prepend(host)
   buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog,openWork}))
  }
- const buyers=buyerDesks.get(host)
- host.hidden=false
+ const buyers=legacy?null:buyerDesks.get(host)
+ host.hidden=legacy
  node(root,'h2',buyerOnly?'Qiuli Si contacts · 工作室联系人':'Applications & contacts · 申请与联系人')
  const totals=node(root,'p','',{role:'status'})
  totals.hidden=buyerOnly
@@ -152,7 +171,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
   const {pending,unsent,rooms}=result
   if(!buyerOnly)totals.textContent='待审批 '+pending+'　邮件未确认 '+unsent+'　Dallas 短信未确认 '+rooms+' · Pending '+pending+'　Email unconfirmed '+unsent+'　Dallas SMS unconfirmed '+rooms
   count.textContent=rows.length?'Showing '+rows.length+(rows.length===1?' contact':' contacts')+' · 已显示 '+rows.length+' 位联系人':'No matching contacts · 没有匹配的联系人'
-  buyers.updateContacts(rows,reveal)
+  buyers?.updateContacts(rows,reveal)
  }
  async function load(append=false){
   clearTimeout(timer)
@@ -219,7 +238,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
    node(head,'span',roles[r.requested]||'Collector · 藏家')
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
-   if(['registered','approved'].includes(r.state))node(card,'button','Buyer requests · 查看买家咨询',{type:'button',onclick:()=>buyers.openContact(r.id)})
+   if(buyers&&['registered','approved'].includes(r.state))node(card,'button','Buyer requests · 查看买家咨询',{type:'button',onclick:()=>buyers.openContact(r.id)})
    if(buyerOnly)return
    if(memberActions&&r.current)card.append(memberActions({email:r.email,role:r.current}))
    if(r.phone)node(card,'p',r.phone,{className:'literal'})

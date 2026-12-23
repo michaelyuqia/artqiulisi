@@ -1,3 +1,4 @@
+import {displayKey,displayFile} from '../buyer/media.mjs'
 // Only mounted after Studio owner authorization. Every operation is rechecked by qs_buyer.
 const labels={
  submitted:'New · 新咨询',review:'In review · 审核中',management:'Management review · 负责人审核',artist:'Artist review · 艺术家审核',technical:'Technical review · 技术审核',
@@ -101,14 +102,18 @@ const formatContact=r=>join(r.person,r.email,r.project.org)
 const confirmedLink=r=>r.contactId?'Linked contact · 已关联联系人':'Restricted intake, check contact · 受限收件箱，待核对联系人'
 const dimensions=s=>[s.width,s.height].every(n=>n>0)?dimension(s.width)+' × '+dimension(s.height):'—'
 function attachment(parent,client,image,loaded){
- if(!/^site\/[a-f0-9]{64}\.webp$/.test(image))return
+ if(client.sampleCatalog&&client.layoutOnly){
+  el(parent,'p','Layout rehearsal only. No artwork shown or approved. · 仅模拟流程，未展示或核准真实作品。')
+  loaded?.()
+  return
+ }
+ if(!displayKey(image))return
  const box=el(parent,'div','','bq-image')
  const load=async()=>{
   box.textContent='Loading image… · 加载图片中…'
   try{
-   const {data,error}=await client.storage.from('show-images').download(image)
+   const data=await displayFile(client,image)
    if(!box.isConnected)return
-   if(error||!data)throw Error()
    const img=document.createElement('img'),url=URL.createObjectURL(data)
    img.alt='';img.onload=()=>{URL.revokeObjectURL(url);loaded?.()}
    img.onerror=()=>{URL.revokeObjectURL(url);retry()}
@@ -236,9 +241,9 @@ function workflow(p,r,l,item,save){
 }
 
 function offerForm(p,client,sources,offers,save){
- heading(p,'Publish an inquiry path · 发布咨询入口')
- el(p,'p','Use an active registry record and its approved public image. Verify the catalogue alias, audience, rights, release history and both languages. No sales or edition allocation. · 请核对在库档案、公开图片、目录别名、受众、使用权、发行记录及双语文案。此处仅开放咨询。')
- if(!sources.length){el(p,'p','No eligible public references · 暂无符合条件的公开资料');return}
+ heading(p,'Prepare a hidden version · 准备未开放版本')
+ el(p,'p','Use an active registry record and its verified display image. Verify the catalogue alias, audience, rights, release history and both languages. No sales or edition allocation. · 请核对在库档案、展示图片、目录别名、受众、使用权、发行记录及双语文案。此处仅开放咨询。')
+ if(!sources.length){el(p,'p','No eligible references · 暂无符合条件的资料');return}
  const {f,send}=form(p,'Preview in both languages · 预览双语内容',()=>{
   const s=sources[Number(source.value)],prior=offers.find(o=>o.id===id.value)
   if(prior&&(prior.id!==existing.value||prior.code!==s.code||prior.tier!==Number(tier.value)||prior.source!==slug.value)){
@@ -254,7 +259,7 @@ function offerForm(p,client,sources,offers,save){
   const payload={...(story?{storyEn:story,storyZh:translation}:{}),op:'offer',id:id.value,version:prior?.version||0,code:s.code,image:s.image,token:s.token,tier:Number(tier.value),
    source:slug.value,termsEn:en.value.trim(),termsZh:zh.value.trim(),usage:usage.checked,overlay:Number(tier.value)>1&&overlay.checked,confirmed:true}
   show.hidden=false;show.replaceChildren()
-  heading(show,'Public inquiry preview · 公开咨询预览')
+  heading(show,'Buyer preview · 买家预览')
   literal(show,join(title(s),payload.source,payload.id,'v'+(payload.version+1)))
   el(show,'strong',kind({intent:'physical'},payload))
   let imageLoaded=false
@@ -263,7 +268,7 @@ function offerForm(p,client,sources,offers,save){
   el(show,'p',payload.usage?'Separate image-use inquiries enabled · 可另行咨询图像使用':'No image-use inquiries · 未开放图像使用咨询')
   if(payload.tier>1)el(show,'p',payload.overlay?'Demo surround enabled · 可模拟外框':'Finish samples only · 仅显示色样')
   const checked=field(show,'I verified the mapping, photo rights, scope, versions and bilingual terms · 已核对映射、图像授权、范围、版本及双语文案','input',{type:'checkbox'})
-  choices(show,'Publish for inquiries · 确认开放咨询',()=>{
+  choices(show,'Save hidden version · 保存未开放版本',()=>{
    checked.setCustomValidity('')
    if(!imageLoaded){checked.setCustomValidity('Wait for the image or retry · 请等待图片加载或重试');checked.reportValidity();return}
    if(!checked.checked){checked.focus();checked.setCustomValidity('Please verify · 请先核对');checked.reportValidity();return}
@@ -271,16 +276,16 @@ function offerForm(p,client,sources,offers,save){
   })
   checked.onchange=()=>checked.setCustomValidity('')
  })
- const existing=select(f,'Publish new or revise · 新增或更新',{'':'New inquiry path · 新入口',...Object.fromEntries(offers.map(o=>[o.id,join(o.id,'v'+o.version)]))})
- const source=select(f,'Verified source · 已核对来源',Object.fromEntries(sources.map((s,i)=>[i,join(s.code,title(s),s.role,s.image.slice(5,13))])))
+ const existing=select(f,'New or revise · 新增或更新',{'':'New inquiry path · 新入口',...Object.fromEntries(offers.map(o=>[o.id,join(o.id,'v'+o.version)]))})
+ const source=select(f,'Verified source · 已核对来源',Object.fromEntries(sources.map((s,i)=>[i,join(s.code,title(s),s.role,s.image.startsWith('buyer/')?'Private 私享':'Website 官网',s.image.split('/')[1].slice(0,8))])))
  const tier=select(f,'Inquiry type · 咨询类型',{})
  const attrs={required:true,maxLength:64,pattern:'[a-z0-9][a-z0-9\\-]{0,63}'}
  const id=field(f,'Stable offering ID (lowercase slug) · 咨询入口编号（小写别名）','input',attrs)
- const slug=field(f,'Verified public catalogue slug · 已核实的公开目录别名','input',attrs)
- const en=promptText(f,'Public terms in English · 公开英文说明')
- const zh=promptText(f,'Public terms in Chinese · 公开中文说明')
- const storyEn=field(f,'Approved public story in English (optional pair) · 公开英文故事（选填）','textarea',{maxLength:1500})
- const storyZh=field(f,'Approved public story in Chinese · 公开中文故事','textarea',{maxLength:1500})
+ const slug=field(f,'Verified buyer catalogue slug · 已核实的买家目录别名','input',attrs)
+ const en=promptText(f,'Buyer terms in English · 买家英文说明')
+ const zh=promptText(f,'Buyer terms in Chinese · 买家中文说明')
+ const storyEn=field(f,'Approved buyer story in English (optional pair) · 买家英文故事（选填）','textarea',{maxLength:1500})
+ const storyZh=field(f,'Approved buyer story in Chinese · 买家中文故事','textarea',{maxLength:1500})
  const usage=field(f,'Accept separate image-use inquiries · 接受单独的图像使用咨询','input',{type:'checkbox'})
  const overlay=field(f,'For edition studies only, I verified unobstructed image edges for a simulated surround · 仅供版次示意，已核对图像边界无遮挡，可模拟外框','input',{type:'checkbox'})
  const update=()=>{
@@ -349,6 +354,8 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    if(['42501','PGRST301','PGRST303'].includes(e?.code)){
     receipts=[];view()
     status('Access unavailable. Check your account. · 无法访问，请核对账户。')
+   }else if(e?.message==='Selection changing, retry'||e?.message==='Selection changed or approval required'){
+    status('Refresh and verify the current image and approval before retrying. · 请刷新并核对最新图片与核准状态后重试。')
    }else if(['Stale version','Selection changed','Closed line','Already assigned'].includes(e?.message)){
     status('The request or reference changed. Refresh to review the latest version before continuing. · 咨询或资料已变更。请刷新并核对最新版本。')
    }else if(e?.message==='Invalid review'){
@@ -356,7 +363,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    }else if(e?.message==='Composition conflict'){
     status('This composition is already associated with another tier. Reconcile the history before publication. · 此构图已关联其他级别。请先核实发行记录。')
    }else if(e?.message==='Invalid mapping'){
-    status('Check the public alias, reference and tier. · 请核对公开别名、作品及级别。')
+    status('Check the buyer alias, reference and tier. · 请核对买家目录别名、作品及级别。')
    }else status('No confirmation. Check access and connection. Keep a copy of your input, then refresh to verify the latest revision. · 未能确认，请核对权限和网络。保留输入后刷新，再核对最新版本。')
    feedback.focus()
   }finally{main.inert=nav.inert=busy=false}
@@ -436,7 +443,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    status('Saving… · 保存中…')
    const data=await staffCall(client,p)
    if(!alive())return
-   if(p.op==='offer'||p.op==='retire'){
+   if(['offer','retire','visibility'].includes(p.op)){
     const updated=await staffCall(client,{op:'sources'})
     if(!alive())return
     view()
@@ -447,30 +454,68 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     draw()
     restoreDrafts(drafts)
    }
-   status(p.op==='publish'?'Private reply published · 私信已发送':'Saved · 已保存')
+   const result={approve:'Approved and still hidden · 已核准，尚未开放',open:'Open to signed-in buyers · 已向登录买家开放',hide:'Hidden across tiers · 已对买家隐藏全部级别'}
+   status(p.op==='visibility'?result[p.decision]:p.op==='publish'?'Private reply published · 私信已发送':'Saved · 已保存')
    feedback.focus()
   })
  }
  function renderOffers(data){
   const list=el(main,'section','','bq-list')
-  heading(list,'Existing versions · 现有版本')
+  heading(list,'Buyer visibility · 买家可见范围')
+  if(!data.controls){el(list,'p','Visibility controls unavailable. Check the migration. · 暂不可管理，请检查数据库版本。');return}
+  el(list,'p','Approve each version first. Only opening it lets verified buyers see it. · 核准后仍隐藏，需另行向已验证的买家开放。')
   if(!reviewOnly&&!client.sampleCatalog){
-   const preview=el(list,'a','Browse public buyer view ↗ · 查看公开买家页面')
+   const preview=el(list,'a','Buyer sign-in ↗ · 买家登录')
    preview.href='/collect/';preview.target='_blank';preview.rel='noopener noreferrer'
    el(list,'small','Uses the separate buyer session in this browser. No impersonation. · 使用浏览器中的独立买家会话。')
   }
   if(!data.offers.length)el(list,'p','No inquiry paths yet · 暂无咨询入口')
   for(const o of data.offers){
-   const x=row(list)
-   literal(x,join(o.id,title(o),o.code,'T'+o.tier,'v'+o.version),'strong')
-   if(openWork&&o.code)button(x,'Open registered work · 查看入库作品',()=>openWork(o.code,o.tier===3?'D':'O'))
-   if(o.active)button(x,'Retire · 停用',()=>{
+   const x=el(list,'article','','bq-visibility')
+   x.dataset.offer=o.id
+   x.dataset.state=o.active?'open':o.eligible?o.decision:'hidden'
+   literal(x,join(title(o),o.code,'T'+o.tier,'v'+o.version),'h4')
+   const state={open:'Open to buyers · 已向买家开放',approve:'Approved, still hidden · 已核准，未开放',hide:'Hidden from buyers · 已对买家隐藏',pending:'Pending approval, hidden · 待核准，未开放'}
+   el(x,'strong',o.retired?'Retired · 已停用':!o.eligible?'Hidden, source needs review · 已隐藏，请核对来源':state[o.decision])
+   if(o.retired)continue
+   const actions=row(x)
+   if(openWork&&o.code)button(actions,'Open registered work · 查看入库作品',()=>openWork(o.code,o.tier===3?'D':'O'))
+   if(o.eligible||o.decision==='open'){
+    const cmd=o.decision==='open'?'hide':o.decision==='pending'?'approve':'open'
+    const labels={approve:'Approve work · 核准作品',open:'Open to buyers · 向买家开放',hide:'Hide work · 对买家隐藏'}
+    const confirmLabels={approve:'Confirm approval · 确认核准',open:'Confirm opening · 确认开放',hide:'Confirm hide · 确认隐藏'}
+    const review=el(x,'section')
+    const paths=Object.fromEntries(data.offers.filter(r=>!r.retired&&r.code===o.code&&r.decision==='open').map(r=>[r.id,[r.version,r.stamp]]))
+    const trigger=button(actions,labels[cmd],()=>{
+     review.replaceChildren()
+     if(cmd==='hide'){
+      el(review,'p','Hide all open versions of this work across tiers? Existing inquiries are retained. · 隐藏此作品全部已开放级别？既有咨询记录会保留。')
+      literal(review,Object.keys(paths).join(' / '))
+     }else{
+      currentFacts(review,o)
+      el(review,'p',cmd==='approve'?'Approval keeps this version hidden. Check both languages and image rights. · 核准后仍隐藏，请核对双语资料与图像授权。':'All verified collectors can see this version. No public release. · 全部已验证藏家将可查看此版本，不会发布到公开网站。')
+     }
+     if(!client.sampleCatalog&&o.image?.startsWith('site/'))el(review,'small','Already on the public site. Hiding here does not withdraw that image. · 此图已在官网公开，此处隐藏不影响官网。')
+     const bar=row(review)
+     const cancel=button(bar,'Cancel · 取消',()=>{review.replaceChildren();trigger.focus()})
+     const ok=button(bar,confirmLabels[cmd],()=>{
+      if(canLeave())save({op:'visibility',confirmed:true,id:o.id,version:o.version,stamp:o.stamp,paths,decision:cmd})
+     },'')
+     if(cmd!=='hide'){
+      ok.disabled=true
+      const image=el(review,'div')
+      review.prepend(image)
+      attachment(image,client,o.image,()=>{ok.disabled=false})
+     }
+     cancel.focus()
+    },'')
+   }
+   if(o.active)button(actions,'Retire · 停用',()=>{
     if(canLeave()&&confirm('Retire this version? 停用此版本？\n'+o.id+' / v'+o.version))save({op:'retire',id:o.id,version:o.version,confirmed:true})
    })
-   else el(x,'small','Inactive · 已停用')
   }
   if(client.sampleCatalog){
-   el(list,'p','Sample only. Retire a path and refresh Explore to check visibility. Sign out to reset. · 仅限模拟。停用后刷新浏览页，退出重置。')
+   el(list,'p','Sample only. Sign out to reset. · 仅限模拟，退出重置。')
   }else offerForm(main,client,data.sources,data.offers,save)
  }
  function draw(){
@@ -657,7 +702,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     const now=live.find(x=>x.id===s.id)
     reference.replaceChildren()
     if(!now||now.version!==s.version||l.changed)el(reference,'p','Changed. Ask the buyer for a new request before specialist review. · 资料已变更，专项审核前请买家重新提交。','bq-warn')
-    if(!now){el(reference,'small','No current public reference · 暂无现行公开资料');return}
+    if(!now){el(reference,'small','No current buyer reference · 暂无已开放资料');return}
     literal(reference,join(title(now),'v'+now.version),'strong')
     attachment(reference,client,now.image)
     currentFacts(reference,now)

@@ -6,6 +6,11 @@ export function collectorDesk(container,client,user,{sample=false}={}){
  panel.className='collector-workspace'
  const root=panel.attachShadow({mode:'open'})
  const css=document.createElement('link')
+ // Avoid exposing a full-resolution image before shadow styles constrain it.
+ const layout=new Promise(resolve=>{
+  const timer=setTimeout(resolve,2500)
+  css.onload=css.onerror=()=>{clearTimeout(timer);resolve()}
+ })
  css.rel='stylesheet'
  css.href='/collect/buyer.css'
  const nav=document.createElement('nav'),message=document.createElement('div'),main=document.createElement('main')
@@ -35,11 +40,11 @@ export function collectorDesk(container,client,user,{sample=false}={}){
    observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
    lifecycle.signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
   }}
- const ready=mount(client,sample,null,context).catch(()=>{
+ const ready=layout.then(()=>{if(!lifecycle.signal.aborted)return mount(client,sample,null,context)}).catch(()=>{
   if(!lifecycle.signal.aborted){
    nav.replaceChildren()
    main.textContent='Unable to open the collection. Refresh to retry. · 暂时无法打开收藏，请刷新重试。'
   }
  })
- return {ready,changed:()=>dirty,busy:()=>working,destroy(){lifecycle.abort();panel.remove();records.remove()}}
+ return {ready,refresh:()=>context.refresh?.(),changed:()=>dirty,busy:()=>working,destroy(){lifecycle.abort();panel.remove();records.remove()}}
 }

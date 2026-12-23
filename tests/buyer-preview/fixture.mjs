@@ -6,63 +6,19 @@ const copy = value => structuredClone(value)
 const now = () => new Date().toISOString()
 const reject = message => { throw Error(message) }
 
-// Original vector studies for reviewing scale. The landscape and portrait have
-// independent artboards. No album files, third-party fonts, or embedded links.
-function study(vertical) {
-  const [w,h] = vertical ? [720,960] : [1120,680]
-  const glazes = vertical
-    ? ['#fff5df','#fce6be','#d76531','#9c301d','#70262d','#281e3b']
-    : ['#e3eddb','#98c6c1','#247385','#09436c','#132b50','#091e35']
-  const gradients = glazes.map((c,i)=>`<linearGradient id="g${i}" x2="20%" y2="90%">
-    <stop stop-color="${c}"/><stop offset=".38" stop-color="${glazes[(i+1)%6]}"/>
-    <stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
-  const delta = [
-    'M-60 242 Q39 90 164 219 T510 229 Q705 42 828 142 T1180 106',
-    'M-60 350 C243 389 380 94 540 242 S788 359 1180 55',
-    'M-60 174 Q111 162 268 331 C445 530 581 326 852 317 T1180 246',
-    'M-60 476 Q160 444 340 482 T684 403 C883 184 1035 236 1180 422',
-    'M-60 542 Q171 418 327 545 T621 521 C861 412 1020 377 1180 408'
-  ].map((d,i)=>`<path d="${d}V740H-60Z" fill="url(#g${i+1})"/>
-    <path d="${d}" fill="none" stroke="${i%2?'#d1a461':'#efe6ca'}" stroke-width="${i+2}"/>`).join('')
-  const ember = Array.from({length:19},(_,i)=>`
-    <path transform="rotate(${i*137.5} 352 438) scale(1)" d="M352 438
-    C${i%2?148:245} 299 291 ${-44+i*15} 401 ${-36+i*17}
-    Q573 ${104+i*13} 352 438Z" fill="url(#g${(i%5)+1})"
-    stroke="${i%2?'#ebb45d':'#f9e6bf'}" stroke-width="3" opacity=".9"/>`).join('')
-  let seed=13
-  const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
-  const flecks = Array.from({length:130},()=>`<circle cx="${Math.floor(w*rand())}" cy="${Math.floor(h*rand())}" r="${(rand()*3+.6).toFixed(1)}"/>`).join('')
-  const xml=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  <defs>${gradients}
-    <filter id="flow" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-      <feTurbulence baseFrequency=".008 .017" numOctaves="4" seed="7" result="warp"/>
-      <feDisplacementMap in="SourceGraphic" in2="warp" scale="142" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="grain"><feTurbulence baseFrequency=".38" numOctaves="3" seed="11" type="fractalNoise"/></filter>
-  </defs>
-  <rect width="100%" height="100%" fill="url(#g0)"/>
-  ${vertical?'<path d="M239 1020 Q489 751 320 436" stroke="#392c2b" stroke-width="48" fill="none"/>':'<circle cx="795" cy="138" r="85" fill="#cf8950"/>'}
-  <g filter="url(#flow)">${vertical?ember:delta}</g>
-  <g fill="#f1ca82" opacity=".73">${flecks}</g>
-  <rect width="100%" height="100%" filter="url(#grain)" opacity=".25" style="mix-blend-mode:soft-light"/>
-  </svg>`
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)
-}
-
+// The review fixture contains layout records only. Never illustrate an unverified work.
 function studies(){
-  const delta = study(false)
-  return [
-    {id:'study-original',tier:1,source:'study-delta',image:delta,en:'Tidal blue',zh:'潮汐蓝',width:280,height:170,mode:'inquiry',usage:true},
-    {id:'study-collector',tier:2,source:'study-delta',image:delta,en:'Tidal blue',zh:'潮汐蓝',width:280,height:170,mode:'interest',usage:false},
-    {id:'study-edition',tier:3,source:'study-ember',image:study(true),en:'Ember bloom',zh:'烬花',width:null,height:null,mode:'interest',usage:true}
-  ].map(x=>({
-    version:1, overlay:x.tier>1, role:'simulation', unit:'cm', year:'', series:'Study / 习作',
-    storyEn:x.tier===3?'In this sample study, a warm vertical sweep meets an open, pale ground.':'In this sample study, a low horizon separates the dark blue foreground from a rising disk.',
-    storyZh:x.tier===3?'在这幅模拟习作中，暖色纵向铺展，与浅色留白相接。':'在这幅模拟习作中，低低的地平线将深蓝的前景与升起的圆形分开。',
-    medium:'Ceramic study / 陶瓷示意',
-    termsEn:'Illustrative study only. No physical work, edition, or rights are offered.',
-    termsZh:'仅为模拟示意，不代表实际作品、发行或授权。', ...x
-  }))
+ return [
+  {id:'study-original',tier:1,source:'study-delta',en:'Original format',zh:'原作尺寸示例',width:280,height:170},
+  {id:'study-collector',tier:2,source:'study-delta',en:'Collector format',zh:'典藏尺寸示例',width:280,height:170},
+  {id:'study-edition',tier:3,source:'study-ember',en:'Edition format',zh:'限量尺寸示例',width:null,height:null}
+ ].map(x=>({
+  version:1,image:'',overlay:x.tier>1,role:'Layout only / 仅示意尺寸',unit:'cm',year:'',series:'',
+  mode:x.tier===1?'inquiry':'interest',usage:x.tier!==2,
+  storyEn:'This layout has no approved photograph.',storyZh:'此尺寸示例暂未关联经核准的作品图片。',
+  medium:'',termsEn:'Dimensions for review only. No artwork or rights are offered.',
+  termsZh:'仅用于测试尺寸，不涉及作品出售或授权。',...x
+ }))
 }
 
 const initial = () => ({
@@ -108,24 +64,29 @@ function validate(project, catalog, sending) {
   })
 }
 
-export function fixture(storage){
-  const samples=studies()
+export function fixture(storage,{guided=false,references=null}={}){
+  const samples=references??studies()
+  const sessionKey=references?'qs.rehearsal.tiankeng.09c':storageKey
+  if(guided&&!references)samples.push({...samples[0],id:'study-pending',source:'study-proof',en:'Studio proof',zh:'测试样张',
+    storyEn:'A fictional approval exercise.',storyZh:'仅用于模拟核准流程。'})
   const team=['sample-studio@example.invalid','sample-reviewer@example.invalid']
   let reviewer=team[0]
   let store
   try {store=storage??globalThis.sessionStorage} catch {/* Local file sandbox. */}
-  let state=JSON.parse(store?.getItem(storageKey)??'null')||initial()
+  let state=JSON.parse(store?.getItem(sessionKey)??'null')||initial()
   function commit(next){
-    store?.setItem(storageKey, JSON.stringify(next))
+    store?.setItem(sessionKey, JSON.stringify(next))
     state=next
   }
   const session=()=>state.signedIn?{user:copy(user)}:null
   const listeners=new Set()
   function notify(event){for(const listener of listeners) listener(event,session())}
-  const catalog=()=>samples.filter(x=>!state.hidden.includes(x.id)).map(x=>({...x,version:state.versions[x.id]??1}))
+  const visibility=x=>state.visibility?.[x.id]??{decision:x.id==='study-pending'?'pending':'open',stamp:'0'}
+  const catalog=()=>samples.filter(x=>!state.hidden.includes(x.id)&&visibility(x).decision==='open').map(x=>({...x,version:state.versions[x.id]??1}))
   let offline=false,failNext='',loseReceipt=false
   function mock(name,p){
     const {op,id,project,rev,key}=p
+    if(references&&!state.signedIn)reject('Sign in required')
     if(name==='qs_buyer'&&op==='catalog')return catalog().filter(o=>p.reference==null||o.id===p.reference)
     if(!state.signedIn)reject('Sign in required')
     if(name==='qs_buyer'&&op==='account')return {collector:state.registered}
@@ -210,7 +171,7 @@ export function fixture(storage){
     row.assignments=copy(record?.assignments||[])
     row.lines.forEach(l=>{
       const info=record?.lines[l.line]
-      l.archive={code:l.snapshot.tier===3?'SAMPLE-D-002':'SAMPLE-O-001',kind:l.snapshot.tier===3?'D':'O',series:'Study',version:1,submittedVersion:'1',visibility:'active'}
+      l.archive={code:references?'QA-008':l.snapshot.tier===3?'SAMPLE-D-002':'SAMPLE-O-001',kind:l.snapshot.tier===3?'D':'O',series:'Study',version:1,submittedVersion:'1',visibility:'active'}
       l.review=copy(info?.review||[]);l.notes=copy(info?.notes||[])
       l.reminders=copy(info?.reminders||[]);l.followUp=l.reminders.at(-1)?.due
       if(info?.status&&l.status==='review'&&info.rev>(l.messages.at(-1)?.rev||0))l.status=info.status
@@ -219,7 +180,23 @@ export function fixture(storage){
     return row
   }
   function staffAction(p){
-    if(p.op==='sources')return {sources:[],offers:samples.map(x=>({...x,code:x.tier===3?'SAMPLE-D-002':'SAMPLE-O-001',version:state.versions[x.id]||1,active:!state.hidden.includes(x.id)}))}
+    if(p.op==='sources')return {controls:true,sources:[],offers:samples.map(x=>({
+      ...x,...visibility(x),code:references?'QA-008':x.id==='study-pending'?'SAMPLE-O-003':x.tier===3?'SAMPLE-D-002':'SAMPLE-O-001',
+      version:state.versions[x.id]||1,eligible:!state.hidden.includes(x.id),retired:state.hidden.includes(x.id),
+      active:!state.hidden.includes(x.id)&&visibility(x).decision==='open'}))}
+    if(p.op==='visibility'){
+      const all=staffAction({op:'sources'}).offers
+      const o=all.find(x=>x.id===p.id)
+      if(!p.confirmed||!o?.eligible||o.version!==p.version||o.stamp!==p.stamp||
+        ({pending:'approve',approve:'open',open:'hide',hide:'open'})[o.decision]!==p.decision)reject('Stale version')
+      const paths=all.filter(x=>x.active&&x.code===o.code)
+      const changes=p.decision==='hide'?paths:[o]
+      if(p.decision==='hide'&&(Object.keys(p.paths||{}).length!==paths.length||
+        paths.some(x=>p.paths[x.id]?.[0]!==x.version||p.paths[x.id]?.[1]!==x.stamp)))reject('Stale version')
+      const next={...state,visibility:{...state.visibility}}
+      for(const x of changes)next.visibility[x.id]={decision:p.decision,stamp:String(Number(x.stamp)+1)}
+      commit(next);return {ok:true}
+    }
     if(p.op==='retire'){
       if(!p.confirmed||!catalog().some(x=>x.id===p.id&&x.version===p.version))reject('Stale version')
       commit({...state,hidden:[...state.hidden,p.id]});return {ok:true}
@@ -269,6 +246,7 @@ export function fixture(storage){
     return ownerRecord(r)
   }
   return {
+    canView:()=>!!session()&&catalog().length>0,
     staffAction,team:[...team],switchOwner(id){if(!team.includes(id))reject('Access denied');reviewer=id},
     async rpc(name,args={}){
       try{
@@ -290,7 +268,8 @@ export function fixture(storage){
         return {data:{subscription:{unsubscribe:()=>listeners.delete(listener)}}}
       }
     },
-    signIn({newAccount=false}={}){
+    signIn({newAccount=false,startHidden=false}={}){
+      if(references&&startHidden&&!state.signedIn)commit({...state,visibility:Object.fromEntries(samples.map(x=>[x.id,{decision:'pending',stamp:'0'}]))})
       commit({...state,signedIn:true,registered:!newAccount})
       notify('SIGNED_IN')
       return session()

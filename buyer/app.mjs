@@ -1,3 +1,4 @@
+import {displayKey,displayFile} from './media.mjs'
 import {node as n,button as b,field,presets,issue,newLine,measure,frameName,lineProblem} from './model.mjs'
 import {configure} from './study.mjs'
 const closed=s=>['withdrawn','closed','declined'].includes(s)
@@ -51,6 +52,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  function invalidate(){
   if(studio)return expired()
   if(user)remember(null)
+  if(!demo)offers=[]
   epoch++;busy=false;user=null;active=false;dirty=false;project=clean(lang);requests=[];older=false;receipt=null;rev=0;messages.clear()
   trail=[];pending=null;conflict=null;arg=null;next='home';queryText='';preferred=filter=0;dimension='all';deep=''
   nav.inert=host.inert=false;host.removeAttribute('aria-busy');show('home')
@@ -81,17 +83,20 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   host.addEventListener('click',e=>{if(page==='configure'&&e.target.closest('[aria-pressed]')){editing=true;sync()}},listeners)
  }
  function image(o){
-  const img=new Image();img.alt=title(o)+' · '+o.role;img.decoding='async'
+  if(client.layoutOnly||demo&&!o.image){
+   const note=n('span',t('Size study','尺寸示意'),'layout-note')
+   note.append(n('small',t('No artwork shown','未展示作品')))
+   return note
+  }
+  const img=new Image();img.width=1;img.height=1;img.alt=title(o)+' · '+o.role;img.decoding='async'
   const fail=()=>img.replaceWith(n('span',t('Image unavailable','图片暂时不可见')))
   img.onerror=fail
-  if(demo&&o.image.startsWith('data:image/svg+xml'))img.src=o.image
-  else if(/^site\/[0-9a-f]{64}\.webp$/.test(o.image)){
+  if(displayKey(o.image)){
    const start=()=>{
     if(!loaders.has(img))return
     loaders.get(img)()
-    client.storage.from('show-images').download(o.image).then(({data,error})=>{
+    displayFile(client,o.image).then(data=>{
      if(!img.isConnected)return
-     if(error||!data)return fail()
      img.src=URL.createObjectURL(data);urls.push(img.src)
     }).catch(fail)
    }
@@ -155,7 +160,12 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   const menu=(label,key,fn=()=>go(key,null))=>{
    const el=b(label,fn);if(page===key)el.setAttribute('aria-current','page');nav.append(el)
   }
-  if(studio)menu(t('My collection','我的收藏'),'home')
+  if(!demo&&!studio&&!user){
+   page='login'
+   nav.append(b(t('中文','English'),()=>{lang=t('zh','en');show()}))
+   login();return
+  }
+  if(studio||active&&!demo)menu(t('My collection','我的收藏'),'home')
   if(page!=='home')nav.append(b(t('← Back','← 返回'),back))
   menu(t('Explore','浏览'),'browse');menu(t('Saved','收藏')+' '+project.saved.length,'saved')
   menu(t('Inquiry','咨询')+' '+project.items.length,'review')
@@ -195,7 +205,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   })))
  }
  function home(){
-  if(studio){
+  if(studio||active&&!demo){
    host.append(heading(t('My collection','我的收藏')))
    if(project.items.length)host.append(action(t('Continue inquiry','继续咨询')+' · '+project.items.length,()=>go('review')))
    host.append(n('h2',t('Who is this for?','这次为谁挑选作品？')),p(t('Choose a starting point. You can change it at any time.','随时可以更改选择，已收藏的作品会保留。')))
@@ -205,7 +215,17 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
     choice.append(n('strong',kind(k)),n('span',label),n('span','→'))
     choices.append(choice)
    }
-   host.append(choices,b(t('Browse all works →','浏览全部作品 →'),()=>go('browse'),'link'))
+   const lead=offers.find(o=>displayKey(o.image))
+   if(lead&&!client.layoutOnly){
+    const intro=n('div',null,'collection-intro'),copy=n('section')
+    copy.append(...host.childNodes,choices)
+    const feature=n('figure'),caption=n('figcaption')
+    const open=b(t('View work →','查看作品 →'),()=>go('detail',lead.id),'link')
+    caption.append(n('span',title(lead)+'  ·  '+object(lead)),open)
+    feature.append(art(lead),caption)
+    intro.append(copy,feature);host.append(intro)
+   }else host.append(choices)
+   host.append(b(t('Browse all works →','浏览全部作品 →'),()=>go('browse'),'link'))
    if(!offers.length)empty()
    return
   }
@@ -253,7 +273,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   const saved=page==='saved',commercial=project.kind==='commercial'
   host.append(heading(saved?t('Saved references','我的收藏'):t('Explore works','浏览作品')))
   if(!saved){
-   if(studio){
+   if(studio||active&&!demo){
     host.append(n('h2',commercial?t('Which space are you planning for?','您在为哪类空间选作？'):t('What would you like to explore?','想了解哪类作品？')))
     if(!commercial){
      const options=box()
@@ -396,7 +416,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   const {data,error}=await client.auth.getSession()
   if(id!==epoch)return
   if(error)throw error
-  if(!data.session){if(studio)return expired();finishLogin();return}
+  if(!data.session){if(studio)return expired();if(!demo)return show('login',null);finishLogin();return}
   const check=await client.auth.getUser()
   if(id!==epoch)return
   if(check.error||!check.data.user)throw Error('Sign in required')
@@ -426,8 +446,22 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(deep)return show('detail',deep)
   show('home',null)
  }
+ async function refreshCatalog(){
+  if(!active||disposed||busy)return
+  const id=epoch
+  let latest,failed=false
+  try{latest=await rpc('catalog')}catch{latest=[];failed=true}
+  if(id!==epoch||disposed||busy)return
+  if(JSON.stringify(latest)===JSON.stringify(offers)&&!failed)return
+  offers=latest
+  if(page==='configure'&&arg?.current)arg.x=arg.current()
+  if(['detail','configure','browse','home','saved','compare','review'].includes(page)&&!pending)show()
+  if(failed)notice(t('Cannot verify visibility. Refresh to retry.','暂时无法确认可见范围，请刷新重试。'),true)
+ }
+ if(studio)studio.refresh=refreshCatalog
+ if(!demo)document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCatalog()},listeners)
  function boot(){return run(async id=>{
-  if(!studio)offers=await rpc('catalog')
+  if(!studio&&demo)offers=await rpc('catalog')
   await identify(id)
  },()=>{clear();host.append(heading(t('Temporarily unavailable','暂时无法加载')),p(t('Check your connection. Saved records have not been cleared.','请检查网络。已保存记录未被清空。')),action(t('Retry','重试'),boot))})}
  function resolveDraft(){
