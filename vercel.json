@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "review/buyer-crm-08": false } },
   "buildCommand": "npm run build && node scripts/voice-assets.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
@@ -17,6 +18,48 @@
     }
   ],
   "headers": [
+    {
+      "source": "/collect/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://ltinelrzizomqzlycgaq.supabase.co; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/collect/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://ltinelrzizomqzlycgaq.supabase.co; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    },
     {
       "source": "/studio/",
       "headers": [

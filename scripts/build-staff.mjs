@@ -10,6 +10,9 @@ export function publicConfig(url, key) {
   return { url: new URL(url).origin, key };
 }
 export async function buildStaff() {
+  await mkdir('dist/collect', {recursive:true});
+  for(const name of ['index.html','buyer.css'])await copyFile('buyer/'+name,'dist/collect/'+name);
+  await build({entryPoints:['buyer/live.mjs'],bundle:true,platform:'browser',minify:true,outfile:'dist/collect/buyer.js'});
   await mkdir('dist/voice',{recursive:true});
   await copyFile('staff/local-worker.js','dist/voice/local-worker.js');
   await copyFile('staff/local-voice.mjs','dist/voice/local-voice.mjs');

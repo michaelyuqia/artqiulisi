@@ -71,6 +71,7 @@ studioBack.onclick=()=>{
     return warn('请先完成上传或保存留言 · Finish uploads or save your comment first');
   if((leaving||!el('curate').hidden)&&endCuration?.hasChanges())
     return warn('请先保存策展修改 · Save curation changes first');
+  if(leaving&&flow?.buyerBusy())return warn('请等待咨询操作完成 · Please wait for this request to finish')
   if(leaving){location.assign('/');return}
   if(!trail.length){flow.home();studioBack.focus();return}
   const target=trail.at(-1);
@@ -1328,7 +1329,7 @@ async function openDesk(session) {
       photoRoot.hidden=true;el('flow').hidden=true;el('submissions').hidden=true;
       if(id==='curate'&&admin&&endCuration&&el('curate').hidden)endCuration.refresh()
       if(id==='curate'&&admin&&!endCuration)endCuration=curatorial(el('curate-root'),client,hash,oriented,card=>showArchive(card));
-      if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments,memberActions);
+      if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments,memberActions,{openWork:workSources});
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
       selectStudioTab(b);
@@ -1655,6 +1656,8 @@ el('login').onsubmit = async (e) => {
   }
 };
 el('exit').onclick = async () => {
+  if(flow?.buyerBusy())return say('Please wait for this request to finish. · 请等待咨询操作完成。')
+  if(flow?.buyerChanged()&&!confirm('Discard unsaved buyer changes and sign out? · 放弃未保存的收藏、咨询或回复并退出？'))return
   reset();
   const { error } = await client.auth.signOut({ scope: 'local' });
   say(error ? 'Unable to sign out. Close this tab.' : 'Signed out.');
@@ -2031,7 +2034,7 @@ function changed(){if(!editable())return;dirtyDraft=true;state.textContent='Edit
 intake.oninput=e=>{if(e.target.name)changed()};
 el('save-intake').onclick=()=>saveDraft().catch(()=>{});
 el('show-inbox').onclick=async()=>{if(speech.running()||uploading||recording){note.textContent='Finish recording, upload or transcription first · 请先完成录音、上传或转写。';return}speech.clear();if(dirtyDraft||entry?.id){do{await saveDraft()}while(dirtyDraft)}await inbox(listOffset)};
-window.addEventListener('beforeunload',e=>{if(batch.busy()||photoRoot.dataset.unsaved==='true'||photoRoot.inert||el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(flow?.buyerChanged()||flow?.buyerBusy()||batch.busy()||photoRoot.dataset.unsaved==='true'||photoRoot.inert||el('flow').dataset.unsaved==='true'||dirtyDraft||uploading||recording||speech.running()||/^(Saving|保存中)/.test(state.textContent)){e.preventDefault();e.returnValue=''}});
 async function addFiles(files){
  if(!editable()||uploading||recording||speech.running()||!files.length)return;
  const audios=new Map();

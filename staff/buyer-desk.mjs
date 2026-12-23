@@ -1,0 +1,707 @@
+// Only mounted after Studio owner authorization. Every operation is rechecked by qs_buyer.
+const labels={
+ submitted:'New · 新咨询',review:'In review · 审核中',management:'Management review · 负责人审核',artist:'Artist review · 艺术家审核',technical:'Technical review · 技术审核',
+ rights:'Rights review · 授权审核',needs_info:'Waiting for buyer · 等待买家回复',replied:'Replied · 已回复',
+ closed:'Closed · 已结束',declined:'Declined · 已婉拒',withdrawn:'Withdrawn · 已撤回'
+}
+const decisions={proceed:'Proceed to discussion · 可继续商议',changes:'Request changes · 需要调整',decline:'Decline · 婉拒'}
+const frames={off:'Artwork only preview · 仅预览作品',A:'Demo A, dark · 示例 A 深色',B:'Demo B, light wood · 示例 B 浅木色',C:'Demo C, warm metal · 示例 C 暖金属色',consult:'Frame advice · 需要装框建议'}
+const filters={all:'All items · 全部咨询',mine:'My open items · 我负责的项目',waiting:'Buyer replied · 买家已回复',due:'Due or overdue · 今日及逾期',scheduled:'Follow-up planned · 待跟进',unlinked:'Check contact · 待核对联系人',submitted:labels.submitted,assigned:'Assigned · 已分配',needs_info:labels.needs_info,management:labels.management,artist:labels.artist,technical:labels.technical,rights:labels.rights,ready:'Review recorded · 已有审核记录',closed:labels.closed}
+const closed=status=>['closed','declined','withdrawn'].includes(status)
+const subset=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,obj[k]]))
+const join=(...xs)=>xs.filter(x=>x!=null&&x!=='').join(' / ')
+const title=s=>join(s?.en,s?.zh)
+const date=x=>new Date(x).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'})
+const dimension=(n,unit='cm')=>{
+ if(!n)return '—'
+ const cm=unit==='in'?Number(n)*2.54:Number(n)
+ return Number(cm.toFixed(4))+' cm / '+(cm/2.54).toFixed(2)+' in'
+}
+const itemFor=(r,l)=>r.project.items[l.line-1]
+const kind=(item,s)=>item.intent==='usage'?'Image use · 图像使用':({1:'T1 Original · T1 原作',2:'T2 Edition interest · T2 收藏版意向',3:'T3 Edition interest · T3 限量版意向'})[s.tier]
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const waiting=l=>!closed(l.status)&&l.messages?.at(-1)?.by==='buyer'
+export function queueRows(receipts,{contact='',filter='all',query=''}={}){
+ const key=query.trim().toLowerCase()
+ return receipts.flatMap(r=>r.lines.flatMap(l=>{
+  if(contact&&r.contactId!==contact)return []
+  const item=itemFor(r,l),s=l.snapshot
+  const match={all:true,mine:r.canRespond&&!closed(l.status),waiting:waiting(l),
+   due:!!l.followUp&&!closed(l.status)&&l.followUp<=today(),scheduled:!!l.followUp&&!closed(l.status),closed:closed(l.status),unlinked:!r.contactId,
+   assigned:!!r.coordinator&&!closed(l.status),ready:!!l.review?.length&&l.status==='review'}
+  if(!(Object.hasOwn(match,filter)?match[filter]:l.status===filter))return []
+  if(!join(r.id,r.person,r.email,r.project.org,s.id,s.source,s.en,s.zh,l.archive?.code,l.archive?.series,item.placement,r.coordinator).toLowerCase().includes(key))return []
+  return [{r,l,item,s}]
+ }))
+}
+// Build publication from allowlisted fields, never from a staff note or raw receipt.
+export function publication(r,l,status,draft){
+ const text=draft.trim()
+ if(!r.coordinator||r.canRespond!==true||closed(l.status)||!['needs_info','replied','declined','closed'].includes(status)||!text||text.length>2000)throw Error('Invalid reply')
+ return {op:'publish',id:r.id,rev:r.rev,line:l.line,status,text,confirmed:true}
+}
+export async function staffCall(client,p){
+ const {data,error}=await client.rpc('qs_buyer',{p})
+ if(error||data==null)throw error||Error('No confirmation')
+ return data
+}
+function el(parent,tag,text='',cls=''){
+ const node=document.createElement(tag)
+ node.className=cls
+ node.textContent=text
+ parent.append(node)
+ return node
+}
+const literal=(p,t,tag='p')=>el(p,tag,t,'literal')
+const row=p=>el(p,'div','','bq-row')
+const button=(p,text,fn,cls='ghost')=>{
+ const b=el(p,'button',text,cls)
+ b.type='button';b.onclick=fn
+ return b
+}
+function field(p,label,tag,attrs={}){
+ const wrap=el(p,'label',label)
+ const x=el(wrap,tag)
+ return Object.assign(x,attrs)
+}
+function select(p,label,options){
+ const x=field(p,label,'select')
+ for(const [key,name] of Object.entries(options))x.add(new Option(name,key))
+ return x
+}
+const focus=x=>{x.tabIndex=-1;x.focus();x.scrollIntoView({block:'nearest'})}
+const heading=(p,t)=>el(p,'h3',t)
+function promptText(p,label){
+ const t=field(p,label,'textarea',{rows:4,maxLength:2000,required:true})
+ t.oninput=()=>t.setCustomValidity('')
+ return t
+}
+function form(parent,label,handler){
+ const f=el(parent,'form')
+ f.method='post'
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const blank=[...f.elements].find(x=>x.required&&x.value!=null&&!x.value.trim())
+  if(blank){blank.setCustomValidity('Enter text · 请输入内容');blank.oninput=()=>blank.setCustomValidity('');blank.reportValidity();return}
+  handler()
+ }
+ const send=()=>{const b=el(f,'button',label);b.type='submit';return b}
+ return {f,send}
+}
+function choices(parent,confirmLabel,apply){
+ const actions=row(parent)
+ const cancel=button(actions,'Edit · 继续修改',()=>{
+  parent.replaceChildren();parent.hidden=true
+  parent.previousElementSibling?.querySelector('textarea')?.focus()
+ })
+ button(actions,confirmLabel,apply,'')
+ cancel.focus()
+}
+const formatContact=r=>join(r.person,r.email,r.project.org)
+const confirmedLink=r=>r.contactId?'Linked contact · 已关联联系人':'Restricted intake, check contact · 受限收件箱，待核对联系人'
+const dimensions=s=>[s.width,s.height].every(n=>n>0)?dimension(s.width)+' × '+dimension(s.height):'—'
+function attachment(parent,client,image,loaded){
+ if(!/^site\/[a-f0-9]{64}\.webp$/.test(image))return
+ const box=el(parent,'div','','bq-image')
+ const load=async()=>{
+  box.textContent='Loading image… · 加载图片中…'
+  try{
+   const {data,error}=await client.storage.from('show-images').download(image)
+   if(!box.isConnected)return
+   if(error||!data)throw Error()
+   const img=document.createElement('img'),url=URL.createObjectURL(data)
+   img.alt='';img.onload=()=>{URL.revokeObjectURL(url);loaded?.()}
+   img.onerror=()=>{URL.revokeObjectURL(url);retry()}
+   img.src=url;box.replaceChildren(img)
+  }catch{retry()}
+ }
+ const retry=()=>{box.replaceChildren();button(box,'Image unavailable. Retry · 图片暂不可用，重试',load)}
+ load()
+}
+function specification(p,item,s){
+ literal(p,title(s),'h4')
+ el(p,'strong',kind(item,s))
+ literal(p,join(s.id,'v'+s.version,s.source))
+ if(item.intent==='usage'){
+  const scope={yes:'Exclusive use requested · 希望独家使用',no:'Non-exclusive · 非独家',unsure:'Exclusivity undecided · 独家性待议'}
+  literal(p,join(item.media,item.territory,item.duration))
+  el(p,'p',scope[item.exclusive]||'Scope pending · 范围待确认')
+  el(p,'small','No permission granted · 未授予使用许可')
+ }else{
+  el(p,'small','Requested quantity and placement · 意向数量与摆放位置')
+  literal(p,join('× '+item.quantity,item.placement))
+  if(s.tier!==1){
+   el(p,'small','Artwork longest side before framing · 装框前作品长边')
+   literal(p,dimension(item.size,item.unit))
+   el(p,'p',frames[item.frame]||'Frame undecided · 画框待议')
+   el(p,'small','Illustrative only. Check fit and feasibility. · 仅供参考，需核实适配与制作条件。')
+  }
+  if(item.wallWidth||item.wallHeight){
+   el(p,'small','Wall width × height · 墙面宽 × 高')
+   literal(p,dimension(item.wallWidth,item.unit)+' × '+dimension(item.wallHeight,item.unit))
+  }
+ }
+}
+function currentFacts(p,s){
+ el(p,'small','Source width × height · 原资料宽 × 高')
+ literal(p,dimensions(s))
+ literal(p,join(s.year,s.medium,s.series,s.role))
+ if(s.storyEn){literal(p,s.storyEn);literal(p,s.storyZh)}
+ literal(p,s.termsEn);literal(p,s.termsZh)
+}
+function trail(p,l){
+ heading(p,'Buyer correspondence · 买家往来')
+ if(!l.messages.length)el(p,'small','No messages yet · 暂无消息')
+ for(const msg of l.messages){
+  const group=el(p,'div','','bq-message')
+  el(group,'strong',msg.by==='buyer'?'Buyer · 买家':'Studio · 工作室')
+  literal(group,date(msg.at),'small');literal(group,msg.text)
+ }
+}
+function privateLog(p,l){
+ const details=el(p,'details')
+ el(details,'summary','Private notes and decision history · 内部备注和审核记录')
+ for(const event of l.reminders||[]){
+  el(details,'strong',event.due?'Follow up · 跟进 '+event.due:'Completed · 已完成跟进')
+  literal(details,join(event.by,date(event.at)),'small');literal(details,event.text)
+ }
+ if(!l.reminders?.length&&!l.notes.length&&!l.review.length)el(details,'small','No entries yet · 暂无记录')
+ for(const note of l.notes){
+  if(note.status)el(details,'strong',labels[note.status])
+  literal(details,join(note.by,date(note.at)),'small')
+  literal(details,note.text)
+ }
+ for(const review of l.review){
+  el(details,'strong',labels[review.scope]);el(details,'p',decisions[review.decision])
+  literal(details,join(review.by,date(review.at),review.rev&&'rev '+review.rev),'small')
+  literal(details,review.text)
+  literal(details,join(review.date,review.evidence),'small')
+ }
+}
+
+function workflow(p,r,l,item,save){
+ const base={id:r.id,line:l.line,rev:r.rev}
+ const internal=el(p,'section','','bq-private')
+ heading(internal,'Internal only · 仅工作室可见')
+ const {f:note,send:add}=form(internal,'Save note and route · 保存备注并分流',()=>save({...base,op:'note',text:reason.value.trim(),status:route.value}))
+ note.dataset.op='note'
+ const route=select(note,'Next review · 下一步审核',subset(labels,l.changed?['review']:item.intent==='usage'?['review','management','rights']:l.snapshot.tier===2?['review','artist','management','technical']:['review','management','technical']))
+ if([...route.options].some(o=>o.value===l.status))route.value=l.status
+ const reason=promptText(note,'Private note or review question · 内部备注或审核问题')
+ add()
+ if(!l.changed&&['artist','management','technical','rights'].includes(l.status)){
+  const section=el(internal,'details')
+  el(section,'summary','Record specialist decision · 记录专项意见')
+  el(section,'strong',labels[l.status])
+  el(section,'p','Record the dated source of the decision. Do not send staff notes to the buyer. · 请注明审核意见的日期和出处，勿向买家发送内部备注。')
+  if(l.status==='artist')el(section,'small','Concept only. No finished piece has been certified. · 仅审构图方案，未认证成品。')
+  const {f:record,send:submit}=form(section,'Record decision · 记录意见',()=>save({...base,op:'review',scope:l.status,decision:decision.value,date:day.value,evidence:evidence.value.trim(),text:assessment.value.trim()}))
+  record.dataset.op='review'
+  const decision=select(record,'Decision · 审核结论',{'':'Choose a decision · 请选择结论',...decisions})
+  decision.required=true
+  const day=field(record,'Decision date · 审核日期','input',{type:'date',required:true})
+  const evidence=field(record,'Reviewer and evidence reference · 审核人及依据编号','input',{required:true,maxLength:500})
+  const assessment=promptText(record,'Internal rationale · 内部依据')
+  submit()
+ }
+ const schedule=el(internal,'details')
+ el(schedule,'summary',l.followUp?'Follow up · 待跟进 '+l.followUp:'Schedule follow-up · 安排跟进')
+ el(schedule,'small','Studio task only. No email will be sent. · 仅记录内部任务，不发送邮件。')
+ const {f:task,send:plan}=form(schedule,'Save follow-up · 保存跟进',()=>save({...base,op:'follow',due:due.value,text:taskText.value.trim()}))
+ task.dataset.op='follow'
+ const due=field(task,'Due date · 跟进日期','input',{type:'date',required:true,value:l.followUp||today()})
+ const taskText=promptText(task,'Next step for staff · 内部下一步')
+ plan()
+ if(l.followUp)button(schedule,'Mark complete · 标记完成',()=>{
+  if(!task.dataset.edited||confirm('Discard follow-up edits and complete? 放弃本次编辑并完成跟进？'))
+   save({...base,op:'follow',done:true,text:'Completed · 已完成'})
+ })
+ const reply=el(p,'section','','bq-reply')
+ heading(reply,'Reply to buyer · 回复买家')
+ el(reply,'small','Only the reviewed reply and status are shared. Do not promise a reservation, edition number or usage rights. · 仅发送确认后的回复和状态。请勿承诺预留、版号或授权。')
+ const {f:publicForm,send:preview}=form(reply,'Preview reply · 预览回复',()=>{
+  const payload=publication(r,l,status.value,body.value)
+  show.hidden=false;show.replaceChildren()
+  heading(show,'Buyer will see · 买家将看到')
+  el(show,'strong',labels[payload.status]);literal(show,payload.text)
+  choices(show,'Publish private reply · 确认发送私信',()=>save(payload))
+ })
+ publicForm.dataset.op='publish'
+ const status=select(publicForm,'Buyer status · 买家可见状态',subset(labels,['needs_info','replied','declined','closed']))
+ const body=promptText(publicForm,'Private message to buyer · 发给买家的私信')
+ preview()
+ const show=el(reply,'section','','bq-preview')
+ show.hidden=true
+ publicForm.oninput=publicForm.onchange=()=>{show.hidden=true;show.replaceChildren()}
+}
+
+function offerForm(p,client,sources,offers,save){
+ heading(p,'Publish an inquiry path · 发布咨询入口')
+ el(p,'p','Use an active registry record and its approved public image. Verify the catalogue alias, audience, rights, release history and both languages. No sales or edition allocation. · 请核对在库档案、公开图片、目录别名、受众、使用权、发行记录及双语文案。此处仅开放咨询。')
+ if(!sources.length){el(p,'p','No eligible public references · 暂无符合条件的公开资料');return}
+ const {f,send}=form(p,'Preview in both languages · 预览双语内容',()=>{
+  const s=sources[Number(source.value)],prior=offers.find(o=>o.id===id.value)
+  if(prior&&(prior.id!==existing.value||prior.code!==s.code||prior.tier!==Number(tier.value)||prior.source!==slug.value)){
+   source.setCustomValidity('Choose the existing version above to revise it. Its object, tier and alias must match. · 更新时请先选择现有版本，作品、级别和别名须一致。')
+   source.reportValidity();return
+  }
+  const story=storyEn.value.trim(),translation=storyZh.value.trim()
+  if(!!story!==!!translation){
+   const missing=story?storyZh:storyEn
+   missing.setCustomValidity('Provide both languages or leave both blank · 请同时填写中英文或全部留空')
+   missing.reportValidity();return
+  }
+  const payload={...(story?{storyEn:story,storyZh:translation}:{}),op:'offer',id:id.value,version:prior?.version||0,code:s.code,image:s.image,token:s.token,tier:Number(tier.value),
+   source:slug.value,termsEn:en.value.trim(),termsZh:zh.value.trim(),usage:usage.checked,overlay:Number(tier.value)>1&&overlay.checked,confirmed:true}
+  show.hidden=false;show.replaceChildren()
+  heading(show,'Public inquiry preview · 公开咨询预览')
+  literal(show,join(title(s),payload.source,payload.id,'v'+(payload.version+1)))
+  el(show,'strong',kind({intent:'physical'},payload))
+  let imageLoaded=false
+  attachment(show,client,s.image,()=>{imageLoaded=true})
+  currentFacts(show,{...s,...payload})
+  el(show,'p',payload.usage?'Separate image-use inquiries enabled · 可另行咨询图像使用':'No image-use inquiries · 未开放图像使用咨询')
+  if(payload.tier>1)el(show,'p',payload.overlay?'Demo surround enabled · 可模拟外框':'Finish samples only · 仅显示色样')
+  const checked=field(show,'I verified the mapping, photo rights, scope, versions and bilingual terms · 已核对映射、图像授权、范围、版本及双语文案','input',{type:'checkbox'})
+  choices(show,'Publish for inquiries · 确认开放咨询',()=>{
+   checked.setCustomValidity('')
+   if(!imageLoaded){checked.setCustomValidity('Wait for the image or retry · 请等待图片加载或重试');checked.reportValidity();return}
+   if(!checked.checked){checked.focus();checked.setCustomValidity('Please verify · 请先核对');checked.reportValidity();return}
+   save(payload)
+  })
+  checked.onchange=()=>checked.setCustomValidity('')
+ })
+ const existing=select(f,'Publish new or revise · 新增或更新',{'':'New inquiry path · 新入口',...Object.fromEntries(offers.map(o=>[o.id,join(o.id,'v'+o.version)]))})
+ const source=select(f,'Verified source · 已核对来源',Object.fromEntries(sources.map((s,i)=>[i,join(s.code,title(s),s.role,s.image.slice(5,13))])))
+ const tier=select(f,'Inquiry type · 咨询类型',{})
+ const attrs={required:true,maxLength:64,pattern:'[a-z0-9][a-z0-9\\-]{0,63}'}
+ const id=field(f,'Stable offering ID (lowercase slug) · 咨询入口编号（小写别名）','input',attrs)
+ const slug=field(f,'Verified public catalogue slug · 已核实的公开目录别名','input',attrs)
+ const en=promptText(f,'Public terms in English · 公开英文说明')
+ const zh=promptText(f,'Public terms in Chinese · 公开中文说明')
+ const storyEn=field(f,'Approved public story in English (optional pair) · 公开英文故事（选填）','textarea',{maxLength:1500})
+ const storyZh=field(f,'Approved public story in Chinese · 公开中文故事','textarea',{maxLength:1500})
+ const usage=field(f,'Accept separate image-use inquiries · 接受单独的图像使用咨询','input',{type:'checkbox'})
+ const overlay=field(f,'For edition studies only, I verified unobstructed image edges for a simulated surround · 仅供版次示意，已核对图像边界无遮挡，可模拟外框','input',{type:'checkbox'})
+ const update=()=>{
+  overlay.checked=false
+  tier.replaceChildren()
+  if(source.value==='')return
+  const s=sources[Number(source.value)]
+  for(const n of s.kind==='O'?[1,2]:[3])tier.add(new Option(kind({intent:'physical'},{tier:n}),String(n)))
+ }
+ source.required=tier.required=true
+ source.onchange=update;update()
+ existing.onchange=()=>{
+  const o=offers.find(x=>x.id===existing.value)
+  source.value=o?String(sources.findIndex(x=>x.image===o.image&&x.code===o.code)):'0'
+  update()
+  id.readOnly=slug.readOnly=!!o;id.value=o?.id||'';slug.value=o?.source||''
+  if(o)tier.value=String(o.tier)
+  storyEn.value=o?.storyEn||'';storyZh.value=o?.storyZh||''
+  storyEn.setCustomValidity('');storyZh.setCustomValidity('')
+  en.value=o?.termsEn||'';zh.value=o?.termsZh||'';usage.checked=!!o?.usage
+ }
+ send()
+ const show=el(p,'article','','bq-preview');show.hidden=true
+ f.oninput=f.onchange=()=>{source.setCustomValidity('');storyEn.setCustomValidity('');storyZh.setCustomValidity('');show.hidden=true;show.replaceChildren()}
+}
+
+export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,openWork}={}){
+ let revealContact
+ const alive=()=>valid()&&host.isConnected
+ const details=el(host,'details','','buyer-desk')
+ const summary=el(details,'summary','Buyer requests · 藏家与采购咨询')
+ const nav=row(details)
+ const feedback=el(details,'p','','bq-status')
+ feedback.setAttribute('role','status');feedback.tabIndex=-1
+ const main=el(details,'div')
+ let more=false,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=false,loaded=false
+ const canLeave=()=>!busy&&(!dirty||confirm('Discard unsaved text? 放弃未保存的内容？'))
+ main.oninput=e=>{
+  const form=e.target.closest('form')
+  if(form){dirty=true;form.dataset.edited='true'}
+ }
+ const queue=button(nav,'Requests · 咨询列表',()=>{if(canLeave()){contact='';filter='all';query='';receiptId=null;offers=false;load()}})
+ const catalog=button(nav,'Inquiry paths · 咨询入口',()=>{if(canLeave()){offers=true;load()}})
+ catalog.hidden=reviewOnly
+ button(nav,'Refresh · 刷新',()=>{
+  if(receiptId&&!offers)return refreshCase()
+  if(canLeave())load()
+ })
+ details.ontoggle=()=>{if(details.open&&!loaded)load()}
+ function status(text){feedback.textContent=text}
+ function view(){
+  host.closest('#crm')?.querySelector('[data-buyer-return]')?.remove()
+  dirty=false
+  queue.setAttribute('aria-pressed',String(!offers))
+  catalog.setAttribute('aria-pressed',String(offers))
+  main.replaceChildren()
+ }
+ async function operation(fn){
+  if(!alive()||busy)return
+  busy=true
+  main.inert=nav.inert=true
+  try{
+   await fn()
+  }catch(e){
+   if(!alive())return
+   if(['42501','PGRST301','PGRST303'].includes(e?.code)){
+    receipts=[];view()
+    status('Access unavailable. Check your account. · 无法访问，请核对账户。')
+   }else if(['Stale version','Selection changed','Closed line','Already assigned'].includes(e?.message)){
+    status('The request or reference changed. Refresh to review the latest version before continuing. · 咨询或资料已变更。请刷新并核对最新版本。')
+   }else if(e?.message==='Invalid review'){
+    status('Check the reviewer, evidence, decision date and current review stage. · 请核实审核人、依据、日期及当前审核阶段。')
+   }else if(e?.message==='Composition conflict'){
+    status('This composition is already associated with another tier. Reconcile the history before publication. · 此构图已关联其他级别。请先核实发行记录。')
+   }else if(e?.message==='Invalid mapping'){
+    status('Check the public alias, reference and tier. · 请核对公开别名、作品及级别。')
+   }else status('No confirmation. Check access and connection. Keep a copy of your input, then refresh to verify the latest revision. · 未能确认，请核对权限和网络。保留输入后刷新，再核对最新版本。')
+   feedback.focus()
+  }finally{main.inert=nav.inert=busy=false}
+ }
+ function load(append=false){
+  return operation(async()=>{
+   if(!append)view()
+   status('Loading… · 加载中…')
+   const data=await staffCall(client,offers?{op:'sources'}:{
+    op:'queue',compact:true,contact:contact||null,before:append?receipts.at(-1).id:null
+   })
+   if(!alive())return
+   if(offers)renderOffers(data)
+   else{
+    if(!Array.isArray(data))throw Error()
+    more=data.length>20
+    const page=data.slice(0,20)
+    receipts=append?[...receipts,...page]:page
+    draw()
+    if(append)requestAnimationFrame(()=>{if(alive())focus(main.querySelector('.bq-count')||feedback)})
+   }
+   loaded=true;status('')
+  })
+ }
+ function captureDrafts(except){
+  // Keep unrelated form drafts within this exact receipt and item. Never transfer
+  // fields between internal notes, specialist decisions and buyer replies.
+  const drafts=new Map()
+  for(const f of main.querySelectorAll('form[data-edited][data-op]')){
+   if(f.dataset.op===except)continue
+   const controls=[...f.querySelectorAll('input,select,textarea')]
+   drafts.set(f.dataset.op,controls.map(x=>x.value))
+  }
+  return drafts
+ }
+ function restoreDrafts(drafts){
+    for(const f of main.querySelectorAll('form[data-op]')){
+     const values=drafts.get(f.dataset.op)
+     if(!values)continue
+     const fields=[...f.querySelectorAll('input,select,textarea')]
+     if(fields.length!==values.length)continue
+     fields.forEach((x,i)=>{if(x.tagName!=='SELECT'||[...x.options].some(o=>o.value===values[i]))x.value=values[i]})
+     f.dataset.edited='true';dirty=true
+    }
+ }
+ function refreshCase(){
+  const drafts=captureDrafts()
+  const previous=receipts.find(r=>r.id===receiptId)
+  return operation(async()=>{
+   status('Checking latest messages… · 正在核对最新消息…')
+   const current=await staffCall(client,{op:'case',id:receiptId})
+   if(!alive())return
+   const item=current.lines?.find(l=>l.line===line)
+   if(!item||current.id!==receiptId||!Number.isSafeInteger(current.rev)||current.rev<previous.rev)throw Error()
+   // Do not silently drop a specialist form or copy it into a different decision.
+   const prior=previous.lines.find(l=>l.line===line)
+   if(drafts.size&&(!current.canRespond||closed(item.status)||prior.changed!==item.changed||
+     (drafts.has('review')&&prior.status!==item.status))){
+    if(!confirm('The review stage or reference changed. Discard unsaved text and load the update? 审核阶段或作品已变更。放弃未保存内容并加载最新记录？')){
+     status('Update paused. Copy your text before refreshing. · 更新已暂停，请复制草稿后再刷新。')
+     return
+    }
+    drafts.clear()
+   }
+   receipts=receipts.map(x=>x.id===receiptId?current:x)
+   draw()
+   restoreDrafts(drafts)
+   status(drafts.size?'Drafts kept. Check the conversation for previous delivery before previewing again. · 已保留草稿，请先核对消息是否已发送，再重新预览。':'Latest request loaded · 已加载最新咨询')
+   feedback.focus()
+  })
+ }
+ function save(p){
+  const drafts=captureDrafts(p.op)
+  if(((closed(p.status)||p.op==='assign')&&drafts.size||drafts.has('review')&&['note','publish'].includes(p.op))
+   &&!confirm('This action closes a form with unsaved text. Discard that text? 此操作将关闭含未保存内容的表单，是否放弃？'))return
+  return operation(async()=>{
+   status('Saving… · 保存中…')
+   const data=await staffCall(client,p)
+   if(!alive())return
+   if(p.op==='offer'||p.op==='retire'){
+    const updated=await staffCall(client,{op:'sources'})
+    if(!alive())return
+    view()
+    renderOffers(updated)
+   }else{
+    if(data.id!==p.id||!Number.isSafeInteger(data.rev)||data.rev<=p.rev||!Array.isArray(data.lines))throw Error()
+    receipts=receipts.map(x=>x.id===p.id?data:x)
+    draw()
+    restoreDrafts(drafts)
+   }
+   status(p.op==='publish'?'Private reply published · 私信已发送':'Saved · 已保存')
+   feedback.focus()
+  })
+ }
+ function renderOffers(data){
+  const list=el(main,'section','','bq-list')
+  heading(list,'Existing versions · 现有版本')
+  if(!reviewOnly&&!client.sampleCatalog){
+   const preview=el(list,'a','Browse public buyer view ↗ · 查看公开买家页面')
+   preview.href='/collect/';preview.target='_blank';preview.rel='noopener noreferrer'
+   el(list,'small','Uses the separate buyer session in this browser. No impersonation. · 使用浏览器中的独立买家会话。')
+  }
+  if(!data.offers.length)el(list,'p','No inquiry paths yet · 暂无咨询入口')
+  for(const o of data.offers){
+   const x=row(list)
+   literal(x,join(o.id,title(o),o.code,'T'+o.tier,'v'+o.version),'strong')
+   if(openWork&&o.code)button(x,'Open registered work · 查看入库作品',()=>openWork(o.code,o.tier===3?'D':'O'))
+   if(o.active)button(x,'Retire · 停用',()=>{
+    if(canLeave()&&confirm('Retire this version? 停用此版本？\n'+o.id+' / v'+o.version))save({op:'retire',id:o.id,version:o.version,confirmed:true})
+   })
+   else el(x,'small','Inactive · 已停用')
+  }
+  if(client.sampleCatalog){
+   el(list,'p','Sample only. Retire a path and refresh Explore to check visibility. Sign out to reset. · 仅限模拟。停用后刷新浏览页，退出重置。')
+  }else offerForm(main,client,data.sources,data.offers,save)
+ }
+ function draw(){
+  view()
+  const r=receipts.find(x=>x.id===receiptId)
+  const l=r?.lines.find(x=>x.line===line)
+  if(l){detail(r,l);return}
+  receiptId=null
+  const bar=row(main)
+  const search=field(bar,'Contact, work or reference · 联系人、作品或编号','input',{type:'search',value:query})
+  const state=select(bar,'Queue · 咨询状态',filters);state.value=filter
+  if(contact){
+   literal(bar,contacts.find(x=>x.id===contact)?.email||contact)
+   button(bar,'Clear contact · 清除联系人筛选',()=>{contact='';load()})
+  }
+  if(more){
+   el(main,'p','Search and counts cover loaded requests. Older requests are available. · 搜索及计数仅含已加载的咨询，可继续加载。')
+   button(main,'Load older requests · 加载更早咨询',()=>load(true))
+  }
+  const count=el(main,'p','','bq-count')
+  count.setAttribute('role','status')
+  const list=el(main,'section','','bq-list')
+  function show(){
+   query=search.value;filter=state.value
+   list.replaceChildren()
+   const rows=queueRows(receipts,{filter,contact,query})
+   const needs=rows.filter(({r,l})=>!r.coordinator&&!closed(l.status)).length
+   count.textContent=rows.length+(rows.length===1?' item, ':' items, ')+needs+' unassigned · '+rows.length+' 条，'+needs+' 条待认领'
+   if(!rows.length)el(list,'p',receipts.length?'No matching items · 未找到匹配咨询':'No requests yet · 暂无咨询')
+   for(const {r,l,s,item} of rows){
+    const card=el(list,'div','','bq-item')
+    const identity=el(card,'div')
+    literal(identity,join(formatContact(r),r.project.city),'strong')
+    literal(identity,join(date(r.created),r.id,'#'+l.line),'small')
+    const days=Math.floor((Date.now()-Date.parse(r.created))/86400000)
+    if(!closed(l.status)&&days>0)el(identity,'small',days+' days since submission · 提交至今 '+days+' 天')
+    el(identity,'small',confirmedLink(r))
+    const what=el(card,'div')
+    literal(what,title(s),'strong');el(what,'small',kind(item,s))
+    if(l.archive)literal(what,join(l.archive.code,l.archive.series),'small')
+    if(l.changed)el(what,'small','Version changed · 版本已变更','bq-warn')
+    const who=el(card,'div')
+    el(who,'strong',labels[l.status])
+    if(r.coordinator)literal(who,r.coordinator,'small')
+    else if(!closed(l.status))el(who,'small','Needs an owner · 待认领','bq-warn')
+    if(l.followUp&&!closed(l.status))el(who,'small','Follow up · 跟进 '+l.followUp,l.followUp<=today()?'bq-warn':'')
+    if(waiting(l))el(who,'small','Buyer replied · 买家已回复')
+    const open=button(card,'Open · 查看',()=>{
+     const openDetail=()=>{receiptId=r.id;line=l.line;draw();focus(main.querySelector('h3'))}
+     if(!r.summary)return openDetail()
+     return operation(async()=>{
+      status('Opening request… · 正在打开…')
+      const current=await staffCall(client,{op:'case',id:r.id})
+      if(!alive())return
+      if(current.id!==r.id||current.summary||!current.lines?.some(x=>x.line===l.line))throw Error()
+      receipts=receipts.map(x=>x.id===r.id?current:x)
+      status('');openDetail()
+      requestAnimationFrame(()=>{if(alive()&&receiptId===r.id)focus(main.querySelector('h3'))})
+     })
+    })
+    open.dataset.ref=r.id+'/'+l.line
+    open.setAttribute('aria-label','Open / 查看 '+title(s)+' #'+l.line+' / '+r.id)
+   }
+  }
+  state.onchange=search.oninput=show
+  show()
+ }
+ function detail(r,l){
+  const item=itemFor(r,l),s=l.snapshot
+  const tools=row(main)
+  button(tools,'← Back to list · 返回列表',()=>{
+   if(!canLeave())return
+   receiptId=null;draw()
+   const prev=[...main.querySelectorAll('[data-ref]')].find(x=>x.dataset.ref===r.id+'/'+l.line)
+   ;(prev||main.querySelector('input')).focus()
+  })
+  if(r.lines.length>1){
+   const sibling=select(tools,'Project item · 项目明细',Object.fromEntries(r.lines.map(other=>[other.line,join('#'+other.line,title(other.snapshot))])))
+   sibling.value=String(line)
+   sibling.onchange=()=>{
+    if(!canLeave()){sibling.value=String(line);return}
+    line=Number(sibling.value);draw();focus(main.querySelector('h3'))
+   }
+  }
+  const head=heading(main,formatContact(r))
+  head.className='literal'
+  literal(main,join(r.project.city,r.project.kind,r.project.locale,r.id,'rev '+r.rev,date(r.created)))
+  el(main,'strong',confirmedLink(r))
+  if(r.contactId){
+   literal(main,r.contactId,'small')
+   if(revealContact){
+    const link=button(tools,'Open CRM contact · 查看客户档案',async()=>{
+     if(!alive()||busy)return
+     if(link.disabled)return
+     link.disabled=true
+     status('Verifying contact… · 正在核对联系人…')
+     let opened
+     try{opened=await revealContact(r,link)}
+     catch{
+      if(alive()&&link.isConnected){status('Could not load contact. Try again. · 无法加载联系人，请重试。');feedback.focus()}
+      return
+     }finally{link.disabled=false}
+     if(!alive()||!link.isConnected)return
+     if(opened)status('')
+     else{
+      status('Contact no longer matches. Refresh Members & CRM to verify. · 联系人信息已变化，请刷新成员与客户后核对。')
+      feedback.focus()
+     }
+    })
+   }
+  }
+  else{
+   const matches=(r.candidates||[]).filter(c=>r.email&&c.email===r.email&&['registered','approved'].includes(c.state))
+   if(matches.length){
+    const links=row(main)
+    const candidate=select(links,'Verify association · 核实关联',{'':'Select CRM contact · 请选择联系人',...Object.fromEntries(matches.map(c=>[c.id,join(c.person,c.org,c.email,c.id)]))})
+    candidate.required=true
+    button(links,'Link verified account · 关联已核实的账户',()=>{
+     if(candidate.reportValidity()&&confirm('Confirm this CRM association? 确认关联至此联系人？\n'+candidate.selectedOptions[0].text))
+      save({op:'link',id:r.id,rev:r.rev,contactId:candidate.value})
+    })
+   }else el(main,'small','No matching verified contact. Keep in restricted intake. · 无可核实的联系人，保留在受限收件箱。')
+  }
+  if(l.archive){
+   const work=l.archive,links=row(main)
+   literal(links,join(work.code,work.series,'Submitted · 咨询时 v'+work.submittedVersion,'Current · 当前 v'+work.version),'strong')
+   if(work.visibility!=='active')el(links,'small','Inactive archive record · 档案已停用','bq-warn')
+   else if(openWork)button(links,'Open registered work · 查看入库作品',()=>{
+    if(alive()&&!busy)openWork(work.code,work.kind)
+   })
+   else if(client.sampleCatalog)button(links,'Open registered work · 查看入库作品',()=>{
+    const modal=el(main,'dialog')
+    modal.setAttribute('aria-label','Sample archive · 模拟档案')
+    heading(modal,'Sample archive · 模拟档案')
+    literal(modal,join(work.code,work.series,title(s)))
+    literal(modal,join(s.id,'v'+s.version,kind(item,s)))
+    el(modal,'p','Fictional reference only. The live Studio opens its existing registration and evidence dialog here. · 示例档案，正式版将打开现有入库记录与佐证。')
+    button(modal,'Close · 关闭',()=>modal.close())
+    modal.onclose=()=>modal.remove()
+    modal.showModal()
+   })
+  }else el(main,'small','Archive link unavailable · 暂无匹配的入库档案','bq-warn')
+  const assignment=row(main)
+  el(assignment,'strong',labels[l.status])
+  if(r.coordinator)literal(assignment,r.coordinator)
+  else if(!closed(l.status))button(assignment,'Claim this project · 认领此项目',()=>save({op:'claim',id:r.id,rev:r.rev}),'')
+  if(r.assignments?.length){
+   const log=el(main,'details')
+   el(log,'summary','Assignment history · 分配记录')
+   for(const a of r.assignments)literal(log,join(date(a.at),a.by,'→ '+a.to,a.reason))
+  }
+  if(r.canRespond&&!closed(l.status)){
+   if(r.assignees?.length){
+    const move=el(main,'details')
+    el(move,'summary','Transfer project · 转交整个项目')
+    const {f,send}=form(move,'Confirm transfer · 确认转交',()=>{
+     if(confirm('Transfer every item to '+to.selectedOptions[0].text+'? You will no longer reply. 转交后您将无法回复。'))
+      save({op:'assign',id:r.id,rev:r.rev,to:to.value,text:why.value.trim(),confirmed:true})
+    })
+    f.dataset.op='assign'
+    const to=select(f,'Existing CRM owner · 现有负责人',{'':'Select owner · 选择负责人',...Object.fromEntries(r.assignees.map(a=>[a.uid,a.email]))})
+    to.required=true
+    const why=promptText(f,'Internal handoff · 内部交接说明');why.maxLength=500
+    send()
+   }else el(main,'small','No other authorized CRM owner · 暂无其他可转交的负责人')
+  }
+  const grid=el(main,'div','','bq-grid')
+  const submitted=el(grid,'section')
+  heading(submitted,'As submitted · 提交内容')
+  specification(submitted,item,s)
+  if(item.notes)literal(submitted,item.notes)
+  const original=el(submitted,'details')
+  el(original,'summary','Terms at submission · 提交时的说明')
+  currentFacts(original,s)
+  trail(submitted,l)
+  const facts=el(grid,'section')
+  heading(facts,'Current reference · 当前资料')
+  const reference=el(facts,'div')
+  const request=async()=>{
+   reference.textContent='Loading… · 加载中…'
+   try{
+    const live=await staffCall(client,{op:'catalog',reference:s.id})
+    if(!alive()||!reference.isConnected)return
+    const now=live.find(x=>x.id===s.id)
+    reference.replaceChildren()
+    if(!now||now.version!==s.version||l.changed)el(reference,'p','Changed. Ask the buyer for a new request before specialist review. · 资料已变更，专项审核前请买家重新提交。','bq-warn')
+    if(!now){el(reference,'small','No current public reference · 暂无现行公开资料');return}
+    literal(reference,join(title(now),'v'+now.version),'strong')
+    attachment(reference,client,now.image)
+    currentFacts(reference,now)
+    if(r.canRespond&&l.status==='artist'&&s.tier===2&&item.intent==='physical'&&!l.changed&&now.version===s.version)
+     brief(reference,item,now)
+   }catch{
+    if(!alive()||!reference.isConnected)return
+    reference.replaceChildren()
+    button(reference,'Unable to load. Retry · 暂时无法载入，重试',request)
+   }
+  }
+  request()
+  privateLog(facts,l)
+  const actions=el(grid,'div')
+  if(closed(l.status))el(actions,'p','This item is closed · 此项已结束')
+  else if(!r.coordinator)el(actions,'p','Claim this project before review · 请先认领项目再处理')
+  else if(!r.canRespond)el(actions,'p','Only the assigned owner can respond · 仅认领的负责人可回复')
+  else workflow(actions,r,l,item,save)
+ }
+ function brief(p,item,s){
+  // No free-form buyer text, address, CRM contact, or private staff notes.
+  const place=field(p,'Anonymized placement for artist · 给艺术家的匿名摆放位置','input',{maxLength:120,required:true})
+  button(p,'Open concept card · 打开构图审核卡',()=>{
+   if(!place.reportValidity()||!place.value.trim())return
+   const modal=el(p,'dialog')
+   modal.setAttribute('aria-label','Artist concept / 构图审核')
+   button(modal,'Close × · 关闭 ×',()=>modal.close())
+   modal.onclose=()=>modal.remove()
+   heading(modal,'Concept review only · 仅审核构图方案')
+   literal(modal,join(title(s),s.source,'v'+s.version))
+   attachment(modal,client,s.image)
+   literal(modal,place.value.trim())
+   literal(modal,dimension(item.size,item.unit))
+   el(modal,'p',frames[item.frame])
+   el(modal,'p','Can this T2 composition proceed to proposal at this scale? Frame shown as a preference only. No physical piece is being certified. · 此 T2 构图及尺寸能否进入提案？画框仅为意向。此审核不认证成品。')
+   modal.showModal()
+  })
+ }
+ return {
+  updateContacts(next,reveal){contacts=next;revealContact=reveal},
+  openContact(id){
+   if(!canLeave())return
+   receiptId=null;contact=id;query='';filter='all';offers=false
+   details.open=true;summary.focus();details.scrollIntoView({block:'start'});load()
+  }
+ }
+}

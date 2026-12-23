@@ -1,3 +1,4 @@
+import {mountBuyerDesk} from './buyer-desk.mjs'
 import {viewing} from './viewing.mjs'
 const get=id=>document.getElementById(id)
 const node=(parent,tag,text,attrs={})=>{
@@ -88,41 +89,142 @@ export async function application(client,session,collector,valid,reopen){
   await reopen(session)
  }
 }
-export async function contacts(client,valid,assignments,memberActions){
+const buyerDesks=new WeakMap()
+export async function contacts(client,valid,assignments,memberActions,{buyerOnly=false,openWork}={}){
  const box=get('crm')
  const root=document.createElement('article')
- box.hidden=false;box.replaceChildren(root)
- const reload=()=>contacts(client,valid,assignments,memberActions)
- const {data,error}=await client.rpc('qs_portal',{p:{op:'list'}})
- if(!valid()||!root.isConnected)return
- if(error){root.textContent='Application review requires owner access · 仅负责人可审核申请';return}
- node(root,'h2','Applications & contacts · 申请与联系人')
- const pending=data.filter(r=>r.state==='pending'&&r.requested!=='collector')
- const outstanding=pending.filter(r=>r.mail!=='accepted').length
- const rooms=pending.filter(r=>r.project==='Dallas'&&r.requested==='partner'&&r.sms_state!=='accepted').length
- node(root,'p','待审批 '+pending.length+'　邮件未确认 '+outstanding+'　Dallas 短信未确认 '+rooms+' · Pending '+pending.length+'　Email unconfirmed '+outstanding+'　Dallas SMS unconfirmed '+rooms,{role:'status'})
- node(root,'small','服务商接收后仍可能未送达。请以此处的申请为准。 · Provider acceptance does not guarantee delivery. Check this queue for all requests.')
+ // Re-authorize on every visit without throwing away a pending private reply.
+ const previous=box.querySelector(':scope > .buyer-inquiries')
+ if(previous)previous.hidden=true
+ box.hidden=false;box.replaceChildren(...(previous?[previous]:[]),root)
+ const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork})
+ const alive=()=>valid()&&root.isConnected
+ const fetchPage=async query=>{
+  const {data,error}=await client.rpc('qs_buyer',{p:{op:'contacts',scope:buyerOnly?'buyers':'studio',...query}})
+  if(error)throw error
+  if(!Array.isArray(data?.rows)||data.rows.length>25)throw Error('Invalid contact page')
+  return data
+ }
+ function stop(){
+  if(!alive())return
+  box.replaceChildren(root);root.replaceChildren()
+  node(root,'p','Unable to verify owner access. Check your connection and account. · 无法验证负责人权限，请检查网络和账号。',{role:'alert'})
+  node(root,'button','Retry · 重试',{type:'button',onclick:reload})
+ }
+ const start=node(root,'p','Checking Studio access… · 正在核实权限…',{role:'status'})
+ let page
+ try{page=await fetchPage({})}catch{stop();return}
+ if(!alive())return
+ start.remove()
+ const host=previous||document.createElement('div')
+ if(!previous){
+  host.className='buyer-inquiries'
+  box.prepend(host)
+  buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog,openWork}))
+ }
+ const buyers=buyerDesks.get(host)
+ host.hidden=false
+ node(root,'h2',buyerOnly?'Qiuli Si contacts · 工作室联系人':'Applications & contacts · 申请与联系人')
+ const totals=node(root,'p','',{role:'status'})
+ totals.hidden=buyerOnly
+ if(!buyerOnly)node(root,'small','服务商接收后仍可能未送达。请以此处的申请为准。 · Provider acceptance does not guarantee delivery. Check this queue for all requests.')
  const bar=node(root,'div',null,{className:'crm-bar'})
- const search=node(bar,'input',null,{type:'search',placeholder:'Name, email, organization or project · 姓名、邮箱、机构或项目'})
- const filter=choice(bar,'Status · 状态','state',{all:'All · 全部',...states})
- filter.value=data.some(r=>r.state==='pending')?'pending':'all'
- node(bar,'button','Refresh · 刷新',{onclick:reload})
- const count=node(root,'p'),list=node(root,'section')
- function draw(){
-  list.replaceChildren()
-  const rows=data.filter(r=>(filter.value==='all'||r.state===filter.value)&&[r.person,r.email,r.phone,r.org,r.project_name||r.project,r.requested].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
-  count.textContent=rows.length+' / '+data.length
-  for(const r of rows){
+ const search=node(bar,'input',null,{type:'search',maxLength:160,placeholder:'Name, email, organization or project · 姓名、邮箱、机构或项目'})
+ search.setAttribute('aria-label','Search CRM contacts · 查找联系人')
+ const options=buyerOnly?{registered:states.registered,approved:states.approved}:states
+ const filter=choice(bar,'Status · 状态','state',{all:'All · 全部',...options})
+ filter.value=page.state
+ const find=node(bar,'button','Search · 查找',{type:'button',onclick:()=>load()})
+ node(bar,'button','Refresh · 刷新',{type:'button',onclick:reload})
+ const count=node(root,'p','',{role:'status',tabIndex:-1}),list=node(root,'section'),cards=new Map()
+ const more=node(root,'button','Load more contacts · 加载更多联系人',{type:'button',onclick:()=>load(true)})
+ let version=0,timer,rows=[],cursor=null,opening=0
+ const denied=e=>['42501','PGRST301','PGRST303'].includes(e?.code)
+ function draw(result,append=false){
+  if(!append){list.replaceChildren();cards.clear();rows=[]}
+  for(const r of result.rows){
+   if(!cards.has(r.id))addCard(r)
+   if(!rows.some(x=>x.id===r.id))rows.push(r)
+  }
+  cursor=result.more?result.rows.at(-1)?.id:null
+  more.hidden=!cursor
+  more.disabled=false
+  const {pending,unsent,rooms}=result
+  if(!buyerOnly)totals.textContent='待审批 '+pending+'　邮件未确认 '+unsent+'　Dallas 短信未确认 '+rooms+' · Pending '+pending+'　Email unconfirmed '+unsent+'　Dallas SMS unconfirmed '+rooms
+  count.textContent=rows.length?'Showing '+rows.length+(rows.length===1?' contact':' contacts')+' · 已显示 '+rows.length+' 位联系人':'No matching contacts · 没有匹配的联系人'
+  buyers.updateContacts(rows,reveal)
+ }
+ async function load(append=false){
+  clearTimeout(timer)
+  if(!alive()||append&&!cursor)return
+  const current=++version
+  opening++
+  more.disabled=true
+  count.textContent='Searching… · 查找中…'
+  list.setAttribute('aria-busy','true')
+  try{
+   const result=await fetchPage({state:filter.value,search:search.value.trim(),before:append?cursor:null})
+   if(!alive()||current!==version)return
+   draw(result,append)
+   if(append)count.focus()
+  }catch(e){
+   if(!alive()||current!==version)return
+   if(denied(e)){stop();return}
+   more.disabled=!append
+   count.textContent='Could not load. Previous results remain. Retry search. · 加载失败，仍显示上次结果，请重试。'
+  }finally{if(current===version)list.removeAttribute('aria-busy')}
+ }
+ // Always recheck the receipt and linked contact on the server, even for a loaded card.
+ async function reveal(receipt,origin){
+  if(!alive()||!origin.isConnected)return false
+  const current=++opening
+  let result
+  try{result=await fetchPage({contact:receipt.contactId,receipt:receipt.id})}
+  catch(e){if(denied(e))stop();throw e}
+  if(!alive()||!origin.isConnected||current!==opening)return false
+  const [r]=result.rows
+  if(result.rows.length!==1||r.id!==receipt.contactId||!r.email||!receipt.email||
+    r.email.toLowerCase()!==receipt.email.toLowerCase()||!['registered','approved'].includes(r.state))return false
+  clearTimeout(timer);version++;list.removeAttribute('aria-busy');more.disabled=!cursor
+  const prior=cards.get(r.id)
+  prior?.remove()
+  addCard(r)
+  const card=cards.get(r.id)
+  if(!rows.some(x=>x.id===r.id))count.textContent='Linked contact shown alongside search results · 另显示关联联系人'
+  card.open=true
+  list.querySelectorAll('[data-buyer-return]').forEach(x=>x.remove())
+  const back=node(card,'button','← Back to inquiry · 返回当前咨询',{type:'button',onclick:()=>{
+   if(!valid()||!origin.isConnected){back.remove();return}
+   host.querySelector('.buyer-desk').open=true
+   origin.focus();origin.scrollIntoView({block:'center'})
+  }})
+  back.dataset.buyerReturn=''
+  card.querySelector('summary').after(back)
+  card.querySelector('summary').focus()
+  card.scrollIntoView({block:'center'})
+  return true
+ }
+ search.oninput=()=>{
+  clearTimeout(timer);version++;opening++;more.disabled=true
+  timer=setTimeout(()=>load(),300)
+ }
+ search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();find.click()}}
+ filter.onchange=()=>load()
+ draw(page)
+ function addCard(r){
    const card=node(list,'details')
+   cards.set(r.id,card)
    const head=node(card,'summary')
    node(head,'strong',[r.person,r.org,r.project_name||r.project].filter(Boolean).join('  /  '),{className:'literal'})
    node(head,'span',roles[r.requested]||'Collector · 藏家')
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
+   if(['registered','approved'].includes(r.state))node(card,'button','Buyer requests · 查看买家咨询',{type:'button',onclick:()=>buyers.openContact(r.id)})
+   if(buyerOnly)return
    if(memberActions&&r.current)card.append(memberActions({email:r.email,role:r.current}))
    if(r.phone)node(card,'p',r.phone,{className:'literal'})
    for(const value of [r.purpose,r.proof,r.decision])if(value)node(card,'p',value,{className:'literal'})
-   if(r.state!=='pending')continue
+   if(r.state!=='pending')return
    node(card,'small',({queued:'Email queued · 邮件待发送',accepted:'Email accepted by provider · 发信服务已接收',sending:'Sending · 发送中',failed:'Email failed · 邮件发送失败'})[r.mail])
    const room=r.project==='Dallas'&&r.requested==='partner'
    if(room)node(card,'p',({sending:'SMS sending · 短信发送中',accepted:'SMS accepted by provider · 短信服务已接收',failed:'SMS failed · 短信发送失败'})[r.sms_state]||'SMS not sent · 短信尚未发送')
@@ -146,7 +248,6 @@ export async function contacts(client,valid,assignments,memberActions){
     const a=await client.rpc('qs_access')
     if(valid()){if(a.data?.access)assignments(a.data.access);if(room)await viewing(client,valid);await reload()}
    }
-  }
  }
- search.oninput=filter.onchange=draw;draw()
+
 }
