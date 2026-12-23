@@ -335,6 +335,7 @@ export function curatorial(root,client,hash,oriented,archive){
  }
  guard(()=>start())()
  const dispose=()=>{valid=false;dialog?.close();io?.disconnect();urls.forEach(URL.revokeObjectURL);root.replaceChildren()}
+ dispose.hasChanges=()=>dirty
  dispose.refresh=guard(()=>start(true))
  return dispose
 }

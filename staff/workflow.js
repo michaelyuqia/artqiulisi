@@ -225,7 +225,15 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    const b=btn(label,()=>activate(key)),count=el('span','','shoot-count')
    count.hidden=true;b.append(count);buttons.set(key,b);counts.set(key,count);tabs.append(b)
   }
-  function activate(key){
+  const visited=[]
+  const previous=btn('← 返回摄影上页 · ← Previous photo tab',()=>{
+   if(visited.length){activate(visited.pop(),true);buttons.get(trash?'drafts':section)?.focus()}
+  })
+  previous.hidden=true
+  tabs.prepend(previous)
+  function activate(key,back=false){
+   if(section!==key&&!back){visited.push(section);if(visited.length>50)visited.shift()}
+   previous.hidden=!visited.length
    section=key;trash=key==='trash';page=0;search.value='';reviewFilter.value='all'
    for(const [k,b] of buttons)b.setAttribute('aria-pressed',String(k===(trash?'drafts':key)))
    upload.hidden=key!=='upload';interviews.hidden=key!=='stories';list.hidden=!upload.hidden||!interviews.hidden
@@ -372,6 +380,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
  }
  let focus=null;
  async function dashboard(){
+  delete root.dataset.detail;
   offset=0;
   if(focus?.deep)focus=null;
   const seq=clear();
@@ -533,6 +542,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   people.onchange=()=>{who=people.value;offset=0;render()};search.oninput=()=>{q=search.value;offset=0;render()};offset=0;render();
  }
  async function loose(){
+  root.dataset.detail='true';
   const seq=clear(),grid=el('div',null,'flow-grid'),title=input('作品名称或临时名称'),selected=new Set();
   const make=btn('建立档案并核验',()=>wait(async()=>{
    if(!selected.size||!title.value.trim())throw Error('请先选照片并填写名称。');
@@ -560,6 +570,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   }
  }
  async function open(card,source,message=''){
+  root.dataset.detail='true';
   const seq=clear();status.textContent='载入素材… · Loading media…';
   const [r,files,submitted]=await Promise.all([rpc('qs_registration',{p_card:card,p_action:'inspect',p_input:{}}),images(card,seq),source?.id?inbox({p_action:'get',p_id:source.id}):null]);
   if(seq!==turn)return;

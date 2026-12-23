@@ -17,3 +17,22 @@ test('session close stops batch and active record cannot be restored',async()=>{
  await moveFolders(client,[a,{...a,card:'B'}],false,()=>!calls,()=>{})
  assert.equal(calls,1)
 })
+test('media folder deletion leaves artwork visibility intact and reports failed writes',async()=>{
+ const info={...a.info,dashboardTrash:'1'}
+ const calls=[]
+ const rpc=async(name,p)=>{
+  calls.push(p)
+  if(p.p_card==='B')return {error:'stale'}
+  if(p.p_card==='C')throw Error('offline')
+  return {data:p.p_rev+1}
+ }
+ const move=(rows,restore=false)=>moveFolders({rpc},rows,restore,()=>true,()=>{},'media')
+ const rows=['A','B','C','D'].map(card=>({...a,card,info}))
+ assert.deepEqual(await move(rows),{saved:2,failed:['B','C']})
+ assert.deepEqual(calls[0].p_info,{title:'A',series:'X',unit:'cm',dashboardTrash:'1',mediaFolderTrash:'1'})
+ const hidden={...a,rev:4,info:calls[0].p_info}
+ assert.deepEqual(await move([hidden]),{saved:0,failed:['A']})
+ assert.equal(calls.length,4)
+ assert.equal((await move([hidden],true)).saved,1)
+ assert.deepEqual(calls[4].p_info,{title:'A',series:'X',unit:'cm',dashboardTrash:'1'})
+})

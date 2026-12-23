@@ -1122,3 +1122,19 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .folder-result{padding:12px;background:#e5f1e9;overflow-wrap:anywhere}
 #desk .album.selecting:focus-visible{outline:3px solid #246650;outline-offset:3px}
 #desk .album.selecting .card-actions{display:none}
+
+#folder-grid .media-folder-card{position:relative;min-width:0;display:grid}
+#folder-grid .media-folder-card>button:first-child{width:100%;min-width:0}
+#desk #folder-grid .media-folder-card>.archive-danger{position:absolute;top:10px;right:10px;min-height:40px;padding:8px 14px;justify-content:center;border-radius:22px;box-shadow:0 2px 8px #1429231c;font-size:14px}
+#desk #folder-grid .media-folder-card>.archive-danger:hover{background:#ffe1d8;border-color:#a84633}
+#desk #folder-grid .media-folder-card>.selecting+.archive-danger{display:none}
+#desk #media-folder-trash{margin:8px 0 8px 6px}
+#folder-feedback{padding:12px;background:#e5f1e9;overflow-wrap:anywhere}
+#folder-feedback span{display:block;color:#8e3527}
+.media-folder-bin article{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #cedbe4;overflow-wrap:anywhere}
+.media-folder-bin button{flex-shrink:0}
+.media-folder-bin>button{margin:0 8px 16px 0}
+.studio-return{display:flex;align-items:center;gap:12px;margin:-6px 0 16px;flex-wrap:wrap}
+#desk #studio-back{padding:9px 17px;min-height:42px;color:#183d3b;background:#fff;border:1px solid #c6d7d2}
+#desk #studio-back:hover{background:#e6f2e9}
+#back-hint{color:#873e23;font-size:14px}

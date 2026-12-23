@@ -1,4 +1,4 @@
-import {moveFolders,inFolderBin} from '../staff/folder-bin.mjs'
+import {moveFolders,inFolderBin,inMediaBin} from '../staff/folder-bin.mjs'
 import {moveDraft,trashed} from '../staff/draft-trash.mjs'
 import { PGlite } from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
@@ -218,7 +218,7 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  const readCard=()=>q("select to_jsonb(f) v from public.qs_folders('',0) f where card=$1",[done.card])
  const saveClient={rpc:async(name,{p_card,p_rev,p_info})=>({data:await q("select public.qs_save_folder($1,$2,$3) v",[p_card,p_rev,JSON.stringify(p_info)])})}
  const original=await readCard()
- const moveCard=(f,restore=false)=>moveFolders(saveClient,[f],restore,()=>true,()=>{})
+ const moveCard=(f,restore=false,tab)=>moveFolders(saveClient,[f],restore,()=>true,()=>{},tab)
  await db.exec('begin')
  try{
   assert.equal((await moveCard(original)).saved,1)
@@ -226,12 +226,26 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
   assert.ok(inFolderBin(hidden))
   assert.equal((await inspect()).code,active.code)
   assert.deepEqual((await inspect()).files,active.files)
-  assert.equal((await moveCard(hidden,true)).saved,1)
+  assert.equal((await moveCard(hidden,false,'media')).saved,1)
+  const both=await readCard()
+  assert.ok(inFolderBin(both)&&inMediaBin(both))
+  // Each remote RPC has its own transaction. Isolate the intentional stale write.
+  await db.exec('savepoint stale_request')
+  assert.deepEqual((await moveCard(hidden,true)).failed,[done.card])
+  await db.exec('rollback to savepoint stale_request')
+  assert.deepEqual(await readCard(),both)
+  assert.equal((await moveCard(both,true)).saved,1)
+  const mediaOnly=await readCard()
+  assert.ok(!inFolderBin(mediaOnly)&&inMediaBin(mediaOnly))
+  assert.equal((await inspect()).code,active.code)
+  assert.deepEqual((await inspect()).files,active.files)
+  assert.equal((await moveCard(mediaOnly,true,'media')).saved,1)
   assert.deepEqual((await readCard()).info,original.info)
   assert.deepEqual((await moveCard(original)).failed,[done.card])
  }finally{await db.exec('rollback')}
  await switchUser('3')
  assert.deepEqual((await moveCard(original)).failed,[done.card])
+ assert.deepEqual((await moveCard(original,false,'media')).failed,[done.card])
  await switchUser('1')
  assert.equal((await readCard()).rev,original.rev)
  assert.equal((await archiveRows('active')).cover.path,path);

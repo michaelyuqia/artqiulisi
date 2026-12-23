@@ -1,3 +1,4 @@
+import {inMediaBin,folderDialog as confirmFolderMove} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
 import {readShoot} from './shoot-media.mjs'
 import {memberPortal} from './member-portal.mjs'
@@ -17,7 +18,7 @@ entryModes();
 import {identities,identityPanel,checkIdentity} from './identity.mjs';
 import {memo as archiveMemo,loadNumbers,matchesFolder} from './archive-id.mjs';
 import {picker} from './selection.mjs';
-let mediaBatch;
+let mediaBatch,mediaMove,mediaTrash;
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 import {editor} from './dictation.mjs';
 const mediaSort=initial();
@@ -36,7 +37,54 @@ const labels = ['入库作品 · Works', '摄影档案 · Media', '视觉策展 
 let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
+// Keep navigation inside this signed-in desk. Only invoke existing, visible role tabs.
+const studioNav=document.querySelector('nav');
+const studioBack=el('studio-back');
+const trail=[];
+let retracing=false;
+function renderBack(){
+  const local=!el('flow').hidden&&el('flow').dataset.detail==='true';
+  studioBack.textContent=trail.length?'← 返回 · ← Back':local?'← 返回全部档案 · ← Back to archive':'← 返回主站 · ← Back to website';
+  el('back-hint').textContent='';
+}
+function selectStudioTab(target){
+  const from=studioNav.querySelector('[aria-pressed="true"]');
+  if(from&&from!==target&&!retracing){
+    trail.push(from);
+    if(trail.length>100)trail.shift();
+  }
+  for(const item of studioNav.children)item.setAttribute('aria-pressed',String(item===target));
+  renderBack();
+}
+new MutationObserver(renderBack).observe(el('flow'),{attributes:true,attributeFilter:['hidden','data-detail']});
+studioBack.onclick=()=>{
+  const warn=text=>{el('back-hint').textContent=text};
+  const local=!el('flow').hidden&&el('flow').dataset.detail==='true';
+  const leaving=!trail.length&&!local;
+  if(busy||uploading||recording||speech.running()||batch.busy()||photoRoot.inert||el('flow').inert||el('curate-root').inert||/^(Saving|保存中)/.test(state.textContent))
+    return warn('请先完成当前操作 · Wait for the current operation to finish');
+  if((leaving||!el('submissions').hidden)&&dirtyDraft)
+    return warn('请先保存草稿 · Save the draft first');
+  if((leaving||!photoRoot.hidden)&&photoRoot.dataset.unsaved==='true'||(leaving||!el('flow').hidden)&&el('flow').dataset.unsaved==='true')
+    return warn('请先保存或放弃拍摄草稿 · Save or discard your shoot first');
+  if((leaving||!el('files').hidden)&&(queue.length||el('comment').elements.body.value.trim()))
+    return warn('请先完成上传或保存留言 · Finish uploads or save your comment first');
+  if((leaving||!el('curate').hidden)&&endCuration?.hasChanges())
+    return warn('请先保存策展修改 · Save curation changes first');
+  if(leaving){location.assign('/');return}
+  if(!trail.length){flow.home();studioBack.focus();return}
+  const target=trail.at(-1);
+  if(target.parentElement!==studioNav||target.hidden||target.disabled)
+    return warn('暂时无法返回，请选择可用标签 · Choose an available tab');
+  trail.pop();
+  retracing=true;
+  try{target.click()}finally{retracing=false}
+  target.focus();
+};
 function reset() {
+  trail.length=0;
+  delete el('flow').dataset.detail;
+  renderBack();
   document.querySelectorAll('.archive-dialog').forEach(d=>d.close());
   archiveTab('active');el('archive-status').textContent='';
   document.querySelector('.member-desk')?.close();
@@ -168,6 +216,13 @@ function releaseImages() {
   thumbs = [];
 }
 function clearLibrary() {
+  mediaMove?.close();
+  mediaTrash?.close();
+  el('media-folder-trash').hidden=true;
+  el('media-folder-trash').onclick=null;
+  el('media-folder-trash').textContent='';
+  el('folder-feedback').replaceChildren();
+  el('folder-feedback').hidden=true;
   ledger.close();
   clearEvidence();
   reg.close();
@@ -206,6 +261,51 @@ for (const b of shortcuts) b.onclick = () => {
   el('folder-search').elements.q.value = b.dataset.ref;
   listFolders();
 };
+function moveMediaFolders(rows,restore=false) {
+  const seq=librarySeq;
+  const active=()=>admin&&!personal&&seq===librarySeq&&!el('files').hidden&&!el('folders').hidden;
+  if(!active()||!rows.length||mediaMove?.open)return;
+  mediaMove=confirmFolderMove(client,rows,restore,active,({saved,failed})=>{
+    mediaTrash?.close();
+    mediaBatch?.reset();
+    const result=el('folder-feedback');
+    result.textContent=restore?'已恢复 '+saved+' 个文件夹 · Restored '+saved+(saved===1?' folder':' folders'):'已移至文件夹回收站 '+saved+' 个 · Moved '+saved+(saved===1?' folder':' folders')+' to trash';
+    if(failed.length){
+      const error=textNode('span',' 未确认保存，请刷新核对 · Could not confirm these changes. Refresh and check');
+      const ids=textNode('strong',' '+failed.join(', '));
+      ids.className='literal';
+      result.append(error,ids);
+    }
+    result.hidden=false;
+    result.focus();
+    listFolders(folderOffset);
+  },'media');
+}
+function showMediaTrash(rows) {
+  if(!admin||personal||mediaTrash?.open)return;
+  const d=mediaTrash=document.createElement('dialog');
+  d.className='pick-dialog media-folder-bin';
+  d.setAttribute('aria-labelledby','media-bin-title');
+  const heading=textNode('h2','文件夹回收站 · Folder trash');
+  heading.id='media-bin-title';
+  const close=button('关闭 · Close',()=>d.close());
+  d.append(heading,close);
+  if(!rows.length)d.append(textNode('p','回收站为空 · Trash is empty'));
+  if(rows.length>1)d.append(button('全部恢复 ('+rows.length+') · Restore all ('+rows.length+')',()=>moveMediaFolders(rows,true)));
+  for(const f of rows){
+    const row=document.createElement('article');
+    const name=textNode('span',[f.info.title,f.archive?.number,f.card].filter(Boolean).join(' / '));
+    name.className='literal';
+    const restore=button('恢复 · Restore',()=>moveMediaFolders([f],true));
+    restore.setAttribute('aria-label','恢复 · Restore '+name.textContent);
+    row.append(name,restore);
+    d.append(row);
+  }
+  d.onclose=()=>{d.remove();if(mediaTrash===d)mediaTrash=null};
+  document.body.append(d);
+  d.showModal();
+  close.focus();
+}
 async function listFolders(offset = 0) {
   folderOffset = offset;
   const query = el('folder-search').elements.q.value.trim();
@@ -221,22 +321,41 @@ async function listFolders(offset = 0) {
   el('folders').hidden = false;
   const grid = el('folder-grid'),
     bar = el('folder-pages');
+  const trash=el('media-folder-trash');
+  trash.hidden=true;
+  trash.onclick=null;
+  el('media-batch').replaceChildren();
   grid.textContent = 'Loading…';
   bar.replaceChildren();
+  const retry=()=>grid.replaceChildren(textNode('p','无法完整读取文件夹，请刷新。 · Could not load a consistent folder list.'),button('刷新 · Retry',()=>listFolders(offset)));
   let folders=[];
-  for(;;){
-    const {data:batch,error}=await client.rpc('qs_folders',{p_query:'',p_offset:folders.length});
+  try{
+    for(;;){
+      const {data:batch,error}=await client.rpc('qs_folders',{p_query:'',p_offset:folders.length});
+      if(seq!==librarySeq)return;
+      if(error||!Array.isArray(batch))return retry();
+      folders.push(...batch.slice(0,24));
+      if(batch.length<=24)break;
+    }
+    if(new Set(folders.map(f=>f.card)).size!==folders.length)return retry();
+    const removed=folders.filter(inMediaBin);
+    folders=folders.filter(f=>!inMediaBin(f));
+    await Promise.all([classify(folders),loadNumbers(client,[...folders,...removed])]);
     if(seq!==librarySeq)return;
-    if(error){grid.textContent='Unable to load folders. Check access.';return}
-    folders.push(...batch.slice(0,24));
-    if(batch.length<=24)break;
-  }
-  await Promise.all([classify(folders),loadNumbers(client,folders)]);
-  folders=folders.filter(f=>matchesFolder(f,query));
+    if(admin&&!personal){
+      trash.textContent='文件夹回收站 ('+removed.length+') · Folder trash ('+removed.length+')';
+      trash.onclick=()=>showMediaTrash(removed);
+      trash.hidden=false;
+    }
+    folders=folders.filter(f=>matchesFolder(f,query));
+  }catch{if(seq===librarySeq)retry();return}
   if(seq!==librarySeq)return;
   controls(el('media-sort'),folders,mediaSort,()=>listFolders(0));
   const sorted=arrange(folders,mediaSort);
-  if(admin){mediaBatch??=picker(client,()=>listFolders(0));mediaBatch.begin(el('media-batch'),folders,sorted)}
+  if(admin&&!personal){
+    mediaBatch??=picker(client,()=>listFolders(0),rows=>moveMediaFolders(rows));
+    mediaBatch.begin(el('media-batch'),folders,sorted);
+  }
   if(offset>=sorted.length)offset=folderOffset=0;
   const data=sorted.slice(offset,offset+25);
   grid.replaceChildren();
@@ -297,7 +416,15 @@ async function listFolders(offset = 0) {
       ),
       textNode('span', f.total + ' files　 /　' + f.accepted + ' accepted'),
     );
-    mediaBatch?.bind(b,f);grid.append(b);
+    if(!admin||personal){grid.append(b);continue}
+    const card=document.createElement('article');
+    card.className='media-folder-card';
+    const remove=button('删除 · Delete',()=>moveMediaFolders([f]));
+    remove.className='archive-danger';
+    remove.setAttribute('aria-label','删除 · Delete '+(f.info.title||f.card)+' / '+f.card);
+    card.append(b,remove);
+    mediaBatch.bind(b,f);
+    grid.append(card);
   }
   if (offset || data.length > 24)
     bar.append(
@@ -1204,8 +1331,7 @@ async function openDesk(session) {
       if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments,memberActions);
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
-      for (const btn of nav.children)
-        btn.setAttribute('aria-pressed', String(btn === b));
+      selectStudioTab(b);
       if (id === 'files' && personal) {
         openFolder(null);
         el('batch').hidden = false;
@@ -1240,10 +1366,11 @@ async function openDesk(session) {
       photoRoot.hidden=true;
       el('flow').hidden=true;
       for(const id of sections) el(id).hidden=true;
-      for(const item of nav.children)item.setAttribute('aria-pressed',String(item===entry));
+      selectStudioTab(entry);
       el('submissions').hidden=false;
       if(intake.hidden)inbox();
     });
+    entry.dataset.panel='submissions';
     nav.prepend(entry);
     el('from-library').hidden=el('work-incoming').hidden=el('work-new').hidden=!admin;
     if(admin){
@@ -1255,7 +1382,7 @@ async function openDesk(session) {
       const start=button('档案管理 · Archive',()=>showArchive());
       const photos=button('摄影师 · Photographer',()=>{
         for(const id of [...sections,'submissions','flow'])el(id).hidden=true;
-        for(const b of nav.children)b.setAttribute('aria-pressed',String(b===photos));
+        selectStudioTab(photos);
         photoRoot.hidden=false;
         if(!photoDesk){
           photoDesk=workspace({client,root:photoRoot,role:'photographer',user:session.user,views,hash,reviewBatch:(card,src)=>showArchive(card,src)});
@@ -1263,11 +1390,12 @@ async function openDesk(session) {
         }else photoDesk.refreshUploads();
       });
       photos.dataset.panel='photographer';
+      start.dataset.panel='flow';
       nav.prepend(start,photos);
       showArchive=(card,src)=>{
        photoRoot.hidden=true;
        for(const id of [...sections,'submissions'])el(id).hidden=true;
-       for(const b of nav.children)b.setAttribute('aria-pressed',String(b===start));
+       selectStudioTab(start);
        el('flow').hidden=false;
        if(card)flow.open(card,src);else flow.home();
       };
