@@ -48,7 +48,7 @@ async function exercise(frame){
    await press('Approve work',sel);await press('Cancel',sel)
    await press('Approve work',sel);await original(doc);await press('Confirm approval',sel)
    await check('Approved, still hidden')
-   await press('Return to buyer','top');await press('Explore');await check('No matching references')
+   await press('Return to buyer','top');await press('Explore');await check('No works to view yet.')
    if(root().querySelector('img'))throw Error('approval exposed photo')
    await press('Qiuli Si CRM','top');await press('Inquiry paths')
    await press('Open to buyers',sel);await press('Confirm opening',sel)
@@ -56,14 +56,14 @@ async function exercise(frame){
    if(root().querySelectorAll('img').length!==1)throw Error('extra artwork')
    return 'PASS approval '+count+' checks, overflow '+([...wide].join(',')||'none')
   }
-  await press('Use sample collector')
-  await check('Who is this for?')
+  await press('Enter the salon')
+  await check('The Collector’s Salon');await check('Where will the work live?')
   if(art)await original(root())
-  by('locale').click();await check('这次为谁挑选作品？');by('locale').click()
-  await press('Large commercial buyer');await press('Multiple rooms');await press('My collection')
-  await press('Collector');await press('A limited edition');await press('View work')
+  by('locale').click();await check('藏家雅室');await check('您想在哪里陈列作品？');await check('私人藏家');await check('商业空间选作');by('locale').click()
+  await press('Commercial Projects');await press('Multiple rooms');await press('Collector’s Salon')
+  await press('Private Collector');await press('A limited edition');await press('View work')
   if(art)await original(root())
-  await press('Save reference');await press('Study size');await press('120 cm');await press('Light wood')
+  await press('Save work');await press('Study size');await press('120 cm');await press('Light wood')
   if(art){await original(root());if(!root().querySelector('.mat.B img'))throw Error('frame')}
   await press('Add to inquiry');await press('Save draft');await check('Draft saved')
   await press('Edit','main');await press('200 cm');await press('Update line');await check('78.74 in')
@@ -83,7 +83,7 @@ async function exercise(frame){
   if(art){
    const sel='.bq-visibility[data-offer="tiankeng-t3"]'
    await press('Hide work',sel);await press('Confirm hide',sel)
-   await press('Return to buyer','top');await press('Explore');await check('No matching references')
+   await press('Return to buyer','top');await press('Explore');await check('No works to view yet.')
    if(root().querySelector('img')||root().querySelector('article'))throw Error('revoked path visible')
    await press('My requests');await press('View receipt');await check('East wall')
    if(root().querySelector('img')||root().textContent.includes('PRIVATE TEST'))throw Error('receipt leak')

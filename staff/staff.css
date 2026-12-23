@@ -1196,7 +1196,7 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 .buyer-desk .bq-visibility[data-state="pending"]>strong{color:#7c5018;background:#fbf0d8}
 @media(max-width:760px){#entry.collector-invite{grid-template-columns:1fr}.invitation small{display:none}#entry.collector-invite .invitation h1{margin:12px 0}.invitation p{margin:0}}
 
-.sample-notice small.literal{letter-spacing:.015em;font-size:.85rem;line-height:1.5}
+.sample-notice small{letter-spacing:.015em;font-size:.85rem;line-height:1.5}
 .sample-notice #switch{background:#153b47;border-radius:999px;padding:12px 22px}
 #entry.collector-invite #approval{border:1px solid #b8c8c9;color:#173849;background:white}
 #entry.collector-invite #approval:hover{background:#edf5f1}

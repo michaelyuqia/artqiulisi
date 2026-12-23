@@ -33,7 +33,7 @@ try{
  edit('input[name=person]','Test Collector')
  await press('Open account');await press('My account')
  await press('Explore');await press('Limited Edition')
- await press('View work');await press('Save reference');await press('Study size')
+ await press('View work');await press('Save work');await press('Study size')
  await press('120 cm');await press('Light wood');await press('Add to inquiry')
  await press('Save draft');await check('Draft saved')
  await press('Edit','main');await press('200 cm');await press('Update line')

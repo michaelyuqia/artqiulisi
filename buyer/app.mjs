@@ -14,7 +14,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  const query=new URLSearchParams(location.search)
  let lang=studio?.lang()||(query.get('lang')==='zh'?'zh':'en'),deep=slug(query.get('work'))
  const t=(en,zh)=>lang==='zh'?zh:en
- const kind=k=>k==='commercial'?t('Large commercial buyer','大型商业项目'):t('Collector','藏家')
+ const kind=k=>k==='commercial'?t('Commercial Projects','商业空间选作'):t('Private Collector','私人藏家')
  const tier=o=>['',t('Original','原作'),t('Ultimate Collector','典藏版'),t('Limited Edition','限量版')][o.tier]
  const title=o=>t(o.en,o.zh)
  const object=o=>'T'+o.tier+' · '+tier(o)
@@ -165,7 +165,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    nav.append(b(t('中文','English'),()=>{lang=t('zh','en');show()}))
    login();return
   }
-  if(studio||active&&!demo)menu(t('My collection','我的收藏'),'home')
+  if(studio||active&&!demo)menu(t('Collector’s Salon','藏家雅室'),'home')
   if(page!=='home')nav.append(b(t('← Back','← 返回'),back))
   menu(t('Explore','浏览'),'browse');menu(t('Saved','收藏')+' '+project.saved.length,'saved')
   menu(t('Inquiry','咨询')+' '+project.items.length,'review')
@@ -194,7 +194,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  function account(){
   host.append(heading(t('My account','我的账户')),p(user.email),
-   p(t('Choose who this inquiry is for. Save your draft to keep the current selection and saved works.','选择本次咨询的用途。保存草稿即可保留所选项目和收藏。')),
+   p(t('Choose a setting for your inquiry. Save your draft to keep your choices and saved works.','选择本次咨询的用途。保存草稿即可保留所选项目和收藏。')),
    purpose(),p(dirty?t('Changes in this tab have not been saved.','本页更改尚未保存。'):t('No unsaved changes to this inquiry.','当前咨询没有未保存的更改。')),
    box(saveButton(),b(t('Review selections','核对选择'),()=>go('review')),b(t('View my requests','查看我的咨询'),()=>track())))
  }
@@ -206,11 +206,11 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  function home(){
   if(studio||active&&!demo){
-   host.append(heading(t('My collection','我的收藏')))
+   host.append(heading(t('The Collector’s Salon','藏家雅室')))
    if(project.items.length)host.append(action(t('Continue inquiry','继续咨询')+' · '+project.items.length,()=>go('review')))
-   host.append(n('h2',t('Who is this for?','这次为谁挑选作品？')),p(t('Choose a starting point. You can change it at any time.','随时可以更改选择，已收藏的作品会保留。')))
+   host.append(n('h2',t('Where will the work live?','您想在哪里陈列作品？')),p(t('Choose a setting to begin. You can change it later.','从陈列空间开始选作，稍后可随时更改。')))
    const choices=n('div',null,'purposes')
-   for(const [k,label] of [['collector',t('For my home or collection','为家中或个人收藏挑选')],['commercial',t('For a hotel, office or multiple spaces','为酒店、办公楼或多个空间选作')]]){
+   for(const [k,label] of [['collector',t('Find a piece for your home or personal collection.','为居所选一件作品，或为个人收藏添一件新作。')],['commercial',t('Select works for a hotel, office or multiple locations.','为酒店、办公场所或多个空间挑选作品。')]]){
     const choice=b('',()=>{if(project.kind!==k){project.kind=k;mark()}preferred=filter=0;queryText='';dimension='all';go('browse')})
     choice.append(n('strong',kind(k)),n('span',label),n('span','→'))
     choices.append(choice)
@@ -220,18 +220,18 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
     const intro=n('div',null,'collection-intro'),copy=n('section')
     copy.append(...host.childNodes,choices)
     const feature=n('figure'),caption=n('figcaption')
-    const open=b(t('View work →','查看作品 →'),()=>go('detail',lead.id),'link')
-    caption.append(n('span',title(lead)+'  ·  '+object(lead)),open)
+    const open=b(t('View artwork →','查看作品 →'),()=>go('detail',lead.id),'link')
+    caption.append(n('span',title(lead)+'  ·  '+tier(lead)),open)
     feature.append(art(lead),caption)
     intro.append(copy,feature);host.append(intro)
    }else host.append(choices)
-   host.append(b(t('Browse all works →','浏览全部作品 →'),()=>go('browse'),'link'))
+   host.append(b(t('Explore all works →','浏览全部作品 →'),()=>go('browse'),'link'))
    if(!offers.length)empty()
    return
   }
-  host.append(n('small',t('Private inquiries   /   Qiuli Si Studio','私人咨询   /   司秋利工作室'),'eyebrow'),heading(t('Collect & Inquire','收藏与咨询')),
-   p(t('Who is this for? You can change this later.','为谁挑选作品？可随时更改。')),purpose(),
-   b(t('Browse all works →','浏览全部作品 →'),()=>go('browse',null),'link'))
+  host.append(n('small',t('Private inquiries   /   Qiuli Si Studio','私人咨询   /   司秋利工作室'),'eyebrow'),heading(t('The Collector’s Salon','藏家雅室')),
+   p(t('Where will the work live? You can change this later.','您想在哪里陈列作品？稍后可更改。')),purpose(),
+   b(t('Explore all works →','浏览全部作品 →'),()=>go('browse',null),'link'))
   if(project.items.length)host.append(action(t('Continue inquiry','继续咨询'),()=>go('review',null)))
   const grid=n('div',null,'cards')
   for(const o of [1,2,3].map(v=>offers.find(a=>a.tier===v)).filter(Boolean))grid.append(card(o))
@@ -240,7 +240,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   host.append(p(disclaimer()))
  }
  function empty(){
-  host.append(p(t('No matching references. Ask the studio for guidance.','暂无符合条件的作品，请咨询工作室。')))
+  host.append(p(t('No works to view yet. Please check back later.','暂无可浏览的作品，欢迎稍后再来。')))
   if(studio)return
   if(!demo){const a=n('a',t('Studio website','工作室官网'));a.href='/';host.append(a)}
  }
@@ -249,8 +249,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  const dimensions=o=>o.width&&o.height?measure(o.width)+' × '+measure(o.height):t('Dimensions to confirm','尺寸待定')
  function star(o){
   const yes=project.saved.includes(o.id)
-  const button=b(yes?t('Unsave','取消收藏'):t('Save reference','收藏'),()=>{
-   if(!yes&&project.saved.length>=200)return notice(t('Remove a saved reference first.','请先移除一项收藏。'),true)
+  const button=b(yes?t('Unsave','取消收藏'):t('Save work','收藏'),()=>{
+   if(!yes&&project.saved.length>=200)return notice(t('Remove a saved work first.','请先移除一项收藏。'),true)
    project.saved=yes?project.saved.filter(id=>id!==o.id):[...project.saved,o.id];mark()
    const y=scrollY;show();scrollTo(0,y);scope.getElementById('save-'+o.id)?.focus({preventScroll:true});notice(t('Updated in this tab. Save your draft to sync.','已在本页更新。请保存草稿以同步。'))
   })
@@ -271,7 +271,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  function gallery(){
   const saved=page==='saved',commercial=project.kind==='commercial'
-  host.append(heading(saved?t('Saved references','我的收藏'):t('Explore works','浏览作品')))
+  host.append(heading(saved?t('Saved works','我的收藏'):t('Explore works','浏览作品')))
   if(!saved){
    if(studio||active&&!demo){
     host.append(n('h2',commercial?t('Which space are you planning for?','您在为哪类空间选作？'):t('What would you like to explore?','想了解哪类作品？')))
@@ -286,7 +286,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    host.append(purpose(),p(commercial?t('For a lobby, compare a fixed original with a proposed edition. For rooms, ask about quantity.','大堂可比较原作与典藏版，多间客房可咨询限量版数量。'):t('Look for a specific original or compare edition studies.','查找特定原作或比较不同版次。')))
    if(commercial)host.append(box(...[ [2,t('Signature wall','主墙')],[3,t('Multiple rooms','多个房间')]].map(([k,v])=>option(v,preferred===k,()=>{preferred=k;filter=0;show()}))))
   }else{
-   host.append(p(t('Saving a reference makes no inquiry or reservation.','收藏不会发送咨询或预订作品。')),saveButton())
+   host.append(p(t('Saving a work keeps it on your list without sending an inquiry or reserving it.','收藏不会发送咨询或预订作品。')),saveButton())
    for(const id of project.saved.filter(id=>!offer(id)))host.append(b(t('Unavailable · remove ','不可用 · 移除 ')+id,()=>{project.saved=project.saved.filter(k=>k!==id);mark();show()}))
   }
   const filters=n('details')
@@ -306,7 +306,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
     const d=o.width&&o.height?(Math.max(o.width,o.height)>200?'long':'short'):'unknown'
     return (!saved||project.saved.includes(o.id))&&(!filter||filter===o.tier)&&(dimension==='all'||dimension===d)&&[o.id,o.source,o.en,o.zh,o.series].join(' ').toLowerCase().includes(queryText.trim().toLowerCase())
    }).sort((a,b)=>Number(b.tier===preferred)-Number(a.tier===preferred))
-   count.textContent=found.length?t('References · ','作品 · ')+found.length:saved&&!project.saved.length?t('No references saved yet.','尚无收藏。'):t('No matches. Try clearing your filters.','没有匹配结果，请清除筛选条件。')
+   count.textContent=found.length?t('Works · ','作品 · ')+found.length:saved&&!project.saved.length?t('No saved works yet.','尚无收藏。'):t('No matches. Try clearing your filters.','没有匹配结果，请清除筛选条件。')
    grid.replaceChildren(...found.slice(0,limit).map(o=>card(o)))
    more.hidden=found.length<=limit
   }
@@ -328,7 +328,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    t('Numbered edition interest. Up to 200 cm / 78.74 in before framing. Quantity needs review.','编号限量版意向。装框前最长边不超过 200 cm / 78.74 in，数量待核实。')][o.tier]
  }
  function compare(){
-  host.append(heading(t('Compare references','比较作品')),p(t('Different titles may show different compositions. Edition formats and finishes are studies only.','不同标题可能对应不同构图。版次尺寸和配框仅供参考。')))
+  host.append(heading(t('Compare works','比较作品')),p(t('Different titles may show different compositions. Edition formats and finishes are studies only.','不同标题可能对应不同构图。版次尺寸和配框仅供参考。')))
   const grid=n('div',null,'cards')
   let shown=0
   const more=b(t('Compare more works','比较更多作品'),()=>{const i=shown;append();grid.children[i]?.querySelector('button')?.focus()})
@@ -349,7 +349,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   text.append(n('small',object(o)+' · '+o.id,'eyebrow'),heading(title(o)),p([o.series,o.year,o.medium].filter(Boolean).join(' · ')),p(t('Image','图片')+' · '+o.role),p(dimensions(o)),...(o.storyEn&&o.storyZh?[p(t(o.storyEn,o.storyZh))]:[]),n('h2',t('What you’re requesting','咨询内容')),p(describe(o)),n('strong',eligibility(o)),p(t(o.termsEn,o.termsZh)),p(disclaimer()),
    box(action(o.tier===1?t('Ask about this original','咨询原作'):t('Study size & frame','查看尺寸与配框'),()=>go('configure',{x:newLine(o),i:-1})),star(o)))
   if(o.usage&&project.kind==='commercial')text.append(b(t('Ask about image use separately','另行咨询图像用途'),()=>go('configure',{x:newLine(o,'usage'),i:-1}),'link'))
-  for(const other of offers.filter(x=>x.id!==o.id&&x.source===o.source))text.append(b(t('Related reference · ','相关作品 · ')+object(other)+' · '+title(other),()=>go('detail',other.id)))
+  for(const other of offers.filter(x=>x.id!==o.id&&x.source===o.source))text.append(b(t('Related work · ','相关作品 · ')+object(other)+' · '+title(other),()=>go('detail',other.id)))
   a.append(art(o),text);host.append(a)
  }
  function study(){

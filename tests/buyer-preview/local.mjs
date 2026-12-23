@@ -15,7 +15,7 @@ if(studio){
  await rpc({...data.offer('original',data.a.code,1),version:1})
  await user(2)
  await portal({op:'apply',role:'collector',person:'Test Collector'})
- const html=await readFile('../preview-09c/layout.html','utf8')
+ const html=await readFile('../preview-09d/layout.html','utf8')
  assets.set('/studio/',['text/html',html])
  assets.set('/studio/sample.js',['text/javascript',js])
  assets.set('/studio/staff.css',['text/css',await readFile('staff/staff.css')])

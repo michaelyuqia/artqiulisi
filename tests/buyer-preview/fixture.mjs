@@ -66,7 +66,7 @@ function validate(project, catalog, sending) {
 
 export function fixture(storage,{guided=false,references=null}={}){
   const samples=references??studies()
-  const sessionKey=references?'qs.rehearsal.tiankeng.09c':storageKey
+  const sessionKey=references?'qs.rehearsal.tiankeng.09d':storageKey
   if(guided&&!references)samples.push({...samples[0],id:'study-pending',source:'study-proof',en:'Studio proof',zh:'测试样张',
     storyEn:'A fictional approval exercise.',storyZh:'仅用于模拟核准流程。'})
   const team=['sample-studio@example.invalid','sample-reviewer@example.invalid']

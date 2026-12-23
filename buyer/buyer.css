@@ -119,6 +119,7 @@ main>.row{margin:12px 0}
 .mat .layout-note small{display:none}
 
 :host .collection-intro{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:clamp(18px,4vw,66px)}
+:host .collection-intro h1{font-size:clamp(1.65rem,min(8.2vw,3.7vw + 1rem),3.1rem);line-height:1.12;text-wrap:balance}
 :host .collection-intro .purposes{grid-template-columns:1fr}
 :host .collection-intro .purposes button{padding:clamp(14px,1.5vw,22px)}
 .collection-intro figure{overflow:hidden;margin:0;background:#133552;border-radius:14px}

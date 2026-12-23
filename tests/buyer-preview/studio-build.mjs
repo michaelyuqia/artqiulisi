@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {digest,references} from './catalogue09.mjs'
 import {works} from '../../src/catalogue.mjs'
 import assert from 'node:assert/strict'
-const dest='../preview-09c'
+const dest='../preview-09d'
 const source=works.find(x=>x.id==='qs-c-008')
 const ref=references()[0]
 assert.deepEqual([source.image,source.title.en,source.title.zh,source.size,source.year],
@@ -28,7 +28,7 @@ const layout=header+`
 <small class="literal">01　 COLLECTOR　　 02　 STUDIO</small></div>
 <article><p class="label">QIULI SI / STUDIO</p><h1>Studio access · 工作室入口</h1>
 <p>Use one tab to switch between collector and studio. No email required. · 在同一页面切换藏家与工作室，无需邮箱。</p>
-<button id="enter">Use sample collector · 以示例藏家进入</button></article></section>
+<button id="enter">Enter the salon · 进入藏家雅室</button></article></section>
 <section hidden id="desk"><section id="flow"></section>
 <section hidden id="team"><h1>Members &amp; CRM · 成员与客户</h1>
 <p>Claim a request to reply. Open Inquiry paths to review buyer visibility. · 认领咨询后即可回复。进入咨询入口管理作品可见范围。</p>
@@ -36,13 +36,14 @@ const layout=header+`
 </main></body></html>`
 await writeFile(dest+'/layout.html',layout) // Loopback SQL test only, no image.
 const review=layout.replace('Fictional data only · No artwork shown · Sign out to reset / 仅模拟流程，无作品图片，退出重置',
- 'Owner preview · Studio catalogue image · Simulated CRM · Sign out to reset / 内部预览 · 图册原图 · 模拟咨询 · 退出重置')
+ 'Owner preview　/　Studio catalogue image. Simulated CRM. Sign out to reset. · 内部预览　/　图册原图，模拟咨询，退出后重置。')
+ .replace('<small class="literal">Owner preview','<small>Owner preview')
  .replace('Private collection · 私人收藏','Stone from Space<br>《天坑》')
  .replace('Explore scale, framing and a private conversation with the studio. · 从尺寸、配框到与工作室的私密交流。','Qiuli Si · 2018　 /　 Ceramic · 陶瓷')
  .replace('01　 COLLECTOR　　 02　 STUDIO','STUDIO CATALOGUE　 /　 008')
- .replace('Studio access · 工作室入口','Private collection · 私人收藏')
+ .replace('Studio access · 工作室入口','The Collector’s Salon · 藏家雅室')
  .replace('Use one tab to switch between collector and studio. No email required. · 在同一页面切换藏家与工作室，无需邮箱。','Try an inquiry, then switch to CRM in this tab. Use test details only. · 可在本页切换藏家与工作室，请仅填写模拟资料。')
- .replace('</button></article></section>', '</button><button id="approval" class="ghost">Start hidden · Test approval / 从隐藏开始测试核准</button></article></section>')
+ .replace('</button></article></section>', '</button><button id="approval" class="ghost">Start hidden and test approval · 从隐藏状态测试核准</button></article></section>')
  .replace('Claim a request to reply. Open Inquiry paths to review buyer visibility.', 'Claim a request to reply. Use Inquiry paths to approve, open or hide in this tab only.')
 await writeFile(dest+'/studio/index.html',review)
 await build({entryPoints:['tests/buyer-preview/studio.mjs'],bundle:true,minify:true,define:{QA_CATALOGUE:JSON.stringify(bytes.toString('base64'))},platform:'browser',outfile:dest+'/studio/sample.js'})
