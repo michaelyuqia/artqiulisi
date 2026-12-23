@@ -112,7 +112,7 @@ export function identityPanel({rf,body,targets,records,series,code,button,textNo
   const target=records.get(rf.target.value.trim().toUpperCase())
   picker?.show(op==='D'&&target?.kind!=='O'?null:target)
   const label=w=>[w.code,w.title_zh||w.title_en].filter(Boolean).join(' · ')
-  hint.textContent=code?'保留正式编号 '+code+'，仅更新版本。':creating?
+  hint.textContent=code?'保留正式编号 '+code+'，可在上方修改系列或撤销入库。':creating?
    (/^QS-[A-Z]{2,16}$/.test(p)?[p+'-'+op+'-… · '+(op==='O'?'原作':'衍生设计')+'，序号由数据库签发。',
     matches.length?'已有 '+matches.length+' 件，请核对是否同系列。'+matches.slice(0,3).map(label).join(' / '):'将新建永久系列代码。',
     tags.some(t=>t.prefix===p&&t.collision)?'多个系列简称相同，请手动区分。':'',

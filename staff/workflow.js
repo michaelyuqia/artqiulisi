@@ -1,3 +1,5 @@
+import {inFolderBin,folderDialog} from './folder-bin.mjs'
+import {archiveDialog} from './archive-actions.mjs'
 import {formats,accepts,video,readShoot,uploadShoot} from './shoot-media.mjs'
 import {storyDesk} from './story-panel.mjs'
 import {interviewStatus} from './baker-interview.mjs'
@@ -9,7 +11,19 @@ import {picker} from './selection.mjs';
 import {classify,controls,initial,arrange,caption} from './organize.mjs';
 // Role-specific private workflows. All writes still use the registry's permission checks.
 export function workspace({client,root,role,user,views,hash,proofs,edit,register,media,record,details,reviewBatch}){
- const sort=initial(),batch=picker(client,()=>dashboard().catch(fail));
+ let binOpen=false,moveDialog,notice=''
+ const sort=initial(),batch=picker(client,()=>dashboard().catch(fail),role==='admin'?rows=>move(rows,false):null);
+ function move(rows,restore){
+  if(!admin||!rows.length||moveDialog?.open)return
+  const token=turn
+  moveDialog=folderDialog(client,rows,restore,()=>turn===token&&root.isConnected&&!root.hidden,({saved,failed})=>{
+   batch.reset()
+   notice=(restore?'已恢复 ':'已移至回收站 ')+saved+' 件 / '+saved+(restore?' restored':' moved to Trash')
+   if(failed.length)notice+='。请刷新核对以下档案 · Check these records after refreshing: '+failed.join('、')
+   if(restore&&!failed.length){binOpen=false;mode='incoming';focus=null;q=who='';Object.assign(sort,initial())}
+   dashboard().catch(fail)
+  })
+ }
  const admin=role==='admin',photo=role==='photographer';
  let turn=0,albums=[],mode='incoming',q='',who='',busy=false,staged=[],draft=null,urls=[],offset=0;
  const el=(tag,value,cls)=>{const x=document.createElement(tag);if(value!=null)x.textContent=value;if(cls)x.className=cls;return x};
@@ -374,6 +388,39 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   if(new Set(folders.map(f=>f.card)).size!==folders.length||new Set(items.map(i=>i.id)).size!==items.length){
    grid.replaceChildren(el('p','档案正在更新，请刷新 · Records changed. Refresh to recount.'),btn('刷新 ↻',dashboard));return
   }
+  const bin=folders.filter(inFolderBin)
+  folders=folders.filter(f=>!inFolderBin(f))
+  const binButton=btn('回收站 ('+bin.length+') · Trash ('+bin.length+')',()=>{
+   batch.reset();binOpen=!binOpen;dashboard().catch(fail)
+  })
+  binButton.classList.add('folder-trash')
+  binButton.setAttribute('aria-pressed',String(binOpen))
+  if(admin)top.append(binButton)
+  if(notice){
+   const result=el('p',notice,'folder-result');notice='';result.tabIndex=-1;result.setAttribute('role','status')
+   top.after(result);result.focus()
+  }
+  if(binOpen){
+   binButton.textContent='← 返回全部档案 · All folders'
+   headingBin()
+   function headingBin(){
+    for(const item of [sorting,filters,tools,summary,bar])item.hidden=true
+    overview.append(el('h3','档案回收站 / Trash ('+bin.length+')'))
+    if(!bin.length)overview.append(el('p','回收站为空 · Trash is empty'))
+    if(bin.length>1)overview.append(btn('全部恢复 · Restore all',()=>move(bin,true)))
+   }
+   grid.replaceChildren()
+   await loadNumbers(client,bin).catch(()=>false)
+   if(turn!==seq)return
+   for(const f of bin){
+    const item=el('article',null,'album')
+    item.append(el('strong',f.info.title||f.card,'literal'),el('small',[memo(f),f.card].filter(Boolean).join(' / '),'literal'),
+     btn('恢复 · Restore',()=>move([f],true)))
+    grid.append(item)
+   }
+   binButton.focus()
+   return
+  }
   const byCard=new Map(items.filter(x=>x.card).map(x=>[x.card,x]));
   const [,indexed]=await Promise.all([classify(folders),loadNumbers(client,folders).catch(()=>false)]);if(seq!==turn)return;
   controls(sorting,folders,sort,()=>{offset=0;render()});
@@ -464,7 +511,17 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
      });io.observe(cover);
     }
     const title=el('strong',f.info.title||f.card);
-    card.append(cover,el('small',memo(f),'literal'),title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),row(el('span',f.accepted+' / '+f.total+' 已通过'),btn('核对 →',()=>open(f.card,f.source))));
+    card.append(cover,el('small',memo(f),'literal'),title,el('small',caption(f)),el('small',[f.info.series,f.source?.email||f.card].filter(Boolean).join(' · ')),el('small',f.accepted+' / '+f.total+' 已通过'));
+    const actions=row();actions.classList.add('card-actions')
+    const modify=btn('修改 · Edit',()=>{current={card:f.card,source:f.source};edit(f)})
+    const reviewWork=btn('核对 · Review',()=>open(f.card,f.source),true)
+    const remove=btn('删除 · Delete',()=>move([f],false))
+    remove.classList.add('archive-danger')
+    for(const b of admin?[modify,reviewWork,remove]:[reviewWork]){
+     b.setAttribute('aria-label',b.textContent+' '+(f.info.title||f.card))
+     actions.append(b)
+    }
+    card.append(actions)
     card.insertBefore(checklist(f.info,true),card.lastChild);batch.bind(card,f);grid.append(card);
    }
    grid.parentNode.querySelector('.flow-pages')?.remove();const pager=row();
@@ -545,7 +602,12 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const unpick=btn('取消选择 · Clear selection',()=>{for(const c of picked.values())c.checked=false;selected.clear();hint.textContent='';updateCount()})
   updateCount()
   const confirm=btn(r.code?'更新入库版本 · Update registration': '确认入库 / 关联已有作品 · Register or link work',()=>register(card),!!r.files.length);
-  confirm.disabled=!r.files.length;
+  confirm.disabled=!r.files.length&&!r.code;
+  const change=(op,file)=>archiveDialog(client,r,op,()=>{
+   if(seq===turn)open(card,source,'已保存 · Saved').catch(fail)
+  },file)
+  if(r.visibility==='withdrawn')confirm.textContent='核对后重新入库 · Review and verify again'
+  if(r.visibility==='trash')confirm.textContent='查看回收站记录 · Review deleted work'
   const add=btn('＋ 添加照片或视频 · ＋ Add photos or video',()=>{
    media(f);
    const upload=document.getElementById('upload');
@@ -556,7 +618,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   },true);
   const back=row(btn('← 全部档案',dashboard),btn('摄影档案 · 调整角度或退回',()=>media(f)));
   if(submitted)back.append(btn('原始提交 · Original submission',()=>details(source.id)));
-  if(r.code)back.append(btn(r.code+' ↗',()=>record(r.code)));
+  if(r.code&&(!r.visibility||r.visibility==='active'))back.append(btn(r.code+' ↗',()=>record(r.code)));
   const identity=block(el('h2',info.title||card,'literal'),el('div',meta||'作品资料待补充','literal'),
    el('small',[source?.email,submitted?.details.reference,card].filter(Boolean).join(' · '),'literal'));
   const header=block(identity,add);header.className='review-head';
@@ -583,7 +645,14 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    el('strong','作品资料 · Work details'),btn('编辑作品资料 · Edit details',()=>edit(f)),
    btn('证书与历史佐证 · Supporting evidence',()=>proofs(f)),
    el('strong','内部入库 · Registration'),
-   el('small',r.code?'已入库 · Registered':r.files.length?'入库包含所有已通过素材，不会公开。 · All approved media stay private on registration.':'请先通过至少一张照片。 · Approve at least one photo first.'),confirm);
+   el('small',r.visibility==='trash'?'已删除 · In trash':r.visibility==='withdrawn'?'已撤销入库 · Awaiting review':r.code?'已入库 · Registered':r.files.length?'入库包含所有已通过素材，不会公开。 · All approved media stay private on registration.':'请先通过至少一张照片。 · Approve at least one photo first.'),confirm);
+  if(admin&&r.visibility==='active')actions.append(btn('撤销入库 · Undo registration',()=>change('undo')))
+  if(admin&&r.removed?.length){
+   const trash=el('details',null,'archive-bin')
+   trash.append(el('summary','素材回收站 / Deleted media ('+r.removed.length+')'))
+   for(const path of r.removed)trash.append(el('small',path,'literal'),btn('恢复素材 · Restore media',()=>change('restore_media',{path})))
+   gallery.append(trash)
+  }
   const body=block(gallery,actions);body.className='review-body';
   show(back,header,body);
   root.scrollIntoView({block:'start'});
@@ -602,6 +671,11 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    label.prepend(el('strong',shotLabel(x.shot)));
    const name=el('small',photoName(x),'literal');
    tile.append(frame,label,name);
+   if(admin){
+    const remove=btn('删除素材 · Delete media',()=>change('remove_media',x))
+    remove.classList.add('archive-danger');remove.setAttribute('aria-label',remove.textContent+' '+photoName(x))
+    tile.append(remove)
+   }
    if(x.credit||x.note)tile.append(el('small',[x.credit,x.note].filter(Boolean).join(' · '),'literal'));
    grid.append(tile);
   }
@@ -611,7 +685,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
  let current;
  const home=()=>{if(admin)return dashboard().catch(fail);if(photo)photographer();else collector()};
  return {home,refreshUploads:()=>refreshUploads?.(),loose:()=>loose().catch(fail),open:(card,src)=>open(card,src).catch(fail),
-  saved:f=>open(f.card,current?.source,'作品资料已保存。请核对后入库或关联已有编号。').catch(fail),
+  saved:f=>open(f.card,current?.card===f.card?current.source:f.source,'作品资料已保存。请核对后入库或关联已有编号。').catch(fail),
   registered:()=>current&&open(current.card,current.source,'已保存至内部台账。').catch(fail),
-  destroy(){batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
+  destroy(){moveDialog?.close();batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
 }

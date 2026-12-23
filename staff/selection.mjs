@@ -28,7 +28,7 @@ const btn=(text,fn)=>{const b=node('button',text);b.type='button';b.className='g
 function select(items){
  const x=node('select');for(const [key,value] of Object.entries(items))x.add(new Option(value,key));return x;
 }
-export function picker(client,reload){
+export function picker(client,reload,onMove){
  const chosen=new Map(),cards=new Map();
  let creating=false,active=false,all=[],matches=[],bar,dialog,saving=false,closed=false,message='';
  function refresh(){
@@ -36,12 +36,16 @@ export function picker(client,reload){
   bar.replaceChildren();bar.className='pickbar'+(active?' picking':'');
   if(!active)bar.append(btn('✓ 选择作品 · Select',()=>{creating=false;active=true;message='';refresh()}),btn('＋ 新建系列文件夹 · New series folder',()=>{creating=true;active=true;message='';refresh()}),btn('管理系列 · Manage series',()=>{creating=false;review(true)}),node('span',message));
   else{
-   const edit=btn(creating?'命名文件夹 · Name folder':'批量分类',()=>review());edit.disabled=!chosen.size;
-   bar.append(node('strong','已选 '+chosen.size+' 件'),btn('全选筛选结果 ('+matches.length+')',()=>{for(const f of matches)if(!chosen.has(f.card))chosen.set(f.card,f);refresh()}),edit,
+   const edit=btn(creating?'命名文件夹 · Name folder':'批量修改系列 · Edit series',()=>review());edit.disabled=!chosen.size;
+   const remove=btn('批量删除 · Delete selected',()=>onMove([...chosen.values()]))
+   remove.className='archive-danger';remove.disabled=!chosen.size;
+
+   bar.append(node('strong','已选 '+chosen.size+' 件'),btn('全选筛选结果 ('+matches.length+')',()=>{for(const f of matches)if(!chosen.has(f.card))chosen.set(f.card,f);refresh()}),edit,...(onMove&&!creating?[remove]:[]),
     btn('清空',()=>{chosen.clear();refresh()}),btn('完成',()=>{active=false;chosen.clear();refresh()}));
   }
   for(const [el,f] of cards){
    el.classList.toggle('selecting',active);el.classList.toggle('picked',chosen.has(f.card));
+   for(const action of el.querySelectorAll('.card-actions'))action.hidden=active;
    if(active){el.setAttribute('aria-pressed',String(chosen.has(f.card)));el.tabIndex=0;el.setAttribute('role','button')}
    else{el.removeAttribute('aria-pressed');el.removeAttribute('role');if(el.tagName!=='BUTTON')el.removeAttribute('tabindex')}
   }
@@ -146,9 +150,12 @@ export function picker(client,reload){
    preview.append(back,save);
   });
   d.oncancel=e=>{if(saving)e.preventDefault()};d.onclose=()=>d.remove();
-  d.append(node('h2',manage?'管理系列 · Manage series':creating?'新建系列文件夹 · New series folder':'批量分类 · '+chosen.size+' 件'),controls,preview,status,plan,close);document.body.append(d);d.showModal();
+  d.append(node('h2',manage?'管理系列 · Manage series':creating?'新建系列文件夹 · New series folder':'批量修改系列 · '+chosen.size+' 件'),controls,preview,status,plan,close);document.body.append(d);d.showModal();
  }
- return {begin(host,folders,filtered){bar=host;all=folders;matches=filtered;cards.clear();refresh()},
+ return {reset(){active=creating=false;chosen.clear();cards.clear();message=''},begin(host,folders,filtered){bar=host;all=folders;
+   const current=new Map(all.map(f=>[f.card,f.rev]));
+   for(const [key,f] of chosen)if(current.get(key)!==f.rev)chosen.delete(key);
+   matches=filtered;cards.clear();refresh()},
   bind(el,f){cards.set(el,f);const toggle=e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();if(!chosen.delete(f.card))chosen.set(f.card,f);refresh()};
    el.addEventListener('click',toggle,true);el.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))toggle(e)},true);refresh()},
   get active(){return active},destroy(){closed=true;chosen.clear();cards.clear();dialog?.close();bar?.replaceChildren()}};

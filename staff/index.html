@@ -129,6 +129,12 @@
           <button class="ghost" id="work-new">＋ 上传新资料</button>
           <button class="ghost" id="find-drafts">摄影档案</button>
           </aside>
+          <div id="archive-tabs" class="flow-row" hidden>
+            <button data-state="active" aria-pressed="true">Registered · 已入库</button>
+            <button data-state="withdrawn" aria-pressed="false">Review again · 待复核</button>
+            <button data-state="trash" aria-pressed="false">Trash · 回收站</button>
+          </div>
+          <p id="archive-status" role="status" tabindex="-1"></p>
           <form class="tools" id="records-search">
             <input
               type="search"
@@ -245,6 +251,7 @@
               ><output id="progress" aria-live="polite"></output>
               <ul id="issues"></ul>
             </section>
+            <p id="media-result" role="status" tabindex="-1"></p>
             <h3 id="media-heading">Media review · 素材审核</h3>
             <form class="tools" id="files-search">
               <input
@@ -413,9 +420,16 @@
         <p id="reg-status" role="status"></p>
       </dialog>
       <dialog id="review">
-        <button type="button" id="close">Close ×</button>
+        <div class="photo-actions">
+          <button type="button" id="photo-view" aria-pressed="true" aria-controls="photo-display">Preview · 预览</button>
+          <button type="button" id="photo-edit" aria-pressed="false" aria-controls="decision" hidden>Edit · 修改</button>
+          <button type="button" id="photo-delete" class="archive-danger" hidden>Delete · 删除</button>
+          <button type="button" id="close" class="ghost">Close × · 关闭 ×</button>
+        </div>
         <h2 id="filename"></h2>
-        <p id="photo-info"></p>
+        <p id="photo-info" class="literal"></p>
+        <p id="photo-message" role="status"></p>
+        <div id="photo-display">
         <video
           hidden
           id="player"
@@ -431,7 +445,8 @@
           <p class="work-copy" id="source-description"></p>
           <details id="source-details"><summary>Source file &amp; checksum · 文件来源与校验码</summary><p id="source-note"></p></details>
         </section>
-        <form id="decision">
+        </div>
+        <form id="decision" hidden>
           <label
             >Display name · 素材名称<input name="caption" maxlength="255"
           /></label>

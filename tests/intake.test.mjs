@@ -1,3 +1,4 @@
+import {moveFolders,inFolderBin} from '../staff/folder-bin.mjs'
 import {moveDraft,trashed} from '../staff/draft-trash.mjs'
 import { PGlite } from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
@@ -173,7 +174,25 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  await db.exec(readFileSync(new URL('../db/viewing.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../db/room-review.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../db/curation.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../db/archive-actions.sql',import.meta.url),'utf8'));
  await switchUser('1');
+ const binCall=p=>q('select public.qs_submission_bin($1) v',[p]);
+ const hideItem={id:d.id,card:done.card,rev:done.rev,confirmed:true,op:'hide_submission',previous:'0'};
+ await switchUser('3');
+ await assert.rejects(binCall(hideItem),/insufficient_privilege/);
+ await switchUser('1');
+ await assert.rejects(binCall({...hideItem,rev:0}),/Stale submission/);
+ await assert.rejects(binCall({...hideItem,card:'other'}));
+ assert.equal((await binCall(hideItem)).removed,true);
+ const hiddenItem=(await binCall({op:'list'}))[done.card];
+ assert.equal(hiddenItem.removed,true);
+ assert.equal((await inspect()).code,registered.code);
+ assert.equal((await inspect()).files[0].path,path);
+ await assert.rejects(binCall(hideItem),/Stale submission/);
+ assert.equal((await binCall({...hideItem,op:'restore_submission',previous:hiddenItem.event})).removed,false);
+ await assert.rejects(binCall(hideItem),/Stale submission/);
+ const archive=(op,review,extra={})=>q('select public.qs_archive_action($1) v',[{op,card:done.card,confirmed:true,token:review.token,...extra}]);
+ const archiveRows=(state,search='')=>q("select x v from public.qs_archive_rows($1,'',0,$2) x",[search,state]);
  const curate=p=>q("select public.qs_curate($1) v",[p]);
  const previewKey='site/'+'d'.repeat(64)+'.webp';
  await q("insert into storage.objects(bucket_id,name) values('show-images',$1)",[previewKey]);
@@ -181,9 +200,91 @@ test('Studio invitation, access boundaries, drafts and private routing', async (
  const publish={slot:'hero',previous:0,confirmed:true,op:'publish',draft:{zh:'选作',en:'Selection',items:[work]}};
  await assert.rejects(curate({...publish,slot:'dallas'}));
  await assert.rejects(curate({...publish,draft:{...publish.draft,items:[{...work,role:'master'}]}}));
+ // A workbook preview without a photo_checks row starts pending at revision 0.
+ const sheet='e'.repeat(64)+'.webp';
+ await db.exec("reset role;insert into registry.folders(card,info,editor) values('SHEET','{}',auth.uid());");
+ await q("insert into storage.objects(bucket_id,name,user_metadata) values('archive-private',$1,$2)",[sheet,{card:'SHEET',original_name:'xl/media/image14.png'}]);
+ await switchUser('1');
+ const sheetReview=()=>q("select public.qs_registration('SHEET','inspect','{}') v");
+ const sheetFile=()=>q("select x v from public.qs_folder_images('SHEET','','',0) x");
+ const sheetAction=async op=>archive(op,await sheetReview(),{card:'SHEET',path:sheet,revision:0});
+ assert.equal((await sheetFile()).status,'pending');
+ await sheetAction('remove_media');
+ assert.equal(await sheetFile(),undefined);
+ assert.deepEqual((await sheetReview()).removed,[sheet]);
+ await sheetAction('restore_media');
+ assert.equal((await sheetFile()).original_name,'xl/media/image14.png');
+ const active=await inspect();
+ const readCard=()=>q("select to_jsonb(f) v from public.qs_folders('',0) f where card=$1",[done.card])
+ const saveClient={rpc:async(name,{p_card,p_rev,p_info})=>({data:await q("select public.qs_save_folder($1,$2,$3) v",[p_card,p_rev,JSON.stringify(p_info)])})}
+ const original=await readCard()
+ const moveCard=(f,restore=false)=>moveFolders(saveClient,[f],restore,()=>true,()=>{})
+ await db.exec('begin')
+ try{
+  assert.equal((await moveCard(original)).saved,1)
+  const hidden=await readCard()
+  assert.ok(inFolderBin(hidden))
+  assert.equal((await inspect()).code,active.code)
+  assert.deepEqual((await inspect()).files,active.files)
+  assert.equal((await moveCard(hidden,true)).saved,1)
+  assert.deepEqual((await readCard()).info,original.info)
+  assert.deepEqual((await moveCard(original)).failed,[done.card])
+ }finally{await db.exec('rollback')}
+ await switchUser('3')
+ assert.deepEqual((await moveCard(original)).failed,[done.card])
+ await switchUser('1')
+ assert.equal((await readCard()).rev,original.rev)
+ assert.equal((await archiveRows('active')).cover.path,path);
+ await switchUser('3');
+ await assert.rejects(archive('undo',active),/insufficient_privilege/);
+ await assert.rejects(q("select registry.qs_registration($1,'inspect','{}')",[done.card]));
+ await switchUser('1');
+ await assert.rejects(archive('series',active,{series:'???'}),/Invalid series/);
+ await archive('series',active,{series:'qs-new'});
+ assert.equal((await archiveRows('active','QS-NEW')).code,registered.code);
+ assert.equal((await inspect()).officialSeries,'QS-NEW');
+ await assert.rejects(archive('undo',active),/Stale/);
+ const media={path,revision:work.revision};
+ await assert.rejects(archive('remove_media',await inspect(),media),/Undo registration/);
+ await archive('undo',await inspect());
+ assert.equal(await archiveRows('active'),undefined);
+ assert.equal((await archiveRows('withdrawn')).code,registered.code);
+ assert.equal((await q('select public.qs_archive_index() v'))[done.card].code,null);
+ await assert.rejects(curate(publish),/Inactive registration/);
+ await assert.rejects(q("select public.qs_registration($1,'revise','{}')",[done.card]),/Inactive registration/);
+ await archive('delete',await inspect());
+ assert.equal((await archiveRows('trash')).series,'QS-NEW');
+ await archive('restore',await inspect());
+ assert.equal((await inspect()).visibility,'withdrawn');
+ await assert.rejects(archive('remove_media',await inspect(),{path,revision:-1}),/Stale/);
+ await archive('remove_media',await inspect(),media);
+ assert.deepEqual((await inspect()).removed,[path]);
+ assert.equal((await inspect()).files.length,0);
+ await assert.rejects(archive('verify',await inspect()),/Restore evidence/);
+ await assert.rejects(q("select public.qs_check_photo($1,$2,$3,'front','accepted','')",[path,work.revision,done.card]),/Removed media/);
+ // Replace all original evidence while withdrawn and verify the new snapshot.
+ await db.exec('begin');
+ const replacement='intake/'+'f'.repeat(64)+'.jpg';
+ await db.exec('reset role');
+ await q("insert into storage.objects(bucket_id,name,user_metadata) values('archive-private',$1,$2)",[replacement,{card:done.card}]);
+ await db.exec('set role authenticated');
+ await q("select public.qs_check_photo($1,0,$2,'front','accepted','')",[replacement,done.card]);
+ await archive('verify',await inspect());
+ assert.equal((await archiveRows('active')).cover.path,replacement);
+ assert.equal((await inspect()).code,registered.code);
+ await db.exec('rollback');
+ await archive('restore_media',await inspect(),{path});
+ const oldVersion=(await inspect()).version;
+ await archive('verify',await inspect());
+ assert.equal((await inspect()).version,oldVersion+1);
+ assert.equal((await archiveRows('active')).cover.path,path);
+ assert.equal((await inspect()).code,registered.code);
  const saved=await curate({...publish,op:'save'});
  await assert.rejects(curate(publish));
  const pub=await curate({...publish,previous:saved.id});
+ await assert.rejects(archive('delete',await inspect()),/Live display/);
+ await assert.rejects(archive('undo',await inspect()),/Live display/);
+ await assert.rejects(archive('remove_media',await inspect(),media),/Live display/);
  await db.exec('reset role;set role anon');
  await assert.rejects(curate({}));
  const readShow=()=>q('select public.qs_show(false) v');

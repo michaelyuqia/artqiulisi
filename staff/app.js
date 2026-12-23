@@ -1,3 +1,4 @@
+import {archiveDialog} from './archive-actions.mjs'
 import {readShoot} from './shoot-media.mjs'
 import {memberPortal} from './member-portal.mjs'
 import {storyPanel} from './story-panel.mjs'
@@ -36,6 +37,8 @@ let client,
   version = 0;
 let marker = null, watching = false, lastOffsets = {records:0,files:0};
 function reset() {
+  document.querySelectorAll('.archive-dialog').forEach(d=>d.close());
+  archiveTab('active');el('archive-status').textContent='';
   document.querySelector('.member-desk')?.close();
   endCuration?.();endCuration=null;
   document.querySelectorAll('.proof-book').forEach(d=>d.close());
@@ -263,8 +266,12 @@ async function listFolders(offset = 0) {
         const front = f.total > 1 && frontPhotos.get(f.card);
         let photo;
         if (front) {
-          const result = await bucket().download('intake/' + front + '.webp');
-          if (result.data && (await hash(result.data)) === front) photo = result.data;
+          const preferred='intake/'+front+'.webp';
+          const {data:visible}=await client.rpc('qs_folder_images',{p_card:f.card,p_query:preferred,p_status:'',p_offset:0});
+          if(visible?.some(x=>x.path===preferred&&x.status!=='returned'&&x.flag!=='reshoot')){
+            const result=await bucket().download(preferred);
+            if(result.data&&await hash(result.data)===front)photo=result.data;
+          }
         }
         const { data, error } = photo ? { data: photo } : await readShoot(client,path);
         if (error || !data || seq !== librarySeq || !frame.isConnected) return;
@@ -317,6 +324,7 @@ function showInfo() {
     [size && i?.specs, i?.notes].filter(Boolean).join('\n\n') || 'No notes';
 }
 function openFolder(f) {
+  el('media-result').textContent='';
   librarySeq++;
   threadSeq++;
   folder = f;
@@ -502,6 +510,8 @@ function photoGrid(items, offset, seq) {
       textNode('small', f.status),
     );
     b.dataset.state = f.status;
+    b.setAttribute('aria-haspopup','dialog');
+    if(admin&&!personal)b.append(textNode('small','Preview / Edit / Delete · 预览 / 修改 / 删除'));
     grid.append(b);
     if (
       /\.(jpg|jpeg|webp|png)$/i.test(f.path) &&
@@ -534,6 +544,59 @@ function photoGrid(items, offset, seq) {
   }
 }
 
+let archiveState='active';
+function archiveTab(state){
+ archiveState=state;
+ for(const b of el('archive-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.state===state));
+}
+for(const b of el('archive-tabs').children)b.onclick=()=>{
+ archiveTab(b.dataset.state);el('archive-status').textContent='';page('records',0);
+};
+function archiveRow(f,refs,seq,offset){
+ const id=button([f.code,...refs.filter(x=>(x.reserved||x.code)===f.code).map(x=>x.number)].join(' · '),()=>workSources(f.code,f.kind));
+ const pic=f.cover,thumb=button(pic?'Load image · 载入图片':'—',()=>load(),!pic);
+ thumb.className='archive-thumb';thumb.setAttribute('aria-label','Preview · 预览 '+f.code);
+ async function load(){
+  if(!pic||thumb.disabled||seq!==request)return;
+  thumb.disabled=true;thumb.textContent='…';
+  try{
+   const {data,error}=await readShoot(client,pic.path);
+   if(error||!data||await hash(data)!==pic.path.split('/').pop().split('.')[0])throw Error();
+   const image=await oriented(data,pic.turns);
+   if(seq!==request||!thumb.isConnected)return;
+   const url=URL.createObjectURL(image);thumbs.push(url);
+   const img=new Image();img.alt=f.title_zh||f.title_en||f.code;img.src=url;
+   await img.decode();
+   thumb.replaceChildren(img);thumb.onclick=()=>admin&&f.card?showArchive(f.card):id.click();
+  }catch{thumb.textContent='Retry · 重试'}finally{thumb.disabled=false}
+ }
+ if(pic&&Number(pic.bytes)>64&&Number(pic.bytes)<=5000000){thumb.loadPreview=load;observer.observe(thumb)}
+ const tools=document.createElement('div');tools.className='archive-tools';
+ const change=async op=>{
+  const {data:r,error}=await client.rpc('qs_registration',{p_card:f.card,p_action:'inspect',p_input:{}});
+  if(seq!==request||el('records').hidden)return;
+  const hint=el('archive-status');
+  if(error||!r||r.code!==f.code||r.rev!==f.rev||r.visibility!==f.visibility||r.version!==f.version){
+   hint.textContent='Refresh and review again · 请刷新后重新核对';hint.focus();return;
+  }
+  archiveDialog(client,r,op,()=>{
+   if(seq!==request)return;
+   hint.textContent='Saved · 已保存';hint.focus();page('records',offset);
+  });
+ };
+ let series=f.series;
+ if(admin&&f.card){
+  if(f.visibility==='trash')tools.append(button('Restore · 恢复',()=>change('restore')));
+  else{
+   series=button(f.series+' ✎',()=>change('series'));series.className='archive-series';
+   series.setAttribute('aria-label','Edit series · 修改系列 '+f.series+' '+f.code);
+   tools.append(button('Review · 核对',()=>inspectRegistration(f.card)));
+   if(f.visibility==='active')tools.append(button('Undo · 撤销入库',()=>change('undo')));
+   tools.append(Object.assign(button('Delete · 删除',()=>change('delete')),{className:'archive-danger'}));
+  }
+ }
+ return [thumb,id,series,f.title_en||f.title_zh||'—',({O:'Original',D:'Design',U:'Unit'}[f.kind]||'')+' · '+f.state+(f.version?' · v'+f.version:''),tools];
+}
 async function page(id, offset) {
   lastOffsets[id] = offset;
   const v = version,
@@ -541,16 +604,18 @@ async function page(id, offset) {
     files = id === 'files';
   const form = new FormData(el(id + '-search')),
     bar = el(id + '-pages');
-  if (files) releaseImages();
+  releaseImages();
+  if(!files)el('archive-tabs').hidden=!admin;
   bar.replaceChildren();
   table(id, [], 'Loading…');
   const index=files?null:(await client.rpc('qs_archive_index')).data;
   const number=form.get('q').trim();
   const refs=Object.values(index||{});
-  const lookup=refs.find(x=>x.number===number)?.code;
+  const lookup=refs.find(x=>x.number===number)?.reserved;
   const { data, error } = await client.rpc(
-    files ? (personal ? 'qs_my_uploads' : 'qs_folder_images') : 'qs_works',
+    files ? (personal ? 'qs_my_uploads' : 'qs_folder_images') : 'qs_archive_rows',
     {
+      ...(!files ? {p_state:archiveState} : {}),
       ...(files && !personal ? { p_card: folder?.card ?? null } : {}),
       p_query: lookup||number,
       [files ? 'p_status' : 'p_kind']: form.get('filter'),
@@ -561,17 +626,12 @@ async function page(id, offset) {
   if (error) return table(id, [], 'Could not load records. Search again.');
   if (files) photoGrid(data.slice(0, 40), offset, seq);
   else {
-    const rows = data
-      .slice(0, 40)
-      .map((f) => [
-        button([f.code,...refs.filter(x=>x.code===f.code).map(x=>x.number)].join(' · '), () => workSources(f.code,f.kind)),
-        f.series,
-        f.title_en || f.title_zh || '—',
-        { O: 'Original', D: 'Design', U: 'Unit' }[f.kind],
-        f.state + (f.version ? ' · v' + f.version : ''),
-      ]);
+    observer=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);e.target.loadPreview()}
+    });
+    const rows=data.slice(0,40).map(f=>archiveRow(f,refs,seq,offset));
     const searching = form.get('q').trim() || form.get('filter') || offset;
-    table(id, rows, searching ? 'No registered match · 没有符合条件的已登记作品' :
+    table(id, rows, archiveState!=='active'?'No matching works · 暂无匹配作品':searching ? 'No registered match · 没有符合条件的已登记作品' :
       'No permanent IDs yet · 尚未分配永久作品编号。请先在摄影档案核对资料。');
     el('find-drafts').textContent = form.get('q').trim()
       ? 'Search this term in Media · 在摄影档案搜索此关键词 →'
@@ -590,7 +650,22 @@ for (const id of ['files', 'records'])
   };
 const dialog = el('review'),
   decision = el('decision');
+let reviewSeq=0;
+function photoMode(editing){
+  decision.hidden=!editing;
+  el('photo-display').hidden=editing;
+  el('photo-edit').setAttribute('aria-pressed',String(editing));
+  el('photo-view').setAttribute('aria-pressed',String(!editing));
+  if(editing){el('player').pause();decision.elements.caption.focus({preventScroll:true})}
+  dialog.scrollTop=0;
+}
+el('photo-edit').onclick=()=>photoMode(true);
+el('photo-view').onclick=()=>photoMode(false);
 function clearReview() {
+  reviewSeq++;
+  decision.onsubmit=e=>e.preventDefault();
+  el('photo-delete').onclick=null;
+  el('photo-message').textContent='';
   selected = null;
   dialog.close();
   el('player').onerror = null;
@@ -609,9 +684,45 @@ function clearReview() {
 }
 el('close').onclick = clearReview;
 dialog.oncancel = clearReview;
-async function review(f, offset) {
+async function review(f, offset, afterSave) {
   clearReview();
   selected = f;
+  const seq=reviewSeq,active=()=>seq===reviewSeq&&selected===f&&dialog.open;
+  const edit=el('photo-edit'),remove=el('photo-delete'),message=el('photo-message');
+  el('media-result').textContent='';
+  edit.hidden=!!personal||(!admin&&f.status==='accepted');
+  edit.disabled=true;
+  remove.hidden=!admin||!!personal;
+  remove.disabled=false;
+  const finish=async text=>{
+    if(!active())return;
+    clearReview();
+    if(afterSave)return afterSave(text);
+    const result=el('media-result');
+    result.textContent=text;
+    result.focus();
+    await page('files',offset);
+  };
+  remove.onclick=async()=>{
+    if(!active()||!admin||personal||remove.disabled)return;
+    if(!f.card||f.card==='My uploads'){
+      message.textContent='Assign a folder in Edit first · 请先通过修改指定档案';return;
+    }
+    remove.disabled=true;edit.disabled=true;save.disabled=true;
+    message.textContent='Checking selected file… · 正在核对所选素材…';
+    try{
+      const {data:r,error}=await client.rpc('qs_registration',{p_card:f.card,p_action:'inspect',p_input:{}});
+      if(!active())return;
+      if(error||!r?.token||r.card!==f.card)throw Error();
+      message.textContent='';
+      archiveDialog(client,r,'remove_media',()=>finish('Moved to media trash · 已移至档案的素材回收站'),f);
+    }catch{
+      if(active())message.textContent='Could not open this archive. Check the folder and retry · 无法打开档案，请核对文件夹后重试';
+    }finally{
+      if(active()){remove.disabled=false;edit.disabled=save.disabled=!verified}
+    }
+  };
+  let verified=false;
   const previewOnly = /^[a-f0-9]{64}[.]webp$/.test(f.path);
   el('context').hidden = !!personal;
   el('source-work').textContent = [f.card, f.work_title, f.specs].filter(Boolean).join(' · ');
@@ -623,7 +734,7 @@ async function review(f, offset) {
   el('download').textContent = previewOnly
     ? 'Download preview · 下载预览图'
     : 'Download original · 下载原文件';
-  el('photo-info').textContent = (f.credit || 'Photographer unconfirmed · 署名待确认') + ' · ' + f.status;
+  el('photo-info').textContent = [f.card,f.work_title].filter(Boolean).join(' · ')+' · '+(f.credit || 'Photographer unconfirmed · 署名待确认') + ' · ' + f.status;
   const fields = decision.elements,
     save = decision.querySelector('button');
   fields.caption.value = f.label || f.original_name || '';
@@ -636,24 +747,25 @@ async function review(f, offset) {
   fields.status.disabled = !admin;
   save.disabled = true;
   el('feedback').textContent = 'Verifying file · 校验中…';
-  decision.hidden = !!personal;
+  photoMode(false);
   el('playback').textContent = 'Checking file · 正在校验';
   dialog.showModal();
-  const { data: blob, error } = await readShoot(client,f.path);
-  if (selected !== f) return;
+  dialog.scrollTop=0;
+  const { data: blob, error } = await readShoot(client,f.path).catch(()=>({error:true}));
+  if (!active()) return;
   if (
     error ||
     !blob ||
     f.path.split('/').pop().split('.')[0] !== (await hash(blob))
   ) {
-    if (selected === f)
+    if (active())
       el('playback').textContent =
         'Download or checksum failed · 下载或校验失败';
     return;
   }
-  if (selected !== f) return;
+  if (!active()) return;
   const display = await oriented(blob, f.turns);
-  if (selected !== f) return;
+  if (!active()) return;
   previewURL = URL.createObjectURL(display);
   el('download').href = previewURL;
   el('download').download = f.turns ? f.card + '-preview.webp' : f.path.split('/').pop();
@@ -667,7 +779,7 @@ async function review(f, offset) {
     const player = el('player');
     player.hidden = false;
     player.onerror = () => {
-      if (selected === f)
+      if (active())
         el('playback').textContent =
           'Unsupported codec. Download the original · 浏览器无法播放，请下载原片。';
     };
@@ -680,18 +792,23 @@ async function review(f, offset) {
     el('preview').hidden = false;
   }
   if (personal) return;
-  save.disabled = !admin && f.status === 'accepted';
+  verified=true;
+  edit.disabled=remove.disabled;
+  save.disabled = remove.disabled || !admin && f.status === 'accepted';
   decision.onsubmit = async (e) => {
     e.preventDefault();
-    if (selected !== f || save.disabled) return;
+    if (!active() || save.disabled || decision.hidden) return;
     if (
       !fields.card.value.trim() ||
       (fields.status.value === 'returned' && !fields.note.value.trim())
     )
       return (el('feedback').textContent =
         'Enter a reference and a reason for returns.');
-    save.disabled = true;
-    const { error } = await client.rpc('qs_edit_photo', {
+    save.disabled = remove.disabled = true;
+    el('feedback').textContent='Saving… · 正在保存…';
+    let error;
+    try {
+      ({error}=await client.rpc('qs_edit_photo', {
       p_label: fields.caption.value.trim(),
       p_credit: fields.credit.value.trim(),
       p_flag: fields.flag.value,
@@ -701,16 +818,16 @@ async function review(f, offset) {
       p_shot: fields.shot.value,
       p_status: fields.status.value,
       p_note: fields.note.value.trim(),
-    });
-    if (selected !== f) return;
+      }));
+    } catch { error=true }
+    if (!active()) return;
     if (error) {
-      save.disabled = false;
+      save.disabled = remove.disabled = false;
       el('feedback').textContent =
-        'Check the folder reference, refresh results and check access.';
+        'Save unconfirmed. Check the folder and refresh before retrying · 保存未确认，请核对档案并刷新后重试';
       return;
     }
-    clearReview();
-    page('files', offset);
+    await finish('Photo details saved · 已保存素材资料');
   };
 }
 const ledger=el('ledger'), claimForm=el('claim-form'), cf=claimForm.elements;
@@ -861,13 +978,56 @@ async function inspectRegistration(card) {
   for (const file of r.files) {
     const details = document.createElement('details');
     details.append(textNode('summary',file.label || file.path),textNode('p',[file.shot,file.credit || '署名待核',file.source,file.path].filter(Boolean).join(' · ')));
-    body.append(details);
+    const preview=button(admin?'Preview / Edit / Delete · 预览 / 修改 / 删除':'Preview · 预览',async()=>{
+      preview.disabled=true
+      try{
+       const {data,error}=await client.rpc('qs_folder_images',{p_card:card,p_query:file.path,p_status:'accepted',p_offset:0})
+       if(seq!==regSeq||!reg.open)return
+       const media=data?.find(x=>x.path===file.path&&x.revision===file.revision)
+       if(error||!media)throw Error()
+       await review(media,0,async text=>{
+        if(seq!==regSeq||!reg.open)return
+        const reason=rf.reason.value
+        await inspectRegistration(card)
+        if(reg.open&&regSeq===seq+1){rf.reason.value=reason;msg.textContent=text}
+        if(!el('records').hidden)page('records',lastOffsets.records)
+        if(flow&&!el('flow').hidden)flow.registered()
+       })
+      }catch{if(seq===regSeq){preview.textContent='Refresh and retry · 请刷新后重试'}}
+      finally{preview.disabled=false}
+    })
+    preview.className='ghost'
+    body.append(details,preview);
   }
   section('Title matches · 同名核对',r.matches.map(x=>[x.card,x.title,x.specs,x.code].filter(Boolean).join(' · ')).join('\n') || 'No same-title folder. Check other titles manually. 未发现同名文件夹，请核对异名作品。');
   section('Rights · 权限','Private only · 内部登记不确认权属，不授权发布、AI 使用或许可交易。');
   if (r.code) {
     section('History · 最近登记记录',r.events.map(x=>'v'+x.version+' · '+x.card+' · '+x.operation+' · '+x.photos+' files · '+new Date(x.created_at).toLocaleString()+'\n'+x.reason+' · '+x.actor).join('\n\n'));
     if(!r.primary) body.append(textNode('p','Supplementary folder · 补充素材，不覆盖主档案说明。'));
+  }
+  if(r.code&&r.officialSeries){
+    const box=document.createElement('div');box.className='archive-tools';
+    box.append(textNode('strong','Official series / 正式系列  '+r.officialSeries));
+    const action=(label,op)=>button(label,()=>archiveDialog(client,r,op,()=>{
+     if(seq!==regSeq||!reg.open)return;
+     reg.close();
+     if(!el('records').hidden){el('archive-status').textContent='Saved · 已保存';page('records',0)}
+     if(flow&&!el('flow').hidden)flow.registered();
+    }));
+    if(admin){
+     if(r.visibility==='trash')box.append(action('Restore for review · 恢复至待复核','restore'));
+     else box.append(action('Edit series · 修改系列','series'),r.visibility==='active'?action('Undo registration · 撤销入库','undo'):action('Verify again · 重新入库','verify'),action('Delete work · 删除作品','delete'));
+    }
+    body.prepend(box);
+    if(admin&&r.visibility==='active'){
+      const near=document.createElement('div');near.className='archive-tools verification-actions';
+      near.append(action('Edit series · 修改系列','series'),action('Undo registration · 撤销入库','undo'),action('Delete work · 删除作品','delete'));
+      body.append(near);
+    }
+    if(r.visibility!=='active'){
+     msg.textContent=r.visibility==='trash'?'In Trash · 已删除':'Awaiting review · 已撤销入库，待复核';
+     return;
+    }
   }
   if (!admin || !r.files.length) {
     msg.textContent = admin ? 'Accept a file privately first · 请先内部通过至少一份素材。' : 'Only admins can register · 仅管理员可登记。';
@@ -958,6 +1118,7 @@ async function workSources(code,kind) {
 }
 
 function viewWork(code){
+ archiveTab('active');
  el('records-search').reset();el('records-search').elements.q.value=code;
  document.querySelector('nav [data-panel="records"]').click();
 }
@@ -1593,12 +1754,16 @@ async function inbox(offset=0){
  list.replaceChildren();pages.replaceChildren();msg.textContent='Loading…';
  try{
   const all=await allSubmissions(rpc,()=>id===seqId);if(seqId!==id)return;
-  const bin=all.filter(x=>trashed(x)&&ownDraft(x,memberId))
+  const submitted=admin?await client.rpc('qs_submission_bin',{p:{op:'list'}}):null
+  if(id!==seqId)return
+  const states=submitted?.data||{}
+  const removed=x=>!!x.card&&states[x.card]?.removed===true
+  const bin=all.filter(x=>removed(x)||(trashed(x)&&ownDraft(x,memberId)))
   trashButton.textContent=trashMode?'← All submissions · 返回提交列表':'Trash ('+bin.length+') · 回收站（'+bin.length+'）'
-  const visible=trashMode?bin:all.filter(x=>!trashed(x))
+  const visible=trashMode?bin:all.filter(x=>!trashed(x)&&!removed(x))
   offset=listOffset=Math.min(offset,Math.floor(Math.max(0,visible.length-1)/30)*30)
   const data=visible.slice(offset,offset+30)
-  msg.textContent=trashMode?(bin.length?'附件保留，可恢复草稿。 · Files are retained. Restore to edit.':'回收站为空 · Trash is empty'):data.length?'':'No submissions here yet · 暂无提交';
+  msg.textContent=trashMode?(bin.length?'可恢复草稿和已提交记录，附件保留。 · Restore drafts and submissions here. Files are retained.':'回收站为空 · Trash is empty'):data.length?'':'No submissions here yet · 暂无提交';
   for(const item of data){
    if(admin&&item.title?.startsWith('🎙 ')&&!item.card){
     const voice=textNode('div',item.title+' · 作品原音 ');voice.className='inbox-item';
@@ -1622,7 +1787,31 @@ async function inbox(offset=0){
     })
     move.className=trashMode?'ghost':'ghost trash-draft';line.append(move)
    }
-   if(item.card&&admin)line.append(button('核对照片 →',()=>showArchive(item.card,item)));list.append(line);
+   if(item.card&&admin){
+    if(!trashMode)line.append(button('核对照片 →',()=>showArchive(item.card,item)))
+    if(submitted?.data){
+     const restore=removed(item)
+     const move=button(restore?'Restore · 恢复':'Delete · 删除',async()=>{
+      if(id!==seqId||batch.busy()){msg.textContent='请先暂停批量建档 · Pause batch intake first';return}
+      const question=restore?'恢复提交记录？ Restore submission?':'移至提交回收站？保留作品、照片和入库记录。 Move submission to Trash? Artwork, photos and registration stay intact.'
+      if(!window.confirm([question,displayTitle(item),item.card].join('\n')))return
+      list.inert=true
+      try{
+       const p={op:restore?'restore_submission':'hide_submission',id:item.id,card:item.card,rev:item.rev,
+        previous:states[item.card]?.event||'0',confirmed:true}
+       const {data,error}=await client.rpc('qs_submission_bin',{p})
+       if(error||data?.removed!==!restore)throw Error()
+       if(id!==seqId)return
+       await inbox(offset)
+       if(seqId===id+1){trashButton.focus();msg.textContent=restore?'已恢复提交 · Submission restored':'已移至回收站 · Moved to Trash'}
+      }catch{if(id===seqId)msg.textContent='请刷新核对提交状态 · Refresh to check the submission status'}
+      finally{list.inert=false}
+     })
+     move.className=restore?'ghost':'archive-danger'
+     line.append(move)
+    }
+   }
+   list.append(line);
   }
   if(offset)pages.append(button('Previous · 上一页',()=>inbox(offset-30)));
   if(offset+30<visible.length)pages.append(button('Next · 下一页',()=>inbox(offset+30)));
