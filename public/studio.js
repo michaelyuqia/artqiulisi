@@ -485,3 +485,59 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
  },{rootMargin:'0px 0px -4% 0px'})
  document.querySelectorAll('.home-page .section-heading,.home-page .art-card,.collecting,.atelier-heading').forEach(element=>reveal.observe(element))
 }
+
+// Journal photographs retain their original links without dialog support.
+;(() => {
+  const links = [...document.querySelectorAll('.editorial-story .editorial-figure > a')]
+  if (!links.length || !window.HTMLDialogElement?.prototype.showModal) return
+  const zh = document.documentElement.lang.startsWith('zh')
+  const viewer = document.createElement('dialog')
+  viewer.className = 'journal-viewer'
+  viewer.setAttribute('aria-label', zh ? '浏览图片' : 'View photographs')
+  viewer.innerHTML = `<header><button type="button" data-prev>← ${zh?'上一张':'Previous'}</button>
+    <span></span><button type="button" data-next>${zh?'下一张':'Next'} →</button>
+    <button type="button" autofocus data-close>${zh?'关闭':'Close'} ×</button></header>
+    <a target="_blank" rel="noopener noreferrer"><img alt=""></a>
+    <footer aria-live="polite"><p></p><a target="_blank" rel="noopener noreferrer">${zh?'打开原图':'Open image'} ↗</a></footer>`
+  document.body.append(viewer)
+  let current = 0
+  const image = viewer.querySelector('img')
+  const caption = viewer.querySelector('p')
+  const show = index => {
+    current = (index + links.length) % links.length
+    const link = links[current]
+    const label = link.closest('figure').querySelector('figcaption').textContent
+    viewer.querySelector('span').textContent = (current + 1) + ' / ' + links.length
+    viewer.querySelectorAll('a').forEach(a => a.href = link.href)
+    caption.textContent = label
+    image.alt = label
+    image.hidden = false
+    image.onerror = () => {
+      image.hidden = true
+      caption.textContent = (zh?'图片暂时无法加载。':'Image unavailable. ') + label
+    }
+    image.src = link.href
+    viewer.scrollTop = 0
+  }
+  links.forEach((link,index) => {
+    link.setAttribute('aria-haspopup','dialog')
+    link.addEventListener('click',event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return
+      event.preventDefault()
+      show(index)
+      viewer.showModal()
+    })
+  })
+  for(const [selector,step] of [['[data-prev]',-1],['[data-next]',1]]) {
+    const button = viewer.querySelector(selector)
+    button.disabled = links.length === 1
+    button.onclick = () => show(current + step)
+  }
+  viewer.querySelector('[data-close]').onclick = () => viewer.close()
+  viewer.addEventListener('keydown',event => {
+    if (event.key==='ArrowRight' || event.key==='ArrowLeft') {
+      event.preventDefault()
+      show(current + (event.key==='ArrowRight'?1:-1))
+    }
+  })
+})()
