@@ -1,0 +1,15 @@
+{
+  "account":"司秋利",
+  "checked":"2026-12-24",
+  "complete":false,
+  "policy":"Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
+  "cursor":"Recheck the top of 全部 including the gap before the opening story. Next visible older date after July 9 was 2025-12-24. Also cross-check 文章. The 7 original posts badge does not establish the feed total.",
+  "items":[
+    {"id":"wx001","title":"落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾 20…","date":null,"display":"星期五","url":null,"state":"card only","candidate":"youjing-shanghai-jiahe-2026","note":"Artron watermark. Do not use the photograph or infer an auction result."},
+    {"id":"wx002","title":"泰美术馆执行馆长杜曦云漫谈","date":null,"display":"9月23日","url":null,"state":"video card only","candidate":"shanghai-tai-art-museum","note":"21:39. Poster lists 2026-09-16 to 2026-12-18. No transcript or video review yet."},
+    {"id":"wx003","title":"丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕","date":null,"url":null,"state":"card only","candidate":"shanghai-tai-art-museum","note":"Opening group photograph. Reader capture interrupted. Verify byline, link and photograph credits before reuse."},
+    {"id":"wx004","title":"TAM展览｜《丈量之火——司秋利的巨幅陶瓷》将于泰美…","date":null,"display":"9月10日","url":null,"state":"card only","candidate":"shanghai-tai-art-museum","note":"Announcement. Do not duplicate the existing exhibition page."},
+    {"id":"wx005","title":"以肌理塑信仰，以釉彩造万象｜当代陶瓷艺术抽象力作…","date":null,"display":"7月9日","url":null,"state":"card only","candidate":null,"note":"Verify work against catalogue before linking."},
+    {"id":"wx006","title":"司秋利当代陶瓷艺术SiQiuli Cont…","date":null,"url":null,"state":"partial","candidate":null,"note":"Open reader tab. Roar Series, 00:56 video and work detail seen. Do not equate with Roaring Waves on title alone. Check for overlap when scrolling."}
+  ]
+}
