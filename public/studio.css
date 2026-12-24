@@ -1127,3 +1127,22 @@ html:lang(zh) :is(h1, h2, h3, h4, h5, h6) { letter-spacing: .02em; }
 .artist-portrait{width:min(100%,23rem);margin:0 auto 2rem}
 .artist-portrait img{display:block;width:100%;height:auto;object-fit:contain}
 .artist-portrait figcaption{margin-top:.8rem;font-size:.84rem;line-height:1.6;color:var(--muted)}
+
+/* Journal plates keep all four edges, including on narrow screens. */
+.editorial-story .editorial-figure img { object-fit:contain; aspect-ratio:auto; height:auto; }
+.editorial-story figcaption,.journal-viewer p { overflow-wrap:anywhere; text-wrap:pretty; line-height:1.55; }
+.editorial-story a[aria-haspopup="dialog"] { cursor:zoom-in; }
+html:has(.journal-viewer[open]) { overflow:hidden; }
+.journal-viewer { background:#151b20; color:#faf8f1; width:min(96vw,1440px); max-width:100vw; max-height:96dvh; padding:0; margin:auto; border:0; }
+.journal-viewer::backdrop { background:rgba(12,16,19,.92); }
+.journal-viewer header,.journal-viewer footer { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:12px clamp(10px,2vw,32px); }
+.journal-viewer header { position:sticky; top:0; background:#151b20; font-size:14px; }
+.journal-viewer button { min-height:44px; color:inherit; background:transparent; font:inherit; border:1px solid #747a7e; padding:0 .55em; cursor:pointer; }
+.journal-viewer [data-close] { margin-left:auto; }
+.journal-viewer :focus-visible { outline:2px solid #efcf94; outline-offset:2px; }
+.journal-viewer > a { display:block; }
+.journal-viewer img:not([hidden]) { display:block; width:100%; height:66dvh; object-fit:contain; }
+.journal-viewer footer { font-size:.9rem; padding-bottom:20px; }
+.journal-viewer p { flex:1 1 22rem; margin:0; color:inherit; }
+.journal-viewer footer a { color:#efcf94; }
+@media(max-width:380px){.journal-viewer header { font-size:12px; gap:5px; }}
