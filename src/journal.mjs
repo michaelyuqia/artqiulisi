@@ -241,6 +241,11 @@ export const stories = [
     sources:[annotated(culture,'The complete festival programme and its list of participating venues and exhibitions.','完整艺术节展讯，列出各参展场馆与展览。')],
   },
   {
+    portfolioIndex:[
+      ['2019-01-03','A landscape seen at arm’s length',t('2–3 January · Studio portfolios','1月2日至3日 · 工作室图志'),t('From mountain ranges to a dragon in flight','从《山海经的传说》到《飞天》'),t('Two blue panels draw on Chinese myth. One leads the eye across a landscape, the other up a broken trail of gold.','两幅蓝色瓷板画，一幅从盘古开天说起，一幅借《易经》中的飞龙入画。')],
+      ['2018-12-31','A New Year greeting in three panels',t('30–31 December · Studio portfolios','12月30日至31日 · 工作室图志'),t('A New Year greeting in three panels','三幅瓷画贺新年'),t('Wuji, 圣宴2018 and Dragon and Phoenix appear together in two greetings from the studio.','从《无极》到《圣宴2018》，再到压轴的《龙凤呈祥》，读司秋利的两封新年贺词。')],
+      ['2018-12-11','After the fair, a change of distance',t('11–25 December · Studio portfolios','12月11日至25日 · 工作室图志'),t('The porcelain surface, up close','走近瓷面'),t('A curled edge casts a deep shadow. In the December photographs, a change of distance reveals how far the relief stands out from the panel.','一道翻卷的边缘投下深影。十二月的镜头贴近瓷面，显出浮雕起伏的高度。')]
+    ],
     id:'guangzhou-art-fair-2018', date:'2018-11-30', category:t('Art fair · Opening day','艺术博览会 · 开幕日'),
     title:t('From a butterfly to a dragon at the Guangzhou Art Fair','从蝶影到龙凤，司秋利在广州艺博会'),
     description:t('At the 23rd Guangzhou International Art Fair in Pazhou, Qiuli Si showed what a change of scale can do to a painted image. A butterfly occupied a square just 60 centimetres across. A dragon and a phoenix had four times that span.','第23届广州国际艺术博览会在琶洲开幕。司秋利带来的瓷板中，有边长60厘米的《扑花蝴蝶若知人》，也有横跨2.4米的《龙凤呈祥》。从方寸蝶影到龙凤相逢，目光在瓷板上走过的距离也变了。'),

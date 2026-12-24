@@ -205,6 +205,12 @@ for (const lang of ['en', 'zh']) {
     '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></div></a></article>';
   const storyCards = items => '<div class="story-grid">' + items.map(storyCard).join('') + '</div>';
   const storyRows = items => '<div class="story-rows">' + items.map(item =>
+    (item.portfolioIndex || []).map(([date,section,label,title,summary]) => {
+      const i = item.sections.findIndex(part => part.title.en === section);
+      if (i < 0) throw new Error('Missing portfolio section '+section);
+      return '<article><a class="story-row" href="'+link(storyPath(item))+'#story-section-'+(i+1)+'"><div><p class="kicker">'+
+        txt(label)+' '+date.slice(0,4)+'</p><h3>'+txt(title)+'</h3><p class="muted">'+txt(summary)+'</p></div><span aria-hidden="true">→</span></a></article>';
+    }).join('') +
     '<article><a class="story-row" href="' + link(storyPath(item)) + '"><div><p class="kicker"><time datetime="' +
     esc(item.date) + '">' + esc(storyDate(item.date)) + '</time> · ' + txt(item.category) + '</p><h3>' +
     txt(item.title) + '</h3><p class="muted">' + txt(item.description) + '</p></div><div class="story-card-image">' +
