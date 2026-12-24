@@ -1,0 +1,100 @@
+{
+  "account": "司秋利",
+  "checked": "2026-12-24",
+  "complete": false,
+  "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
+  "cursor": "Oldest end confirmed by 已无更多消息. Move upward from 快来联系我们吧！ in 全部. Count only verified ceramics features, three at a time. Cross-check 文章. Do not equate press articles with WeChat reads.",
+  "items": [
+    {
+      "id": "wx001",
+      "title": "落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾 20…",
+      "date": null,
+      "display": "星期五",
+      "url": null,
+      "state": "card only",
+      "candidate": "youjing-shanghai-jiahe-2026",
+      "note": "Artron watermark. Do not use the photograph or infer an auction result."
+    },
+    {
+      "id": "wx002",
+      "title": "泰美术馆执行馆长杜曦云漫谈",
+      "date": null,
+      "display": "9月23日",
+      "url": null,
+      "state": "video card only",
+      "candidate": "shanghai-tai-art-museum",
+      "note": "21:39. Poster lists 2026-09-16 to 2026-12-18. No transcript or video review yet."
+    },
+    {
+      "id": "wx003",
+      "title": "丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕",
+      "date": "2026-09-19",
+      "url": null,
+      "state": "opening paragraph and photograph reviewed",
+      "candidate": "shanghai-tai-art-museum",
+      "note": "Original by 司秋利. Posted 05:39. Opening on 16 September confirmed. Later captions and URL unavailable after reader timeout. Incorporated into exhibition story. No media copied."
+    },
+    {
+      "id": "wx004",
+      "title": "TAM展览｜《丈量之火——司秋利的巨幅陶瓷》将于泰美…",
+      "date": null,
+      "display": "9月10日",
+      "url": null,
+      "state": "card only",
+      "candidate": "shanghai-tai-art-museum",
+      "note": "Announcement. Do not duplicate the existing exhibition page."
+    },
+    {
+      "id": "wx005",
+      "title": "以肌理塑信仰，以釉彩造万象｜当代陶瓷艺术抽象力作…",
+      "date": null,
+      "display": "7月9日",
+      "url": null,
+      "state": "card only",
+      "candidate": null,
+      "note": "Verify work against catalogue before linking."
+    },
+    {
+      "id": "wx006",
+      "title": "司秋利当代陶瓷艺术SiQiuli Contemporary ceramic art",
+      "date": null,
+      "url": null,
+      "state": "body text and captions reviewed, media incomplete",
+      "candidate": null,
+      "note": "《狂澜系列》 Roar Series 147 × 215 cm, details, Jingdezhen Porcelain Expo group photo. No expo year assumed. Series comparison only. Page 16 catalogue image is 240 × 120 cm. Verify header, date, permalink, individual images and video.",
+      "path": "/series/roaring-waves/"
+    },
+    {
+      "id": "wx007",
+      "title": "园林式生态美术馆——大地艺术中心",
+      "date": "2016-11-27",
+      "state": "excluded",
+      "note": "Garden feature excluded by owner.",
+      "url": null
+    },
+    {
+      "id": "wx008",
+      "title": "“创世纪-海外华人美术家协会首届艺术大展开幕式”在北…",
+      "date": "2017-12-20",
+      "state": "held",
+      "note": "Reader unavailable. Independent report identifies Si as venue founder. No ceramic work verified. https://blog.wenxuecity.com/myblog/72314/201712/26261.html",
+      "url": null
+    },
+    {
+      "id": "wx009",
+      "title": "快来联系我们吧！",
+      "date": null,
+      "state": "excluded",
+      "note": "Contact card, no legacy information imported.",
+      "url": null
+    },
+    {
+      "id": "wx010",
+      "title": "司秋利当代陶瓷艺术亮相景德镇…",
+      "date": null,
+      "state": "tab title only",
+      "note": "Reader window unavailable. Confirm event year and URL before matching to any expo.",
+      "url": null
+    }
+  ]
+}
