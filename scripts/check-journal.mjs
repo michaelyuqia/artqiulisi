@@ -29,7 +29,13 @@ for(const s of stories){
     local.add(f.src)
    }else remote.add(f.src)
   }
-  for(const ref of s.sources)assert(html.includes(ref.url.replaceAll('&','&amp;')),ref.url)
+  for(const ref of s.sources){
+   if(ref.url) assert(html.includes(ref.url.replaceAll('&','&amp;')),ref.url)
+   else {
+    assert(ref.headline && ref.note?.[lang] && html.includes(ref.headline))
+    assert(html.includes('href="#story-sources"') && !html.includes('href="null"'))
+   }
+  }
  }
 }
 console.log({pages:2*stories.length,localMediaCompared:local.size,externalImagesMarkupOnly:remote.size,inventory:inventory.items.length})

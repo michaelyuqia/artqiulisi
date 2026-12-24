@@ -5,6 +5,7 @@ const annotated = (reference,en,zh) => ({ ...reference,note:t(en,zh) });
 const picture = (src, en, zh) => ({ src, caption:t(en,zh) });
 const part = (en,zh,bodyEn,bodyZh,image) => ({title:t(en,zh),body:t(bodyEn,bodyZh),image});
 const catalogue = (image,en,zh) => picture(image,en+' · Studio catalogue',zh+' · 工作室图册');
+const nirvana = (id,en,zh) => picture('/press/nirvana-rebirth-2023/'+id+'.jpg',en+' · Qiuli Si, WeChat',zh+' · 图源：司秋利微信公众号');
 const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml','司秋利巨幅陶瓷作品在上海展出','zh-Hans');
 const tai = source('Oui Art · Shanghai exhibition listings','Oui Art · 上海展讯','https://weibo.com/2/detail/5346395604390739');
 const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival','Qiuli Si Named 2024 LABA Blue-Chip Artist by the LABA Biennial International Art Festival','en');
@@ -176,6 +177,32 @@ export const stories = [
     ],
     links:[['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
     sources:[annotated(sinaVatican,'The report covers the 2019 collection, the 2022 visit and the documents and photographs reproduced on this page.','原文报道2019年作品入藏、2022年的访问，以及本页所载相关文献与照片。')],
+  },
+  {
+    id:'nirvana-rebirth-2023', date:'2023-02-28', category:t('Looking closely · Ceramics','作品细读 · 陶瓷'),
+    title:t('Nirvana Rebirth, in five photographs','五幅影像中的《涅槃重生》'),
+    description:t('A knot of red draws the eye. Follow the dark lines that fan out from it and the surface of Qiuli Si’s ceramic relief begins to move.','一簇紧密的红色攫住视线。沿着向四面伸展的深色棱线望去，司秋利《涅槃重生》的陶瓷表面仿佛流动起来。'),
+    hero:nirvana(88,'Qiuli Si, Nirvana Rebirth. The widest of the five photographs','司秋利《涅槃重生》，五幅照片中取景最广的一幅'),
+    sections:[
+      part('At the edge of the blue','从蓝色边缘看起',
+        'The sequence Qiuli Si published on 28 February 2023 opens away from the red. Here, at the left of the composition, blue gathers in small pools against a field of ivory. A fine dark line curves across it, almost as lightly as a stroke of ink. Only the narrow shadow along its edge gives away its height.',
+        '司秋利在2023年2月28日发布的这组照片，第一幅避开了最醒目的红色。画面左侧，蓝色在象牙白的底子上聚成一个个小小的水洼。一道深色弧线轻如墨痕，贴着边缘的一线阴影，才让人看出它高出瓷面的分量。',
+        nirvana(54,'Left detail. A fine arc above scattered pools of blue','左侧局部，细弧下方散落着点点蓝色')),
+      part('A line casts a shadow','有了阴影的线条',
+        'In the next photograph, a dark ridge enters from the lower left, rises sharply and turns back on itself. The blue beyond it breaks into islands. Look along the crest and a glint of light picks out each turn, tracing a second, much finer line.',
+        '第二幅中，一道深色的棱从左下方伸入，忽然隆起，又向回弯折。远处的蓝色碎成岛屿。顺着棱脊看，亮光在每一个转折处闪现，勾出另一条细得多的线。',
+        nirvana(82,'A raised contour against blue and white','蓝白之间，一道折起的轮廓')),
+      part('The weight of red','红色的重量',
+        'At the centre, red resolves into a mass of separate flecks. Some catch the light, others recede into the deep folds between them. The eye can read the whole passage as a single upward rush, yet the close view makes it possible to linger over each small projection.',
+        '到了中心，远看连成一片的红，近看却是密密的颗粒。有的迎光发亮，有的隐入深深的褶皱。那股向上迸发的力量，在近距离的凝视中，落到了每一处细小的凸起上。',
+        nirvana(83,'Central detail. Red projections and dark recesses','中心局部，红色凸起与深暗的凹处')),
+      part('Returning to the whole','再看全貌',
+        'On the threshold between red and blue, a few bright fragments seem to have broken free. In the wider photograph that closes the original sequence, those same specks draw the eye outwards from the dense centre. One way to read the title is to follow that movement, from a tightly gathered form into open space.',
+        '红与蓝交接的地方，几粒鲜亮的红仿佛刚刚挣脱出来。原文收尾的那幅照片把视野拉开，正是这些红点，把目光从密实的中心带向四周。从凝聚到舒展，或许也是读《涅槃重生》这个题目的一条路径。',
+        nirvana(87,'Scattered red and yellow flecks beside a dark ridge','深色棱线旁散落的红点与黄点')),
+    ],
+    sources:[annotated(source('Qiuli Si · WeChat archive','司秋利 · 微信公众号存档',null,'司秋利当代陶瓷艺术《涅槃重生》','zh-Hans'),
+      'The date records publication. The five photographs show one work. The archived PDF preserves only a still from the 1 minute 40 second video.','日期为原文发布日期。五幅照片均为同一件作品。存档中仅保留了时长1分40秒的视频封面。')],
   },
   {
     id:'anima-mundi-coin', date:'2022', category:t('Design and objects','设计与物件'),

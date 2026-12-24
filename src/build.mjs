@@ -855,13 +855,13 @@ for (const lang of ['en', 'zh']) {
       '<cite lang="' + esc(source.language) + '">' + esc(source.headline) + '</cite>' : '';
     const sources = '<section id="story-sources" class="editorial-prose editorial-sources"><h2>' +
       l('Original sources','原文与参考来源') + '</h2><ul>' +
-      item.sources.map(source => '<li><a href="' + esc(source.url) + '">' + txt(source.name) +
-        ' <span aria-hidden="true">↗</span></a>' + headline(source) +
+      item.sources.map(source => '<li>' + (source.url ? '<a href="' + esc(source.url) + '">' + txt(source.name) +
+        ' <span aria-hidden="true">↗</span></a>' : '<strong>' + txt(source.name) + '</strong>') + headline(source) +
         (source.note ? '<p>' + txt(source.note) + '</p>' : '') + '</li>').join('') + '</ul></section>';
     const original = item.sources[0];
     const originalCoverage = '<div class="editorial-original"><time datetime="' + esc(item.date) + '">' +
-      esc(storyDate(item.date)) + '</time><a class="arrow" href="' + esc(original.url) + '">' +
-      (item.id==='youjing-shanghai-jiahe-2026'?l('View catalogue entry','查看拍品图录'):l('Read the original','阅读原文')) + ' <span aria-hidden="true">↗</span></a><span>' +
+      esc(storyDate(item.date)) + '</time><a class="arrow" href="' + esc(original.url || '#story-sources') + '">' +
+      (!original.url ? l('Source note','来源说明') : item.id==='youjing-shanghai-jiahe-2026'?l('View catalogue entry','查看拍品图录'):l('Read the original','阅读原文')) + ' <span aria-hidden="true">' + (original.url ? '↗' : '↓') + '</span></a><span>' +
       txt(original.name) + '</span>' + headline(original) + '</div>';
     const relatedStories = stories.filter(story => story.id !== item.id).slice(0,3);
     await page(storyPath(item),choose(item.title),
