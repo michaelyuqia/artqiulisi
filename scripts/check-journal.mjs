@@ -1,0 +1,36 @@
+import {stories} from '../src/journal.mjs'
+import {readFileSync as read} from 'node:fs'
+import assert from 'node:assert/strict'
+const inventory=JSON.parse(read('docs/wechat-inventory.json'))
+const ids=new Set(stories.map(s=>s.id))
+assert.equal(ids.size,stories.length)
+const seen=new Set()
+for(const row of inventory.items){
+ for(const key of [row.id,row.url,row.date&&row.title+row.date].filter(Boolean)){
+  assert(!seen.has(key),key)
+  seen.add(key)
+ }
+ if(row.candidate)assert(ids.has(row.candidate))
+}
+const local=new Set(),remote=new Set()
+for(const s of stories){
+ const figures=[s.hero,...s.sections.map(x=>x.image),...s.gallery||[]].filter(Boolean)
+ for(const lang of ['en','zh']){
+  const html=read('dist/'+(lang==='zh'?'zh/':'')+(s.place||'journal')+'/'+s.id+'/index.html','utf8')
+  for(const [i,section] of s.sections.entries()){
+   assert(section.title[lang]&&section.body[lang])
+   assert(html.includes('id="story-section-'+(i+1)+'"'))
+   assert(html.includes(section.body[lang].split(/[&'"<>]/)[0].slice(0,28)))
+  }
+  for(const f of figures){
+   assert(f.caption[lang]&&html.includes(f.src.replaceAll('&','&amp;')),f.src)
+   if(f.src.startsWith('/')){
+    assert.equal(read('dist'+f.src).compare(read('public'+f.src)),0)
+    local.add(f.src)
+   }else remote.add(f.src)
+  }
+  for(const ref of s.sources)assert(html.includes(ref.url.replaceAll('&','&amp;')),ref.url)
+ }
+}
+console.log({pages:2*stories.length,localMediaCompared:local.size,externalImagesMarkupOnly:remote.size,inventory:inventory.items.length})
+for(const item of inventory.pressBatch) assert(ids.has(item.entry))
