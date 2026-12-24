@@ -34,3 +34,11 @@ for(const s of stories){
 }
 console.log({pages:2*stories.length,localMediaCompared:local.size,externalImagesMarkupOnly:remote.size,inventory:inventory.items.length})
 for(const item of inventory.pressBatch) assert(ids.has(item.entry))
+for(const prefix of ['dist/','dist/zh/']){
+ const portrait='/press/Qiuli-Si-official-portrait-2018.jpeg'
+ assert(read(prefix+'about/index.html','utf8').includes(portrait))
+ assert.deepEqual(read('dist'+portrait),read('public'+portrait))
+ const expo=read(prefix+'journal/jingdezhen-ceramics-expo-2018/index.html','utf8')
+ for(const label of ['240 × 120','圣宴2018','扑花蝴蝶若知人'])assert(expo.includes(label))
+ assert(read(prefix+'journal/guangzhou-art-fair-2018/index.html','utf8').includes('/about/'))
+}

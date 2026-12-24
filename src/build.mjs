@@ -870,7 +870,10 @@ for (const lang of ['en', 'zh']) {
   }
   await page('/about/',l('About Qiuli Si','关于司秋利'),heading(l('The artist','艺术家'),l('Qiuli Si','司秋利'),l('Contemporary ceramic artist · Born in Beijing, 1968','当代陶瓷艺术家 · 1968 年出生于北京')) + '<section class="wrap feature"><div><p class="deck">' + l('Qiuli Si works where painting and sculpture meet. His large ceramic panels combine raised forms, glaze and the changes that appear during firing. Their scale invites the viewer to move between the full composition and the texture of the surface.', '司秋利的创作结合绘画与雕塑。在大尺度瓷板上，浮雕、釉色与窑火留下的痕迹共同构成画面。观众可以在完整构图与表面肌理之间来回观看。') + '</p><p>' + l('The studio catalogue documents exhibition and working spaces in Songzhuang, Beijing, and Jingdezhen. In September 2026, Shanghai’s Tai Art Museum opened an exhibition of his monumental ceramics curated by Du Xiyun.', '工作室图册记录了位于北京宋庄和景德镇的展陈与工作空间。2026 年 9 月，由杜曦云策划的司秋利巨幅陶瓷作品展在上海泰美术馆开幕。') + '</p><p>' + arrow('/catalogue/artist-biography/',l('Read the studio biography','阅读图册艺术家简介')) + '</p><p>' +
     arrow('/journal/',l('Press and published references','媒体与出版资料')) + '</p><p id="contact">' + inquiryLink() + '</p></div>' +
-    (credit(exhibition) ? '<div>' + credit(exhibition) + '</div>' : '') + '</section>');
+    '<div><figure class="artist-portrait"><img src="/press/Qiuli-Si-official-portrait-2018.jpeg" width="591" height="1052" alt="' +
+    l('Qiuli Si beneath the calligraphic sign for his contemporary ceramic art studio','司秋利站在写有“司秋利·当代陶瓷艺术”的匾额下') + '"><figcaption>' +
+    l('Qiuli Si · From the Studio’s invitation of 21 November 2018 · 大地艺术中心','司秋利 · 选自2018年11月21日工作室邀请函 · 大地艺术中心') +
+    '</figcaption></figure>' + credit(exhibition) + '</div></section>');
   const inquiryTopics = [
     [l('Artwork and editions','作品与版次'),l('Ask about a work, availability or ceramic editions.','咨询作品、收藏机会或陶瓷版次。')],
     [l('Exhibitions and institutions','展览与机构合作'),l('Discuss exhibitions, loans or institutional collaborations.','洽谈展览、借展或机构合作。')],
