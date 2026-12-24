@@ -1173,3 +1173,10 @@ html:has(.journal-viewer[open]) { overflow:hidden; }
 .editorial-more .story-card-image img{object-fit:contain}
 @media(max-width:1020px){.journal-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.journal-topics a{padding:12px 8px;gap:7px;font-size:17px;min-height:64px}.journal-topics small{font-size:10px}.journal-heading{margin-top:28px}#archive-tools label:first-child{flex-basis:100%}}
+.work-families{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;margin:24px 0 32px}
+.work-families a{display:flex;align-items:baseline;gap:.6rem;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line);font:500 clamp(17px,1.4vw,22px)/1.25 var(--serif)}
+.work-families small{color:var(--accent);font:500 11px var(--sans)}
+.work-families small:last-child{margin-left:auto;color:var(--muted)}
+.work-families a:is(:hover,[aria-current]){color:var(--accent);border-color:currentColor;box-shadow:0 1px currentColor}
+@media(max-width:1100px){.work-families{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0}}
+@media(max-width:580px){.work-families{grid-template-columns:1fr;margin:12px 0 24px}}
