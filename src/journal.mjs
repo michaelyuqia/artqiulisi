@@ -50,6 +50,8 @@ export const bakerHouseAnnouncement = {
 const sailing = (id,en,zh) => picture('/press/selected-2019/2019-01-07X'+id+'.jpg',en+' · Qiuli Si, WeChat, 7 January 2019',zh+' · 图源：司秋利微信公众号，2019年1月7日');
 const eternity = (id,en,zh) => picture('/press/selected-2019/2019-04-11X'+id+(id<71?'.png':'.jpg'),en+' · Qiuli Si, WeChat, 11 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月11日');
 
+const mountains = (id,en,zh) => picture('/press/selected-2019/2019-04-12X'+id+'.png',en+' · Qiuli Si, WeChat, 12 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月12日');
+const tiankeng = (id,en,zh) => picture('/press/selected-2019/2019-04-20X'+id+'.jpg',en+' · Qiuli Si, WeChat, 20 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月20日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -333,6 +335,69 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'tiankeng-2019',date:'2019-04-20',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Stone from Space and the line that disappears','《天坑》：断而不断的线'),
+    description:t('A pale thread crosses the blue of Qiuli Si’s Stone from Space, vanishes behind a ridge and reappears farther on. Ten details follow its course across the relief.','一道浅色的线划过蓝釉，在凸起处隐去，又从远处浮现。循着十幅局部照片，细看司秋利《天坑》中断而不断的线。'),
+    hero:tiankeng(39,'Qiuli Si, Stone from Space (天坑), framed view. The April caption gives 240 × 120 cm.','司秋利《天坑》带框全景，4月原文标注240 × 120厘米。'),
+    sections:[
+      part('Above the frame’s inner edge','越过画面上沿',
+        'Start at the top of the photograph, where the blue rises to a peak against the pale surround. Just below it, a cluster of small hollows casts a patch of deep shadow. A few hold a glint of red or yellow. From a distance those points of light are easier to see than the rims around them.',
+        '从照片上方看起。蓝色在浅色衬底上隆起一个尖峰。稍往下，一簇小小的凹穴聚成一片深影，几处穴心闪着红光或黄光。退远来看，先看见的是这几点亮色，随后才辨得出四周起伏的边缘。',
+        tiankeng(96,'Stone from Space, detail of the upper edge against the mount.','《天坑》局部，衬底前起伏的上沿。')),
+      part('Following a broken line','从一段线到下一段',
+        'The studio’s April text draws attention to a particular quality of the line. The eye can follow it even where it breaks. Look at the pale loops on the right of the full view, then at the detail below. What looked like a single quick stroke broadens into a pool of cream, narrows to a filament and doubles back.',
+        '4月的推文用“断而不断”形容《天坑》里的线。先看全景右侧的浅色回环，再看下方局部。远看像是一笔带过的地方，近看却铺开了一片乳白，渐渐收成细丝，又折了回来。',
+        tiankeng(88,'Stone from Space, detail. Loops of pale glaze on deep blue.','《天坑》局部，深蓝底色上回旋的浅色釉线。')),
+      part('A change of scale','夜色深处',
+        'The writer likens the colours to the night sky and finds in them a sense of the mysteries of the universe. The photographs offer a way into that reading. In one view, a mesh of white stretches across dark folds. In the last, a single pale swirl fills almost the entire photograph. The frame has disappeared, along with any easy measure of distance.',
+        '原文由画中的夜色联想到宇宙的奥秘。翻看这组照片，起初还能看见白线织成的网横跨深色褶面。到了最后一幅，一团浅色的回旋几乎占满镜头。画框退出了视野，远近也变得难以衡量。',
+        tiankeng(114,'Stone from Space, the final detail in the April sequence.','《天坑》局部，4月图组最后一幅。'))
+    ],
+    gallery:[
+      tiankeng(67,'Stone from Space, fine lines crossing violet ridges.','《天坑》局部，越过紫色凸棱的细线。'),
+      tiankeng(92,'Stone from Space, a pale loop beside a dark fold.','《天坑》局部，深色褶面旁的浅色回环。'),
+      tiankeng(97,'Stone from Space, red and yellow among the white threads.','《天坑》局部，白线间的红点与黄点。'),
+      tiankeng(101,'Stone from Space, a violet edge above blue glaze.','《天坑》局部，蓝釉上方的紫色边缘。'),
+      tiankeng(105,'Stone from Space, intersecting trails of white.','《天坑》局部，交叠的白色线迹。'),
+      tiankeng(109,'Stone from Space, dark flecks in a lighter blue passage.','《天坑》局部，浅蓝釉面上的深色斑点。'),
+      tiankeng(113,'Stone from Space, white glaze edged in blue.','《天坑》局部，白釉边缘的一线蓝。')
+    ],
+    links:[['/works/qs-c-008/',t('Stone from Space in the Studio catalogue','工作室图册中的《天坑》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 20 April 2019','司秋利微信公众号 · 2019年4月20日',null,'司秋利当代陶瓷艺术馆--作品欣赏','zh-Hans'),
+      'Studio archive, pp. 1–9. The post gives the English title as “Stone from the Space” and the dimensions as 240 × 120 cm. The Studio catalogue uses Stone from Space and lists 120 × 240 cm.',
+      '工作室存档第1至9页。推文英文题名为“Stone from the Space”，尺寸标为240 × 120厘米。工作室图册采用“Stone from Space”，尺寸顺序为120 × 240厘米。')]
+  },
+  {
+    id:'mountains-and-seas-2019',date:'2019-04-12',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Legends of the Mountains and Seas, in seven details','《山海经的传说》：七幅局部里的山海'),
+    description:t('In Qiuli Si’s April portfolio, a sweep of blue meets a dense cluster of folded ceramic. Seen close up, the space beneath a single fold takes on the depth of a valley.','司秋利4月的图组里，一片开阔的蓝与密集的陶瓷褶面相接。镜头移近，一道折边下的空隙也有了山谷的纵深。'),
+    hero:mountains(62,'Qiuli Si, Legends of the Mountains and Seas (山海经的传说). The April portfolio records 240 × 120 cm.','司秋利《山海经的传说》，4月推文标注240 × 120厘米。'),
+    sections:[
+      part('Where a world begins','混沌初开',
+        'The studio opens with Pangu, the giant who separates heaven and earth in Chinese creation myth. Mountains, rivers, strange valleys and unfamiliar beasts follow in quick succession. The title invokes the Shanhaijing, the Classic of Mountains and Seas. The photographs leave the reader to find a landscape in the ceramic itself.',
+        '推文从盘古开天、混沌初开写起，山川河流、奇谷异兽接连出现。题名点出《山海经》，照片却把目光引向瓷面本身。顺着那些明暗交错的起伏看去，山谷在何处，水又流向哪里？',
+        mountains(98,'Legends of the Mountains and Seas, a long sweep of blue beside the raised forms.','《山海经的传说》局部，凸起的形体旁，一抹蓝色横向铺开。')),
+      part('The weight of a fold','折边之下',
+        'In the full view, the right half of the panel seems to carry most of its weight. The first two details show how much open space lies within that mass. Dark strips turn outwards. Light catches their edges, picking out a succession of narrow openings between them.',
+        '看全景，分量似乎都落在画面右半边。开头两幅局部却让人看到，这片稠密的深色里藏着许多空隙。几道暗色的薄边向外翻起，亮光沿着边缘走，照出其间一道又一道狭长的开口。',
+        mountains(85,'Legends of the Mountains and Seas, overlapping folds seen from the side.','《山海经的传说》局部，斜看层叠的褶面。')),
+      part('A line turns back','绕行的白线',
+        'Farther into the sequence, a white line winds twice around a dark oval. One turn is broad and milky, the next almost transparent. Compare that small circuit with the great arc of blue on the left of the panel. A movement that spans much of the composition fits here into a single detail.',
+        '再往后翻，一道白线绕着深色的椭圆形回旋。其间一段宽厚如乳，另一段薄得近乎透明。回看全景左侧那一大弧蓝色，原本横跨大半画面的动势，在这一小处也能看见。',
+        mountains(94,'Legends of the Mountains and Seas, pale loops around a dark centre.','《山海经的传说》局部，绕着深色中心的浅色线圈。'))
+    ],
+    gallery:[
+      mountains(64,'Legends of the Mountains and Seas, the first close view in the portfolio.','《山海经的传说》局部，原文第一幅近景。'),
+      mountains(86,'Legends of the Mountains and Seas, ochre and red on a projecting ridge.','《山海经的传说》局部，凸棱上的赭黄与红色。'),
+      mountains(90,'Legends of the Mountains and Seas, a pale opening between darker forms.','《山海经的传说》局部，深色形体间的一片亮色。'),
+      mountains(102,'Legends of the Mountains and Seas, two curled edges against blue.','《山海经的传说》局部，蓝色背景前的两道卷边。')
+    ],
+    links:[['/journal/mountains-and-flight-2019/',t('The January portfolio · Mountains and flight','1月图志 · 从《山海经的传说》到《飞天》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 12 April 2019','司秋利微信公众号 · 2019年4月12日',null,'司秋利当代陶瓷艺术作品欣赏','zh-Hans'),
+      'Studio archive, pp. 1–7. The 2 January post lists 300 × 150 cm under the same Chinese title. Whether the two posts show the same panel remains unconfirmed.',
+      '工作室存档第1至7页。1月2日推文中的同名作品标注为300 × 150厘米。两次刊载的是否为同一件作品，尚待核实。')]
   },
   {
     id:'eternity-2019', date:'2019-04-11', category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),

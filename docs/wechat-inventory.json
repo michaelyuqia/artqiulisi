@@ -313,6 +313,28 @@
       "relevance": "ceramics",
       "note": "永恒 330 × 120 cm. pp1–4 X38,40,67,71,75. Video unavailable (-62), omitted.",
       "sha256": "e7194464dfa81c0393c130abcf9d5ef4fb200cd33ccdcb4b3441eac0d4e49d72"
+    },
+    {
+      "id": "wx030",
+      "date": "2019-04-12",
+      "title": "司秋利当代陶瓷艺术作品欣赏",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "mountains-and-seas-2019",
+      "relevance": "ceramics",
+      "note": "山海经的传说 240 × 120 cm. pp1–7 X62,64,85,86,90,94,98,102. Do not equate with wx025.",
+      "sha256": "21251c19a503ce704a55c7d367411d664aa42cb96a8d1ec0c7dd1baee34c429a"
+    },
+    {
+      "id": "wx031",
+      "date": "2019-04-20",
+      "title": "司秋利当代陶瓷艺术馆--作品欣赏",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "tiankeng-2019",
+      "relevance": "ceramics",
+      "note": "天坑 240 × 120 cm. pp1–9 X39,67,88,92,96,97,101,105,109,113,114. Source English title Stone from the Space.",
+      "sha256": "1353420a1e012e9726f303e315cab36d47c3880938b90cb6f9cae74557ab2fdf"
     }
   ],
   "start": "2018-11-01",
