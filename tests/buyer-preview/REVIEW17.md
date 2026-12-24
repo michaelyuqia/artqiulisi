@@ -1,3 +1,14 @@
+## Release update for PR #10
+
+The historical rehearsal notes below describe the protected test build only. The production project has recorded migration `20261224045420` (assembled SHA-256 `6b68fd82f9f845f6b1cdf01b53c68aaf2b1fd544d5464ebfc55e665cece1b95c`). Do not repeat the first install. The release enables the same private inquiry RPC in /studio/ and /collect/. No test identities or sample offers ship in the browser bundles.
+
+- The owner uses Members / CRM → Inquiry paths. Verify current registration, bilingual details, dimensions, current front media and its separately staged private display copy. A work without the required evidence remains unavailable. Never publish a private picture just to make it eligible.
+- Confirm linked CRM contact and audience, approve the exact version and then open separately. Hide to revoke. Check Requests for inquiries. Keep internal notes separate from published replies.
+- Run Registry checks manually on review/buyer-crm-08 for the PostgreSQL 17 concurrency test in a new disposable database on the isolated GitHub runner. Verify the seven observed waits in its output. Auth and Storage in this test are fixtures. The main workflow separately verifies the deployment revision, public entries and anonymous denial. Never seed production to test these controls.
+- To roll back the UI, restore the previous Vercel deployment from main `0e0cc2d` and revert the merge in Git. Preserve the database and private objects. Review containment separately if database access must be suspended. Never drop Studio or inquiry records to reverse a release.
+
+---
+
 # Studio collector and CRM verification
 
 This branch remains in review. No activation, data changes or role grants accompany this commit. The Studio build keeps privateInquiries false. Live code uses the existing Studio session (staff/workflow.js → staff/collector.mjs) and Members & CRM (staff/portal.mjs → staff/buyer-desk.mjs). A login by itself must never reveal a work. The existing owner must select a current registered work and eligible media, approve a version with named, verified CRM contacts, purpose and customization limits, then explicitly open it. Recheck access for each request and object download. Hiding cannot recall a copy already delivered.

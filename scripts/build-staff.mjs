@@ -10,7 +10,7 @@ export function publicConfig(url, key) {
   return { url: new URL(url).origin, key };
 }
 // Release control is source-only. Never infer database readiness from a login or URL.
-export const privateInquiries = false;
+export const privateInquiries = true;
 export async function buildStaff() {
   await mkdir('dist/collect', {recursive:true});
   for(const name of ['index.html','buyer.css'])await copyFile('buyer/'+name,'dist/collect/'+name);
