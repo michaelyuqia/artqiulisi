@@ -1146,3 +1146,19 @@ html:has(.journal-viewer[open]) { overflow:hidden; }
 .journal-viewer p { flex:1 1 22rem; margin:0; color:inherit; }
 .journal-viewer footer a { color:#efcf94; }
 @media(max-width:380px){.journal-viewer header { font-size:12px; gap:5px; }}
+
+/* Journal archive */
+#archive-tools:not([hidden]){display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:1.5rem 0;padding:1rem 0;border-block:1px solid var(--line)}
+#archive-tools label{display:grid;gap:.4rem;font-size:.85rem;flex:1 1 10rem;min-width:0}
+#archive-tools label:first-child{flex-grow:2}
+#archive-tools :is(input,select,button){font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:2px;padding:.65rem;min-height:44px;min-width:0}
+#archive-tools button{cursor:pointer}
+#archive-tools output{align-self:center;font-size:.9rem}
+.journal-archive .story-card-image img{object-fit:contain}
+.journal-archive [data-archive-item]{min-width:0}
+.journal-archive h4{margin:1.25rem 0 .5rem}
+.archive-child{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:1rem;text-decoration:none;padding:.8rem 0;border-bottom:1px solid var(--line)}
+.archive-child img{width:100%;aspect-ratio:1.35;object-fit:contain;background:#eeece5}
+.archive-child small{display:block;color:var(--accent);margin-bottom:.3rem}
+.archive-child:hover{color:var(--accent)}
+@media(min-width:761px) and (max-width:1050px){.journal-archive .story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
