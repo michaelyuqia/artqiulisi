@@ -1156,9 +1156,20 @@ html:has(.journal-viewer[open]) { overflow:hidden; }
 #archive-tools output{align-self:center;font-size:.9rem}
 .journal-archive .story-card-image img{object-fit:contain}
 .journal-archive [data-archive-item]{min-width:0}
-.journal-archive h4{margin:1.25rem 0 .5rem}
-.archive-child{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:1rem;text-decoration:none;padding:.8rem 0;border-bottom:1px solid var(--line)}
-.archive-child img{width:100%;aspect-ratio:1.35;object-fit:contain;background:#eeece5}
-.archive-child small{display:block;color:var(--accent);margin-bottom:.3rem}
-.archive-child:hover{color:var(--accent)}
 @media(min-width:761px) and (max-width:1050px){.journal-archive .story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.journal-archive{padding-bottom:clamp(48px,8vw,120px)}
+.journal-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.journal-topics a{display:flex;gap:12px;align-items:center;text-decoration:none;background:var(--paper);padding:18px 14px;line-height:1.15;font:500 clamp(18px,1.6vw,25px)/1.15 var(--serif)}
+.journal-topics small{font:500 11px var(--sans);color:var(--accent);letter-spacing:.08em}
+.journal-topics small:last-child{margin-left:auto;color:var(--muted)}
+.journal-topics a:hover{background:#eeeae1}
+.journal-topics a[aria-current]{background:var(--dark);color:white}
+.journal-topics a[aria-current] small{color:#e3d3bd}
+.journal-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:44px}
+.journal-heading h2{font-size:clamp(30px,3.4vw,54px);margin:0}
+.journal-notice{border-top:2px solid var(--accent);padding:24px 0}
+.journal-notice h3{margin:16px 0}
+.journal-archive [hidden]{display:none}
+.editorial-more .story-card-image img{object-fit:contain}
+@media(max-width:1020px){.journal-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.journal-topics a{padding:12px 8px;gap:7px;font-size:17px;min-height:64px}.journal-topics small{font-size:10px}.journal-heading{margin-top:28px}#archive-tools label:first-child{flex-basis:100%}}
