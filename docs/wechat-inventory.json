@@ -335,6 +335,28 @@
       "relevance": "ceramics",
       "note": "天坑 240 × 120 cm. pp1–9 X39,67,88,92,96,97,101,105,109,113,114. Source English title Stone from the Space.",
       "sha256": "1353420a1e012e9726f303e315cab36d47c3880938b90cb6f9cae74557ab2fdf"
+    },
+    {
+      "id": "wx032",
+      "date": "2019-05-25",
+      "title": "司秋利当代陶瓷艺术馆《激情与力量》",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "passion-and-power-2019",
+      "relevance": "ceramics",
+      "note": "激情与力量 150 × 300 cm per May caption only. p1 X58 full, p2 X77, pp2–3 X78, pp3–4 X98, pp4–5 X102, pp5–6 X106, pp6–7 X110, pp7–8 X114.",
+      "sha256": "28d239c024604f635be201b8081f4cd4e6704eeacde5f638519dcf3d7c58aa32"
+    },
+    {
+      "id": "wx033",
+      "date": "2019-05-27",
+      "title": "司秋利当代陶瓷艺术《无极》 SiQiuli Contemporary Ceramic Art 《 Infinite 》",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "infinite-2019",
+      "relevance": "ceramics",
+      "note": "无极 530 × 270 cm. p1 X42 full, p2 X98, pp2–3 X99, pp3–4 X103, pp4–5 X107, pp5–6 X111, pp6–7 X115, pp7–8 X119, pp8–9 X123, pp9–10 X127.",
+      "sha256": "0caa5bfd0e8fda3c423c2a0b9294a1a402534868a9a2a9b1cfca8f4470d8e9d5"
     }
   ],
   "start": "2018-11-01",
