@@ -52,6 +52,8 @@ const eternity = (id,en,zh) => picture('/press/selected-2019/2019-04-11X'+id+(id
 
 const mountains = (id,en,zh) => picture('/press/selected-2019/2019-04-12X'+id+'.png',en+' · Qiuli Si, WeChat, 12 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月12日');
 const tiankeng = (id,en,zh) => picture('/press/selected-2019/2019-04-20X'+id+'.jpg',en+' · Qiuli Si, WeChat, 20 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月20日');
+const passion = (id,en,zh) => picture('/press/selected-2019/2019-05-25X'+id+'.jpg',en+' · Qiuli Si, WeChat, 25 May 2019',zh+' · 图源：司秋利微信公众号，2019年5月25日');
+const wuji = (id,en,zh) => picture('/press/selected-2019/2019-05-27X'+id+'.jpg',en+' · Qiuli Si, WeChat, 27 May 2019',zh+' · 图源：司秋利微信公众号，2019年5月27日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -335,6 +337,68 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'infinite-2019',date:'2019-05-27',category:t('Selected works · Porcelain','单件与组作 · 瓷板画'),
+    title:t('Infinite, from five metres to a single fold','《无极》：从五米长卷到一处折痕'),
+    description:t('In Qiuli Si’s Infinite, a broad arc of red sweeps across a porcelain panel 5.3 metres wide. Nine close views bring the eye down to a single curl of yellow.','一道红色的弧线掠过宽5.3米的瓷板。沿着九幅局部照片走近司秋利的《无极》，看见一小片卷起的明黄。'),
+    hero:wuji(42,'Qiuli Si, Infinite (无极), photographed outdoors. The studio gives 530 × 270 cm.','司秋利《无极》室外全景，原文标注530 × 270厘米。'),
+    sections:[
+      part('Sunlight over mountains and sea','山海之间',
+        'Look first at the patch of orange high on the right. To its left, streaks of red bend down towards the blue. The studio’s English text evokes sunlight falling on mountains and sea. Its Chinese companion speaks of awe and affection for the natural world. The photographs leave us free to find the horizon for ourselves.',
+        '先看画面右上方那片橙色。往左，几道红色向下弯，落入深蓝。工作室的英文短文写阳光洒在山海之间，中文原文则点出人对自然的敬畏与热爱。至于海天在哪里交接，不妨循着色彩自己去找。',
+        wuji(98,'Infinite, detail. Long bands of yellow and white descend between red and blue.','《无极》局部，红蓝之间垂落的黄白色带。')),
+      part('Where the light catches','光停在凸起处',
+        'The studio pairs two images in its account of firing, a painting and a flow of lava. The comparison comes into focus low in the composition. A pale, finely streaked passage seems to run past a bank of dark folds. The folds catch the light along their rims, and for a moment the direction of the light is as legible as the direction of the painted line.',
+        '谈及烧制，工作室把绘画与熔岩并置。看画面下部，便能体会这个比喻。浅色细纹仿佛沿着深色褶皱流过，一道道凸棱的边缘映着光。顺着这些亮边看去，既能读出线条的走向，也能看出光从哪里来。',
+        wuji(103,'Infinite, detail. Small yellow projections above fine grey lines.','《无极》局部，灰色细纹上方点点隆起的黄色。')),
+      part('A small turn of yellow','一抹黄的转折',
+        'In the full view it is easy to follow the great sweep of the composition and miss its smallest turns. In the penultimate photograph a yellow edge curls back on itself. The shadow inside that fold gives us a measure of depth that the dimensions of the panel alone cannot convey.',
+        '看全图时，目光容易跟着大弧线走，错过极小的转折。原图组倒数第二幅里，一片明黄向内翻卷。折痕里的一道阴影，让人看见长宽尺寸之外的深度。',
+        wuji(123,'Infinite, detail. A yellow curl among scattered points of red.','《无极》局部，红点间卷起的一抹黄。'))
+    ],
+    gallery:[
+      wuji(99,'Infinite, detail. White breaks through a band of red.','《无极》局部，红色间透出的白。'),
+      wuji(107,'Infinite, detail. An orange field edged in blue and white.','《无极》局部，蓝白围合的橙色。'),
+      wuji(111,'Infinite, detail. Pale striations spread across a dark ground.','《无极》局部，深色底上散开的浅色细纹。'),
+      wuji(115,'Infinite, detail. Light along the edges of dark folds.','《无极》局部，深色褶皱边缘的反光。'),
+      wuji(119,'Infinite, detail. Yellow flecks against deep violet.','《无极》局部，深紫色中的黄点。'),
+      wuji(127,'Infinite, detail. Orange and black sweep down towards blue.','《无极》局部，橙黑色弧线向下转入蓝色。')
+    ],
+    links:[['/works/qs-c-001/',t('Infinite in the Studio catalogue','工作室图册中的《无极》')],['/journal/new-year-panels-2018/',t('Infinite in the New Year greetings','新年贺词中的《无极》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 27 May 2019','司秋利微信公众号 · 2019年5月27日',null,'司秋利当代陶瓷艺术《无极》 SiQiuli Contemporary Ceramic Art 《 Infinite 》','zh-Hans'),
+      'Studio archive, pages 1–10. The May portfolio presents Infinite on its own, with nine details. The December 2018 greetings paired it with two other panels.',
+      '工作室存档第1至10页。5月专篇收录《无极》全景与九幅局部。2018年12月的贺词则将它与另两幅瓷画并列。')]
+  },
+  {
+    id:'passion-and-power-2019',date:'2019-05-25',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Passion and Power, a diagonal in yellow','《激情与力量》：一道斜上的明黄'),
+    description:t('A figure beside the frame gives the first sense of scale. Seven details reveal how Qiuli Si built a rising diagonal out of small, sharply shadowed forms.','画框旁的身影让人初识作品的尺度。再看七幅局部，司秋利笔下那道斜升的亮色，原来由投下浓影的小小起伏连缀而成。'),
+    hero:passion(58,'Qiuli Si, Passion and Power (激情与力量). The caption of 25 May gives 150 × 300 cm.','司秋利《激情与力量》全景，5月25日原文标注150 × 300厘米。'),
+    sections:[
+      part('Against the vertical','竖线之间',
+        'Behind the frame, a row of upright bars divides the daylight into narrow strips. They make a quiet foil for the movement inside the frame. Yellow gathers at the lower left, then climbs towards the upper right, thinning to a few isolated marks as it goes.',
+        '画框后，一排竖杆把日光分成细长的条带。衬着这些笔直的线，框内的动势格外鲜明。黄色从左下方聚起，斜向右上，越往高处越疏，最后只剩零星几笔。',
+        passion(98,'Passion and Power, detail. The diagonal opens out into blue.','《激情与力量》局部，斜向上方渐渐散入蓝色的黄。')),
+      part('Inside a stroke','一笔之内',
+        'The short text that opens the portfolio traces passion from a dream to an act. The first close photograph offers a way to see that passage. What reads from across the room as a stroke of yellow has rims, openings and deep pockets of shade. Through one opening the blue of the surrounding field comes back into view.',
+        '推文开篇从梦想写到行动。回看第一幅局部，远处看似一笔的黄，近处有了翻起的边沿、大小不一的孔洞和深浅各异的阴影。透过其中一处孔洞，又能望见周围的蓝。',
+        passion(77,'Passion and Power, detail. Openings in the raised yellow surface.','《激情与力量》局部，黄色凸面上的孔洞。')),
+      part('The quieter half','蓝白深处',
+        'Away from the yellow, the spaces between marks become almost as interesting as the marks themselves. In one photograph a pale band threads its way through blue. In the next close views the blue breaks into dots, some so fine that the white seems to be gathering them up as it moves.',
+        '离开明黄，点与点之间的空隙也耐人寻味。一条浅色带从蓝色中蜿蜒穿过。再靠近，蓝色散成密密疏疏的细点，仿佛被流动的白色一路卷起。',
+        passion(110,'Passion and Power, detail. Blue dots and fine streaks on a pale ground.','《激情与力量》局部，浅底上的蓝点与细纹。'))
+    ],
+    gallery:[
+      passion(78,'Passion and Power, detail. Dark blue spreading into white.','《激情与力量》局部，晕入白色的深蓝。'),
+      passion(102,'Passion and Power, detail. A pale band across the blue.','《激情与力量》局部，横穿蓝色的浅色带。'),
+      passion(106,'Passion and Power, detail. Red accents beside a block of yellow.','《激情与力量》局部，黄色块面旁的几点红。'),
+      passion(114,'Passion and Power, detail. A raised yellow edge casts a shadow.','《激情与力量》局部，黄色翘边投下的阴影。')
+    ],
+    links:[],
+    sources:[annotated(source('Qiuli Si · WeChat · 25 May 2019','司秋利微信公众号 · 2019年5月25日',null,'司秋利当代陶瓷艺术馆《激情与力量》','zh-Hans'),
+      'Studio archive, pages 1–8. The dimensions refer only to the vertical panel pictured in this portfolio.',
+      '工作室存档第1至8页。此处尺寸仅指本篇所示的竖幅作品。')]
   },
   {
     id:'tiankeng-2019',date:'2019-04-20',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
