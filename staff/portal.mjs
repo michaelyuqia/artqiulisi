@@ -145,7 +145,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  if(!(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__)&&!legacy&&!previous){
   host.className='buyer-inquiries'
   box.prepend(host)
-  buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog,openWork}))
+  buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog&&!client.visibilityReview,openWork}))
  }
  const buyers=legacy?null:buyerDesks.get(host)
  host.hidden=legacy
@@ -256,7 +256,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
    if(buyers&&['registered','approved'].includes(r.state))node(card,'button','Buyer requests · 查看买家咨询',{type:'button',onclick:()=>buyers.openContact(r.id)})
-   if(buyers&&(!buyerOnly||client.sampleCatalog)&&r.current==='collector'&&['registered','approved'].includes(r.state))
+   if(buyers&&(!buyerOnly||client.sampleCatalog||client.visibilityReview)&&r.current==='collector'&&['registered','approved'].includes(r.state))
     node(card,'button','Linked works · 已关联作品',{type:'button',onclick:()=>buyers.openPaths(null,r)})
    if(buyerOnly)return
    if(memberActions&&r.current)card.append(memberActions({email:r.email,role:r.current}))

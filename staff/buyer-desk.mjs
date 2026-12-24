@@ -467,7 +467,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   heading(list,'Buyer visibility · 买家可见范围')
   if(!data.controls){el(list,'p','Visibility controls unavailable. Check the migration. · 暂不可管理，请检查数据库版本。');return}
   el(list,'p','Approve each version first. Only opening it lets verified buyers see it. · 核准后仍隐藏，需另行向已验证的买家开放。')
-  if(!reviewOnly&&!client.sampleCatalog){
+  if(!reviewOnly&&!client.sampleCatalog&&!client.visibilityReview){
    const preview=el(list,'a','Buyer sign-in ↗ · 买家登录')
    preview.href='/collect/';preview.target='_blank';preview.rel='noopener noreferrer'
    el(list,'small','Uses the separate buyer session in this browser. No impersonation. · 使用浏览器中的独立买家会话。')
@@ -550,13 +550,13 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
      cancel.focus()
     },'')
    }
-   if(o.active)button(actions,'Retire · 停用',()=>{
+   if(o.active&&!client.visibilityReview)button(actions,'Retire · 停用',()=>{
     if(canLeave()&&confirm('Retire this version? 停用此版本？\n'+o.id+' / v'+o.version))save({op:'retire',id:o.id,version:o.version,confirmed:true})
    })
   }
   if(client.sampleCatalog){
    el(list,'p','Sample only. Sign out to reset. · 仅限模拟，退出重置。')
-  }else if(!clientFilter)offerForm(main,client,data.sources,data.offers,payload=>{
+  }else if(!clientFilter&&!client.visibilityReview)offerForm(main,client,data.sources,data.offers,payload=>{
    if(!editingLinks||canLeave())save(payload)
   })
  }

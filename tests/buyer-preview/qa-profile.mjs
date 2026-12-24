@@ -22,6 +22,18 @@ export async function requestLink(client,email,origin){
  }})
  if(error)throw error
 }
+// The browser may expose only the existing, pre-seeded approval workflow.
+// Confirm the owner RPC and named-access schema before enabling its controls.
+const verifiedReviewers=new WeakSet()
+export async function reviewerQA(client,account,valid){
+ if(!account.desk||account.email!=='user1@example.invalid'||!valid())throw Error('Studio owner required')
+ const {data,error}=await client.rpc('qs_buyer',{p:{op:'sources'}})
+ if(!valid()||error||data?.controls!==true||data?.namedAccess!==true||
+    !Array.isArray(data.offers)||!Array.isArray(data.links))throw Error('Named access unavailable')
+ const reviewer={...account}
+ verifiedReviewers.add(reviewer)
+ return scopedQA(client,reviewer,valid)
+}
 export async function identifyQA(client){
  const {data,error}=await client.auth.getUser()
  const email=data?.user?.email
@@ -54,9 +66,19 @@ export function scopedQA(client,account,valid){
    return same(result.data?.session?.user)?result:denied()
   }
  }
+ const visibilityReview=verifiedReviewers.has(account)
  const ops=account.desk?['catalog','case','queue','contacts','claim','follow','link','note','review','publish']:
   ['catalog','account','draft','history','receipt','earlier','save','lookup','submit','withdraw','reply']
+ if(visibilityReview)ops.push('sources','visibility')
  async function rpc(name,{p}){
+  if(p?.op==='visibility'){
+   if(!visibilityReview||!valid()||name!=='qs_buyer'||p.confirmed!==true||
+      !['approve','open','hide'].includes(p.decision))return denied()
+   if(p.decision==='approve'&&(!Array.isArray(p.recipients)||!p.recipients.length||
+     p.recipients.some(r=>!['user2@example.invalid','user3@example.invalid'].includes(r?.email))))return denied()
+   const {data,error}=await auth.getUser()
+   if(error||!same(data?.user))return denied()
+  }
   const apply=!account.desk&&name==='qs_portal'&&p.op==='apply'&&p.role==='collector'
   if(!valid()||(!apply&&(name!=='qs_buyer'||!ops.includes(p.op))))return denied()
   const payload=apply?{op:'apply',role:'collector',person:p.person}:
@@ -69,7 +91,7 @@ export function scopedQA(client,account,valid){
   const res=await client.storage.from(bucket).download(key,{}, {cache:'no-store'})
   return valid()?res:denied()
  }})}
- return {auth,rpc,storage}
+ return {auth,rpc,storage,visibilityReview}
 }
 
 // Deny known non-QA references without listing unrelated project names.
