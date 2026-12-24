@@ -1,3 +1,4 @@
+import {displayKey} from '../../buyer/media.mjs'
 // Activation requires a separately reviewed QA project reference in source.
 // Never read a production environment variable or accept a project from a URL.
 const approvedRef=null
@@ -64,8 +65,8 @@ export function scopedQA(client,account,valid){
   return valid()?res:denied()
  }
  const storage={from:bucket=>({async download(key){
-  if(!valid()||bucket!=='show-images'||!/^site\/[0-9a-f]{64}\.webp$/.test(key))return denied()
-  const res=await client.storage.from(bucket).download(key)
+  if(!valid()||bucket!=='show-images'||!displayKey(key))return denied()
+  const res=await client.storage.from(bucket).download(key,{}, {cache:'no-store'})
   return valid()?res:denied()
  }})}
  return {auth,rpc,storage}

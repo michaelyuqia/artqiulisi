@@ -99,7 +99,9 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  box.hidden=false;box.replaceChildren(...(previous?[previous]:[]),root)
  const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork})
  const alive=()=>valid()&&root.isConnected
- let legacy=false
+ const staged=typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__
+ if(staged&&buyerOnly){stop();return}
+ let legacy=staged
  const fetchPage=async query=>{
   if(legacy){
    const {data,error}=await client.rpc('qs_portal',{p:{op:'list'}})
@@ -112,10 +114,14 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
    return {rows,state,more:false,pending:pending.length,unsent:pending.filter(r=>r.mail!=='accepted').length,
     rooms:pending.filter(r=>r.project==='Dallas'&&r.requested==='partner'&&r.sms_state!=='accepted').length}
   }
+  if(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__){
+   throw Error('Private inquiries disabled')
+  }else{
   const {data,error}=await client.rpc('qs_buyer',{p:{op:'contacts',scope:buyerOnly?'buyers':'studio',...query}})
   if(error)throw error
   if(!Array.isArray(data?.rows)||data.rows.length>25)throw Error('Invalid contact page')
   return data
+  }
  }
  function stop(){
   if(!alive())return
@@ -136,7 +142,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  start.remove()
  const host=previous||document.createElement('div')
  if(legacy)node(root,'p','Buyer inquiries unavailable. Existing Studio contacts are shown. · 买家咨询尚未启用，当前显示原工作室联系人。',{role:'status'})
- if(!legacy&&!previous){
+ if(!(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__)&&!legacy&&!previous){
   host.className='buyer-inquiries'
   box.prepend(host)
   buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog,openWork}))

@@ -9,10 +9,12 @@ export function publicConfig(url, key) {
     throw Error('Expected the studio Supabase URL and publishable key');
   return { url: new URL(url).origin, key };
 }
+// Release control is source-only. Never infer database readiness from a login or URL.
+export const privateInquiries = false;
 export async function buildStaff() {
   await mkdir('dist/collect', {recursive:true});
   for(const name of ['index.html','buyer.css'])await copyFile('buyer/'+name,'dist/collect/'+name);
-  await build({entryPoints:['buyer/live.mjs'],bundle:true,platform:'browser',minify:true,outfile:'dist/collect/buyer.js'});
+  await build({entryPoints:[privateInquiries?'buyer/live.mjs':'buyer/entrance.mjs'],bundle:true,platform:'browser',minify:true,outfile:'dist/collect/buyer.js'});
   await mkdir('dist/voice',{recursive:true});
   await copyFile('staff/local-worker.js','dist/voice/local-worker.js');
   await copyFile('staff/local-voice.mjs','dist/voice/local-voice.mjs');
@@ -25,7 +27,7 @@ export async function buildStaff() {
     await copyFile('staff/' + name, 'dist/studio/' + name);
   await writeFile('dist/studio/config.json', JSON.stringify(config));
   await build({
-    entryPoints: ['staff/app.js'],
+    entryPoints: ['staff/app.js'],define:{__QS_SALON_ONLY__:String(!privateInquiries)},
     bundle: true,
     platform: 'browser',
     minify: true,

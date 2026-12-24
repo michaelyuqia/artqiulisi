@@ -4,15 +4,15 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import { migration } from '../scripts/assemble-studio.mjs';
 
-export async function seed(t,{beforeInstall,buyerInstall}={}){
+export async function seed(t,{beforeInstall,buyerInstall,beforeBuyer}={}){
   const db = new PGlite();
   t?.after(() => db.close());
-  return populateDisposableFixture(db,beforeInstall,buyerInstall)
+  return populateDisposableFixture(db,beforeInstall,buyerInstall,beforeBuyer)
 }
 
 // For the PGlite wrapper above and the explicitly gated, empty CI service only.
 // Creates fake Auth and Storage. Never point this at Supabase.
-export async function populateDisposableFixture(db,beforeInstall,buyerInstall){
+export async function populateDisposableFixture(db,beforeInstall,buyerInstall,beforeBuyer){
   await db.exec(`
  create role anon; create role authenticated;
  create schema auth; create schema storage;
@@ -48,8 +48,10 @@ export async function populateDisposableFixture(db,beforeInstall,buyerInstall){
       insert into auth.sessions values(current_setting('test.sid')::uuid,auth.uid(),null);`)
     if (n===1||n===4) await db.exec(`insert into registry.staff values(auth.uid(),'${n===1?'admin':'photographer'}',true)`)
   }
-  for(const name of ['portal','portal-project','member-media','viewing','room-review','curation','archive-actions','buyer'])
+  for(const name of ['portal','portal-project','member-media','viewing','room-review','curation','archive-actions','buyer']){
+    if(name==='buyer'&&beforeBuyer)await beforeBuyer(db)
     await db.exec(name==='buyer'&&buyerInstall?buyerInstall:readFileSync(new URL(`../db/${name}.sql`,import.meta.url),'utf8'))
+  }
   const rpc=p=>q('select public.qs_buyer($1) v',[p])
   const client={rpc:async (name,{p})=>{
     assert.equal(name,'qs_buyer')

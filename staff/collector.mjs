@@ -1,4 +1,5 @@
 // Reuse the Studio client and session. Shadow DOM isolates layout, never authorization.
+import {salon} from '../buyer/salon.mjs'
 import {mount} from '../buyer/app.mjs'
 
 export function collectorDesk(container,client,user,{sample=false}={}){
@@ -40,7 +41,14 @@ export function collectorDesk(container,client,user,{sample=false}={}){
    observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
    lifecycle.signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
   }}
- const ready=layout.then(()=>{if(!lifecycle.signal.aborted)return mount(client,sample,null,context)}).catch(()=>{
+ const ready=layout.then(()=>{
+  if(lifecycle.signal.aborted)return
+  if(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__){
+   nav.hidden=true
+   context.localized(value=>salon(main,value,true))
+   salon(main,lang(),true)
+  }else return mount(client,sample,null,context)
+ }).catch(()=>{
   if(!lifecycle.signal.aborted){
    nav.replaceChildren()
    main.textContent='Unable to open the collection. Refresh to retry. · 暂时无法打开收藏，请刷新重试。'
