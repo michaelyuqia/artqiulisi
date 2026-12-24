@@ -49,12 +49,15 @@ test('Hosted profile fails closed, restricts mail to test accounts and checks re
  assert.ok(!Object.keys(bundle.metafile.inputs).some(k=>/fixture|simulation|lab\.mjs|live\.mjs|staff\/app\.js/.test(k)))
 })
 
-test('Studio bundles the existing CRM and the buyer queue in one staff app, with a separate buyer login',async()=>{
+test('Studio bundles the existing CRM and the buyer queue in one staff app, with a dedicated Salon tab',async()=>{
  const inputs=Object.keys((await build({entryPoints:['staff/app.js'],write:false,bundle:true,platform:'browser',metafile:true})).metafile.inputs)
  for(const mod of ['staff/portal.mjs','staff/buyer-desk.mjs'])assert.ok(inputs.includes(mod),mod)
  assert.ok(!inputs.some(x=>x.startsWith('tests/')||x==='buyer/live.mjs'))
  const html=await load('staff/index.html')
- assert.match(html,/href="\/collect\/"/)
+ assert.doesNotMatch(html,/href="\/collect\/"/)
+ assert.match(html,/data-mode="collector">Collector’s Salon/)
+ assert.match(html,/name="password"/)
+ assert.match(await load('buyer/live.mjs'),/target.searchParams.set\('entry','collector'\)/)
  assert.match(html,/<section id="team" hidden>\s*<section id="crm">/)
  const app=await load('staff/app.js')
  assert.match(app,/if\(id==='team'&&admin\)contacts\(client,/)

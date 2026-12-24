@@ -721,7 +721,7 @@ function archiveRow(f,refs,seq,offset){
    series.setAttribute('aria-label','Edit series · 修改系列 '+f.series+' '+f.code);
    tools.append(button('Review · 核对',()=>inspectRegistration(f.card)));
    if(f.visibility==='active'&&['O','D'].includes(f.kind)){
-    const link=button('Buyer access · 买家权限',()=>{
+    const link=button('Customize Salon · 定制雅集',()=>{
      const tab=document.querySelector('nav button[data-panel="team"]');
      if(!admin||seq!==request||!tab)return;
      buyerWork={code:f.code,version:f.version,kind:f.kind};
@@ -1617,7 +1617,7 @@ el('login').onsubmit = async (e) => {
   }
   if (b.disabled) return;
   localStorage.setItem('qs-entry',el('login').dataset.mode);
-  const label = b.textContent;
+  b.dataset.sending='true';
   b.disabled = true;
   b.textContent = 'Sending… · 发送中';
   let delay = 0;
@@ -1627,7 +1627,7 @@ el('login').onsubmit = async (e) => {
       options: {
         shouldCreateUser: true,
         data:{entry:el('login').dataset.mode},
-        emailRedirectTo: location.origin + '/studio/',
+        emailRedirectTo: location.origin + studioPath(),
       },
     });
     if (error?.status === 429) {
@@ -1649,7 +1649,7 @@ el('login').onsubmit = async (e) => {
     say('Connection failed. Please try again. · 连接失败，请稍后再试。');
   } finally {
     const restore = () => {
-      b.textContent = label;
+      delete b.dataset.sending; b.textContent=b.dataset.label;
       b.disabled = false;
     };
     if (delay) {
@@ -1673,6 +1673,15 @@ el('exit').onclick = async () => {
   say(error ? 'Unable to sign out. Close this tab.' : 'Signed out.');
 };
 const studioOrigin='https://qiulisistudio.vercel.app';
+function studioPath(){
+  const target=new URL('/studio/',studioOrigin)
+  if(el('login').dataset.mode==='collector'){
+    target.searchParams.set('entry','collector')
+    const work=new URLSearchParams(location.search).get('work')
+    if(/^[a-zA-Z0-9_-]{1,96}$/.test(work||''))target.searchParams.set('work',work)
+  }
+  return target.pathname+target.search
+}
 function retryLogin(){
   say('Could not connect to the studio. · 连接工作室失败，请检查网络。');
   el('notice').append(' ',button('Retry · 重试',()=>location.reload()));
@@ -1680,7 +1689,7 @@ function retryLogin(){
 async function start() {
   if(location.origin!==studioOrigin){
     // Never copy auth fragments, credentials or arbitrary redirect targets across origins.
-    const target=new URL('/studio/',studioOrigin);
+    const target=new URL(studioPath(),studioOrigin);
     if(new URLSearchParams(location.search).get('view')==='provenire')target.searchParams.set('view','provenire');
     el('login').hidden=true;
     el('modes').hidden=true;
@@ -1708,7 +1717,7 @@ async function start() {
   }
   const receivedLink = /(?:access_token|error)=/.test(location.hash);
   const { data, error } = await client.auth.getSession();
-  history.replaceState(null, '', '/studio/');
+  history.replaceState(null, '', studioPath());
   el('password-login').disabled = el('email-login').disabled = false;
   if (!data.session && (error || receivedLink))
     return say(

@@ -313,16 +313,16 @@ function offerForm(p,client,sources,offers,save){
  f.oninput=f.onchange=()=>{source.setCustomValidity('');storyEn.setCustomValidity('');storyZh.setCustomValidity('');show.hidden=true;show.replaceChildren()}
 }
 
-export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,openWork}={}){
+export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,openWork,salonOnly=false}={}){
  let revealContact,workFilter,clientFilter,editingLinks=false
  const alive=()=>valid()&&host.isConnected
  const details=el(host,'details','','buyer-desk')
- const summary=el(details,'summary','Buyer requests · 藏家与采购咨询')
+ const summary=el(details,'summary',salonOnly?'Customize Collector’s Salon · 定制藏家雅集':'Buyer requests · 藏家与采购咨询')
  const nav=row(details)
  const feedback=el(details,'p','','bq-status')
  feedback.setAttribute('role','status');feedback.tabIndex=-1
  const main=el(details,'div')
- let more=false,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=false,loaded=false
+ let more=false,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=salonOnly,loaded=false
  const canLeave=()=>!busy&&(!dirty||confirm('Discard unsaved text? 放弃未保存的内容？'))
  main.oninput=e=>{
   const form=e.target.closest('form')
@@ -330,6 +330,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  }
  const queue=button(nav,'Requests · 咨询列表',()=>{if(canLeave()){contact='';filter='all';query='';receiptId=null;offers=false;load()}})
  const catalog=button(nav,'Inquiry paths · 咨询入口',()=>{if(canLeave()){workFilter=clientFilter=null;offers=true;load()}})
+ queue.hidden=salonOnly
  catalog.hidden=reviewOnly
  button(nav,'Refresh · 刷新',()=>{
   if(receiptId&&!offers)return refreshCase()
@@ -464,13 +465,13 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  }
  function renderOffers(data){
   const list=el(main,'section','','bq-list')
-  heading(list,'Buyer visibility · 买家可见范围')
+  heading(list,'Customize Collector’s Salon · 定制藏家雅集')
   if(!data.controls){el(list,'p','Visibility controls unavailable. Check the migration. · 暂不可管理，请检查数据库版本。');return}
   el(list,'p','Approve each version first. Only opening it lets verified buyers see it. · 核准后仍隐藏，需另行向已验证的买家开放。')
   if(!reviewOnly&&!client.sampleCatalog&&!client.visibilityReview){
    const preview=el(list,'a','Buyer sign-in ↗ · 买家登录')
-   preview.href='/collect/';preview.target='_blank';preview.rel='noopener noreferrer'
-   el(list,'small','Uses the separate buyer session in this browser. No impersonation. · 使用浏览器中的独立买家会话。')
+   preview.href='/studio/?entry=collector';preview.target='_blank';preview.rel='noopener noreferrer'
+   el(list,'small','Use a collector account to see its private selection. · 请使用藏家账号查看其专属作品。')
   }
   if(!data.namedAccess&&!client.sampleCatalog){
    el(list,'p','Named access requires the reviewed database update. No changes made. · 需先完成指定联系人数据库更新，未更改权限。')
@@ -533,7 +534,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
      }
      if(!client.sampleCatalog&&o.image?.startsWith('site/'))el(review,'small','Already on the public site. Hiding here does not withdraw that image. · 此图已在官网公开，此处隐藏不影响官网。')
      if(cmd==='approve'&&data.namedAccess){
-      readLinks=recipientPicker(review,o,search=>staffCall(client,{op:'contacts',scope:'buyers',search}),alive,()=>{editingLinks=true;dirty=true})
+      readLinks=recipientPicker(review,o,search=>staffCall(client,{op:salonOnly?'salon_contacts':'contacts',scope:'buyers',search}),alive,()=>{editingLinks=true;dirty=true})
      }
      const bar=row(review)
      const cancel=button(bar,'Cancel · 取消',()=>{if(editor)editor.inert=false;editingLinks=false;dirty=!!editor?.dataset.edited;review.replaceChildren();trigger.focus()})
@@ -550,7 +551,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
      cancel.focus()
     },'')
    }
-   if(o.active&&!client.visibilityReview)button(actions,'Retire · 停用',()=>{
+   if(!salonOnly&&o.active&&!client.visibilityReview)button(actions,'Retire · 停用',()=>{
     if(canLeave()&&confirm('Retire this version? 停用此版本？\n'+o.id+' / v'+o.version))save({op:'retire',id:o.id,version:o.version,confirmed:true})
    })
   }
