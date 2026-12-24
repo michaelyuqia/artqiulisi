@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Next after Dec 25: check Dec 30 and Dec 31 New Year cards separately, then January 2019. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
+  "cursor": "Next 2019-01-04 then Jan 5 (similar red/blue covers), Jan 6 (paired room views), then pale pink detail card, date pending. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
   "items": [
     {
       "id": "wx001",
@@ -228,6 +228,46 @@
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
       "note": "Permanence is an artistic aspiration. No conservation claim or work identification."
+    },
+    {
+      "id": "wx023",
+      "date": "2018-12-30",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "22:01 greeting, aerial, captions and closing group checked. Video removed (-62).",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "无极 530×270, 圣宴2018 520×260, 龙凤呈祥 300×150 cm per post. Last differs from 120×240 catalogue. No reconciliation or record changes. Native reader, permalink pending. Post-fair context only."
+    },
+    {
+      "id": "wx024",
+      "date": "2018-12-31",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "10:00 greeting, three captions, aerial and closing group checked. Opening embeds not fully loaded.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Same caption sequence as wx023, different placement of aerial and expanded auspicious reading. Count once. Native reader, permalink pending. Post-fair context only."
+    },
+    {
+      "id": "wx025",
+      "date": "2019-01-02",
+      "title": "司秋利当代陶瓷艺术--作品欣赏",
+      "url": null,
+      "state": "00:14 introduction, framed view, first detail and footer checked. Intermediate details pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "山海经的传说 300×150 cm per post. Pangu. Detail views belong to the panel. Native reader, permalink pending. Post-fair context only."
+    },
+    {
+      "id": "wx026",
+      "date": "2019-01-03",
+      "title": "司秋利当代陶瓷艺术--作品欣赏",
+      "url": null,
+      "state": "00:25 introduction, framed view, caption and opening details checked. Remaining images pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "飞天 300×150 cm per post. I Ching. Do not equate with 240×120 record. No external photo reuse. Native reader, permalink pending. Post-fair context only."
     }
   ],
   "start": "2018-11-01",
@@ -259,6 +299,10 @@
     "wx019",
     "wx020",
     "wx021",
-    "wx022"
+    "wx022",
+    "wx023",
+    "wx024",
+    "wx025",
+    "wx026"
   ]
 }
