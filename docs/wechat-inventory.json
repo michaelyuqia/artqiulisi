@@ -291,6 +291,28 @@
       "candidate": "nirvana-rebirth-2023",
       "relevance": "ceramics",
       "note": "Separate submission. Keep chronological cursor. 2023-02-28 Nirvana Rebirth.pdf SHA256 3080fc6eb3495daaaec22679d39e11b859076a11bef982c330da4402afd8b933. Pages 2–4, X54 X82 X83 X87 X88 (lead), one work. Watermarks retained. Exclude 01:40 poster, QR and footer. No dimensions or work date stated."
+    },
+  {
+      "id": "wx028",
+      "date": "2019-01-07",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "Archive PDF and static photographs checked. Permalink unknown.",
+      "candidate": "smooth-sailing-2019",
+      "relevance": "ceramics",
+      "note": "一帆风顺 50 × 100 cm. pp1–8 X48,80,81,85,101,105,109,113,114.",
+      "sha256": "b7c5f03de37c790fb8a134944cd974746fbe3e193a6b9e4e96b41af53f30862b"
+    },
+    {
+      "id": "wx029",
+      "date": "2019-04-11",
+      "title": "司秋利当代陶瓷艺术作品欣赏--永恒",
+      "url": null,
+      "state": "Archive PDF and static photographs checked. Permalink unknown.",
+      "candidate": "eternity-2019",
+      "relevance": "ceramics",
+      "note": "永恒 330 × 120 cm. pp1–4 X38,40,67,71,75. Video unavailable (-62), omitted.",
+      "sha256": "e7194464dfa81c0393c130abcf9d5ef4fb200cd33ccdcb4b3441eac0d4e49d72"
     }
   ],
   "start": "2018-11-01",

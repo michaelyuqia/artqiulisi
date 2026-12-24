@@ -200,8 +200,16 @@ for (const lang of ['en', 'zh']) {
     txt(item.category) + '</p><h3>' + txt(item.title) + '</h3><p>' + txt(item.description) +
     '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></div></a></article>';
   const storyCards = items => '<div class="story-grid">' + items.map(storyCard).join('') + '</div>';
+  const families = {
+    selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019'],
+    portfolios:[l('Portfolios & details','作品欣赏与细节')],
+    kuanglan:[l('Kuanglan','狂澜系列')],
+    space:[l('Space','太空中的风花雪夜系列')],
+    kindheartedness:[l('Kindheartedness','世界仁爱系列')]
+  };
+  const familyOf = id => Object.keys(families).find(key=>families[key].slice(1).includes(id));
   const topics = {
-    works:[l('Works','陶瓷作品'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018'],
+    works:[l('Works','陶瓷作品'),...Object.values(families).flatMap(group=>group.slice(1))],
     shows:[l('Exhibitions & Fairs','展览与艺博会'),'shanghai-tai-art-museum','guangzhou-art-fair-2018','beijing-art-expo-2018'],
     sales:[l('Auctions','拍卖'),'youjing-shanghai-jiahe-2026'],
     collections:[l('Collections & Coins','馆藏与纪念币'),'kindheartedness-vatican-archive','anima-mundi-coin'],
@@ -219,9 +227,13 @@ for (const lang of ['en', 'zh']) {
     topicOf.set(id,key);
   }
   for(const item of archive) if(!topicOf.has(item.id)) throw Error('Missing category '+item.id);
-  const journalArchive = active => {
+  const familyPath = key => topicPath('works')+key+'/';
+  const journalArchive = (active,family) => {
+    const subnav = active==='works' ? '<nav class="work-families" aria-label="'+l('Works sections','陶瓷作品分类')+'">'+
+      Object.entries(families).map(([key,[name,...ids]],i)=>'<a href="'+link(familyPath(key))+'"'+(family===key?' aria-current="page"':'')+
+        '><small>0'+(i+1)+'</small><span>'+name+'</span><small>'+ids.length+'</small></a>').join('')+'</nav>' : '';
     const picks = ['youjing-shanghai-jiahe-2026','shanghai-tai-art-museum','nirvana-rebirth-2023'];
-    const entries = active ? archive.filter(item=>topicOf.get(item.id)===active) : archive;
+    const entries = active ? archive.filter(item=>topicOf.get(item.id)===active&&(!family||familyOf(item.id)===family)) : archive;
     const tabs = Object.entries(topics).map(([key,[name,...ids]],i)=>
       '<a href="'+link(topicPath(key))+'"'+(active===key?' aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+
       '<span>'+name+'</span><small>'+ids.length+'</small></a>').join('');
@@ -233,14 +245,17 @@ for (const lang of ['en', 'zh']) {
         (!active&&!picks.includes(item.id)?' data-reserve hidden':'')+'>'+card+'</div>';
     });
     return '<section class="wrap journal-archive"><nav class="journal-topics" aria-label="'+l('Journal topics','专题分类')+'">'+tabs+'</nav>'+
-      '<div class="journal-heading"><h2>'+ (active?topics[active][0]:l('Editors’ selection','编辑精选'))+'</h2>'+
-      (active?arrow('/journal/',l('Journal home','返回专题首页')):'')+'</div>'+
+      '<div class="journal-heading"><h2>'+ (family?families[family][0]:active?topics[active][0]:l('Editors’ selection','编辑精选'))+'</h2>'+
+      (family?arrow(topicPath('works'),l('All works stories','全部作品专题')):active?arrow('/journal/',l('Journal home','返回专题首页')):'')+'</div>'+
+      subnav+
       (entries.length?'<form hidden id="archive-tools" role="search"><label>'+ (active?l('Search this section','搜索本分类'):l('Search all sections','搜索全部分类'))+
       '<input name="q" type="search" maxlength="100" placeholder="'+l('Title, artwork or subject','标题、作品或主题')+'"></label>'+
       '<label>'+l('Year','年份')+'<select name="year"><option value="">'+l('All years','全部年份')+'</option>'+years.map(y=>'<option>'+y+'</option>').join('')+'</select></label>'+
       '<button type="reset">'+l('Reset','重置')+'</button><output aria-live="polite"></output></form>'+
       '<div class="story-grid">'+cards.join('')+'</div>':
-      '<p>'+l('No articles in this section yet.','本栏目暂无文章。')+'</p>'+arrow('/editions/',l('Explore editions','浏览衍生品与版次')))+
+      '<p>'+l('No articles in this section yet.','本栏目暂无文章。')+'</p>'+(family?
+        (family==='kindheartedness'?arrow('/journal/kindheartedness-vatican-archive/',l('Related reading · The Vatican Museums collection','延伸阅读 · 梵蒂冈博物馆馆藏')):arrow('/works/',l('Visit the Works catalogue','浏览作品目录'))):
+        arrow('/editions/',l('Explore editions','浏览衍生品与版次'))))+
       '<script defer src="/journal-filter.js"></script></section>';
   };
   const storyFeature = item => '<article class="story-feature"><a href="' + link(storyPath(item)) + '" class="story-feature-image">' +
@@ -844,6 +859,10 @@ for (const lang of ['en', 'zh']) {
     await page(topicPath(key),key?topics[key][0]+' · '+title:title,
       heading(l('Qiuli Si Studio','司秋利工作室'),title)+journalArchive(key));
   }
+  for(const [key,[name, ...ids]] of Object.entries(families)){
+    const title=l('Journal & Press','故事与媒体');
+    await page(familyPath(key),name+' · '+title,heading(l('Qiuli Si Studio','司秋利工作室'),title)+journalArchive('works',key),{noindex:!ids.length});
+  }
   await page(announcementPath,choose(bakerHouseAnnouncement.title),
     heading(announcementLabel,choose(bakerHouseAnnouncement.title),choose(bakerHouseAnnouncement.description)) +
     announcementMedia(false) + '<section class="wrap section">' +
@@ -891,6 +910,8 @@ for (const lang of ['en', 'zh']) {
       (!original.url ? l('Source note','来源说明') : item.id==='youjing-shanghai-jiahe-2026'?l('View catalogue entry','查看拍品图录'):l('Read the original','阅读原文')) + ' <span aria-hidden="true">' + (original.url ? '↗' : '↓') + '</span></a><span>' +
       txt(original.name) + '</span>' + headline(original) + '</div>';
     const topic = topicOf.get(item.id);
+    const family = familyOf(item.id);
+    const trail = family ? ' / <a href="'+link(familyPath(family))+'">'+families[family][0]+'</a>' : '';
     const relatedStories = stories.filter(story => story.id !== item.id)
       .sort((a,b)=>Number(topicOf.get(b.id)===topic)-Number(topicOf.get(a.id)===topic)).slice(0,3);
     const moved = item.id==='guangzhou-art-fair-2018' ?
@@ -900,7 +921,7 @@ for (const lang of ['en', 'zh']) {
         arrow(storyPath(s),choose(s.title))+'</p>').join('')+'</nav><script defer src="/journal-filter.js"></script>' : '';
     await page(storyPath(item),choose(item.title),
       '<article class="editorial-story"><header class="editorial-prose editorial-header"><nav aria-label="' +
-      l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a> / <a href="'+link(topicPath(topic))+'">'+topics[topic][0]+'</a></nav><p class="kicker">' +
+      l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a> / <a href="'+link(topicPath(topic))+'">'+topics[topic][0]+'</a>'+trail+'</nav><p class="kicker">' +
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
       '</p>' + originalCoverage + '</header>' +
       figure(item.hero,true) + '<div class="wrap">' + facts + contents + body + excerpt + gallery + links + sources + moved +

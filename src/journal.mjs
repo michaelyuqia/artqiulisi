@@ -47,6 +47,9 @@ export const bakerHouseAnnouncement = {
   ),
 };
 
+const sailing = (id,en,zh) => picture('/press/selected-2019/2019-01-07X'+id+'.jpg',en+' · Qiuli Si, WeChat, 7 January 2019',zh+' · 图源：司秋利微信公众号，2019年1月7日');
+const eternity = (id,en,zh) => picture('/press/selected-2019/2019-04-11X'+id+(id<71?'.png':'.jpg'),en+' · Qiuli Si, WeChat, 11 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月11日');
+
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -330,6 +333,56 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'eternity-2019', date:'2019-04-11', category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Eternity, seen from two angles','《永恒》：从正面到侧面'),
+    description:t('A red line runs the length of Qiuli Si’s Eternity. Step to one side and the line becomes a succession of folds, each casting a shadow on the next.','正面看《永恒》，一道红色横贯画面。移步侧看，红线在一道道起伏间折转，前一折的阴影落在后一折上。'),
+    hero:eternity(38,'Qiuli Si, Eternity (永恒), 330 × 120 cm as captioned. Frontal view.','司秋利《永恒》，原文标注330 × 120厘米。正面。'),
+    sections:[
+      part('Across the frame','横贯画框',
+        'Seen head-on, the red band holds the composition together. Its narrow ends lead the eye towards a broad, bright centre. Above and below it, the blue edges rise and fall against the dark mount. The straight edges of the frame make that irregular silhouette especially clear.',
+        '迎面看去，红色从两端细窄处向中间铺开，到了画心，色泽愈加明亮。红带上下，蓝色的边缘在深色衬底上高低错落。外框横平竖直，越发衬出作品轮廓的起伏。',
+        eternity(40,'Eternity, viewed along the relief from the left.','《永恒》，从左侧斜看浮雕的起伏。')),
+      part('A thread of colour','循着一线颜色',
+        'In the oblique photograph the nearest ridge hides part of the one behind it. The red seems to disappear and then resume a little further along. In the studio’s April account, the interweaving lines stand for continuity, a wish for good fortune and for life to flourish.',
+        '从侧面看，近处的凸棱遮住了后面的一部分，红色也随之时隐时现。司秋利在4月的推文中，以纵横交错、连绵不断的画面寄托吉祥长久、生生不息的愿望。',
+        eternity(67,'Eternity, detail. A diagonal streak of orange crosses the blue below the red.','《永恒》局部。红色下方，一道橙色斜穿蓝釉。')),
+      part('What the close views reveal','近看蓝釉',
+        'In the last two photographs, the long band slips out of view. A plume of blue opens into a scattering of gold-coloured flecks. In the next image the flecks gather again, where a fine dark line threads its way across the folds.',
+        '最后两幅局部里，横贯全幅的红带退到视野之外。一抹蓝向上散开，尽头是细碎的金色斑点。下一幅中，金色又在褶面之间聚拢，一道细细的深色线条从中穿过。',
+        eternity(71,'Eternity, detail of the blue glaze and gold-coloured specks.','《永恒》局部，蓝釉与金色斑点。'))
+    ],
+    gallery:[eternity(75,'Eternity, detail of the intersecting lines.','《永恒》局部，交错的线条。')],
+    sources:[annotated(source('Qiuli Si · WeChat · 11 April 2019','司秋利微信公众号 · 2019年4月11日',null,'司秋利当代陶瓷艺术作品欣赏--永恒','zh-Hans'),'Studio archive, pp. 1–4. Two views of the panel and three details.','工作室存档第1至4页，作品全景两幅，局部三幅。')]
+  },
+  {
+    id:'smooth-sailing-2019', date:'2019-01-07', category:t('Selected works · Porcelain painting','单件与组作 · 瓷板画'),
+    title:t('Smooth Sailing, a New Year wish in porcelain','《一帆风顺》：瓷板上的新年祝愿'),
+    description:t('For the first days of 2019, Qiuli Si sent friends a greeting in the form of a porcelain painting. Eight close views invite a slower look at its glaze.','2019年初，司秋利以瓷板画《一帆风顺》向朋友们送上祝福。沿着八幅局部照片，细看釉色的变化。'),
+    hero:sailing(48,'Qiuli Si, Smooth Sailing (一帆风顺), porcelain painting, 50 × 100 cm as captioned.','司秋利《一帆风顺》，瓷板画，原文标注50 × 100厘米。'),
+    sections:[
+      part('A wish for the year ahead','新年寄语',
+        'The Chinese title, Yifan fengshun, evokes a sail filled by a favourable wind. It is a familiar way to wish someone an easy passage through the year. In the studio’s opening photograph, the upright panel hangs against a wall of pale brick. A curling line of red rises through the blue and fades into white.',
+        '“一帆风顺”，是司秋利在1月7日送给朋友们的新年祝福，也是这幅瓷板画的题名。开篇的照片里，竖幅挂在浅色砖墙上。视线顺着蓝色间蜿蜒的一线红向上走，渐渐进入一片白。',
+        sailing(80,'Smooth Sailing, detail. White trails across a dark patch of glaze.','《一帆风顺》局部，深色釉面上的白色线迹。')),
+      part('Colour in the kiln','入窑一色，出窑万彩',
+        'The studio introduces the details with a potter’s saying about a single colour entering the kiln and a multitude emerging. In one photograph a pink lip curls over a pool of red. In another, a white loop encloses a blue so deep it looks almost black at the centre.',
+        '原文以“入窑一色，出窑万彩”引出局部。镜头贴近，一道粉红的边缘从浓红处翻起。再换一处，乳白色围起一汪深蓝，到了中心，蓝得近乎墨色。',
+        sailing(81,'Smooth Sailing, detail of a raised pink edge.','《一帆风顺》局部，微微翘起的粉红色边缘。')),
+      part('A second drawing','釉面上的另一幅画',
+        'Look through the colour and a finer drawing comes into focus. The studio compares the crackle to crab claws and fractured ice. Some lines run almost straight across the glaze. Others branch and turn, dividing the amber surface into small, uneven shapes.',
+        '透过釉色，还有一层更细的线条。原文把这些开片比作蟹爪和冰裂。细看琥珀色的釉面，有的线近乎笔直，有的在半途分岔、转弯，把一片颜色分成大小不一的小块。',
+        sailing(114,'Smooth Sailing, detail of the crackle in the glaze.','《一帆风顺》局部，釉面开片。'))
+    ],
+    gallery:[
+      sailing(85,'Smooth Sailing, a white loop around deep blue.','《一帆风顺》局部，白色环绕深蓝。'),
+      sailing(101,'Smooth Sailing, red and blue meeting along a violet edge.','《一帆风顺》局部，红蓝交界的一抹紫。'),
+      sailing(105,'Smooth Sailing, a wider view of the pink fold.','《一帆风顺》局部，粉色褶面的周围。'),
+      sailing(109,'Smooth Sailing, a curl of white above pink.','《一帆风顺》局部，粉色之上翻卷的白线。'),
+      sailing(113,'Smooth Sailing, pale lines crossing the darker glaze.','《一帆风顺》局部，浅色线条穿过深色釉面。')
+    ],
+    sources:[annotated(source('Qiuli Si · WeChat · 7 January 2019','司秋利微信公众号 · 2019年1月7日',null,'司秋利当代陶瓷艺术','zh-Hans'),'Studio archive, pp. 1–8. One framed view and eight details.','工作室存档第1至8页，带框全景一幅，局部八幅。')]
   },
   {
     id:'mountains-and-flight-2019', date:'2019-01-03', category:t('2–3 January · Studio portfolios','1月2日至3日 · 工作室图志'),
