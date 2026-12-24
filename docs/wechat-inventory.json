@@ -7,14 +7,15 @@
   "items": [
     {
       "id": "wx001",
-      "title": "落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾 20…",
-      "date": null,
+      "title": "落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾2026秋拍一锤定音",
+      "date": "2026-12-18",
       "display": "星期五",
       "url": null,
-      "state": "card only",
+      "state": "PDF reviewed",
       "candidate": "youjing-shanghai-jiahe-2026",
-      "note": "Artron watermark. Do not use the photograph or infer an auction result.",
-      "relevance": "ceramics"
+      "note": "3 pages. Room p1 and installation pp1–2. Omit auction screen still and historical contacts. No sale price inferred.",
+      "relevance": "ceramics",
+      "sha256": "1d53beaceba121543cd80261a306b73c18ca234b9711d708798627d6b4dfa2b1"
     },
     {
       "id": "wx002",
@@ -32,21 +33,23 @@
       "title": "丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕",
       "date": "2026-09-19",
       "url": null,
-      "state": "opening paragraph and photograph reviewed",
+      "state": "PDF reviewed",
       "candidate": "shanghai-tai-art-museum",
-      "note": "Original by 司秋利. Posted 05:39. Opening on 16 September confirmed. Later captions and URL unavailable after reader timeout. Incorporated into exhibition story. No media copied.",
-      "relevance": "ceramics"
+      "note": "12 pages. Opening p1, Cangyou p3, space p4, Shengteng p6, gallery p9. Opening 16 September.",
+      "relevance": "ceramics",
+      "sha256": "1eff7ec4748af88db05ad3236a7a654cd368d2ffaa4ed1beb283bae7f665bd54"
     },
     {
       "id": "wx004",
-      "title": "TAM展览｜《丈量之火——司秋利的巨幅陶瓷》将于泰美…",
-      "date": null,
+      "title": "TAM 展览丨《丈量之火——司秋利的巨幅陶瓷》将于泰美术馆开展！",
+      "date": "2026-09-10",
       "display": "9月10日",
       "url": null,
-      "state": "card only",
+      "state": "PDF reviewed, incomplete images",
       "candidate": "shanghai-tai-art-museum",
-      "note": "Announcement. Do not duplicate the existing exhibition page.",
-      "relevance": "ceramics"
+      "note": "27 pages. Du Xiyun essay and p17 Youjing plate (also youjing-shanghai-jiahe-2026). Need re-export for placeholders pp9,10,14,16,19,21,23–26.",
+      "relevance": "ceramics",
+      "sha256": "d8b4bcea615b032cd4434124c74e9b50b39cf6db5a8d9f0f4502069b57d4bbd8"
     },
     {
       "id": "wx005",

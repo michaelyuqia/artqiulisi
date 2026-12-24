@@ -6,6 +6,13 @@ const picture = (src, en, zh) => ({ src, caption:t(en,zh) });
 const part = (en,zh,bodyEn,bodyZh,image) => ({title:t(en,zh),body:t(bodyEn,bodyZh),image});
 const catalogue = (image,en,zh) => picture(image,en+' · Studio catalogue',zh+' · 工作室图册');
 const nirvana = (id,en,zh) => picture('/press/nirvana-rebirth-2023/'+id+'.jpg',en+' · Qiuli Si, WeChat',zh+' · 图源：司秋利微信公众号');
+const shanghai = (file,en,zh) => {
+  const [month,day] = file.split('-');
+  return picture('/press/shanghai-2026/'+file+'.jpg',
+    en+' · Qiuli Si on WeChat, '+day+(month==='09'?' September':' December')+' 2026',
+    zh+' · 图源：司秋利微信公众号，2026年'+Number(month)+'月'+day+'日');
+};
+const notice = annotated(source('TAM · Exhibition announcement, 10 September 2026','TAM 展讯 · 2026年9月10日',null,'TAM 展览丨《丈量之火——司秋利的巨幅陶瓷》将于泰美术馆开展！','zh-Hans'),'Curatorial essay by Du Xiyun and the illustrated entry for Youjing, preserved in the Qiuli Si WeChat archive.','司秋利微信公众号存档，收录杜曦云策展文章及《幽静》图版。');
 const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml','司秋利巨幅陶瓷作品在上海展出','zh-Hans');
 const tai = source('Oui Art · Shanghai exhibition listings','Oui Art · 上海展讯','https://weibo.com/2/detail/5346395604390739');
 const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival','Qiuli Si Named 2024 LABA Blue-Chip Artist by the LABA Biennial International Art Festival','en');
@@ -51,13 +58,20 @@ export const stories = [
     sections:[
       part('From the museum to the saleroom','从泰美术馆到嘉禾夜场',
         'Shanghai Jiahe presented Youjing on 17 December 2026 in Jiahe Times, its evening sale of 20th-century and contemporary art. The catalogue traces the work back to Measuring Fire, Qiuli Si’s exhibition at Tai Art Museum in Shanghai, which opened on 16 September.',
-        '2026年12月17日，《幽静》登上上海嘉禾《Jiahe Times》二十世纪及当代艺术夜场。翻开拍卖图录，作品的展览记录指向同年9月16日在上海泰美术馆开幕的「丈量之火」。'),
+        '2026年12月17日，《幽静》登上上海嘉禾《Jiahe Times》二十世纪及当代艺术夜场。翻开拍卖图录，作品的展览记录指向同年9月16日在上海泰美术馆开幕的「丈量之火」。',
+        shanghai('12-18-room','The audience faces the rostrum at Shanghai Jiahe.','上海嘉禾秋拍现场。')),
+      part('A bench, a rug and a span of blue','长凳、红毯与一片蓝',
+        'A wooden bench offers a useful measure of Youjing. In the installation photograph published the day after the sale, the eye travels along the seat and then follows the much longer sweep of blue above it. Smaller works on either side draw attention to the irregular edge of the ceramic. At its widest, the panel spans 2.8 metres.',
+        '拍卖次日刊出的陈列照里，红毯上摆着一张木凳。目光沿凳面横移，再抬头看《幽静》，那片蓝色向两边舒展，远远超出凳子的两端。左右的小幅作品衬出瓷板参差的轮廓。整件作品横跨2.8米。',
+        shanghai('12-18-installation','Youjing, flanked by smaller works.','《幽静》与两侧的小幅作品。')),
       part('A change of distance','走近《幽静》',
         'From across the room, blue and violet run into one another along the uneven outline of the ceramic panel. Closer up, the eye settles on a patch of ochre at the centre. Fine lines thread between raised dots. A passage that looked like a wash of colour from a few steps away begins to read as relief.',
-        '隔着几步看，蓝与紫沿着瓷板不规则的边缘洇开。走近一些，视线会落在画面中央的黄褐色上。细线穿过一颗颗凸起的圆点，远看连成一片的色泽，在眼前有了高低。')
+        '隔着几步看，蓝与紫沿着瓷板不规则的边缘洇开。走近一些，视线会落在画面中央的黄褐色上。细线穿过一颗颗凸起的圆点，远看连成一片的色泽，在眼前有了高低。',
+        shanghai('09-10-youjing','Qiuli Si, Youjing (幽静), 2022, 190 × 280 cm. Plate from the Tai Art Museum announcement.','司秋利《幽静》，2022年，190 × 280厘米。泰美术馆展讯图版。'))
     ],
     links:[['/exhibitions/shanghai-tai-art-museum/',t('Measuring Fire at Tai Art Museum','回看泰美术馆「丈量之火」展览')]],
     sources:[source('Artron · Lot 0732','雅昌拍卖图录 · 第0732号拍品','https://auction.artron.net/paimai-art5271870732?platform=tulu&os=android','司秋利 2022年作 幽静','zh-Hans'),
+      annotated(source('Qiuli Si · WeChat, 18 December 2026','司秋利微信公众号 · 2026年12月18日',null,'落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾2026秋拍一锤定音','zh-Hans'),'Saleroom and installation photographs, with dimensions of the work.','拍卖现场、作品陈列照及尺寸。'),notice,
       source('Shanghai Jiahe · Evening sale on Artron','上海嘉禾 · 雅昌夜场图录','https://auction.artron.net/special_detail/PZ2101056'),cns]
   },
   {
@@ -73,10 +87,20 @@ export const stories = [
     sections:[
       part('The moment the exhibition opened','开幕那一刻',
         'In the opening photograph, eight people stand across a stage, each reaching back towards the exhibition title. The characters stretch almost the full width of the group. Behind them, red and blue sweep past the lettering. Qiuli Si’s account published the photograph on 19 September 2026, three days after the opening. The accompanying report looks back over more than ten years of work on the panels.',
-        '开幕照里，八个人在台上一字排开，各自伸手触向身后的展览题字。红与蓝从字间穿过，「丈量之火」四个字几乎横跨整排人。9月16日开幕后第三天，司秋利在微信公众号发表《丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕》，刊出这张照片，也提到这批巨幅瓷板背后十余年的创作。'),
+        '开幕照里，八个人在台上一字排开，各自伸手触向身后的展览题字。红与蓝从字间穿过，「丈量之火」四个字几乎横跨整排人。9月16日开幕后第三天，司秋利在微信公众号发表《丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕》，刊出这张照片，也提到这批巨幅瓷板背后十余年的创作。',
+        shanghai('09-19-opening','Opening of Measuring Fire, Tai Art Museum, 16 September 2026.','2026年9月16日，「丈量之火」开幕现场。')),
+      part('Seven metres above the stairs','沿楼梯读《沧游》',
+        'From the foot of the stairs, Cangyou seems to continue below the floor. A faint reflection picks up the blue at the lower edge of the work. Follow the panel upwards and the staircase becomes a ruler, each step marking off a fraction of its seven metres. A visitor climbing the stairs can look straight into passages of colour that were overhead a moment earlier.',
+        '从楼梯下望去，《沧游》仿佛还在向地面以下延伸。深色地面映出了瓷板下缘的一抹蓝。视线向上，一级级台阶恰好成了量尺。沿楼梯缓步上行，方才还要仰头才能看见的色块，渐渐来到眼前。',
+        shanghai('09-19-cangyou','Qiuli Si, Cangyou (沧游), 2023, 700 × 260 cm.','司秋利《沧游》，2023年，700 × 260厘米。')),
+      part('A motorcycle for scale','以摩托车为参照',
+        'Elsewhere a motorcycle stands beneath a framed ceramic work from 2018. Its wheels give the eye a familiar unit of measurement. In the exhibition announcement, curator Du Xiyun writes about the distance between a gesture in the studio and the mark that emerges from the kiln. Here a viewer can trace that mark across a surface five metres high.',
+        '另一幅展厅照片里，一辆摩托车停在带框的《太空中的风花雪月》下方。看看车轮，再看上方的瓷板，五米的高度便有了实感。杜曦云在展览预告的策展文章中谈到，艺术家落笔的动作，经过窑火，如何化为釉面的痕迹。在这里，观众可以仰头追随这道笔势。',
+        shanghai('09-19-space','Qiuli Si, Taikong zhong de Feng Hua Xue Yue (太空中的风花雪月), 2018, 500 × 265 cm.','司秋利《太空中的风花雪月》，2018年，500 × 265厘米。')),
       part('A room-sized canvas','走进巨幅瓷板',
         'Viewed across the gallery, the panels read as broad fields of colour. Up close, the same surfaces break into ridges, changes in glaze and smaller passages of colour. Du Xiyun organized the exhibition around this shift in distance, making the movement of the viewer part of the experience.',
-        '远看，瓷板上的色域和走势构成整体。走近以后，视线才会停在隆起的浮雕、釉色的变化与细碎的色点上。杜曦云以尺度为线索策划展览，让观众的移动成为观看的一部分。'),
+        '远看，瓷板上的色域和走势构成整体。走近以后，视线才会停在隆起的浮雕、釉色的变化与细碎的色点上。杜曦云以尺度为线索策划展览，让观众的移动成为观看的一部分。',
+        shanghai('09-19-shengteng','Qiuli Si, Shengteng (升腾), 270 × 130 cm. Red streaks cross the blue surface.','司秋利《升腾》，270 × 130厘米。红色线迹穿过蓝色釉面。')),
       part('Weight and scale in the gallery','展厅中的重量与尺度',
         'In Wang Ji’s report for China News Service, curator Du Xiyun contrasted the ease of resizing digital images with the physical presence of a ceramic panel. He emphasized its weight and the irreversibility of firing, alongside the chance effects that make individual surfaces difficult to reproduce.',
         '在中国新闻网记者王笈的报道中，策展人杜曦云将屏幕图像的随意缩放与瓷板的实体感相对照。他谈到作品的重量、烧制的不可逆，以及窑变带来的偶然效果，这些都使作品表面难以被原样复制。'),
@@ -103,10 +127,13 @@ export const stories = [
         "工作室另为《天坑》保留了瓷板和带框两种视图。瓷板尺寸为120 × 240厘米，长边是短边的两倍。画框在瓷板之外又划出一道边界。可以把两者间的留白与上方展厅照片中的墙面空间对照来看。《天坑》与《无极》在此作为图册对照，参展情况以现场文献为准。",
         catalogue("/artworks/tiankeng-frame.webp","Stone from Space (天坑), 2018, framed view. Dimensions refer to the ceramic.","《天坑》，2018年，带框视图。尺寸指瓷板本身。")),
     ],
+    gallery:[shanghai('09-19-gallery','A change of scale in the galleries at Tai Art Museum.','上海泰美术馆展厅中的小幅作品。')],
     links:[['/works/qs-c-008/',t('Stone from Space · compare both views','《天坑》· 对照两种视图')],['/journal/youjing-shanghai-jiahe-2026/',t('Youjing · from Tai Art Museum to Shanghai Jiahe','《幽静》· 从泰美术馆到上海嘉禾')],['/series/wind-and-snow/',t('Wind and Snow Night Series in Space','太空中的风花雪夜系列')],['/works/qs-c-001/',t('Infinite · work record','无极 · 作品档案')]],
     sources:[
       annotated(cns,'Wang Ji’s opening report covers the panels’ scale and Du Xiyun’s account of viewing them in person.','王笈的开幕报道介绍瓷板尺度及杜曦云对现场观看的解读。'),
       annotated(source('China News Service · Reprint on Sohu','中国新闻网 · 搜狐转载','https://www.sohu.com/a/1077373416_123753'),'A second place to read the same report in Chinese and see its two installation photographs.','可阅读同一报道的中文转载及两张展览照片。'),
+      notice,
+      annotated(source('Qiuli Si · WeChat, 19 September 2026','司秋利微信公众号 · 2026年9月19日',null,'丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕','zh-Hans'),'Opening and installation photographs with captions for three large ceramics.','开幕与布展现场照片，附三件巨幅陶瓷作品图注。'),
       annotated(tai,'A listing for the exhibition at Tai Art Museum.','上海泰美术馆本次展览的展讯。'),
       annotated(source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6'),'A ceramics studio’s overview focusing on the challenges of large-format porcelain.','陶艺工作室对展览及巨幅瓷板工艺难点的综述。'),
     ],
