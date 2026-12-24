@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Provisional November sequence by ID, not insertion order. Verify dated list for Nov 1–15 gaps including possible Nov 15 portfolio and wx010 header. Resume wx015 after invitation opening, then reconcile Nov 26 posts against wx012. Do not repeat checked bodies. Need mp.weixin.qq.com/s links or dated exports for these rows, replacement videos for -62. Match same titles by date, captions and link.",
+  "cursor": "Last confirmed header and body Nov 21 (wx015). Next check dates of 新作品欣赏 and reconcile against wx012 before adding rows. Open gap between Nov 14 and 16: intervening same-title tab yielded stale copy, need dated Nov 15 export or permalink. Check Nov 1–13 index for earlier gaps. Do not repeat checked bodies. Need mp.weixin.qq.com/s links and removed videos (-62). Match dates, captions and links, never count tabs as articles.",
   "items": [
     {
       "id": "wx001",
@@ -100,12 +100,11 @@
     {
       "id": "wx010",
       "title": "司秋利当代陶瓷艺术亮相景德镇瓷博会，惊艳群芳，受广大爱好者收藏",
-      "date": null,
-      "state": "Text and captions checked. Dateline pending.",
+      "date": "2018-11-14",
+      "state": "Header 20:05, text and captions checked.",
       "note": "天坑 240 × 120 cm. 太空中的风花雪夜 detail belongs to the panel. 激情与力量 98 × 108 cm conflicts with wx013/014. Need original caption images and identifiers before changing any catalogue record.",
       "url": null,
       "relevance": "ceramics",
-      "dateLead": "2018-11-14",
       "candidate": "jingdezhen-ceramics-expo-2018"
     },
     {
@@ -154,7 +153,7 @@
       "date": "2018-11-21",
       "title": "司秋利当代陶瓷艺术邀请您一起看艺博",
       "url": null,
-      "state": "Header, opening and portrait checked. Remaining body pending.",
+      "state": "Header, invitation text, venue and portrait checked. Other photographs not individually verified.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
       "note": "01:15. Area C, four halls. Announced Nov 30–Dec 3. Do not infer actual closing date. /about/ uses owner-selected original JPEG credited to 大地艺术中心."
