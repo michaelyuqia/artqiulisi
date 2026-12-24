@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Last confirmed header and body Nov 26, 01:51 (wx012). Next open tab immediately after the framed vertical blue relief with an orange curl on the left (tab 13 in current reader). Compare date, photographs and links before counting further 新作品欣赏 posts. Open gap between Nov 14 and 16: intervening same-title tab yielded stale copy, need dated Nov 15 export or permalink. Check Nov 1–13 index for earlier gaps. Do not repeat checked bodies. Need mp.weixin.qq.com/s links and removed videos (-62). Match dates, captions and links, never count tabs as articles.",
+  "cursor": "Next after 2018-12-12 10:00: Dec 21 新作品欣赏 (yellow accent on blue, red and orange), Dec 23 作品欣赏 (red loops), Dec 24 为和平付诸行动, Dec 25 作品欣赏 (blue and gold). Cards seen only. Check bodies in that order. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
   "items": [
     {
       "id": "wx001",
@@ -110,12 +110,12 @@
     {
       "id": "wx011",
       "title": "司秋利当代陶瓷艺术广州艺博会圆满成功",
-      "date": null,
+      "date": "2018-12-06",
       "url": null,
       "state": "body and captions read, partial photographs, three videos removed (-62)",
       "relevance": "ceramics",
       "candidate": "guangzhou-art-fair-2018",
-      "note": "Opening 2018-11-30 per Guangzhou Daily index. Post date and URL unavailable. Closing day conflicts with trade listings, omitted. 11 caption entries, 10 distinct titles. No WeChat photographs reused."
+      "note": "Opening 2018-11-30 per Guangzhou Daily index. 00:24 header verified. Opening photograph marked 大地艺术中心 shows six women with blue catalogues. Report says Dec 4, invitation says Dec 3. URL unavailable. Closing day conflicts with trade listings, omitted. 11 caption entries, 10 distinct titles. No WeChat photographs reused."
     },
     {
       "id": "wx012",
@@ -125,7 +125,8 @@
       "state": "01:51 header, text and opening photograph checked. Remaining images not individually matched.",
       "relevance": "ceramics, studio process only. No evidence linking this relief to the fair.",
       "candidate": "guangzhou-art-fair-2018",
-      "note": "Painting, sculpting and firing. No work titles or sizes identified. Do not count details as separate works."
+      "note": "Painting, sculpting and firing. No work titles or sizes identified. Do not count details as separate works.",
+      "variant": "Nov 26 10:00 opening matches 01:51, including photograph. Separate permalink unconfirmed. Dec 6 has its own timeline card, wx016."
     },
     {
       "id": "wx013",
@@ -157,6 +158,36 @@
       "relevance": "ceramics",
       "note": "01:15. Area C, four halls. Announced Nov 30–Dec 3. Do not infer actual closing date. /about/ uses owner-selected original JPEG credited to 大地艺术中心.",
       "variant": "司秋利当代陶瓷艺术中心邀请您一起看艺博 — same timestamp and venue, header and opening only, stale body. Verify URLs before counting separately."
+    },
+    {
+      "id": "wx016",
+      "date": "2018-12-06",
+      "title": "司秋利当代陶瓷艺术--新作品欣赏",
+      "url": null,
+      "state": "10:00 header, opening text and first photograph checked. Full sequence not verified.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Same opening image as wx012. No additional work inferred."
+    },
+    {
+      "id": "wx017",
+      "date": "2018-12-11",
+      "title": "司秋利当代陶瓷艺术——新作品",
+      "url": null,
+      "state": "23:52 text and captions read, framed view and detail inspected. Remaining photographs not individually matched.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "150 × 300 cm newly fired work. No title supplied. 局部细节 belongs with the panel. 景德镇瓷博会团队合影 is a separate caption, not evidence the panel was exhibited."
+    },
+    {
+      "id": "wx018",
+      "date": "2018-12-12",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "10:00 text and opening plate checked, remaining image sequence pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Vertical design with orange curl against blue, artist name in margin. No individual title or dimensions established. Do not transfer dimensions from wx017 or assume identity with wx012."
     }
   ],
   "start": "2018-11-01",
@@ -181,6 +212,9 @@
     "wx014",
     "wx015",
     "wx012",
-    "wx011"
+    "wx011",
+    "wx016",
+    "wx017",
+    "wx018"
   ]
 }
