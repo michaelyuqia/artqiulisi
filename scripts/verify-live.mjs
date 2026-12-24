@@ -34,3 +34,24 @@ if(process.env.GITHUB_EVENT_PATH){
  if(event.head_commit?.message?.includes("[test-curation]"))await import("./curation-smoke.mjs");
  if(event.head_commit?.message?.includes('[test-voice]'))await import('./voice-smoke.mjs');
 }
+
+// Verify the active entry points and the public boundary without sending
+// email, logging in, reading any buyer records or writing to the project.
+const collector=await get('/collect/');
+assert.equal(collector.status,200);
+assert.match(collector.headers.get('content-security-policy')||'',/frame-ancestors 'none'/);
+for(const route of ['/studio/app.js','/collect/buyer.js']){
+ const res=await get(route);
+ assert.equal(res.status,200,route);
+ const js=await res.text();
+ assert.ok(js.includes('qs_buyer') && !/QA-ONLY-008|Simulate lost receipt|Sample studio desk/.test(js),route);
+}
+const request={headers:{apikey:config.key,'Content-Type':'application/json'},redirect:'error'};
+const settings=await fetch(config.url+'/auth/v1/settings',{...request,signal:AbortSignal.timeout(10000)});
+assert.equal(settings.status,200);
+assert.equal((await settings.json()).external?.email,true);
+const denied=await fetch(config.url+'/rest/v1/rpc/qs_buyer',{...request,method:'POST',
+ body:JSON.stringify({p:{op:'catalog'}}),signal:AbortSignal.timeout(10000)});
+assert.ok([401,403].includes(denied.status),'Expected unauthorized catalogue request to be denied');
+assert.equal((await denied.json()).code,'42501');
+console.log('Verified live collector and CRM bundles, email auth settings and anonymous catalogue denial.');

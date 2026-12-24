@@ -90,14 +90,14 @@ export async function application(client,session,collector,valid,reopen){
  }
 }
 const buyerDesks=new WeakMap()
-export async function contacts(client,valid,assignments,memberActions,{buyerOnly=false,openWork}={}){
+export async function contacts(client,valid,assignments,memberActions,{buyerOnly=false,openWork,buyerWork}={}){
  const box=get('crm')
  const root=document.createElement('article')
  // Re-authorize on every visit without throwing away a pending private reply.
  const previous=box.querySelector(':scope > .buyer-inquiries')
  if(previous)previous.hidden=true
  box.hidden=false;box.replaceChildren(...(previous?[previous]:[]),root)
- const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork})
+ const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork,buyerWork})
  const alive=()=>valid()&&root.isConnected
  const staged=typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__
  if(staged&&buyerOnly){stop();return}
@@ -145,7 +145,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  if(!(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__)&&!legacy&&!previous){
   host.className='buyer-inquiries'
   box.prepend(host)
-  buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog,openWork}))
+  buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog&&!client.visibilityReview,openWork}))
  }
  const buyers=legacy?null:buyerDesks.get(host)
  host.hidden=legacy
@@ -236,6 +236,17 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();find.click()}}
  filter.onchange=()=>load()
  draw(page)
+ if(buyerWork&&!get('team').hidden){
+  if(buyers)buyers.openPaths(buyerWork)
+  else{
+   const note=node(root,'article',null,{className:'bq-links',tabIndex:-1})
+   root.prepend(note)
+   node(note,'strong',buyerWork.code+' · v'+buyerWork.version)
+   node(note,'p','Private access is disabled. No contact can be added here yet. Registration never opens a work to buyers. · 私享功能尚未启用，暂时不能关联联系人。入库不会开放作品。')
+   node(note,'button','Review work · 核对作品',{type:'button',onclick:()=>openWork(buyerWork.code,buyerWork.kind)})
+   note.focus()
+  }
+ }
  function addCard(r){
    const card=node(list,'details')
    cards.set(r.id,card)
@@ -245,6 +256,8 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
    node(head,'small',states[r.state])
    node(card,'p',r.email+'  ·  '+r.created.slice(0,10)+'  ·  '+(r.current||'—'),{className:'literal'})
    if(buyers&&['registered','approved'].includes(r.state))node(card,'button','Buyer requests · 查看买家咨询',{type:'button',onclick:()=>buyers.openContact(r.id)})
+   if(buyers&&(!buyerOnly||client.sampleCatalog||client.visibilityReview)&&r.current==='collector'&&['registered','approved'].includes(r.state))
+    node(card,'button','Linked works · 已关联作品',{type:'button',onclick:()=>buyers.openPaths(null,r)})
    if(buyerOnly)return
    if(memberActions&&r.current)card.append(memberActions({email:r.email,role:r.current}))
    if(r.phone)node(card,'p',r.phone,{className:'literal'})

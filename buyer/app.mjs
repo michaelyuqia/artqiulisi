@@ -1,5 +1,5 @@
 import {displayKey,displayFile} from './media.mjs'
-import {node as n,button as b,field,presets,issue,newLine,measure,frameName,lineProblem} from './model.mjs'
+import {node as n,button as b,field,studySizes,finishes,fitsPurpose,issue,newLine,measure,frameName,lineProblem} from './model.mjs'
 import {configure} from './study.mjs'
 const closed=s=>['withdrawn','closed','declined'].includes(s)
 const clean=locale=>({locale,kind:'collector',org:'',city:'',items:[],saved:[]})
@@ -261,9 +261,10 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   a.append(art(o),n('small',object(o),'eyebrow'),n('h2',title(o)),n('small',t(o.zh,o.en)+' · '+o.id),
    p((o.tier===1?t('Documented','原作尺寸'):t('Source reference','原作参考'))+' · '+dimensions(o)),
    n('strong',eligibility(o)),p(t(o.termsEn,o.termsZh)))
+  if(o.audience&&o.audience!=='both')a.append(n('small',kind(o.audience)))
   if(full){
    a.append(p(describe(o)))
-   if(o.tier>1)a.append(p(t('Study sizes only','仅为尺寸示例')+' · '+presets[o.tier].map(v=>measure(v)).join(' · ')),p(t('Demo finishes: dark, light wood and warm metallic. Fit and edition terms pending.','配框示例包括深色、浅木色及暖金属色。适配及版次条款待定。')))
+   if(o.tier>1)a.append(p(t('Study sizes only','仅为尺寸示例')+' · '+studySizes(o).map(v=>measure(v)).join(' · ')),p([...finishes(o),'consult'].map(k=>frameName(k,t)).join(' · ')))
    a.append(p(disclaimer()))
   }
   a.append(box(action(t('View work','查看作品'),()=>go('detail',o.id)),star(o)))
@@ -347,8 +348,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   }
   const a=n('section',null,'split'),text=n('div')
   text.append(n('small',object(o)+' · '+o.id,'eyebrow'),heading(title(o)),p([o.series,o.year,o.medium].filter(Boolean).join(' · ')),p(t('Image','图片')+' · '+o.role),p(dimensions(o)),...(o.storyEn&&o.storyZh?[p(t(o.storyEn,o.storyZh))]:[]),n('h2',t('What you’re requesting','咨询内容')),p(describe(o)),n('strong',eligibility(o)),p(t(o.termsEn,o.termsZh)),p(disclaimer()),
-   box(action(o.tier===1?t('Ask about this original','咨询原作'):t('Study size & frame','查看尺寸与配框'),()=>go('configure',{x:newLine(o),i:-1})),star(o)))
-  if(o.usage&&project.kind==='commercial')text.append(b(t('Ask about image use separately','另行咨询图像用途'),()=>go('configure',{x:newLine(o,'usage'),i:-1}),'link'))
+   box(fitsPurpose(o,project.kind)?action(o.tier===1?t('Ask about this original','咨询原作'):t('Study size & frame','查看尺寸与配框'),()=>go('configure',{x:newLine(o),i:-1})):action(t('Switch inquiry to ','将本次咨询切换为')+kind(o.audience),()=>{project.kind=o.audience;mark();show()}),star(o)))
+  if(fitsPurpose(o,project.kind)&&o.usage&&project.kind==='commercial')text.append(b(t('Ask about image use separately','另行咨询图像用途'),()=>go('configure',{x:newLine(o,'usage'),i:-1}),'link'))
   for(const other of offers.filter(x=>x.id!==o.id&&x.source===o.source))text.append(b(t('Related work · ','相关作品 · ')+object(other)+' · '+title(other),()=>go('detail',other.id)))
   a.append(art(o),text);host.append(a)
  }
@@ -491,15 +492,16 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(x.notes)a.append(p(x.notes))
  }
  function invalid(){
-  return project.saved.some(id=>!offer(id))||project.items.some(x=>issue(offer(x.id),x))
+  return project.saved.some(id=>!offer(id))||project.items.some(x=>issue(offer(x.id),x)||!fitsPurpose(offer(x.id),project.kind))
  }
  function review(){
   host.append(heading(t('Review your inquiry','核对咨询')),purpose())
   for(const [i,x] of project.items.entries()){
-   const o=offer(x.id),a=n('article',null,'panel'),problem=issue(o,x),row=box()
+   const o=offer(x.id),a=n('article',null,'panel'),problem=issue(o,x)||(!fitsPurpose(o,project.kind)?'purpose':''),row=box()
    if(o&&!problem){a.append(art(o));summary(a,o,x)}
    else a.append(n('h2',x.id),p(lineProblem(problem,t)))
-   if(o&&(x.intent==='physical'||o.usage))row.append(b(problem?t('Review new terms','核对新条款'):t('Edit','修改'),()=>go('configure',{x:{...x,version:o.version},i})))
+   if(problem==='purpose')row.append(b(kind(o.audience),()=>{project.kind=o.audience;mark();show()}))
+   else if(o&&(x.intent==='physical'||o.usage))row.append(b(problem?t('Review new terms','核对新条款'):t('Edit','修改'),()=>go('configure',{x:{...x,version:o.version},i})))
    row.append(b(t('Remove','移除'),()=>{project.items.splice(i,1);mark();trail=[];show('review',null)}))
    a.append(row);host.append(a)
   }

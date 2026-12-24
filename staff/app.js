@@ -680,6 +680,7 @@ function archiveTab(state){
 for(const b of el('archive-tabs').children)b.onclick=()=>{
  archiveTab(b.dataset.state);el('archive-status').textContent='';page('records',0);
 };
+let buyerWork=null;
 function archiveRow(f,refs,seq,offset){
  const id=button([f.code,...refs.filter(x=>(x.reserved||x.code)===f.code).map(x=>x.number)].join(' · '),()=>workSources(f.code,f.kind));
  const pic=f.cover,thumb=button(pic?'Load image · 载入图片':'—',()=>load(),!pic);
@@ -719,6 +720,15 @@ function archiveRow(f,refs,seq,offset){
    series=button(f.series+' ✎',()=>change('series'));series.className='archive-series';
    series.setAttribute('aria-label','Edit series · 修改系列 '+f.series+' '+f.code);
    tools.append(button('Review · 核对',()=>inspectRegistration(f.card)));
+   if(f.visibility==='active'&&['O','D'].includes(f.kind)){
+    const link=button('Buyer access · 买家权限',()=>{
+     const tab=document.querySelector('nav button[data-panel="team"]');
+     if(!admin||seq!==request||!tab)return;
+     buyerWork={code:f.code,version:f.version,kind:f.kind};
+     try{tab.click()}finally{buyerWork=null}
+    });
+    link.className='ghost';link.setAttribute('aria-label',link.textContent+' '+f.code);tools.append(link);
+   }
    if(f.visibility==='active')tools.append(button('Undo · 撤销入库',()=>change('undo')));
    tools.append(Object.assign(button('Delete · 删除',()=>change('delete')),{className:'archive-danger'}));
   }
@@ -1329,7 +1339,7 @@ async function openDesk(session) {
       photoRoot.hidden=true;el('flow').hidden=true;el('submissions').hidden=true;
       if(id==='curate'&&admin&&endCuration&&el('curate').hidden)endCuration.refresh()
       if(id==='curate'&&admin&&!endCuration)endCuration=curatorial(el('curate-root'),client,hash,oriented,card=>showArchive(card));
-      if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments,memberActions,{openWork:workSources});
+      if(id==='team'&&admin)contacts(client,()=>v===version,showAssignments,memberActions,{openWork:workSources,buyerWork});
       if(id==='files')mediaButton=b;
       sections.forEach((k) => (el(k).hidden = k !== id));
       selectStudioTab(b);

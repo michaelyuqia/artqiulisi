@@ -1,7 +1,7 @@
 // TEST ONLY. Single synthetic buyer, tab-local persistence, no network or real identity.
 // The entry point for a production build must never import this module.
 const storageKey = 'qs.preview.buyer.08'
-const user = {id:'0259386d-0953-40e2-9cb6-d24bf340ee47', email:'buyer@example.invalid'}
+const defaultUser = {id:'0259386d-0953-40e2-9cb6-d24bf340ee47', email:'buyer@example.invalid'}
 const copy = value => structuredClone(value)
 const now = () => new Date().toISOString()
 const reject = message => { throw Error(message) }
@@ -64,7 +64,7 @@ function validate(project, catalog, sending) {
   })
 }
 
-export function fixture(storage,{guided=false,references=null}={}){
+export function fixture(storage,{guided=false,references=null,user=defaultUser}={}){
   const samples=references??studies()
   const sessionKey=references?'qs.rehearsal.tiankeng.09d':storageKey
   if(guided&&!references)samples.push({...samples[0],id:'study-pending',source:'study-proof',en:'Studio proof',zh:'测试样张',

@@ -1,4 +1,4 @@
-import {node as n,button as b,field,issue,lineProblem,presets,measure,frameName,cm} from './model.mjs'
+import {node as n,button as b,field,issue,lineProblem,presets,studySizes,finishes,ceiling,measure,frameName,cm} from './model.mjs'
 export function configure({host,o,x,t,image,commit,editing=false,observe}){
  // Wall fields are always displayed in cm. Persist in the submitted line unit.
  for(const key of ['wallWidth','wallHeight'])if(x[key]!=null)x[key]=cm(x[key],x.unit)
@@ -32,7 +32,8 @@ export function configure({host,o,x,t,image,commit,editing=false,observe}){
   right.append(n('p',o.tier===3?t('Artwork only, before framing. Maximum longest side 200 cm / 78.74 in.','装框前作品最长边上限 200 cm / 78.74 in。'):t('Individual artist review is proposed. Any mark or minor adjustment is discretionary.','拟由艺术家逐件审核，是否加印或微调由艺术家决定。')))
   const sizes=group(t('Longest side · size studies','最长边 · 尺寸示例')),sizesRow=n('div',null,'row')
   sizes.append(sizesRow)
-  for(const num of presets[o.tier]){
+  if(ceiling(o))sizes.append(n('p',t('Maximum before framing','装框前最长边上限')+' · '+measure(ceiling(o))))
+  for(const num of studySizes(o)){
    const a=b(measure(num),()=>{x.size=num;x.unit='cm';unit.value='cm';size.value=num;update()})
    sizesRow.append(a);watchers.push(()=>a.setAttribute('aria-pressed',String(x.size===num&&x.unit==='cm')))
   }
@@ -50,8 +51,8 @@ export function configure({host,o,x,t,image,commit,editing=false,observe}){
   }
   const frames=group(t('Frame preference · demo finishes','配框意向 · 示意效果')),options=n('div',null,'row')
   frames.append(options)
-  switcher(options,Object.fromEntries(['off','A','B','C','consult'].map(k=>[k,frameName(k,t)])),'frame',v=>x.frame=v)
-  for(const [i,k] of ['A','B','C'].entries())options.children[i+1].prepend(n('i',null,'chip '+k))
+  switcher(options,Object.fromEntries(['off',...finishes(o),'consult'].map(k=>[k,frameName(k,t)])),'frame',v=>x.frame=v)
+  for(const [i,k] of finishes(o).entries())options.children[i+1].prepend(n('i',null,'chip '+k))
   frames.append(n('small',t('Artwork only hides the surround. It does not request unframed delivery. Finish, fit and availability need confirmation.','仅看作品会隐藏外框，不代表要求无框交付。款式、适配及供应均待确认。')))
   const site=n('details');site.append(n('summary',t('Wall measurements · optional','墙面尺寸 · 选填')))
   const pair=n('div',null,'row');site.append(pair);right.append(site)
@@ -93,15 +94,15 @@ export function configure({host,o,x,t,image,commit,editing=false,observe}){
   detail.textContent=t(o.en,o.zh)+' × '+(x.quantity||'—')+' · '+t('Illustration only. Studio review required.','仅供参考，需工作室确认。')
   error.replaceChildren()
   if(problem){
-   const input=form.elements.namedItem(problem==='cap'?'size':problem)
+   const input=form.elements.namedItem(['cap','limit'].includes(problem)?'size':problem)
    error.append(b(lineProblem(problem,t),()=>{
     if(input?.closest('details'))input.closest('details').open=true
     input?.focus()
    }))
-   if(problem==='cap')error.append(b(t('Use 200 cm','改选 200 cm'),()=>{
+   if(['cap','limit'].includes(problem))error.append(b(t('Use ','改选 ')+measure(ceiling(o)),()=>{
     const size=form.elements.namedItem('size')
     x.unit=form.elements.namedItem('unit').value='cm'
-    x.size=200;size.value=200;update();size.focus()
+    x.size=ceiling(o);size.value=x.size;update();size.focus()
    }))
   }
  }

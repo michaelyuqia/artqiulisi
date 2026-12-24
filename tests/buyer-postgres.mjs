@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import {setTimeout as pause} from 'node:timers/promises'
 import {populateDisposableFixture} from './buyer-seed.mjs'
 import {controls09,testStorage} from './buyer-visibility.mjs'
-import {release} from '../scripts/buyer-release11.mjs'
+import {release} from '../scripts/buyer-release13.mjs'
+import {prepareRace} from './buyer-preview/race-access.mjs'
 import {newLine} from '../buyer/model.mjs'
 import {publication} from '../staff/buyer-desk.mjs'
 
@@ -35,7 +36,7 @@ if(env.CI!=='true'||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='michae
    and not exists(select from pg_proc where pronamespace='public'::regnamespace) as ok`)
   assert.equal(check.ok,true,'Expected an empty, independent service')
   const db={exec:s=>one.query(s),query:(s,p)=>one.query(s,p)}
-  const {user,portal,first,change,decide}=await controls09(await populateDisposableFixture(
+  const fixture=await controls09(await populateDisposableFixture(
    db, x=>x.exec(testStorage), release, async x=>{
     await assert.rejects(x.exec(release.replace(/commit;\s*$/,'select 1/0; commit;')), e=>e.code==='22012')
     await x.exec('rollback')
@@ -43,9 +44,9 @@ if(env.CI!=='true'||env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!=='michae
       and to_regclass('registry.buyer_receipts') is null
       and to_regprocedure('public.qs_portal(jsonb)') is not null as restored`)
     assert.equal(state.restored,true)
-   }),true)
-  await user(2)
-  await portal({op:'apply',role:'collector',person:'Synthetic race'})
+   }),false)
+  const {user,first,change,decide}=fixture
+  await prepareRace(fixture)
   await two.query("set test.uid='00000000-0000-4000-8000-000000000002';set test.sid='00000000-0000-4000-8100-000000000002';set role authenticated")
   const rpc=async(client,p)=>(await execute(client,'select public.qs_buyer($1::jsonb) as result',[p])).result
   const race=async(label,lead,follow,expected,abort=false)=>{

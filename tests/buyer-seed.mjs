@@ -12,7 +12,7 @@ export async function seed(t,{beforeInstall,buyerInstall,beforeBuyer}={}){
 
 // For the PGlite wrapper above and the explicitly gated, empty CI service only.
 // Creates fake Auth and Storage. Never point this at Supabase.
-export async function populateDisposableFixture(db,beforeInstall,buyerInstall,beforeBuyer){
+export async function populateDisposableFixture(db,beforeInstall,buyerInstall,beforeBuyer,{emptyArchive=false}={}){
   await db.exec(`
  create role anon; create role authenticated;
  create schema auth; create schema storage;
@@ -59,6 +59,7 @@ export async function populateDisposableFixture(db,beforeInstall,buyerInstall,be
   }}
   const portal=p=>q('select public.qs_portal($1) v',[p])
   const curate=p=>q('select public.qs_curate($1) v',[p])
+  if(emptyArchive)return {db,q,user,rpc,client,portal,curate}
   const work=async (letter,parent)=>{
     const card='TEST-'+letter.toUpperCase(), source='intake/'+letter.repeat(64)+'.jpg', key='site/'+letter.repeat(64)+'.webp'
     await user(1)

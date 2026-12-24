@@ -1,3 +1,4 @@
+import {linked,recipientPicker,recipientsFor} from './buyer-links.mjs'
 import {displayKey,displayFile} from '../buyer/media.mjs'
 // Only mounted after Studio owner authorization. Every operation is rechecked by qs_buyer.
 const labels={
@@ -313,7 +314,7 @@ function offerForm(p,client,sources,offers,save){
 }
 
 export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,openWork}={}){
- let revealContact
+ let revealContact,workFilter,clientFilter,editingLinks=false
  const alive=()=>valid()&&host.isConnected
  const details=el(host,'details','','buyer-desk')
  const summary=el(details,'summary','Buyer requests · 藏家与采购咨询')
@@ -328,7 +329,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   if(form){dirty=true;form.dataset.edited='true'}
  }
  const queue=button(nav,'Requests · 咨询列表',()=>{if(canLeave()){contact='';filter='all';query='';receiptId=null;offers=false;load()}})
- const catalog=button(nav,'Inquiry paths · 咨询入口',()=>{if(canLeave()){offers=true;load()}})
+ const catalog=button(nav,'Inquiry paths · 咨询入口',()=>{if(canLeave()){workFilter=clientFilter=null;offers=true;load()}})
  catalog.hidden=reviewOnly
  button(nav,'Refresh · 刷新',()=>{
   if(receiptId&&!offers)return refreshCase()
@@ -338,7 +339,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  function status(text){feedback.textContent=text}
  function view(){
   host.closest('#crm')?.querySelector('[data-buyer-return]')?.remove()
-  dirty=false
+  dirty=editingLinks=false
   queue.setAttribute('aria-pressed',String(!offers))
   catalog.setAttribute('aria-pressed',String(offers))
   main.replaceChildren()
@@ -358,6 +359,8 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     status('Refresh and verify the current image and approval before retrying. · 请刷新并核对最新图片与核准状态后重试。')
    }else if(['Stale version','Selection changed','Closed line','Already assigned'].includes(e?.message)){
     status('The request or reference changed. Refresh to review the latest version before continuing. · 咨询或资料已变更。请刷新并核对最新版本。')
+   }else if(e?.message==='Choose verified contacts'){
+    status('Check that each contact has one verified, active collector account. Save a new version to change approved contacts. · 请核对每位联系人的唯一有效藏家账户，变更已核准名单须保存新版本。')
    }else if(e?.message==='Invalid review'){
     status('Check the reviewer, evidence, decision date and current review stage. · 请核实审核人、依据、日期及当前审核阶段。')
    }else if(e?.message==='Composition conflict'){
@@ -454,7 +457,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     draw()
     restoreDrafts(drafts)
    }
-   const result={approve:'Approved and still hidden · 已核准，尚未开放',open:'Open to signed-in buyers · 已向登录买家开放',hide:'Hidden across tiers · 已对买家隐藏全部级别'}
+   const result={approve:'Approved and still hidden · 已核准，尚未开放',open:'Access opened · 已开放',hide:'Hidden across tiers · 已对买家隐藏全部级别'}
    status(p.op==='visibility'?result[p.decision]:p.op==='publish'?'Private reply published · 私信已发送':'Saved · 已保存')
    feedback.focus()
   })
@@ -464,11 +467,31 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   heading(list,'Buyer visibility · 买家可见范围')
   if(!data.controls){el(list,'p','Visibility controls unavailable. Check the migration. · 暂不可管理，请检查数据库版本。');return}
   el(list,'p','Approve each version first. Only opening it lets verified buyers see it. · 核准后仍隐藏，需另行向已验证的买家开放。')
-  if(!reviewOnly&&!client.sampleCatalog){
+  if(!reviewOnly&&!client.sampleCatalog&&!client.visibilityReview){
    const preview=el(list,'a','Buyer sign-in ↗ · 买家登录')
    preview.href='/collect/';preview.target='_blank';preview.rel='noopener noreferrer'
    el(list,'small','Uses the separate buyer session in this browser. No impersonation. · 使用浏览器中的独立买家会话。')
   }
+  if(!data.namedAccess&&!client.sampleCatalog){
+   el(list,'p','Named access requires the reviewed database update. No changes made. · 需先完成指定联系人数据库更新，未更改权限。')
+   return
+  }
+  const all=data.offers
+  if(workFilter){
+   const {code,version,kind}=workFilter
+   literal(list,join(code,'v'+version),'h4')
+   data={...data,offers:all.filter(o=>o.code===code),sources:data.sources.filter(s=>s.code===code&&s.token.split(':')[1]===String(version))}
+   if(!data.sources.length){
+    el(list,'p','No matching display image for this revision. Refresh Works, check the registered evidence and verify an approved display copy. A thumbnail alone does not qualify. · 此版本无匹配展示图。请刷新入库作品，核对登记佐证和已审核展示图。缩略图不能用于授权。')
+    if(openWork)button(list,'Review sources · 核对来源',()=>openWork(code,kind))
+   }
+  }
+  if(clientFilter){
+   literal(list,clientFilter.email,'h4')
+   data={...data,offers:all.filter(o=>recipientsFor(data,o).some(l=>l.contact===clientFilter.id))}
+   button(list,'View inquiries · 查看咨询',()=>{if(canLeave()){receiptId=null;contact=clientFilter.id;filter='all';query='';offers=false;load()}})
+  }
+  if(workFilter||clientFilter)button(list,'Show all works · 查看全部作品',()=>catalog.click())
   if(!data.offers.length)el(list,'p','No inquiry paths yet · 暂无咨询入口')
   for(const o of data.offers){
    const x=el(list,'article','','bq-visibility')
@@ -478,28 +501,45 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    const state={open:'Open to buyers · 已向买家开放',approve:'Approved, still hidden · 已核准，未开放',hide:'Hidden from buyers · 已对买家隐藏',pending:'Pending approval, hidden · 待核准，未开放'}
    el(x,'strong',o.retired?'Retired · 已停用':!o.eligible?'Hidden, source needs review · 已隐藏，请核对来源':state[o.decision])
    if(o.retired)continue
+   const links=data.namedAccess?recipientsFor(data,o):[]
+   const staleLinks=links.some(l=>!l.valid)
+   if(links.length){
+    linked(x,links)
+    if(staleLinks)el(x,'strong','Contact access changed. Save a new hidden version and approve contacts again. · 联系人权限已变化，请保存新的隐藏版本并重新核准。')
+   }
+   if(workFilter&&String(workFilter.version)!==o.archiveVersion&&o.decision!=='open')continue
    const actions=row(x)
    if(openWork&&o.code)button(actions,'Open registered work · 查看入库作品',()=>openWork(o.code,o.tier===3?'D':'O'))
-   if(o.eligible||o.decision==='open'){
+   if((o.eligible&&!staleLinks)||o.decision==='open'){
     const cmd=o.decision==='open'?'hide':o.decision==='pending'?'approve':'open'
     const labels={approve:'Approve work · 核准作品',open:'Open to buyers · 向买家开放',hide:'Hide work · 对买家隐藏'}
     const confirmLabels={approve:'Confirm approval · 确认核准',open:'Confirm opening · 确认开放',hide:'Confirm hide · 确认隐藏'}
     const review=el(x,'section')
-    const paths=Object.fromEntries(data.offers.filter(r=>!r.retired&&r.code===o.code&&r.decision==='open').map(r=>[r.id,[r.version,r.stamp]]))
+    const paths=Object.fromEntries(all.filter(r=>!r.retired&&r.code===o.code&&r.decision==='open').map(r=>[r.id,[r.version,r.stamp]]))
     const trigger=button(actions,labels[cmd],()=>{
+     if(!canLeave())return
+     if(editingLinks){load();return}
+     for(const section of list.querySelectorAll('.bq-visibility > section'))section.replaceChildren()
+     const editor=main.querySelector('form')
+     if(editor)editor.inert=true
      review.replaceChildren()
+     let readLinks
      if(cmd==='hide'){
       el(review,'p','Hide all open versions of this work across tiers? Existing inquiries are retained. · 隐藏此作品全部已开放级别？既有咨询记录会保留。')
       literal(review,Object.keys(paths).join(' / '))
      }else{
       currentFacts(review,o)
-      el(review,'p',cmd==='approve'?'Approval keeps this version hidden. Check both languages and image rights. · 核准后仍隐藏，请核对双语资料与图像授权。':'All verified collectors can see this version. No public release. · 全部已验证藏家将可查看此版本，不会发布到公开网站。')
+      el(review,'p',cmd==='approve'?'Approval keeps this version hidden. Check both languages and image rights. · 核准后仍隐藏，请核对双语资料与图像授权。':data.namedAccess?'Open only to the contacts listed above. · 仅向上方所列联系人开放。':'Sample accounts only · 仅模拟账户')
      }
      if(!client.sampleCatalog&&o.image?.startsWith('site/'))el(review,'small','Already on the public site. Hiding here does not withdraw that image. · 此图已在官网公开，此处隐藏不影响官网。')
+     if(cmd==='approve'&&data.namedAccess){
+      readLinks=recipientPicker(review,o,search=>staffCall(client,{op:'contacts',scope:'buyers',search}),alive,()=>{editingLinks=true;dirty=true})
+     }
      const bar=row(review)
-     const cancel=button(bar,'Cancel · 取消',()=>{review.replaceChildren();trigger.focus()})
+     const cancel=button(bar,'Cancel · 取消',()=>{if(editor)editor.inert=false;editingLinks=false;dirty=!!editor?.dataset.edited;review.replaceChildren();trigger.focus()})
      const ok=button(bar,confirmLabels[cmd],()=>{
-      if(canLeave())save({op:'visibility',confirmed:true,id:o.id,version:o.version,stamp:o.stamp,paths,decision:cmd})
+      const selection=readLinks?readLinks():{}
+      if(selection&&(!editor?.dataset.edited||canLeave()))save({...selection,op:'visibility',confirmed:true,id:o.id,version:o.version,stamp:o.stamp,paths,decision:cmd})
      },'')
      if(cmd!=='hide'){
       ok.disabled=true
@@ -510,13 +550,15 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
      cancel.focus()
     },'')
    }
-   if(o.active)button(actions,'Retire · 停用',()=>{
+   if(o.active&&!client.visibilityReview)button(actions,'Retire · 停用',()=>{
     if(canLeave()&&confirm('Retire this version? 停用此版本？\n'+o.id+' / v'+o.version))save({op:'retire',id:o.id,version:o.version,confirmed:true})
    })
   }
   if(client.sampleCatalog){
    el(list,'p','Sample only. Sign out to reset. · 仅限模拟，退出重置。')
-  }else offerForm(main,client,data.sources,data.offers,save)
+  }else if(!clientFilter&&!client.visibilityReview)offerForm(main,client,data.sources,data.offers,payload=>{
+   if(!editingLinks||canLeave())save(payload)
+  })
  }
  function draw(){
   view()
@@ -742,6 +784,11 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   })
  }
  return {
+  openPaths(work,person){
+   if(reviewOnly||!canLeave())return
+   workFilter=work;clientFilter=person;offers=true;receiptId=null
+   details.open=true;summary.focus();details.scrollIntoView({block:'start'});load()
+  },
   updateContacts(next,reveal){contacts=next;revealContact=reveal},
   openContact(id){
    if(!canLeave())return

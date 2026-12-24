@@ -3,7 +3,7 @@ import {createClient} from '@supabase/supabase-js'
 import {mount} from '../../buyer/app.mjs'
 import {contacts} from '../../staff/portal.mjs'
 import {node,button} from '../../buyer/model.mjs'
-import {qaOrigin,previewOrigin,mailboxes,requestLink,identifyQA,scopedQA} from './qa-profile.mjs'
+import {qaOrigin,previewOrigin,mailboxes,requestLink,identifyQA,scopedQA,reviewerQA} from './qa-profile.mjs'
 
 const main=document.querySelector('main'),status=document.querySelector('#message')
 const banner=document.querySelector('#demo')
@@ -56,7 +56,8 @@ async function begin(){
  if(!valid)return
  if(account.id!==data.session.user.id||account.email!==data.session.user.email)throw Error('Session changed')
  locked=account
- const scoped=scopedQA(client,account,()=>valid)
+ const scoped=account.desk?await reviewerQA(client,account,()=>valid):scopedQA(client,account,()=>valid)
+ if(!valid)return
  banner.append(node('strong',mailboxes[account.email]))
  if(!account.desk){
   // Sign-out or account change invalidates this entire mount.
@@ -64,7 +65,8 @@ async function begin(){
   return
  }
  const host=node('div');host.id='crm'
- main.append(node('h1','Members & CRM · 成员与客户'),host)
+ main.append(node('h1','Members & CRM · 成员与客户'),
+  node('p','Only prepared QA works. Open the same preview in a separate browser profile to sign in as a buyer. · 仅使用测试作品。请在另一浏览器配置中以买家身份打开同一预览。'),host)
  await contacts(scoped,()=>valid,undefined,undefined,{buyerOnly:true})
  const desk=host.querySelector('.buyer-desk')
  if(desk)desk.open=true
