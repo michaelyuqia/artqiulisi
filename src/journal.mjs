@@ -74,6 +74,9 @@ export const stories = [
       [t('Opened','开幕'),t('16 September 2026','2026年9月16日')],
     ],
     sections:[
+      part('The moment the exhibition opened','开幕那一刻',
+        'In the opening photograph, eight people stand across a stage, each reaching back towards the exhibition title. The characters stretch almost the full width of the group. Behind them, red and blue sweep past the lettering. Qiuli Si’s account published the photograph on 19 September 2026, three days after the opening. The accompanying report looks back over more than ten years of work on the panels.',
+        '开幕照里，八个人在台上一字排开，各自伸手触向身后的展览题字。红与蓝从字间穿过，「丈量之火」四个字几乎横跨整排人。9月16日开幕后第三天，司秋利在微信公众号发表《丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕》，刊出这张照片，也提到这批巨幅瓷板背后十余年的创作。'),
       part('A room-sized canvas','走进巨幅瓷板',
         'Viewed across the gallery, the panels read as broad fields of colour. Up close, the same surfaces break into ridges, changes in glaze and smaller passages of colour. Du Xiyun organized the exhibition around this shift in distance, making the movement of the viewer part of the experience.',
         '远看，瓷板上的色域和走势构成整体。走近以后，视线才会停在隆起的浮雕、釉色的变化与细碎的色点上。杜曦云以尺度为线索策划展览，让观众的移动成为观看的一部分。'),

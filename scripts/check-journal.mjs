@@ -33,3 +33,21 @@ for(const s of stories){
  }
 }
 console.log({pages:2*stories.length,localMediaCompared:local.size,externalImagesMarkupOnly:remote.size,inventory:inventory.items.length})
+for(const prefix of ['', 'zh/']){
+ const series=read('dist/'+prefix+'series/roaring-waves/index.html','utf8')
+ assert(series.includes('147 × 215')&&series.includes('240 × 120'))
+ const exhibition=read('dist/'+prefix+'exhibitions/shanghai-tai-art-museum/index.html','utf8')
+ assert(exhibition.includes(prefix?'开幕那一刻':'The moment the exhibition opened'))
+ for(const page of [series,exhibition]) assert(!/sqlchn\.com|微信号|联系电话/i.test(page))
+}
+for(const prefix of ['', 'zh/']){
+ for(const path of ['inquiries',...stories.map(s=>(s.place||'journal')+'/'+s.id)]){
+  const html=read('dist/'+prefix+path+'/index.html','utf8')
+  const block=html.match(/<section class="china-phones">([\s\S]*?)<\/section>/)?.[1]
+  assert(block?.includes(prefix?'中国大陆电话（+86）':'Mainland China phone numbers (+86)'),path)
+  assert(block.includes(prefix?'司佳倡':'Jiachang Si'))
+  assert.deepEqual([...block.matchAll(/href="tel:(\+\d+)"/g)].map(x=>x[1]),['+8613683399319','+8618911468243'])
+  assert(!/mailto|@|<img|<svg|qr|微信|weiying/i.test(block))
+ }
+}
+console.log('20 bilingual China phone blocks checked')

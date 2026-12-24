@@ -28,7 +28,7 @@ export const series = [
   },
   {
     id: 'roaring-waves', title: bilingual('Roaring Waves Series', '狂澜系列'),
-    description: bilingual('Recorded in the studio catalogue as a series of ceramic works.', '工作室图册收录的陶瓷作品系列。'),
+    description: bilingual('Blue and white sweep up the tall panel on page 16 of the studio catalogue. In a WeChat essay, Qiuli Si draws a connection between ink painting and ceramics, moving from a view of the whole work to a sequence of close-ups. The essay uses the English title Roar Series and gives a size of 147 × 215 cm. The catalogue image shown here is listed at 240 × 120 cm.', '工作室图册第16页的竖幅瓷板上，蓝白浪纹向上翻涌。司秋利在公众号文章《司秋利当代陶瓷艺术》中，从水墨与陶瓷的关系谈起，先呈现《狂澜系列》全貌，再用一组局部照片引人细看。文中英文题名为 Roar Series，标注尺寸为147 × 215厘米。本页所示作品沿用图册记录的240 × 120厘米。'),
     page: 16, year: 2019, size: '240 × 120 cm',
     image: '/artworks/roaring-waves.webp',
     imageAlt: bilingual('A vertical ceramic relief with blue and white waves and orange accents', '蓝白浪纹间带橙色点缀的竖幅陶瓷浮雕'),

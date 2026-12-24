@@ -133,6 +133,10 @@ for (const lang of ['en', 'zh']) {
   const link = (path) => (lang === 'zh' ? '/zh' : '') + path;
   const txt = (value) => esc(choose(value));
   const arrow = (path, name, classes = 'arrow') => '<a class="' + classes + '" href="' + link(path) + '">' + esc(name) + ' <span aria-hidden="true">↗</span></a>';
+  const chinaPhones = '<section class="china-phones"><h2>' +
+    l('Mainland China phone numbers (+86)','中国大陆电话（+86）') + '</h2>' +
+    '<p>' + l('Jiachang Si','司佳倡') + ' · <a dir="ltr" href="tel:+8613683399319">+86 136 8339 9319</a></p>' +
+    '<p>' + l('Studio','工作室') + ' · <a dir="ltr" href="tel:+8618911468243">+86 189 1146 8243</a></p></section>';
   const inquiryEmail = (subject = '') => 'mailto:' + studioContact.email +
     (subject ? '?subject=' + encodeURIComponent(subject) : '');
   const inquiryLink = () => arrow(inquiriesPath,l('Contact the studio','联系工作室'));
@@ -864,6 +868,7 @@ for (const lang of ['en', 'zh']) {
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
       '</p>' + originalCoverage + '</header>' +
       figure(item.hero,true) + '<div class="wrap">' + facts + contents + body + excerpt + gallery + links + sources +
+      '<div class="editorial-prose">' + chinaPhones + '</div>' +
       '</div></article>' +
       '<section class="wrap section editorial-more"><h2>' + l('More from the journal','更多专题') + '</h2>' +
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
@@ -903,7 +908,7 @@ for (const lang of ['en', 'zh']) {
     l('Studio contact','工作室联系人') + '</p><h2>' + esc(studioContact.name) + '</h2><dl>' +
     '<div><dt>' + l('Email','电子邮件') + '</dt><dd><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
     '</a></dd></div><div><dt>' + l('Phone','电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
-    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
+    esc(studioContact.phoneLabel) + '</a></dd></div></dl>' + chinaPhones + '</div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
     l('What can we help with?','请选择咨询事项') + '</h2><ul>' +
     inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +
       esc(topic) + '</strong><span>' + esc(description) + '</span></span><span aria-hidden="true">↗</span></a></li>').join('') +
