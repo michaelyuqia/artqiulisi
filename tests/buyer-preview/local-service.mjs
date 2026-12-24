@@ -5,9 +5,16 @@ import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import {digest,key} from './catalogue09.mjs'
 import {verifyInquiry} from './verify-inquiry.mjs'
-const api='http://127.0.0.1:54321'
+// Native CLI stacks can select a dynamic port. Use the operator-verified
+// local stack endpoint only. Another application owns 54321 on this Mac.
+function endpoint(port){
+ if(!Number.isSafeInteger(port)||port<1024||port>65535||port===54321)
+  throw Error('Verified local stack port required')
+ return 'http://127.0.0.1:'+port
+}
 const emails={collector:'user2@example.invalid',other:'user3@example.invalid',crm:'user1@example.invalid'}
-export function localFetch(transport){
+export function localFetch(transport,port){
+ const api=endpoint(port)
  return (input,init={})=>{
   const url=new URL(typeof input==='string'||input instanceof URL?input:input.url)
   if(url.origin!==api||url.username||url.password||
@@ -16,11 +23,23 @@ export function localFetch(transport){
   return transport(input,{...init,redirect:'error',cache:'no-store',credentials:'omit'})
  }
 }
-export async function localService({publishable,passwords},transport=fetch){
+export async function localService({publishable,passwords,port},transport=fetch){
+ const api=endpoint(port)
  if(!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(publishable)||
    !Object.keys(emails).every(id=>typeof passwords?.[id]==='string'&&passwords[id].length>=12))
   throw Error('Local fixture credentials required')
- const device=()=>createClient(api,publishable,{global:{fetch:localFetch(transport)},
+ // Verify Auth settings before sending a single test password. A settings
+ // response alone does not establish ownership. Verify the CLI port first.
+ const settings=await transport(api+'/auth/v1/settings',{
+  method:'GET',redirect:'error',cache:'no-store',credentials:'omit',
+  headers:{apikey:publishable},signal:AbortSignal.timeout(5000)
+ })
+ if(!settings.ok||settings.redirected||!settings.headers.get('content-type')?.includes('application/json'))
+  throw Error('Local Auth unavailable')
+ const config=await settings.json()
+ if(config?.external?.email!==true||config.mailer_autoconfirm!==false)
+  throw Error('Local email verification required')
+ const device=()=>createClient(api,publishable,{global:{fetch:localFetch(transport,port)},
   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
  const clients=new Map(),users=new Set()
  for(const [actor,email] of Object.entries(emails)){
