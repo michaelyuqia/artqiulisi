@@ -15,4 +15,4 @@ Use docs/wechat-inventory.json. Six observed leads, no full archive count. The o
 ## Recheck
 Run node scripts/validate-content.mjs, node src/build.mjs, node scripts/check-links.mjs and node scripts/check-journal.mjs. Local build with no live CMS entries. Check remote media separately as the test only verifies their markup. Regression command is node --liftoff-only --no-wasm-async-compilation --test --test-concurrency=2 --test-timeout=90000 tests/*.test.mjs. Inspect the protected preview in English and Chinese before release. To withdraw, leave the draft unmerged or revert only its commits on the review branch. No SQL or storage rollback.
 
-Contact update. Use the shared phone-only Mainland China block on stories and Inquiries. Keep the two approved +86 lines. Never copy the old WeChat footer, QR, emails or prior staff labels.
+Contact update. Use the shared Mainland China block on stories and Inquiries. Keep both +86 lines and the designated QQ backup. Inquiries lists both main email addresses and the US phone. Gmail remains the form destination. Never copy the old WeChat footer, QR, emails or prior staff labels.

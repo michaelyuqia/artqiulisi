@@ -20,6 +20,7 @@ const inquiriesPath = '/inquiries/';
 const studioContact = {
   name:'Michael (Qia) Yu',
   email:'yuqia5888@gmail.com',
+  cornell:'qy266@cornell.edu',
   phone:'+17133841169',
   phoneLabel:'+1 (713) 384-1169',
 };
@@ -136,7 +137,8 @@ for (const lang of ['en', 'zh']) {
   const chinaPhones = '<section class="china-phones"><h2>' +
     l('Mainland China phone numbers (+86)','中国大陆电话（+86）') + '</h2>' +
     '<p>' + l('Jiachang Si','司佳倡') + ' · <a dir="ltr" href="tel:+8613683399319">+86 136 8339 9319</a></p>' +
-    '<p>' + l('Studio','工作室') + ' · <a dir="ltr" href="tel:+8618911468243">+86 189 1146 8243</a></p></section>';
+    '<p>' + l('Studio','工作室') + ' · <a dir="ltr" href="tel:+8618911468243">+86 189 1146 8243</a></p>' +
+    '<p>' + l('Backup email','备用邮箱') + ' · <a href="mailto:461697119@qq.com">461697119@qq.com</a></p></section>';
   const inquiryEmail = (subject = '') => 'mailto:' + studioContact.email +
     (subject ? '?subject=' + encodeURIComponent(subject) : '');
   const inquiryLink = () => arrow(inquiriesPath,l('Contact the studio','联系工作室'));
@@ -907,7 +909,8 @@ for (const lang of ['en', 'zh']) {
     '<section class="wrap section inquiry-layout"><div class="inquiry-contact"><p class="kicker">' +
     l('Studio contact','工作室联系人') + '</p><h2>' + esc(studioContact.name) + '</h2><dl>' +
     '<div><dt>' + l('Email','电子邮件') + '</dt><dd><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
-    '</a></dd></div><div><dt>' + l('Phone','电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
+    '</a><br><a href="mailto:' + esc(studioContact.cornell) + '">' + esc(studioContact.cornell) +
+    '</a></dd></div><div><dt>' + l('US phone','美国电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
     esc(studioContact.phoneLabel) + '</a></dd></div></dl>' + chinaPhones + '</div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
     l('What can we help with?','请选择咨询事项') + '</h2><ul>' +
     inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +

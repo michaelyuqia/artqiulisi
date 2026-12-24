@@ -47,7 +47,13 @@ for(const prefix of ['', 'zh/']){
   assert(block?.includes(prefix?'中国大陆电话（+86）':'Mainland China phone numbers (+86)'),path)
   assert(block.includes(prefix?'司佳倡':'Jiachang Si'))
   assert.deepEqual([...block.matchAll(/href="tel:(\+\d+)"/g)].map(x=>x[1]),['+8613683399319','+8618911468243'])
-  assert(!/mailto|@|<img|<svg|qr|微信|weiying/i.test(block))
+  assert(block.includes(prefix?'备用邮箱':'Backup email'))
+  assert.deepEqual([...block.matchAll(/href="mailto:([^"]+)"/g)].map(x=>x[1]),['461697119@qq.com'])
+  assert(!/<img|<svg|qr|微信|weiying/i.test(block))
+  if(path==='inquiries'){
+   for(const address of ['mailto:yuqia5888@gmail.com','mailto:qy266@cornell.edu','tel:+17133841169'])assert(html.includes(address))
+   assert(html.includes('action="mailto:yuqia5888@gmail.com'))
+  }
  }
 }
 console.log('20 bilingual China phone blocks checked')
