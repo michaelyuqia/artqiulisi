@@ -227,50 +227,60 @@
       "date": "2018-12-25",
       "title": "司秋利当代陶瓷艺术--作品欣赏",
       "url": null,
-      "state": "10:00 introduction and index thumbnail checked. Full image sequence and permalink pending.",
+      "state": "PDF reviewed. Permalink unknown.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "Permanence is an artistic aspiration. No conservation claim or work identification."
+      "note": "龙凤呈祥 p1 X58 shared with wx023 and wx024. X72 red detail. 300 × 150 cm vs catalogue 120 × 240. Identity unresolved.",
+      "sha256": "306e855304b9cb0cacd571eaf08c9f90af8deac8728daac582da030c4ad552f8",
+      "prior_review": "10:00 introduction and index thumbnail checked. Full image sequence and permalink pending. Permanence is an artistic aspiration. No conservation claim or work identification."
     },
     {
       "id": "wx023",
       "date": "2018-12-30",
       "title": "司秋利当代陶瓷艺术",
       "url": null,
-      "state": "22:01 greeting, aerial, captions and closing group checked. Video removed (-62).",
+      "state": "PDF reviewed. Permalink unknown.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "无极 530×270, 圣宴2018 520×260, 龙凤呈祥 300×150 cm per post. Last differs from 120×240 catalogue. No reconciliation or record changes. Native reader, permalink pending. Post-fair context only."
+      "note": "无极 圣宴2018 龙凤呈祥 p2 X90 Infinite and pp2–3 X112 Shengyan. Video removed (-62).",
+      "sha256": "2bb1dbaed7ab061cc68ab53e83ed2d34e1f8a5a3041993da60a1cc1e8f9edd2c",
+      "prior_review": "22:01 greeting, aerial, captions and closing group checked. Video removed (-62). 无极 530×270, 圣宴2018 520×260, 龙凤呈祥 300×150 cm per post. Last differs from 120×240 catalogue. No reconciliation or record changes. Native reader, permalink pending. Post-fair context only."
     },
     {
       "id": "wx024",
       "date": "2018-12-31",
       "title": "司秋利当代陶瓷艺术",
       "url": null,
-      "state": "10:00 greeting, three captions, aerial and closing group checked. Opening embeds not fully loaded.",
+      "state": "PDF reviewed. Permalink unknown.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "Same caption sequence as wx023, different placement of aerial and expanded auspicious reading. Count once. Native reader, permalink pending. Post-fair context only."
+      "note": "无极 圣宴2018 龙凤呈祥 pp1–2 X58 alternate Infinite. Shared sequence, video removed (-62).",
+      "sha256": "adb3b24c70762eedcd41fe4a165375df9dce6d5b6e6688a80702846dc386ebe7",
+      "prior_review": "10:00 greeting, three captions, aerial and closing group checked. Opening embeds not fully loaded. Same caption sequence as wx023, different placement of aerial and expanded auspicious reading. Count once. Native reader, permalink pending. Post-fair context only."
     },
     {
       "id": "wx025",
       "date": "2019-01-02",
       "title": "司秋利当代陶瓷艺术--作品欣赏",
       "url": null,
-      "state": "00:14 introduction, framed view, first detail and footer checked. Intermediate details pending.",
+      "state": "PDF reviewed. Permalink unknown.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "山海经的传说 300×150 cm per post. Pangu. Detail views belong to the panel. Native reader, permalink pending. Post-fair context only."
+      "note": "山海经的传说 300 × 150 cm 盘古 Hold new media. p10 grey placeholder, re-export needed. Preserve existing reference.",
+      "sha256": "3a105b872e87d36a2224bd2d9e78b44ca3be637b8ca91ef47fb0c075af4ae575",
+      "prior_review": "00:14 introduction, framed view, first detail and footer checked. Intermediate details pending. 山海经的传说 300×150 cm per post. Pangu. Detail views belong to the panel. Native reader, permalink pending. Post-fair context only."
     },
     {
       "id": "wx026",
       "date": "2019-01-03",
       "title": "司秋利当代陶瓷艺术--作品欣赏",
       "url": null,
-      "state": "00:25 introduction, framed view, caption and opening details checked. Remaining images pending.",
+      "state": "PDF reviewed. Permalink unknown.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "飞天 300×150 cm per post. I Ching. Do not equate with 240×120 record. No external photo reuse. Native reader, permalink pending. Post-fair context only."
+      "note": "飞天 易经 X53 and X66 Feitian pp1–3. Source 300 × 150 cm. Keep separate from 240 × 120 record.",
+      "sha256": "73ab37cd563a40afb99b01a3efb685ec669c0fa2e5fcfb8a9a4cface31755e87",
+      "prior_review": "00:25 introduction, framed view, caption and opening details checked. Remaining images pending. 飞天 300×150 cm per post. I Ching. Do not equate with 240×120 record. No external photo reuse. Native reader, permalink pending. Post-fair context only."
     },
     {
       "id": "wx027",

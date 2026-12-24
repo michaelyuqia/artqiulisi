@@ -13,6 +13,10 @@ const shanghai = (file,en,zh) => {
     zh+' · 图源：司秋利微信公众号，2026年'+Number(month)+'月'+day+'日');
 };
 const notice = annotated(source('TAM · Exhibition announcement, 10 September 2026','TAM 展讯 · 2026年9月10日',null,'TAM 展览丨《丈量之火——司秋利的巨幅陶瓷》将于泰美术馆开展！','zh-Hans'),'Curatorial essay by Du Xiyun and the illustrated entry for Youjing, preserved in the Qiuli Si WeChat archive.','司秋利微信公众号存档，收录杜曦云策展文章及《幽静》图版。');
+const winter = (id,en,zh) => {
+  const day = Number(id.slice(0,2));
+  return picture('/press/winter-2018/'+id+'.jpg',en+' · Qiuli Si on WeChat, '+day+(day===3?' January 2019':' December 2018'),zh+' · 司秋利微信公众号，'+(day===3?'2019年1月':'2018年12月')+day+'日');
+};
 const cns = source('China News Service · Wang Ji','中国新闻网 · 王笈','https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml','司秋利巨幅陶瓷作品在上海展出','zh-Hans');
 const tai = source('Oui Art · Shanghai exhibition listings','Oui Art · 上海展讯','https://weibo.com/2/detail/5346395604390739');
 const labanews = source('The Beverly Arts · Award announcement','The Beverly Arts · 奖项报道','https://www.thebeverlyarts.com/post/qiuli-si-named-2024-laba-blue-chip-artist-by-the-laba-biennial-international-art-festival','Qiuli Si Named 2024 LABA Blue-Chip Artist by the LABA Biennial International Art Festival','en');
@@ -297,7 +301,7 @@ export const stories = [
   {
     portfolioIndex:[
       ['2019-01-03','A landscape seen at arm’s length',t('2–3 January · Studio portfolios','1月2日至3日 · 工作室图志'),t('From mountain ranges to a dragon in flight','从《山海经的传说》到《飞天》'),t('Two blue panels draw on Chinese myth. One leads the eye across a landscape, the other up a broken trail of gold.','两幅蓝色瓷板画，一幅从盘古开天说起，一幅借《易经》中的飞龙入画。')],
-      ['2018-12-31','A New Year greeting in three panels',t('30–31 December · Studio portfolios','12月30日至31日 · 工作室图志'),t('A New Year greeting in three panels','三幅瓷画贺新年'),t('Wuji, 圣宴2018 and Dragon and Phoenix appear together in two greetings from the studio.','从《无极》到《圣宴2018》，再到压轴的《龙凤呈祥》，读司秋利的两封新年贺词。')],
+      ['2018-12-31','A New Year greeting in three panels',t('30–31 December · Studio portfolios','12月30日至31日 · 工作室图志'),t('A New Year greeting in three panels','三幅瓷画贺新年'),t('Infinite, Shengyan 2018 and Dragon and Phoenix appear together in two greetings from the studio.','从《无极》到《圣宴2018》，再到压轴的《龙凤呈祥》，读司秋利的两封新年贺词。')],
       ['2018-12-11','After the fair, a change of distance',t('11–25 December · Studio portfolios','12月11日至25日 · 工作室图志'),t('The porcelain surface, up close','走近瓷面'),t('A curled edge casts a deep shadow. In the December photographs, a change of distance reveals how far the relief stands out from the panel.','一道翻卷的边缘投下深影。十二月的镜头贴近瓷面，显出浮雕起伏的高度。')]
     ],
     id:'guangzhou-art-fair-2018', date:'2018-11-30', category:t('Art fair · Opening day','艺术博览会 · 开幕日'),
@@ -339,11 +343,12 @@ export const stories = [
         '12月21日，司秋利微信公众号刊出的《新作品欣赏》中，横幅左侧一片深蓝回旋，中心折出小小一抹黄。几缕白线穿过红色，向右侧铺开的橙色游去。文中以绘画与熔岩的相遇形容创作，也写到一件作品从绘制、塑形到烧成所需的漫长时间。'),
       part('Red against porcelain','白瓷上的红线',
         'In another December portfolio, chains suspend a wide frame against a brick wall. On the white porcelain, thick red lines loop back on themselves. At the edges of these loops, the line breaks into fine sprays of colour. How long might such a fleeting gesture last? In the introduction to the 25 December portfolio, Si turns to that question, reflecting on the wish to give a painting a long life in porcelain.',
-        '同月另一篇《作品欣赏》的照片里，砖墙前的链条悬着一副宽框。白瓷板上，粗重的红线回环交叠，到了圈沿，又散作飞溅的细点。落笔时的一瞬，能留存多久？12月25日的《作品欣赏》在开篇谈起了以瓷板留住画意的心愿。'),
+        '同月另一篇《作品欣赏》的照片里，砖墙前的链条悬着一副宽框。白瓷板上，粗重的红线回环交叠，到了圈沿，又散作飞溅的细点。落笔时的一瞬，能留存多久？12月25日的《作品欣赏》在开篇谈起了以瓷板留住画意的心愿。',
+        winter('25X58','Dragon and Phoenix (龙凤呈祥). All three December posts caption this photograph 300 × 150 cm. The studio catalogue lists a work of the same title at 120 × 240 cm.','《龙凤呈祥》。12月25日、30日和31日所用的这张照片均标为300 × 150厘米。工作室图册另有同名记录，尺寸为120 × 240厘米。')),
       part('A New Year greeting in three panels','三幅瓷画贺新年',
-        'On 30 and 31 December 2018, Qiuli Si’s WeChat account sent out two New Year greetings. Both follow the same three paintings. The eye travels from the dark eddies of Wuji (无极) to a ridge of fiery red in 圣宴2018, photographed behind a low barrier against pleated curtains. Dragon and Phoenix closes the sequence. The second greeting makes the choice clear. In Chinese tradition, the pairing of dragon and phoenix augurs good fortune.',
+        'On 30 and 31 December 2018, Qiuli Si’s WeChat account sent out two New Year greetings. Both follow the same three paintings. The eye travels from the dark eddies of Infinite (无极) to a ridge of fiery red in Shengyan 2018 (圣宴2018), photographed behind a low barrier against pleated curtains. Dragon and Phoenix closes the sequence. The second greeting makes the choice clear. In Chinese tradition, the pairing of dragon and phoenix augurs good fortune.',
         '2018年12月30日和31日，司秋利微信公众号接连两次送上新年祝福。两篇都按同样的次序排了三幅瓷画。从《无极》深色的涡流移向《圣宴2018》，一脉火红沿着画面下方起伏。照片里，幕布垂落，画前横着一道矮栏。收尾的是《龙凤呈祥》。第二篇特意点出龙凤相伴的吉祥寓意，也道出了选这幅画压轴的用意。',
-        catalogue('/artworks/infinite.webp','Qiuli Si, Infinite (无极), 2018. The first work in both greetings, shown here in the Studio photograph, 270 × 530 cm.','司秋利《无极》，2018年，270 × 530厘米。两篇贺词均以此作领衔，此处为图册全景。')),
+        winter('30X90','Infinite (无极), 530 × 270 cm as captioned in the first greeting.','《无极》，首篇贺词标注530 × 270厘米。')),
       part('Where the blue breaks','蓝色的断处',
         'Across the five-metre span of Infinite, a passage of blue reads like a single sweep of the brush. Look again at the detail the studio paired with the painting on page 7 of its catalogue. Light catches the raised edges in small, separate flashes. The eye has to put that long stroke back together.',
         '横看五米多宽的《无极》，一片蓝仿佛一笔挥就。再看工作室图册第7页与全图并排的局部，光落在凸起的棱边上，一点一点，彼此分开。退远了看，目光才把这些亮处重新接成一笔。',
@@ -352,11 +357,27 @@ export const stories = [
         'The studio’s 2 January 2019 portfolio opens with Pangu, the giant who separates heaven and earth in Chinese myth. In the photograph of 《山海经的传说》, a dark mass gathers on the right of a long blue panel. It might be a mountain range seen across water. The next photograph brings us close enough to look into the hollow of a curled strip of ceramic. Its lip casts a shadow on the blue beneath it.',
         '2019年1月2日的《作品欣赏》从盘古开天讲起。《山海经的传说》横向展开，蓝色深处，暗色向右聚拢，远看像隔水相望的一带山峦。翻到下一张局部，目光竟能探进一道卷起的陶片里。卷边下方，蓝色的釉面上落着一道影子。'),
       part('The direction of flight','向上看',
-        'On 3 January, the studio invoked the image of a dragon in flight from the Book of Changes to introduce 《飞天》. Here the photograph turns the eye upwards. A broken trail of gold rises through blue, thinning as it approaches a patch of white. In close view, small beads of blue stand out against a yellow-green fold. The movement of the whole picture depends on a succession of such small interruptions.',
-        '1月3日，公众号借《易经》里“飞龙在天”的意象引出《飞天》。这一次，视线随着竖幅向上走。金色断断续续地穿过蓝色，越靠近上方那片白，越是疏落。局部照片中，黄绿色的褶面上凸起一颗颗蓝色小珠。远看一路上升的动势，近看却处处有停顿。'),
+        'On 3 January, the studio invoked the image of a dragon in flight from the Book of Changes to introduce Feitian (飞天). Here the photograph turns the eye upwards. A broken trail of gold rises through blue, thinning as it approaches a patch of white. In close view, small beads of blue stand out against a yellow-green fold. The movement of the whole picture depends on a succession of such small interruptions.',
+        '1月3日，公众号借《易经》里“飞龙在天”的意象引出《飞天》。这一次，视线随着竖幅向上走。金色断断续续地穿过蓝色，越靠近上方那片白，越是疏落。局部照片中，黄绿色的褶面上凸起一颗颗蓝色小珠。远看一路上升的动势，近看却处处有停顿。',
+        winter('03X53','Feitian (飞天), 300 × 150 cm according to the January portfolio.','《飞天》，1月3日图文标注300 × 150厘米。')),
+      part('The rim of a fold','一道折边',
+        'In the December photograph of Dragon and Phoenix, a red curl is easy to miss against the expanse of blue. The close-up gives it the proportions of a vessel. A bright lip catches the light, then disappears into the shadow of the next fold.',
+        '在《龙凤呈祥》的全景中，一点红很容易隐没在大片蓝色里。镜头贴近，那道卷起的红边竟有了器皿口沿的样子。光落在凸起的薄边上，又消失在下一道褶皱的阴影中。',
+        winter('25X72','Dragon and Phoenix, detail of the red relief.','《龙凤呈祥》，红色浮雕局部。')),
+      part('The same panel, a day apart','同一幅《无极》，两种距离',
+        'The second greeting takes a step back. A patch of sunlight falls across the ground in front of Infinite. The slant of the frame gives a sense of how far one might walk to follow the sweep of red from one end to the other.',
+        '第二封贺词里的《无极》，镜头往后退了几步。阳光照在画前的地面上。顺着斜向远处的画框望去，仿佛能估量出，要从这片红色的一头走到另一头，得迈出几步。',
+        winter('31X58','Infinite, an oblique view in the second greeting.','第二封贺词中的《无极》侧景。')),
     ],
+    gallery:[winter('30X112','Shengyan 2018 (圣宴2018), 520 × 260 cm, photographed behind a low barrier.','《圣宴2018》，520 × 260厘米，画前可见矮栏。'),
+      winter('03X66','Feitian, detail of the blue and yellow-green surface.','《飞天》，蓝与黄绿色釉面局部。')],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
-    sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+    sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。'),
+      ...[['25 December 2018','2018年12月25日','Dragon and Phoenix, full view and details.','《龙凤呈祥》全景及局部。'],
+          ['30 December 2018','2018年12月30日','The first New Year greeting.','第一封新年贺词。'],
+          ['31 December 2018','2018年12月31日','A second view of Infinite.','另一视角的《无极》。'],
+          ['3 January 2019','2019年1月3日','Feitian, full view and details.','《飞天》全景及局部。']]
+        .map(([en,zh,n,m],i)=>annotated(source('Qiuli Si · WeChat · '+en,'司秋利微信公众号 · '+zh,null,'司秋利当代陶瓷艺术'+(i===0||i===3?'--作品欣赏':''),'zh-Hans'),n,m))],
   },
   {
     id:'jingdezhen-ceramics-expo-2018', date:'2018-11-14', category:t('Interview','访谈'),
