@@ -241,7 +241,7 @@ for (const lang of ['en', 'zh']) {
       '</h2>' + navLink('/works/') + navLink('/exhibitions/') + navLink('/journal/') + navLink('/catalogue/') +
       '</div><div><h2 class="kicker">' + l('Studio','工作室') + '</h2>' + navLink('/about/') +
       '<a href="' + link('/series/') + '">' + l('Series','系列') + '</a><a href="' + link('/editions/') + '">' +
-      l('Editions','陶瓷版次') + '</a>' + staffLink + '</div><div><h2 class="kicker">' + navLink(inquiriesPath) +
+      l('Editions','陶瓷版次') + '</a>' + (sandbox ? '' : '<a href="/collect/'+(lang==='zh'?'?lang=zh':'')+'">'+l('The Collector’s Salon','藏家雅集')+'</a>') + staffLink + '</div><div><h2 class="kicker">' + navLink(inquiriesPath) +
       '</h2><p>' + esc(studioContact.name) + '</p><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
       '</a><a href="tel:' + esc(studioContact.phone) + '">' + esc(studioContact.phoneLabel) +
       '</a></div>' + language + '</div><p class="wrap copyright">© ' + new Date().getUTCFullYear() + ' ' +

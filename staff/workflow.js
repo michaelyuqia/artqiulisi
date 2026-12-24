@@ -1,3 +1,4 @@
+import {collectorDesk} from './collector.mjs'
 import {inFolderBin,folderDialog} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
 import {formats,accepts,video,readShoot,uploadShoot} from './shoot-media.mjs'
@@ -46,11 +47,12 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
  const noChange=()=>{if(busy)throw Error('请等待当前任务完成。')};
  const wait=async task=>{noChange();busy=true;root.inert=true;try{return await task()}finally{root.inert=false;busy=false}};
  const heading=(title,sub)=>block(el('h2',title),el('p',sub,'flow-sub'));
+ let collection
  function collector(){
-  clear();
-  const message=block(el('h3','暂无已分享作品'),el('p','本页仅为藏家预留。作品与证书查阅功能将在后续开放。'));
-  message.className='collector-empty';
-  show(heading('My collection · 我的收藏','QIULI SI   /   PRIVATE COLLECTION'),message);
+  collection?.destroy()
+  clear()
+  collection=collectorDesk(root,client,user)
+
  }
  const photoName=f=>f.label||f.original_name||f.path.split('/').pop();
  async function storedImage(f,container,seq){
@@ -698,5 +700,6 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
  return {home,refreshUploads:()=>refreshUploads?.(),loose:()=>loose().catch(fail),open:(card,src)=>open(card,src).catch(fail),
   saved:f=>open(f.card,current?.card===f.card?current.source:f.source,'作品资料已保存。请核对后入库或关联已有编号。').catch(fail),
   registered:()=>current&&open(current.card,current.source,'已保存至内部台账。').catch(fail),
-  destroy(){moveDialog?.close();batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
+  buyerChanged:()=>!!collection?.changed(),buyerBusy:()=>!!collection?.busy(),
+  destroy(){collection?.destroy();moveDialog?.close();batch.destroy();clean();root.oninput=null;root.inert=false;delete root.dataset.unsaved;root.replaceChildren()}};
 }
