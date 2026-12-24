@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Last confirmed header and body Nov 21 (wx015). Next check dates of 新作品欣赏 and reconcile against wx012 before adding rows. Open gap between Nov 14 and 16: intervening same-title tab yielded stale copy, need dated Nov 15 export or permalink. Check Nov 1–13 index for earlier gaps. Do not repeat checked bodies. Need mp.weixin.qq.com/s links and removed videos (-62). Match dates, captions and links, never count tabs as articles.",
+  "cursor": "Last confirmed header and body Nov 26, 01:51 (wx012). Next open tab immediately after the framed vertical blue relief with an orange curl on the left (tab 13 in current reader). Compare date, photographs and links before counting further 新作品欣赏 posts. Open gap between Nov 14 and 16: intervening same-title tab yielded stale copy, need dated Nov 15 export or permalink. Check Nov 1–13 index for earlier gaps. Do not repeat checked bodies. Need mp.weixin.qq.com/s links and removed videos (-62). Match dates, captions and links, never count tabs as articles.",
   "items": [
     {
       "id": "wx001",
@@ -120,12 +120,11 @@
     {
       "id": "wx012",
       "title": "司秋利当代陶瓷艺术--新作品欣赏",
-      "date": null,
+      "date": "2018-11-26",
       "url": null,
-      "state": "Text recovered. Header, images and number of separate posts unconfirmed.",
-      "relevance": "ceramics, date unknown",
-      "candidate": null,
-      "dateLead": "2018-11-26",
+      "state": "01:51 header, text and opening photograph checked. Remaining images not individually matched.",
+      "relevance": "ceramics, studio process only. No evidence linking this relief to the fair.",
+      "candidate": "guangzhou-art-fair-2018",
       "note": "Painting, sculpting and firing. No work titles or sizes identified. Do not count details as separate works."
     },
     {
@@ -156,7 +155,8 @@
       "state": "Header, invitation text, venue and portrait checked. Other photographs not individually verified.",
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
-      "note": "01:15. Area C, four halls. Announced Nov 30–Dec 3. Do not infer actual closing date. /about/ uses owner-selected original JPEG credited to 大地艺术中心."
+      "note": "01:15. Area C, four halls. Announced Nov 30–Dec 3. Do not infer actual closing date. /about/ uses owner-selected original JPEG credited to 大地艺术中心.",
+      "variant": "司秋利当代陶瓷艺术中心邀请您一起看艺博 — same timestamp and venue, header and opening only, stale body. Verify URLs before counting separately."
     }
   ],
   "start": "2018-11-01",
