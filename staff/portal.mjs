@@ -13,7 +13,7 @@ const choice=(form,label,name,items)=>{
  for(const [id,text] of Object.entries(items))select.add(new Option(text,id))
  return select
 }
-const intent=new URLSearchParams(location.search).get('entry')||localStorage.getItem('qs-entry')
+let intent=new URLSearchParams(location.search).get('entry')||localStorage.getItem('qs-entry')
 const roles={partner:'Private viewing / Partner · 私享厅或机构合作方',photographer:'Photographer · 摄影师',media:'Media · 媒体',admin:'Administrator · 管理员'}
 const states={pending:'Pending · 待审核',registered:'Collectors · 已注册藏家',approved:'Approved · 已通过',rejected:'Declined · 已拒绝'}
 const scope={partner:'Private access requires owner approval · 私享项目须经负责人审批',admin:'Full studio administration · 工作室全局管理权限',media:'Own uploads only · 仅本人上传',photographer:'Own uploads only · 仅本人上传'}
@@ -21,21 +21,31 @@ export function entryModes(){
  const login=get('login')
  for(const button of get('modes').children)button.onclick=()=>{
   const mode=login.dataset.mode=button.dataset.mode
+  const salon=mode==='collector', password=mode!=='team'
+  get('entry-title').textContent=salon?'The Collector’s Salon · 藏家雅集':'Studio access · 工作室入口'
+  get('username-label').textContent=salon?'Username (email address) · 用户名（邮箱）':'Email · 邮箱'
+  login.elements.email.autocomplete='username'
+  if(!password)login.elements.password.value=''
+  get('password-login').textContent=salon?'Sign in to the Salon · 登录藏家雅集':'Sign in · 密码登录'
   for(const b of get('modes').children)b.setAttribute('aria-pressed',String(b===button))
   get('hint').textContent={
    login:'Use your password or verify your email · 使用密码登录，或通过邮箱验证',
-   collector:'Verify your email to open a collector account. Private rooms require approval. · 验证邮箱后可开通藏家账号。私享厅需另行审批。',
+   collector:'For private collections and commercial projects. Team accounts open Studio. · 私人收藏与商业空间选作。团队账号将进入工作室。',
    team:'Viewing guests choose Private viewing / Partner after verification. Enter the project name and apply for approval. · 观展来宾验证邮箱后，请选「私享厅或机构合作方」，填写项目名并提交审批。'
   }[mode]
-  get('pwbox').hidden=get('password-login').hidden=login.elements.password.disabled=mode!=='login'
-  get('password-login').type=mode==='login'?'submit':'button'
-  get('email-login').className=mode==='login'?'ghost':''
-  get('email-login').textContent=mode==='login'?'First visit or forgot password · 首次登录或忘记密码':'Verify email to continue · 验证邮箱并继续'
+  get('pwbox').hidden=get('password-login').hidden=login.elements.password.disabled=!password
+  get('password-login').type=password?'submit':'button'
+  get('email-login').className=password?'ghost':''
+  get('email-login').dataset.label=salon?'Register or reset password by email · 邮箱注册或重设密码':mode==='login'?'First visit or forgot password · 首次登录或忘记密码':'Verify email to continue · 验证邮箱并继续'
+  if(!get('email-login').dataset.sending)get('email-login').textContent=get('email-login').dataset.label
  }
- get('modes').firstElementChild.click()
+ const mode=new URLSearchParams(location.search).get('entry')
+ const tabs=get('modes')
+ ;([...tabs.children].find(b=>b.dataset.mode===mode)||tabs.firstElementChild).click()
 }
 export async function application(client,session,collector,valid,reopen){
  const box=get('portal')
+ if(get('login')?.dataset?.mode==='collector')intent='collector'
  const {data,error}=await client.rpc('qs_portal',{p:{}})
  if(!valid())return
  box.hidden=false
@@ -94,7 +104,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  const box=get('crm')
  const root=document.createElement('article')
  // Re-authorize on every visit without throwing away a pending private reply.
- const previous=box.querySelector(':scope > .buyer-inquiries')
+ let previous=box.querySelector(':scope > .buyer-inquiries')
  if(previous)previous.hidden=true
  box.hidden=false;box.replaceChildren(...(previous?[previous]:[]),root)
  const reload=()=>contacts(client,valid,assignments,memberActions,{buyerOnly,openWork,buyerWork})
@@ -132,6 +142,25 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  const start=node(root,'p','Checking Studio access… · 正在核实权限…',{role:'status'})
  let page
  try{page=await fetchPage({})}catch(e){
+  if(!(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__)&&alive()&&!buyerOnly&&!legacy&&e?.code==='42501'){
+   let grant
+   try{grant=await client.rpc('qs_buyer',{p:{op:'salon'}})}catch{stop();return}
+   if(!alive())return
+   if(!grant?.error&&grant?.data?.customize===true){
+    if(previous&&!previous.salonOnly){previous.remove();previous=null}
+    const host=previous||document.createElement('div')
+    root.remove()
+    if(!previous){
+     host.salonOnly=true
+     host.className='buyer-inquiries'
+     box.prepend(host)
+     buyerDesks.set(host,mountBuyerDesk(host,client,valid,[],{salonOnly:true,openWork}))
+    }
+    host.hidden=false
+    if(buyerWork||!previous)buyerDesks.get(host).openPaths(buyerWork)
+    return
+   }
+  }
   // Only the existing full Studio contacts view can use the pre-rollout owner RPC.
   // No fallback on authorization, network or unexpected response errors.
   if(!alive()||buyerOnly||e?.code!=='PGRST202'){stop();return}
@@ -140,6 +169,7 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
  }
  if(!alive())return
  start.remove()
+ if(previous?.salonOnly){previous.remove();previous=null}
  const host=previous||document.createElement('div')
  if(legacy)node(root,'p','Buyer inquiries unavailable. Existing Studio contacts are shown. · 买家咨询尚未启用，当前显示原工作室联系人。',{role:'status'})
  if(!(typeof __QS_SALON_ONLY__!=='undefined'&&__QS_SALON_ONLY__)&&!legacy&&!previous){
@@ -148,6 +178,10 @@ export async function contacts(client,valid,assignments,memberActions,{buyerOnly
   buyerDesks.set(host,mountBuyerDesk(host,client,valid,page.rows,{reviewOnly:buyerOnly&&!client.sampleCatalog&&!client.visibilityReview,openWork}))
  }
  const buyers=legacy?null:buyerDesks.get(host)
+ if(buyers&&!buyerOnly){
+  const customize=node(root,'button','Customize Collector’s Salon · 定制藏家雅集',{type:'button',onclick:()=>buyers.openPaths()})
+  box.prepend(customize)
+ }
  host.hidden=legacy
  node(root,'h2',buyerOnly?'Qiuli Si contacts · 工作室联系人':'Applications & contacts · 申请与联系人')
  const totals=node(root,'p','',{role:'status'})
