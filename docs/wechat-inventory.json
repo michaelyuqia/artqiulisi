@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Next after 2018-12-12 10:00: Dec 21 新作品欣赏 (yellow accent on blue, red and orange), Dec 23 作品欣赏 (red loops), Dec 24 为和平付诸行动, Dec 25 作品欣赏 (blue and gold). Cards seen only. Check bodies in that order. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
+  "cursor": "Next after Dec 25: check Dec 30 and Dec 31 New Year cards separately, then January 2019. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
   "items": [
     {
       "id": "wx001",
@@ -188,6 +188,46 @@
       "candidate": "guangzhou-art-fair-2018",
       "relevance": "ceramics",
       "note": "Vertical design with orange curl against blue, artist name in margin. No individual title or dimensions established. Do not transfer dimensions from wx017 or assume identity with wx012."
+    },
+    {
+      "id": "wx019",
+      "date": "2018-12-21",
+      "title": "司秋利当代陶瓷艺术--新作品欣赏",
+      "url": null,
+      "state": "07:41 introduction, thumbnail and top of first image checked. Full image sequence and permalink pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Painting, modelling, firing. Molten rock as metaphor. Yellow at left in blue."
+    },
+    {
+      "id": "wx020",
+      "date": "2018-12-23",
+      "title": "司秋利当代陶瓷艺术--作品欣赏",
+      "url": null,
+      "state": "Index Dec 23, article header Dec 21 10:00. Introduction, thumbnail and opening view checked. Full image sequence and permalink pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Red on white porcelain, frame against brick. Separate from wx022."
+    },
+    {
+      "id": "wx021",
+      "date": "2018-12-24",
+      "title": "司秋利当代陶瓷艺术举行了四届”为和平付诸行动“活动",
+      "url": null,
+      "state": "10:00 header and first two photographs checked. Full image sequence and permalink pending.",
+      "candidate": null,
+      "relevance": "pending",
+      "note": "Peace inscription, group and birds. Ceramic connection unconfirmed. Hold."
+    },
+    {
+      "id": "wx022",
+      "date": "2018-12-25",
+      "title": "司秋利当代陶瓷艺术--作品欣赏",
+      "url": null,
+      "state": "10:00 introduction and index thumbnail checked. Full image sequence and permalink pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "Permanence is an artistic aspiration. No conservation claim or work identification."
     }
   ],
   "start": "2018-11-01",
@@ -215,6 +255,10 @@
     "wx011",
     "wx016",
     "wx017",
-    "wx018"
+    "wx018",
+    "wx019",
+    "wx020",
+    "wx021",
+    "wx022"
   ]
 }
