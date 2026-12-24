@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Need 文章 list starting 2018-11-01, original links or dated exports. Guangzhou body recovered via open reader. Neighbor windows rendered blank. Confirm order and deduplicate before proceeding.",
+  "cursor": "Provisional November sequence by ID, not insertion order. Verify dated list for Nov 1–15 gaps including possible Nov 15 portfolio and wx010 header. Resume wx015 after invitation opening, then reconcile Nov 26 posts against wx012. Do not repeat checked bodies. Need mp.weixin.qq.com/s links or dated exports for these rows, replacement videos for -62. Match same titles by date, captions and link.",
   "items": [
     {
       "id": "wx001",
@@ -99,12 +99,14 @@
     },
     {
       "id": "wx010",
-      "title": "司秋利当代陶瓷艺术亮相景德镇…",
+      "title": "司秋利当代陶瓷艺术亮相景德镇瓷博会，惊艳群芳，受广大爱好者收藏",
       "date": null,
-      "state": "tab title only",
-      "note": "Reader window unavailable. Confirm event year and URL before matching to any expo.",
+      "state": "Text and captions checked. Dateline pending.",
+      "note": "天坑 240 × 120 cm. 太空中的风花雪夜 detail belongs to the panel. 激情与力量 98 × 108 cm conflicts with wx013/014. Need original caption images and identifiers before changing any catalogue record.",
       "url": null,
-      "relevance": "ceramics"
+      "relevance": "ceramics",
+      "dateLead": "2018-11-14",
+      "candidate": "jingdezhen-ceramics-expo-2018"
     },
     {
       "id": "wx011",
@@ -118,12 +120,44 @@
     },
     {
       "id": "wx012",
-      "title": "司秋利当代陶瓷艺术--新作…",
+      "title": "司秋利当代陶瓷艺术--新作品欣赏",
       "date": null,
       "url": null,
-      "state": "blank reader, tab title only",
+      "state": "Text recovered. Header, images and number of separate posts unconfirmed.",
       "relevance": "ceramics, date unknown",
-      "candidate": null
+      "candidate": null,
+      "dateLead": "2018-11-26",
+      "note": "Painting, sculpting and firing. No work titles or sizes identified. Do not count details as separate works."
+    },
+    {
+      "id": "wx013",
+      "date": "2018-11-16",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "Header, text and captions checked. Video removed (-62).",
+      "candidate": "jingdezhen-ceramics-expo-2018",
+      "relevance": "ceramics",
+      "note": "10:00. 圣宴2018 520 × 260 cm with relief detail. No identification with the unnamed interview panel. 激情与力量 96 × 106 cm."
+    },
+    {
+      "id": "wx014",
+      "date": "2018-11-18",
+      "title": "司秋利当代陶瓷艺术",
+      "url": null,
+      "state": "Header, text and captions checked. Video removed (-62).",
+      "candidate": "jingdezhen-ceramics-expo-2018",
+      "relevance": "ceramics",
+      "note": "03:08. Annotated expo checklist including 天坑 240 × 120 cm and 激情与力量 96 × 106 cm. Illustrated 天地动容、天地玄黄、流年 labelled derivatives. 问道、魔鬼的吻、灵芝塔 on Xuan paper. Do not reclassify originals."
+    },
+    {
+      "id": "wx015",
+      "date": "2018-11-21",
+      "title": "司秋利当代陶瓷艺术邀请您一起看艺博",
+      "url": null,
+      "state": "Header, opening and portrait checked. Remaining body pending.",
+      "candidate": "guangzhou-art-fair-2018",
+      "relevance": "ceramics",
+      "note": "01:15. Area C, four halls. Announced Nov 30–Dec 3. Do not infer actual closing date. /about/ uses owner-selected original JPEG credited to 大地艺术中心."
     }
   ],
   "start": "2018-11-01",
@@ -141,5 +175,13 @@
       "entry": "shanghai-tai-art-museum",
       "source": "https://www.chinanews.com.cn/cul/2026/09-17/10698324.shtml"
     }
+  ],
+  "chronology": [
+    "wx010",
+    "wx013",
+    "wx014",
+    "wx015",
+    "wx012",
+    "wx011"
   ]
 }
