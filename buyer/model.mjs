@@ -15,10 +15,13 @@ export function issue(o,x){
  if(fixed&&(x.size!==null||x.frame!=='off'))return 'changed'
  for(const k of ['size','wallWidth','wallHeight'])if(x[k]!==null&&(!Number.isFinite(x[k])||x[k]<=0))return k
  if(o.tier===3&&x.size!==null&&cm(x.size,x.unit)>200)return 'cap'
- if(!['A','B','C','off','consult'].includes(x.frame))return 'changed'
+ if(x.size!==null&&ceiling(o)&&cm(x.size,x.unit)>ceiling(o))return 'limit'
+ if(![...finishes(o),'off','consult'].includes(x.frame))return 'changed'
  return ''
 }
 export const lineProblem=(k,t)=>({
+ purpose:t('Choose the project type shown for this work or remove it from this inquiry.','请选择该作品指定的咨询用途，或将其移出本次咨询。'),
+ limit:t('This size exceeds the selected study limit.','尺寸超出本次示意范围。'),
  changed:t('This reference changed. Review it again or remove the line.','参考资料已变更，请重新核对或移除此项。'),
  quantity:t('Enter a positive whole quantity.','数量须为正整数。'),
  size:t('Enter a positive length or leave blank.','请填写正数或留空。'),
@@ -43,3 +46,7 @@ export function field(label,key,value='',type='text',max=240){
  if(type==='number'){i.step='any';i.inputMode='decimal'}else i.maxLength=max
  l.append(i);return l
 }
+export const ceiling=o=>o.tier===3?Math.min(200,o.maxCm??200):o.maxCm
+export const studySizes=o=>presets[o.tier].filter(n=>!ceiling(o)||n<=ceiling(o))
+export const finishes=o=>['A','B','C'].filter(k=>!o.frames||o.frames.includes(k))
+export const fitsPurpose=(o,kind)=>!o?.audience||o.audience==='both'||o.audience===kind

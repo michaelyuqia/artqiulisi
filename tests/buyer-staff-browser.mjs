@@ -42,7 +42,7 @@ export async function runStaffScenario(root){
     return {data:structuredClone(p.before?items.slice(20):items.slice(0,21))}
    }
    if(p.op==='catalog')return {data:[{...snapshot,image}]}
-   if(p.op==='sources')return {data:{controls:true,sources:[source],offers:approved?[approved]:[]}}
+   if(p.op==='sources')return {data:{controls:true,namedAccess:true,links:[],sources:[source],offers:approved?[approved]:[]}}
    if(p.op==='offer'){approved={...p,...metadata,active:true,version:p.version+1};return {data:approved}}
    if(p.id!==r.id||r.rev!==p.rev||stale)return {error:{message:'Stale version'}}
    if(p.op==='claim'){r.coordinator='owner@example.invalid';r.canRespond=true}

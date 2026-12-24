@@ -10,7 +10,8 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {seed} from './buyer-seed.mjs'
 import {controls09,testStorage} from './buyer-visibility.mjs'
-import {precheck,release,contain} from '../scripts/buyer-release11.mjs'
+import {release as namedRelease} from '../scripts/buyer-release13.mjs'
+import {precheck,release as originalRelease,contain} from '../scripts/buyer-release11.mjs'
 const digest=x=>createHash('sha256').update(x).digest('hex')
 const all=async(db,s)=> (await db.query(s)).rows
 const names=async db=>(await all(db,`select schemaname||'.'||tablename as name from pg_tables
@@ -50,7 +51,7 @@ async function existing(db){
  await q("select public.qs_registration($1,'create',$2) v",card,{token,confirmed:true,kind:'O',series:'QS-KEEP',reason:'Existing fixture'})
  await db.exec('reset role')
 }
-test('Release 11 preserves populated Studio through failure, retry, first install, and refused second install',async t=>{
+for(const [version,release] of [[11,originalRelease],[14,namedRelease]])test('Release '+version+' preserves populated Studio through failure, retry, first install, and refused second install',async t=>{
  assert.doesNotMatch(release,/\b(delete\s+from|truncate\s+(?:table|registry)|drop\s+(?:table|function|view|schema)|grant execute [^\n]* to anon)\b/i)
  assert.equal(release.match(/^commit;$/gm).length,1)
  const {portal,user,rpc}=await seed(t,{beforeInstall:db=>db.exec(testStorage),buyerInstall:'select 1;',beforeBuyer:async db=>{
@@ -75,7 +76,7 @@ test('Release 11 preserves populated Studio through failure, retry, first instal
   await db.exec(release)
   await unchanged()
   const added=(await names(db)).filter(n=>!tables.includes(n))
-  assert.deepEqual(added,['registry.buyer_drafts','registry.buyer_events','registry.buyer_offers','registry.buyer_receipts','registry.buyer_visibility'])
+  assert.deepEqual(added,['registry.buyer_drafts','registry.buyer_events',...(version===14?['registry.buyer_links']:[]),'registry.buyer_offers','registry.buyer_receipts','registry.buyer_visibility'])
   assert.ok(Object.values(await snapshot(db,added)).every(x=>x.n===0))
   await abort(release,/preconditions failed/)
   t.diagnostic(JSON.stringify({tables:tables.length,rows:Object.values(before).reduce((s,r)=>s+r.n,0),originalFunctionsAndPolicies:defs.length,precheckFlags:Object.keys(flags).length,newEmptyTables:added.length,crmRows:before['registry.access_requests'].n}))
@@ -89,9 +90,9 @@ test('Release 11 preserves populated Studio through failure, retry, first instal
  assert.equal((await portal({op:'list'})).length,2)
 })
 
-test('Guarded install, TianKeng private read, receipt, replies, emergency containment and legacy access',async t=>{
+for(const [version,release] of [[11,originalRelease],[14,namedRelease]])test('Release '+version+' guarded install, TianKeng private read, receipt, replies, emergency containment and legacy access',async t=>{
  const data=await seed(t,{beforeInstall:db=>db.exec(testStorage),buyerInstall:release})
- const {db,user,rpc,q,portal,decide,curate,live,show}=await controls09(data,false)
+ const {db,user,rpc,q,portal,decide,change:dataChange,curate,live,show}=await controls09(data,false)
  await curate({...show,op:'withdraw',previous:live.id})
  const card='QA-ONLY-008',source='intake/'+imageDigest+'.webp'
  const bytes=load('../public/artworks/tiankeng-panel.webp')
@@ -107,7 +108,12 @@ test('Guarded install, TianKeng private read, receipt, replies, emergency contai
  await assert.rejects(rpc({...offer,tier:3}),/Invalid mapping/)
  await rpc(offer)
  for(const n of [2,3]){await user(n);await portal({op:'apply',role:'collector',person:'Test '+n})}
- await user(1);await decide(offer.id,'approve')
+ await user(1)
+ if(version===11)await decide(offer.id,'approve')
+ else{
+  const {id:contact,email}=(await rpc({op:'contacts',scope:'buyers'})).rows.find(c=>c.email==='user2@example.invalid')
+  await rpc({...await dataChange(offer.id,'approve'),settings:{},recipients:[{contact,email,purpose:'collector'}]})
+ }
  // Only the Storage transport and login are simulated. Access is evaluated in SQL.
  let active=true
  const client=scopedQA({storage:{from:bucket=>({download:async(name,options,init)=>{
@@ -146,6 +152,7 @@ test('Guarded install, TianKeng private read, receipt, replies, emergency contai
  await user(2);await displayFile(client,key)
  await db.exec('reset role')
  const tables=await names(db), before=await snapshot(db,tables)
+ if(version===14)assert.equal(before['registry.buyer_links'].n,1)
  assert.equal(before['registry.buyer_receipts'].n,1)
  assert.equal(before['registry.buyer_events'].n,5)
  await db.exec(contain)
