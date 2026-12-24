@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Retry from November 2018 in 文章. Reader timed out at oldest end. Need dated feed and original permalinks or complete exports. Check bodies even for contact cards.",
+  "cursor": "Need 文章 list starting 2018-11-01, original links or dated exports. Guangzhou body recovered via open reader. Neighbor windows rendered blank. Confirm order and deduplicate before proceeding.",
   "items": [
     {
       "id": "wx001",
@@ -105,6 +105,25 @@
       "note": "Reader window unavailable. Confirm event year and URL before matching to any expo.",
       "url": null,
       "relevance": "ceramics"
+    },
+    {
+      "id": "wx011",
+      "title": "司秋利当代陶瓷艺术广州艺博会圆满成功",
+      "date": null,
+      "url": null,
+      "state": "body and captions read, partial photographs, three videos removed (-62)",
+      "relevance": "ceramics",
+      "candidate": "guangzhou-art-fair-2018",
+      "note": "Opening 2018-11-30 per Guangzhou Daily index. Post date and URL unavailable. Closing day conflicts with trade listings, omitted. 11 caption entries, 10 distinct titles. No WeChat photographs reused."
+    },
+    {
+      "id": "wx012",
+      "title": "司秋利当代陶瓷艺术--新作…",
+      "date": null,
+      "url": null,
+      "state": "blank reader, tab title only",
+      "relevance": "ceramics, date unknown",
+      "candidate": null
     }
   ],
   "start": "2018-11-01",
