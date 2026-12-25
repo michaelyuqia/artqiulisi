@@ -54,6 +54,8 @@ const mountains = (id,en,zh) => picture('/press/selected-2019/2019-04-12X'+id+'.
 const tiankeng = (id,en,zh) => picture('/press/selected-2019/2019-04-20X'+id+'.jpg',en+' · Qiuli Si, WeChat, 20 April 2019',zh+' · 图源：司秋利微信公众号，2019年4月20日');
 const passion = (id,en,zh) => picture('/press/selected-2019/2019-05-25X'+id+'.jpg',en+' · Qiuli Si, WeChat, 25 May 2019',zh+' · 图源：司秋利微信公众号，2019年5月25日');
 const wuji = (id,en,zh) => picture('/press/selected-2019/2019-05-27X'+id+'.jpg',en+' · Qiuli Si, WeChat, 27 May 2019',zh+' · 图源：司秋利微信公众号，2019年5月27日');
+const feastJune = (id,en,zh) => picture('/press/selected-2019/2019-06-05X'+id+'.jpg',en+' · Qiuli Si, WeChat, 5 June 2019',zh+' · 图源：司秋利微信公众号，2019年6月5日');
+const wingJune = (id,en,zh) => picture('/press/selected-2019/2019-06-07X'+id+'.jpg',en+' · Qiuli Si, WeChat, 7 June 2019',zh+' · 图源：司秋利微信公众号，2019年6月7日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -337,6 +339,69 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'butterfly-2019',date:'2019-06-07',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Reinvent Yourself as a Butterfly, a wing in the making','《化茧成蝶》：一翼初展'),
+    description:t('In a tall field of blue, fine white lines fan out above a folded edge. Seven photographs bring us close to the point where Qiuli Si’s painted lines meet the relief.','在一片深蓝中，几道白线从翻卷的边缘向上散开。循着七幅局部照片，走近司秋利《化茧成蝶》中线条与浮雕相接的地方。'),
+    hero:wingJune(63,'Qiuli Si, Reinvent Yourself as a Butterfly (化茧成蝶). The June caption gives 120 × 240 cm.','司秋利《化茧成蝶》带框全景，6月推文标注120 × 240厘米。'),
+    sections:[
+      part('The first glimpse of a wing','初见蝶翼',
+        'Look just below the centre of the panel. A dark diagonal cuts across the blue, with a glint of orange along its upper edge. From a distance it suggests the lower margin of a wing. Move closer and the line divides into a succession of overlapping folds, each with a shadow of its own.',
+        '从画面中心稍稍往下看，一道深色斜线切过蓝色，上沿闪着橙光。远看像是蝶翼的下缘。走近了，斜线分成几层彼此叠压的褶面，每一层都投下各自的影子。',
+        wingJune(116,'Reinvent Yourself as a Butterfly, detail. Blue folds overlap beneath flecks of orange.','《化茧成蝶》局部，橙色斑点下相叠的蓝色褶面。')),
+      part('Two ways of drawing a line','两种线条',
+        'The studio’s account pairs traditional painting with yaobian, the changes that occur in a glaze during firing. Here the eye can trace two quite different lines. One is the crisp edge of a raised form. The other travels much farther, a pale thread that crosses the dark blue and breaks into beads of white.',
+        '工作室在文中谈到传统绘画与陶瓷窑变如何相遇。画面里有两种线条尤其耐看。一种是瓷面隆起处清晰的棱边，另一种走得更远，细细的浅色线条掠过深蓝，时而断开，化作一串白点。',
+        wingJune(102,'Reinvent Yourself as a Butterfly, detail. Fine white arcs cross a spray of yellow.','《化茧成蝶》局部，细白弧线穿过四散的黄色斑点。')),
+      part('A change of address','题名里的人称',
+        'The Chinese title names the passage from cocoon to butterfly. In the English caption the studio turns to the reader with an invitation to reinvent yourself. The last photograph brings that shift in scale home. A few fine red lines and a streak of yellow occupy almost the entire view. The outline of the butterfly has slipped beyond the frame.',
+        '中文题名写的是破茧成蝶的过程，工作室所配的英文题名却把话说给了观者，邀你也经历一次蜕变。翻到最后一张局部，几缕红丝、一抹亮黄就占去了大半画面。此时，蝶的轮廓已在镜头之外。',
+        wingJune(122,'Reinvent Yourself as a Butterfly, detail. Red threads on a pale blue fold.','《化茧成蝶》局部，浅蓝褶面上的红色细线。'))
+    ],
+    gallery:[
+      wingJune(101,'Reinvent Yourself as a Butterfly, detail. White specks in a blue haze.','《化茧成蝶》局部，蓝色烟霭中的白点。'),
+      wingJune(112,'Reinvent Yourself as a Butterfly, detail. Orange gathered along a curling edge.','《化茧成蝶》局部，卷边处聚集的橙色。'),
+      wingJune(117,'Reinvent Yourself as a Butterfly, detail. Pale spots against midnight blue.','《化茧成蝶》局部，深蓝底上的浅色斑点。'),
+      wingJune(121,'Reinvent Yourself as a Butterfly, detail. A pale loop encloses a patch of blue.','《化茧成蝶》局部，浅色环线围住一片蓝。')
+    ],
+    links:[['/works/qs-c-018/',t('Compare the Studio catalogue entry for this title','对照工作室图册中的同名条目')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 7 June 2019','司秋利微信公众号 · 2019年6月7日',null,'司秋利当代陶瓷艺术《化茧成蝶》 SiQiuli Contemporary ceramic art','zh-Hans'),
+      'Studio archive, pages 1–7. The English title and dimensions follow the caption for the vertical panel on page 2. The Studio catalogue leaves the measurements open.',
+      '工作室存档第1至7页。英文题名与尺寸取自第2页竖幅作品的图注。工作室图册中的尺寸尚待核实。')]
+  },
+  {
+    id:'feast-2018',date:'2019-06-05',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Feast 2018, a gathering in red','《圣宴2018》：一席朱红'),
+    description:t('Across 5.2 metres of ceramic, red rises in folds against a blue and white ground. Ten details from Qiuli Si’s June portfolio reveal what holds this long procession together.','横贯5.2米的瓷面上，朱红在蓝白之间起伏。司秋利六月专篇里的十幅局部，带人看清这一道道红色如何连成一片。'),
+    hero:feastJune(42,'Qiuli Si, Feast 2018 (圣宴2018), 520 × 260 cm. A viewer stands at the right edge.','司秋利《圣宴2018》，520 × 260厘米。画幅右侧可见一位观者。'),
+    sections:[
+      part('At the far end of the picture','从画幅一端看起',
+        'At the right of the opening photograph, a figure looks up at the panel. Follow the red from that end towards the left. It dips almost to the bottom of the frame, scatters into small islands and gathers again in a great crest. In the space above, streaks of white and blue climb in the opposite direction.',
+        '开篇照片里，一位观者站在右侧，仰头望向瓷画。从这一端循着红色往左看，它先低到几乎触及画框下沿，散成几座小岛，又聚成一道高高的浪头。上方的白与蓝则朝着另一个方向斜斜升起。',
+        feastJune(77,'Feast 2018, detail. Red folds below a broad sweep of blue and cream.','《圣宴2018》局部，蓝白色带下方起伏的红色。')),
+      part('A fold with two faces','褶皱的正反面',
+        'One of the most revealing photographs catches a fold as it turns. A narrow white lip separates the red face from a pale underside. A little farther along, small rounded beads cling to the surface. The light picks them out one by one, breaking a broad passage of colour into points.',
+        '有一张照片恰好拍到褶面翻转的地方。一线白边隔开了朱红的正面与浅色的背面。再往里看，细小的圆珠附着在瓷面上，光逐一点亮它们，一大片红色便有了点点明暗。',
+        feastJune(78,'Feast 2018, detail. A red ridge turns to show its pale underside.','《圣宴2018》局部，红色凸棱翻出浅色背面。')),
+      part('Why a feast?','何以为宴',
+        'In its June text the studio begins with the meeting of earth and fire. It imagines a feast at which people might gather across borders in the hope of peace. Return to the full panel after looking at the scattered red fragments below. The distance between them is part of the pleasure of the picture. The eye has to cross each interval to bring them together.',
+        '六月的推文从火与土的交融写起，想象艺术跨越国界，人们为和平共赴一席。看过下图散落的红色碎片，再回望全幅，才发觉片与片之间的空隙也是画里的趣味。目光要越过这一段段距离，才能将它们连在一起。',
+        feastJune(94,'Feast 2018, detail. Isolated red forms beside a thin, winding ridge.','《圣宴2018》局部，一道蜿蜒的细棱旁散落着红色块面。'))
+    ],
+    gallery:[
+      feastJune(79,'Feast 2018, detail. Beaded red surface and a dark crease.','《圣宴2018》局部，红色表面的珠点与暗褶。'),
+      feastJune(83,'Feast 2018, detail. A cluster of sharp red folds.','《圣宴2018》局部，棱角分明的一簇红褶。'),
+      feastJune(84,'Feast 2018, detail. Red marks on a twisting pale form.','《圣宴2018》局部，浅色转折处的红痕。'),
+      feastJune(88,'Feast 2018, detail. A passage of soft pink and yellow.','《圣宴2018》局部，淡粉与浅黄相融。'),
+      feastJune(89,'Feast 2018, detail. Cream markings branch across blue.','《圣宴2018》局部，蓝底上枝杈般的乳白纹路。'),
+      feastJune(93,'Feast 2018, detail. Scattered red points in a blue field.','《圣宴2018》局部，蓝色间散落的红点。'),
+      feastJune(101,'Feast 2018, detail. Blue and white streaks above the red relief.','《圣宴2018》局部，红色浮雕上方的蓝白线迹。')
+    ],
+    links:[['/journal/new-year-panels-2018/',t('The three panels in the New Year greetings','新年贺词里的三幅瓷画')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 5 June 2019','司秋利微信公众号 · 2019年6月5日',null,'司秋利当代陶瓷艺术《圣宴2018》 SiQiuli Contemporary ceramic art (Feast 2018)','zh-Hans'),
+      'Studio archive, pages 1–7. The June caption gives the English title Feast 2018. The earlier New Year feature uses the transliteration Shengyan 2018.',
+      '工作室存档第1至7页。六月推文将《圣宴2018》英译为 Feast 2018，早前的新年贺词专题采用音译 Shengyan 2018。')]
   },
   {
     id:'infinite-2019',date:'2019-05-27',category:t('Selected works · Porcelain','单件与组作 · 瓷板画'),
