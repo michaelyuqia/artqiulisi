@@ -138,7 +138,7 @@ for (const lang of ['en', 'zh']) {
   const inquiryLink = () => arrow(inquiriesPath,l('Contact the studio','联系工作室'));
   const heading = (kicker, title, description = '') => '<div class="intro wrap"><p class="kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1>' + (description ? '<p class="deck">' + esc(description) + '</p>' : '') + '</div>';
   const announcementPath = '/journal/baker-house-announcement/';
-  const announcementLabel = l('January 2027 · Exhibition video','2027 年 1 月 · 展览预告视频');
+  const announcementLabel = l('Project announcement · Video','展览计划 · 视频');
   const announcementLink = () => arrow(announcementPath,l('Watch the Baker House announcement','观看 Baker House 公告'));
   const announcementPlayer = () => '<iframe src="' + esc(bakerHouseAnnouncement.url + 'embed/') +
     '" title="' + esc(announcementLabel) + '" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
@@ -195,11 +195,11 @@ for (const lang of ['en', 'zh']) {
   };
   const storyImage = (picture, eager = false) =>
     imageTag(safeImage(picture.src), choose(picture.caption), { eager, sizes: eager ? stageSizes : cardSizes });
-  const storyCard = item => '<article><a class="story-card" href="' + link(storyPath(item)) + '">' +
-    '<div class="story-card-image">' + storyImage(item.hero) + '</div><div class="story-card-copy"><p class="kicker">' +
+  const storyCard = (item,lead=false) => '<article><a class="story-card" href="' + link(storyPath(item)) + '">' +
+    '<div class="story-card-image">' + storyImage(item.hero,lead===true) + '</div><div class="story-card-copy"><p class="kicker">' +
     txt(item.category) + '</p><h3>' + txt(item.title) + '</h3><p>' + txt(item.description) +
     '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></div></a></article>';
-  const storyCards = items => '<div class="story-grid">' + items.map(storyCard).join('') + '</div>';
+  const storyCards = items => '<div class="story-grid">' + items.map(item=>storyCard(item)).join('') + '</div>';
   const families = {
     selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019','mountains-and-seas-2019','tiankeng-2019','infinite-2019','passion-and-power-2019','feast-2018','butterfly-2019'],
     portfolios:[l('Portfolios & details','作品欣赏与细节')],
@@ -220,7 +220,7 @@ for (const lang of ['en', 'zh']) {
   };
   const topicPath = key => key ? '/journal/topics/'+key+'/' : '/journal/';
   const topicOf = new Map();
-  const announcement = {...bakerHouseAnnouncement,id:'baker-house-announcement',date:'2027-01'};
+  const announcement = {...bakerHouseAnnouncement,id:'baker-house-announcement',date:''};
   const archive = [announcement,...stories].sort((a,b)=>b.date.localeCompare(a.date));
   for(const [key,[, ...ids]] of Object.entries(topics)) for(const id of ids){
     if(topicOf.has(id)||!archive.some(s=>s.id===id)) throw Error('Duplicate or unknown story '+id);
@@ -232,30 +232,41 @@ for (const lang of ['en', 'zh']) {
     const subnav = active==='works' ? '<nav class="work-families" aria-label="'+l('Works sections','陶瓷作品分类')+'">'+
       Object.entries(families).map(([key,[name,...ids]],i)=>'<a href="'+link(familyPath(key))+'"'+(family===key?' aria-current="page"':'')+
         '><small>0'+(i+1)+'</small><span>'+name+'</span><small>'+ids.length+'</small></a>').join('')+'</nav>' : '';
-    const picks = ['youjing-shanghai-jiahe-2026','shanghai-tai-art-museum','nirvana-rebirth-2023'];
+    const lead = 'nirvana-rebirth-2023';
+    const news = new Set(['sales','shows','collections','news','museum']);
+    const isReport = item => item!==announcement && news.has(topicOf.get(item.id));
     const entries = active ? archive.filter(item=>topicOf.get(item.id)===active&&(!family||familyOf(item.id)===family)) : archive;
     const tabs = Object.entries(topics).map(([key,[name,...ids]],i)=>
       '<a href="'+link(topicPath(key))+'"'+(active===key?' aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+
       '<span>'+name+'</span><small>'+ids.length+'</small></a>').join('');
-    const years = [...new Set(entries.map(item=>item.date.slice(0,4)))];
-    const cards = entries.map(item=>{
-      const search=[item.title,item.description,...(item.sections||[]).flatMap(x=>[x.title,x.image?.caption].filter(Boolean))].flatMap(x=>[x.en,x.zh]).join(' ');
-      const card=item===announcement?'<article class="journal-notice"><p class="kicker">'+announcementLabel+'</p><h3><a href="'+link(announcementPath)+'">'+txt(item.title)+'</a></h3><p>'+txt(item.description)+'</p>'+announcementLink()+'</article>':storyCard(item);
-      return '<div data-archive-item data-year="'+item.date.slice(0,4)+'" data-search="'+esc(search)+'"'+
-        (!active&&!picks.includes(item.id)?' data-reserve hidden':'')+'>'+card+'</div>';
+    const years = [...new Set(entries.map(item=>item.date.slice(0,4)).filter(Boolean))];
+    const latest = entries.filter(isReport).slice(0,3);
+    const featured = entries.find(item=>item.id===lead);
+    const front = !active && featured && latest.length;
+    const ordered = front ? [featured,...latest,...entries.filter(x=>x!==featured&&!latest.includes(x))] : entries;
+    const cards = ordered.map(item=>{
+      const search=[item.title,item.description,item.hero?.caption,...(item.sections||[]).flatMap(x=>[x.title,x.image?.caption].filter(Boolean))].filter(Boolean).flatMap(x=>[x.en,x.zh]).join(' ');
+      const card=item===announcement?'<article class="journal-notice"><p class="kicker">'+announcementLabel+'</p><h3><a href="'+link(announcementPath)+'">'+txt(item.title)+'</a></h3><p>'+txt(item.description)+'</p>'+announcementLink()+'</article>':storyCard(item,front&&item===featured);
+      const slot = front ? (item===featured?'lead':latest.includes(item)?'news':'') : '';
+      const divider = front && item===ordered[latest.length+1] ? '<h2 class="journal-break">'+l('From the archive','档案选读')+'</h2>' : '';
+      return divider+'<div data-archive-item data-slot="'+slot+'" data-rank="'+entries.indexOf(item)+'" data-report="'+Number(isReport(item))+'" data-year="'+item.date.slice(0,4)+'" data-search="'+esc(search)+'">'+card+'</div>';
     });
-    return '<section class="wrap journal-archive"><nav class="journal-topics" aria-label="'+l('Journal topics','专题分类')+'">'+tabs+'</nav>'+
-      '<div class="journal-heading"><h2>'+ (family?families[family][0]:active?topics[active][0]:l('Editors’ selection','编辑精选'))+'</h2>'+
-      (family?arrow(topicPath('works'),l('All works stories','全部作品专题')):active?arrow('/journal/',l('Journal home','返回专题首页')):'')+'</div>'+
-      subnav+
+    const title=family?families[family][0]:active?topics[active][0]:l('Journal & Press','故事与媒体');
+    return '<section class="wrap journal-archive"><div class="journal-heading">'+
+      '<h1>'+title+'</h1>'+(family?arrow(topicPath('works'),l('All works stories','全部作品专题')):active?arrow('/journal/',l('Journal & Press','故事与媒体')):'<a class="arrow" href="#browse">'+l('Browse by topic','按主题浏览')+' ↓</a>')+'</div>'+
+      (active?'<nav id="browse" class="journal-topics" aria-label="'+l('Journal topics','专题分类')+'">'+tabs+'</nav>':'')+subnav+
       (entries.length?'<form hidden id="archive-tools" role="search"><label>'+ (active?l('Search this section','搜索本分类'):l('Search all sections','搜索全部分类'))+
       '<input name="q" type="search" maxlength="100" placeholder="'+l('Title, artwork or subject','标题、作品或主题')+'"></label>'+
       '<label>'+l('Year','年份')+'<select name="year"><option value="">'+l('All years','全部年份')+'</option>'+years.map(y=>'<option>'+y+'</option>').join('')+'</select></label>'+
+      '<label>'+l('Order','排序')+'<select name="order">'+(!active?'<option value="">'+l('Editor’s picks','编辑精选')+'</option>':'')+'<option value="new">'+l('Newest first','从新到旧')+'</option><option value="old">'+l('Oldest first','从旧到新')+'</option></select></label>'+
+      (!active?'<label>'+l('Coverage','内容')+'<select name="view"><option value="">'+l('All stories','全部文章')+'</option><option value="news">'+l('News & press','新闻与报道')+'</option></select></label>':'')+
       '<button type="reset">'+l('Reset','重置')+'</button><output aria-live="polite"></output></form>'+
-      '<div class="story-grid">'+cards.join('')+'</div>':
+      '<div id="journal-list" class="story-grid'+(front?' front-page':'')+'">'+(front?'<h2 class="journal-bulletin">'+l('In the news','近期报道')+'</h2>':'')+cards.join('')+'</div>'+
+      '<button hidden type="button" class="journal-next" aria-controls="journal-list">'+l('Show more stories','查看更多文章')+' ↓</button>':
       '<p>'+l('No articles in this section yet.','本栏目暂无文章。')+'</p>'+(family?
         (family==='kindheartedness'?arrow('/journal/kindheartedness-vatican-archive/',l('Related reading · The Vatican Museums collection','延伸阅读 · 梵蒂冈博物馆馆藏')):arrow('/works/',l('Visit the Works catalogue','浏览作品目录'))):
         arrow('/editions/',l('Explore editions','浏览衍生品与版次'))))+
+      (!active?'<nav id="browse" class="journal-topics" aria-label="'+l('Journal topics','专题分类')+'">'+tabs+'</nav>':'')+
       '<script defer src="/journal-filter.js"></script></section>';
   };
   const storyFeature = item => '<article class="story-feature"><a href="' + link(storyPath(item)) + '" class="story-feature-image">' +
@@ -857,11 +868,11 @@ for (const lang of ['en', 'zh']) {
   for(const key of ['',...Object.keys(topics)]) {
     const title=l('Journal & Press','故事与媒体');
     await page(topicPath(key),key?topics[key][0]+' · '+title:title,
-      heading(l('Qiuli Si Studio','司秋利工作室'),title)+journalArchive(key));
+      journalArchive(key));
   }
   for(const [key,[name, ...ids]] of Object.entries(families)){
     const title=l('Journal & Press','故事与媒体');
-    await page(familyPath(key),name+' · '+title,heading(l('Qiuli Si Studio','司秋利工作室'),title)+journalArchive('works',key),{noindex:!ids.length});
+    await page(familyPath(key),name+' · '+title,journalArchive('works',key),{noindex:!ids.length});
   }
   await page(announcementPath,choose(bakerHouseAnnouncement.title),
     heading(announcementLabel,choose(bakerHouseAnnouncement.title),choose(bakerHouseAnnouncement.description)) +
@@ -892,7 +903,7 @@ for (const lang of ['en', 'zh']) {
       (lang === 'en' && item.excerpt.translation ? esc(item.excerpt.translation) + ' · ' : '') +
       '<a href="' + esc(item.sources[0].url) + '">' + txt(item.sources[0].name) + '</a></figcaption></figure>' : '';
     const gallery = hasGallery ? '<section id="story-images" class="editorial-gallery"><h2 class="editorial-prose">' +
-      l('Images from the original coverage','原文图像') + '</h2><div class="editorial-gallery-grid">' +
+      l('In photographs','影像选辑') + '</h2><div class="editorial-gallery-grid">' +
       item.gallery.map(picture => figure(picture)).join('') + '</div></section>' : '';
     const links = item.links?.length ? '<section class="editorial-prose editorial-links"><h2>' +
       l('Explore the studio archive','浏览工作室档案') + '</h2><ul>' + item.links.map(([path,label]) =>
@@ -908,23 +919,44 @@ for (const lang of ['en', 'zh']) {
     const originalCoverage = '<div class="editorial-original"><time datetime="' + esc(item.date) + '">' +
       esc(storyDate(item.date)) + '</time><a class="arrow" href="' + esc(original.url || '#story-sources') + '">' +
       (!original.url ? l('Source note','来源说明') : item.id==='youjing-shanghai-jiahe-2026'?l('View catalogue entry','查看拍品图录'):l('Read the original','阅读原文')) + ' <span aria-hidden="true">' + (original.url ? '↗' : '↓') + '</span></a><span>' +
-      txt(original.name) + '</span>' + headline(original) + '</div>';
+      txt(original.name) + '</span></div>';
     const topic = topicOf.get(item.id);
     const family = familyOf(item.id);
     const trail = family ? ' / <a href="'+link(familyPath(family))+'">'+families[family][0]+'</a>' : '';
+    const companions = {
+      'youjing-shanghai-jiahe-2026':['shanghai-tai-art-museum','tiankeng-2019','nirvana-rebirth-2023'],
+      'shanghai-tai-art-museum':['youjing-shanghai-jiahe-2026','infinite-2019','tiankeng-2019'],
+      'anima-mundi-coin':['kindheartedness-vatican-archive','laba-biennial-2024'],
+      'kindheartedness-vatican-archive':['anima-mundi-coin','laba-biennial-2024','jingdezhen-ceramics-expo-2018'],
+      'laba-biennial-2024':['kindheartedness-vatican-archive','jingdezhen-ceramics-expo-2018'],
+      'new-year-panels-2018':['feast-2018','infinite-2019','porcelain-up-close-2018'],
+      'guangzhou-art-fair-2018':['tiankeng-2019','porcelain-up-close-2018','jingdezhen-ceramics-expo-2018'],
+      'jingdezhen-ceramics-expo-2018':['feast-2018','tiankeng-2019','porcelain-up-close-2018'],
+      'mountains-and-seas-2019':['mountains-and-flight-2019','tiankeng-2019'],
+      'nirvana-rebirth-2023':['eternity-2019','porcelain-up-close-2018','passion-and-power-2019'],
+      'smooth-sailing-2019':['new-year-panels-2018','porcelain-up-close-2018'],
+      'beijing-art-expo-2018':['jingdezhen-ceramics-expo-2018','guangzhou-art-fair-2018'],
+      'songzhuang-arts-festival-2019':['jingdezhen-ceramics-expo-2018','shanghai-tai-art-museum']
+    };
+    const score = other => {
+      const pos=companions[item.id]?.indexOf(other.id)??-1;
+      if(pos>=0)return 10-pos;
+      if(companions[other.id]?.includes(item.id))return 5;
+      return Number(topicOf.get(other.id)===topic);
+    };
     const relatedStories = stories.filter(story => story.id !== item.id)
-      .sort((a,b)=>Number(topicOf.get(b.id)===topic)-Number(topicOf.get(a.id)===topic)).slice(0,3);
+      .sort((a,b)=>score(b)-score(a)).slice(0,3);
     const moved = item.id==='guangzhou-art-fair-2018' ?
       '<nav class="editorial-prose editorial-links"><h2>'+l('Winter portfolios','冬季图志')+'</h2>'+
       stories.filter(s=>s.legacySections).map(s=>'<p>'+s.legacySections.map((n,i)=>
         '<a data-moved id="story-section-'+n+'" href="'+link(storyPath(s))+'#'+sectionId(i)+'" hidden></a>').join('')+
         arrow(storyPath(s),choose(s.title))+'</p>').join('')+'</nav><script defer src="/journal-filter.js"></script>' : '';
     await page(storyPath(item),choose(item.title),
-      '<article class="editorial-story"><header class="editorial-prose editorial-header"><nav aria-label="' +
+      '<article class="editorial-story"><div class="wrap journal-opening"><header class="editorial-prose editorial-header"><nav aria-label="' +
       l('Breadcrumb','面包屑导航') + '"><a href="' + link(parent) + '">' + parentLabel + '</a> / <a href="'+link(topicPath(topic))+'">'+topics[topic][0]+'</a>'+trail+'</nav><p class="kicker">' +
       txt(item.category) + '</p><h1>' + txt(item.title) + '</h1><p class="deck">' + txt(item.description) +
       '</p>' + originalCoverage + '</header>' +
-      figure(item.hero,true) + '<div class="wrap">' + facts + contents + body + excerpt + gallery + links + sources + moved +
+      figure(item.hero,true) + '</div><div class="wrap">' + facts + contents + body + excerpt + gallery + links + sources + moved +
       '</div></article>' +
       '<section class="wrap section editorial-more"><h2>' + l('More from the journal','更多专题') + '</h2>' +
       storyCards(relatedStories) + '</section>',{description:choose(item.description)});
