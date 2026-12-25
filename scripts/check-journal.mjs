@@ -17,6 +17,8 @@ for(const s of stories){
  const figures=[s.hero,...s.sections.map(x=>x.image),...s.gallery||[]].filter(Boolean)
  for(const lang of ['en','zh']){
   const html=read('dist/'+(lang==='zh'?'zh/':'')+(s.place||'journal')+'/'+s.id+'/index.html','utf8')
+  assert.equal((html.match(/<h1[ >]/g)||[]).length,1,s.id)
+  assert(html.includes('class="wrap journal-opening"'),s.id)
   for(const [i,section] of s.sections.entries()){
    assert(section.title[lang]&&section.body[lang])
    assert(html.includes('id="story-section-'+(i+1)+'"'))
@@ -47,4 +49,17 @@ for(const prefix of ['dist/','dist/zh/']){
  const expo=read(prefix+'journal/jingdezhen-ceramics-expo-2018/index.html','utf8')
  for(const label of ['240 × 120','圣宴2018','扑花蝴蝶若知人'])assert(expo.includes(label))
  assert(read(prefix+'journal/guangzhou-art-fair-2018/index.html','utf8').includes('/about/'))
+}
+for (const root of ['/','/zh/']) {
+ const index=read('dist'+root+'journal/index.html','utf8')
+ const ranks=Array.from(index.matchAll(/data-archive-item data-slot="[^"]*" data-rank="(\d+)"/g),m=>m[1])
+ assert.equal(ranks.length,stories.length+1)
+ assert.equal(new Set(ranks).size,ranks.length)
+ assert.equal((index.match(/data-slot="lead"/g)||[]).length,1)
+ assert.equal((index.match(/data-slot="news"/g)||[]).length,3)
+ assert(index.includes('name="view"') && index.includes('id="browse"'))
+ for(const story of stories){
+  const url=root+(story.place||'journal')+'/'+story.id+'/'
+  assert.equal(index.split('href="'+url+'"').length,2,url)
+ }
 }

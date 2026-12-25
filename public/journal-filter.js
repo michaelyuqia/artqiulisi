@@ -19,32 +19,58 @@
   }
   const entries=[...document.querySelectorAll('[data-archive-item]')];
   const zh=document.documentElement.lang.startsWith('zh');
-  const title=document.querySelector('.journal-heading h2');
-  const initial=title.textContent;
-  const {q,year}=form.elements;
-  q.value=(url.searchParams.get('q')||'').slice(0,100);
-  year.value=url.searchParams.get('year')||'';
-  function filter(){
-    const query=q.value.trim().toLowerCase();
-    const searching=Boolean(query||year.value);
-    let count=0;
-    for(const entry of entries){
-      const text=(entry.dataset.search+' '+entry.textContent).toLowerCase();
-      entry.hidden=searching ? !!((year.value&&entry.dataset.year!==year.value)||!query.split(/\s+/).every(word=>text.includes(word))) : entry.hasAttribute('data-reserve');
-      if(!entry.hidden) count++;
-    }
-    title.textContent=searching?(zh?'搜索结果':'Search results'):initial;
-    form.querySelector('output').textContent=count?(zh?count+' 篇':count+(count===1?' story':' stories')):(zh?'无匹配结果，请重置。':'No matches. Try resetting the filters.');
-    for(const field of [q,year]){
-      if(field.value) url.searchParams.set(field.name,field.value);
+  const list=document.querySelector('#journal-list');
+  const more=document.querySelector('.journal-next');
+  const fields=[...form.querySelectorAll('input,select')];
+  const {q,year,order,view}=form.elements;
+  const front=list.classList.contains('front-page');
+  const divider=list.querySelector('.journal-break');
+  const label=list.querySelector('.journal-bulletin');
+  for(const field of fields){
+    const value=url.searchParams.get(field.name);
+    if(value && (!field.options || [...field.options].some(o=>o.value===value))) field.value=value.slice(0,100);
+  }
+  const batch=9;
+  let limit=Math.min(entries.length,Math.max(batch,parseInt(url.searchParams.get('limit'),10)||batch));
+  const index=new Map(entries.map(el=>[el,(el.dataset.search+' '+el.textContent).normalize('NFKC').toLowerCase()]));
+  function render(expand=false){
+    const terms=q.value.trim().normalize('NFKC').toLowerCase().split(/\s+/);
+    const curated=front&&!terms[0]&&!year.value&&!view.value&&!order.value;
+    const rows=entries.filter(el=>(!year.value||year.value===el.dataset.year)&&
+      (!view?.value||el.dataset.report==='1')&&terms.every(word=>index.get(el).includes(word)));
+    if(!curated) rows.sort((a,b)=>{
+      if(!a.dataset.year||!b.dataset.year)return +a.dataset.rank-b.dataset.rank;
+      return (order.value==='old'?-1:1)*(a.dataset.rank-b.dataset.rank);
+    });
+    const previous=limit;
+    if(expand)limit+=batch;
+    list.classList.toggle('front-page',curated);
+    for(const el of entries)el.hidden=true;
+    if(label)label.hidden=divider.hidden=!curated;
+    rows.forEach((el,i)=>{
+      if(curated&&i===1)list.append(label);
+      if(curated&&!el.dataset.slot&&rows[i-1]?.dataset.slot)list.append(divider);
+      list.append(el);
+      el.hidden=i>=limit;
+    });
+    more.hidden=limit>=rows.length;
+    const n=rows.length;
+    form.querySelector('output').textContent=n?(zh?'共 '+n+' 篇':n+(n===1?' story':' stories')):(zh?'未找到相关文章，请重置筛选。':'No matches. Try resetting the filters.');
+    for(const field of fields){
+      if(field.value && !(field===order&&!front&&order.value==='new'))url.searchParams.set(field.name,field.value);
       else url.searchParams.delete(field.name);
     }
-    if(location.href!==url.href) history.replaceState(null,'',url);
-    for(const a of document.querySelectorAll('a.language')) a.search=url.search;
+    if(limit>batch)url.searchParams.set('limit',String(limit));
+    else url.searchParams.delete('limit');
+    url.hash=location.hash;
+    if(location.href!==url.href)history.replaceState(null,'',url);
+    for(const a of document.querySelectorAll('a.language'))a.search=url.search;
+    if(expand)rows[previous]?.querySelector('a')?.focus();
   }
-  form.oninput=filter;
-  form.onsubmit=e=>{e.preventDefault();filter()};
-  form.onreset=()=>setTimeout(filter,0);
+  form.oninput=()=>{limit=batch;render()};
+  form.onsubmit=e=>{e.preventDefault();render()};
+  form.onreset=()=>setTimeout(()=>{limit=batch;render()},0);
+  more.onclick=()=>render(true);
   form.hidden=false;
-  filter();
+  render();
 })();
