@@ -85,6 +85,11 @@ const decPlate = (id,en,zh) => {
 };
 const viewpoint = (n,en,zh) => picture('/press/gallery-views/view-'+n+'.jpg',
   en+' · Studio archive, 3 December 2026',zh+' · 工作室影像档案，2026年12月3日');
+const decemberView = (id,en,zh) => {
+  const day = id.startsWith('c') ? 23 : 21;
+  const ext = id.startsWith('b') || id==='aX66' ? 'png' : 'jpg';
+  return picture('/press/december-2018/'+id+'.'+ext,en+' · Qiuli Si, WeChat, '+day+' December 2018',zh+' · 司秋利微信公众号，2018年12月'+day+'日');
+};
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -729,7 +734,7 @@ export const stories = [
       wuji(119,'Infinite, detail. Yellow flecks against deep violet.','《无极》局部，深紫色中的黄点。'),
       wuji(127,'Infinite, detail. Orange and black sweep down towards blue.','《无极》局部，橙黑色弧线向下转入蓝色。')
     ],
-    links:[['/works/qs-c-001/',t('Infinite in the Studio catalogue','工作室图册中的《无极》')],['/journal/new-year-panels-2018/',t('Infinite in the New Year greetings','新年贺词中的《无极》')]],
+    links:[['/works/qs-c-001/',t('Infinite in the Studio catalogue','工作室图册中的《无极》')],['/journal/yellow-in-blue-2018/',t('The earlier December photograph','12月较早刊出的全景照')],['/journal/new-year-panels-2018/',t('Infinite in the New Year greetings','新年贺词中的《无极》')]],
     sources:[annotated(source('Qiuli Si · WeChat · 27 May 2019','司秋利微信公众号 · 2019年5月27日',null,'司秋利当代陶瓷艺术《无极》 SiQiuli Contemporary Ceramic Art 《 Infinite 》','zh-Hans'),
       'Studio archive, pages 1–10. The May portfolio presents Infinite on its own, with nine details. The December 2018 greetings paired it with two other panels.',
       '工作室存档第1至10页。5月专篇收录《无极》全景与九幅局部。2018年12月的贺词则将它与另两幅瓷画并列。')]
@@ -923,6 +928,81 @@ export const stories = [
     ],
   },
   {
+    id:'red-line-2018', date:'2018-12-21', category:t('21–23 December · Studio portfolios','12月21日至23日 · 工作室图志'),
+    title:t('When a red line lifts off the porcelain','当一根红线离开瓷面'),
+    description:t('Follow a fine red line across the white ground of Qiuli Si’s panel. It crosses another, doubles back, then stands tall enough to cast a shadow of its own.','循着瓷板上的一根红线看去，它与另一根线交错，折回，渐渐从白底上立起来，在身下投出一道影子。'),
+    hero:decemberView('bX62','Qiuli Si, red and white porcelain panel suspended against a brick wall. Photograph marked 大地艺术中心.','司秋利，砖墙前悬挂的红白瓷板画。照片保留“大地艺术中心”水印。'),
+    sections:[
+      part('Where the white opens up','红线疏处',
+        'Most of the weight of this wide composition rests low in the frame. Loops of red crowd together along the bottom, leaving an expanse of white above them on the right. Look into that opening. The fine diagonal strokes there carry the eye farther across the panel than the largest of the loops.',
+        '这幅横向瓷板画的重心落得很低。下方，一圈圈红彼此挤靠，右上方却留出大片白。目光移到这片空处，几根细线斜斜穿过，比下方最大的圆环伸得还远。',
+        decemberView('bX88','Fine lines crossing the white ground.','白底上斜向交错的细线。')),
+      part('Inside a stroke','笔画里侧',
+        'In the close-ups, a single stroke can have an inside and an outside. A bright rim runs round a small cylinder. Its inner wall darkens to crimson, while a faint wash of pink falls across the white beside it. The change in colour tells us how far the edge rises from the porcelain.',
+        '移近看，一笔红竟有了里外之分。亮光沿着小小的筒口绕了一圈，内壁转入暗红，旁边的白地上又映出淡粉。顺着这一明一暗，便能看出这道边缘高出瓷面多少。',
+        decemberView('bX66','An open cylinder with a narrow highlight on the rim.','敞开的筒口，边缘有一道细窄的亮光。')),
+      part('A second look','同一幅画的另一个镜头',
+        'Two days later the studio published a closer view of the frame. The open ring at lower left and the letters SQL at lower right make it easy to find our bearings again. This time the introduction pairs the warmth of red with the calm of a creamy white. The same sixteen details follow, from the first hollow curl to a pair of overlapping rings.',
+        '两天后，工作室刊出另一张全景，画框占满画面。左下方的圆环、右下方的“SQL”依然清楚，循着它们，又能回到熟悉的位置。这一次，文字写到热烈的红与淡雅的奶白。随后仍是那十六幅局部，从中空的卷边，一直看到彼此相叠的圆环。',
+        decemberView('cX71','Second framed view. The 23 December post gives 215 × 140 cm. Photograph marked 大地艺术中心.','另一张带框全景。12月23日原文标注画幅215 × 140厘米。照片水印为“大地艺术中心”。'))
+    ],
+    gallery:[
+      decemberView('bX71','Two red folds meet beneath a diagonal band.','斜带下，两道红褶相接。'),
+      decemberView('bX75','Red edges emerging from a milky white surface.','乳白色中露出红色的边。'),
+      decemberView('bX76','A long arc enclosing a second stroke.','长弧围住另一道笔画。'),
+      decemberView('bX80','A loop turns back towards its narrow end.','一圈红折回细窄的一端。'),
+      decemberView('bX84','A small curl between two pools of white.','两片乳白之间的小卷。'),
+      decemberView('bX92','Several bands cross in a tight cluster.','几道红带密密交叠。'),
+      decemberView('bX96','Looking down into a red ring.','俯看红色圆环内侧。'),
+      decemberView('bX100','Two slender loops among scattered drops.','点滴之间，两道细长的回环。'),
+      decemberView('bX104','A folded edge narrowing to a point.','折边收成一个尖角。'),
+      decemberView('bX108','Drops of red beside a twisted band.','扭转的红带旁散落着红点。'),
+      decemberView('bX112','An opening between broad glossy folds.','光亮的宽褶之间留出一道空隙。'),
+      decemberView('bX116','A thin line passing through a broad loop.','细线穿过宽大的圆环。'),
+      decemberView('bX120','Highlights along the ridges of a red fold.','红色折面棱线上的高光。'),
+      decemberView('bX121','Overlapping rings at the end of both sequences.','两篇图志都以交叠的圆环收尾。')
+    ],
+    links:[['/journal/yellow-in-blue-2018/',t('The morning’s blue and yellow portfolio','同日早晨的蓝与黄')],['/journal/porcelain-up-close-2018/',t('The porcelain surface, up close','走近瓷面')]],
+    sources:[
+      annotated(source('Qiuli Si · WeChat · 21 December 2018, 10:00','司秋利微信公众号 · 2018年12月21日 10:00',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'The article header reads 21 December, although the account index lists 23 December. The opening view shows the brick wall. All sixteen details are reproduced once across this essay and gallery.','正文页首为12月21日，账号列表显示12月23日。首图可见砖墙。两篇共用十六幅局部，本文不重复刊图。'),
+      annotated(source('Qiuli Si · WeChat · 23 December 2018, 10:00','司秋利微信公众号 · 2018年12月23日 10:00',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'The second post supplies the measurement and a different framed view. Neither post names the work.','此篇另附画幅与不同的带框全景。两篇均未列作品名。')
+    ]
+  },
+  {
+    id:'yellow-in-blue-2018', date:'2018-12-21', category:t('Studio portfolio · Relief','工作室图志 · 浮雕'),
+    title:t('A fold of yellow in a field of blue','一片蓝里，一折黄'),
+    description:t('In the first photograph, a small patch of yellow holds the centre of a blue spiral. By the end of Qiuli Si’s sequence, you can see beneath its edge.','第一张照片里，一点黄落在蓝色旋涡的中心。翻到后面，连那一折黄底下的暗影也看得清了。'),
+    hero:decemberView('aX66','A first close look at the yellow fold and the arc of blue around it.','镜头移近，蓝色弧线环抱着一折黄。'),
+    sections:[
+      part('Finding the fold','从全幅中找那一点黄',
+        'Start at the left of the long panel. The blue curls inwards, tight around a spot of yellow. To the right, a band of white runs through red and opens into orange. Nine days after this photograph appeared, the studio used it again in a New Year greeting, this time with the title Infinite (无极).',
+        '从横幅左边看起。蓝色越卷越紧，裹住中心的一点黄。往右，白线穿过大片的红，到了橙色处豁然舒展。这张全景照初刊时没有题名。九天后，工作室在新年贺词中再次刊出这张照片，图下注明《无极》。',
+        picture('/press/december-2018/aX61.png','Full view, identified as Infinite in the greeting of 30 December. Qiuli Si, WeChat, 21 and 30 December 2018.','全景。12月30日贺词题作《无极》。司秋利微信公众号，2018年12月21日、30日。')),
+      part('At the height of the surface','贴着瓷面看',
+        'Lower the camera and the blue breaks into ridges. A streak of white narrows as it runs away from us. The dark form behind it stands high enough to hide part of the surface. Here the studio’s account of painting, modelling and firing comes into focus. Even the thinnest edge can interrupt a line of colour.',
+        '视线一低，铺开的蓝便有了高低。一道白痕向远处收窄，后方深色的凸起遮住了部分瓷面。原文写到绘画、塑形与烧制，贴近看才明白，哪怕薄薄一道折边，也能让一笔颜色在眼前断开。',
+        decemberView('aX71','A low view across the blue ridges.','低处望去，蓝色瓷面起伏成棱。')),
+      part('Back to yellow','再看这一折',
+        'The studio likens the meeting of paint and heat to molten rock. The photographs offer a quieter way to see what firing has fixed in place. Look at the narrow shadow between two yellow lips. Follow it back to the wider view and the little spot at the centre now has depth.',
+        '原文借熔岩来写绘画与窑火的相遇。照片里，烧成后凝住的形态藏在更细微的地方。两层黄色薄边之间，夹着一道窄窄的阴影。循着它回看全幅，旋涡中心的那一点黄便有了深浅。',
+        decemberView('aX102','The yellow edges seen from above, with flecks of orange below.','俯看黄色折边，下方散落着橙色斑点。'))
+    ],
+    gallery:[
+      decemberView('aX72','A dark hollow bordered by red and amber.','红色与琥珀色之间的暗穴。'),
+      decemberView('aX76','A pale blue streak below a broken ridge.','断续的凸棱下，一道浅蓝掠过。'),
+      decemberView('aX80','Rectangles of light reflected in deep blue.','深蓝中映出几块方形亮光。'),
+      decemberView('aX84','Gold glints along an upright fold.','立起的褶边闪着金光。'),
+      decemberView('aX88','White channels winding through red.','白色细流在红色间蜿蜒。'),
+      decemberView('aX92','A dark ribbon rises where orange meets blue.','橙蓝交界处，一条深色带子向上翻起。'),
+      decemberView('aX93','A wider view of the bend from red into blue.','稍退一步看红色转入蓝色的弧线。'),
+      decemberView('aX97','A pale pool inside a blue rim.','蓝色圈沿内的一汪乳白。'),
+      decemberView('aX98','A long dark edge lifted above the blue.','深色长边悬在蓝色之上。'),
+      decemberView('aX103','Interlocking folds seen against pale blue.','浅蓝色上交错的褶皱。')
+    ],
+    links:[['/journal/new-year-panels-2018/',t('The photograph in the New Year greeting','新年贺词里的全景照')],['/journal/infinite-2019/',t('Infinite in May 2019','2019年5月的《无极》')],['/journal/two-blue-panels-2018/',t('The team photograph shared with the earlier portfolio','两篇图志共用的团队合影')],['/journal/red-line-2018/',t('Red and white later that morning','当天稍后刊出的红与白')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 21 December 2018, 07:41','司秋利微信公众号 · 2018年12月21日 07:41',null,'司秋利当代陶瓷艺术--新作品欣赏','zh-Hans'),'One full view and thirteen details. The post gives no title or dimensions. The later identification applies to the opening photograph.','全景一张，局部十三张。此篇未标作品名或尺寸，后来的题名仅据全景照核对。')]
+  },
+  {
     id:'porcelain-up-close-2018', date:'2018-12-11', category:t('11–25 December · Studio portfolios','12月11日至25日 · 工作室图志'),
     title:t('The porcelain surface, up close','走近瓷面'),
     description:t('A strip of ceramic curls back on itself. The shadow beneath it is almost black. In December 2018 the studio brought the camera level with the surface of a newly fired panel.','一片薄瓷向内翻卷，下方的阴影近乎墨黑。2018年12月，工作室将镜头移到几乎与新出窑的瓷板齐平的位置。'),
@@ -966,7 +1046,7 @@ export const stories = [
       decPlate('11X111','The shadow under a lifted edge.','翘起的薄边下方投出深影。'),
       decPlate('11X115','A final view along the ridges of the panel.','沿着瓷面起伏的棱线望去。')
     ],
-    links:[['/journal/two-blue-panels-2018/',t('Two vertical panels and the shared Jingdezhen team photograph','两幅竖版瓷板与两篇推文共用的景德镇团队合影')]],
+    links:[['/journal/yellow-in-blue-2018/',t('The yellow fold in thirteen details','细看一折黄的十三幅局部')],['/journal/red-line-2018/',t('Both red and white portfolios','两篇红白瓷板图志')],['/journal/two-blue-panels-2018/',t('Two vertical panels and the shared Jingdezhen team photograph','两幅竖版瓷板与两篇推文共用的景德镇团队合影')]],
     sources:[
       annotated(source('Qiuli Si · WeChat · 11 December 2018','司秋利微信公众号 · 2018年12月11日',null,'司秋利当代陶瓷艺术——新作品','zh-Hans'),'One framed view and sixteen details. The studio gives the dimensions in this order and supplies no title.','原文按150 × 300厘米标注画幅，未列作品名。全景一张，局部十六张。'),
       annotated(source('Qiuli Si · WeChat · 25 December 2018','司秋利微信公众号 · 2018年12月25日',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'Dragon and Phoenix, full view and details.','《龙凤呈祥》全景及局部。'),
