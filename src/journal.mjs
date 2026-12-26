@@ -67,6 +67,14 @@ const fortunePlate = (id,en,zh) => junePlate(22,id,en,zh);
 const lovePlate = (id,en,zh) => picture(
   '/press/selected-2019/2019-10-19X'+id+([55,130].includes(id)?'.png':'.jpg'),
   en+' · Qiuli Si, WeChat, 19 October 2019',zh+' · 图源：司秋利微信公众号，2019年10月19日');
+// The November and January posts reproduce the October Expo photograph pixel for pixel.
+const expoTeam = '/press/selected-2019/2019-10-19X130.png';
+const novemberPlate = (id,en,zh) => picture(
+  id===88 ? expoTeam : '/press/selected-2019/2019-11-09X'+id+(id===48?'.jpg':'.png'),
+  en+' · Qiuli Si, WeChat, 9 November 2019',zh+' · 图源：司秋利微信公众号，2019年11月9日');
+const soulPlate = (id,en,zh) => picture(
+  id===77 ? expoTeam : '/press/selected-2019/2020-01-07X'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 7 January 2020',zh+' · 图源：司秋利微信公众号，2020年1月7日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -351,6 +359,65 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'call-of-the-soul-2020',date:'2020-01-07',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('A second look at The Call of the Soul','再看《灵魂的呼唤》'),
+    description:t('Qiuli Si’s January portfolio begins and ends with a view of the whole relief. Between the two, four photographs bring us close enough to follow a line over the crest of a fold and down into shadow.','司秋利1月的图文以《灵魂的呼唤》全景开篇，又以全景收尾。其间的四张局部照片，让人得以循着一道线越过高起的褶面，走进暗处。'),
+    hero:soulPlate(59,'Qiuli Si, The Call of the Soul (灵魂的呼唤), horizontal ceramic relief in its display frame. The studio caption gives 270 × 200 cm.','司秋利《灵魂的呼唤》，横幅陶瓷浮雕，带框陈列。原图注为270 × 200厘米。'),
+    sections:[
+      part('The view from the room','隔着一段距离看',
+        'A broad black frame stands in front of pale curtains. Inside it, a loose oval of red marks surrounds a dark shape that seems to run in a single sweep from left to right. The first close view takes us to one end of that sweep. A thick ridge rises to a point, turns sharply and trails away across the red.',
+        '浅色帘幕前立着一座宽厚的黑框。框内，红色散点围成一个疏朗的椭圆，一道深色的形体仿佛一气贯穿左右。第一张局部把人带到它的一端。粗壮的棱脊耸起一个尖角，急转而下，从红色上方掠过。',
+        soulPlate(62,'The Call of the Soul, detail. A dark ridge turns above broken patches of red and white.','《灵魂的呼唤》局部，深色棱脊在斑驳的红白色块上方转折。')),
+      part('Three lines in the light','三道弧线',
+        'Look along the tops of the folds. Three narrow glints pick out three separate curves. They rise together, then draw apart. In the gaps between them the blue deepens almost to black. A few grains of yellow catch the light on the highest curve.',
+        '沿着褶面的高处看，三道细细的亮光勾出三条弧线。它们一同拱起，渐渐分开，缝隙里的蓝色深得近乎黑色。最高的一道弧线上，几点黄色格外明亮。',
+        soulPlate(67,'The Call of the Soul, detail. Light traces the crests of parallel folds.','《灵魂的呼唤》局部，亮光沿并行的褶脊起伏。')),
+      part('A pause at the centre','在中央停留',
+        'At the centre, the curves meet a succession of short, blunt forms arranged in rings. The studio’s accompanying note speaks of how much we notice only in retrospect, urging us to cherish the people and things before us. Look back at the opening photograph and those small intervals between the rings are suddenly easy to find.',
+        '到了中央，弧线与一圈圈短而厚实的块面相接。随图短文写道，有些感受往往等到事过境迁才涌上心头，因而更要珍惜眼前的人和事。回看开篇那张全景，环与环之间细小的空隙，此时也看得分明了。',
+        soulPlate(68,'The Call of the Soul, central detail. Gold-coloured flecks pick out the edges of the rings.','《灵魂的呼唤》中央局部，金色斑点勾出环形边缘。'))
+    ],
+    gallery:[
+      soulPlate(72,'The Call of the Soul, detail. Deep blue gives way to a fine network of red, grey and white.','《灵魂的呼唤》局部，深蓝色旁交织着红、灰、白三色细纹。'),
+      soulPlate(73,'The Call of the Soul, the studio’s closing view of the composition.','《灵魂的呼唤》，原文末尾的作品全景。'),
+      soulPlate(77,'Jingdezhen Porcelain Expo team photograph accompanying the post.','原文所附景德镇瓷博会团队合影。')
+    ],
+    links:[['/journal/eternity-november-2019/',t('Another horizontal relief · Eternity in November','另一幅横向浮雕 · 11月的《永恒》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 7 January 2020','司秋利微信公众号 · 2020年1月7日',null,'司秋利当代陶瓷艺术《灵魂的呼唤》','zh-Hans'),
+      'The title and measurements follow the January post. Its opening note uses 心灵 in the text and 灵魂 in the title. The publication date does not establish when the relief was made.',
+      '题名与尺寸依1月图文。正文用“心灵的呼唤”，标题作《灵魂的呼唤》，此处沿用原题。发布日期并非创作年代的依据。')]
+  },
+  {
+    id:'eternity-november-2019',date:'2019-11-09',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('A seam of yellow in Eternity','《永恒》里的一线明黄'),
+    description:t('A yellow seam runs across the lower half of Qiuli Si’s Eternity. In the November photographs it is a useful guide to the relief, disappearing beneath a dark fold and emerging a little brighter on the other side.','司秋利11月刊出的《永恒》里，一线明黄横过画面下半部。循着它看，便能读出浮雕的高低。它在一道深色褶面下隐去，又从另一侧亮了起来。'),
+    hero:novemberPlate(42,'Qiuli Si, Eternity (永恒), horizontal ceramic relief. The caption published on 9 November gives 310 × 150 cm.','司秋利《永恒》，横幅陶瓷浮雕。11月9日原图注为310 × 150厘米。'),
+    sections:[
+      part('Where the line widens','黄线铺开的地方',
+        'From across the room, the yellow looks thin enough to draw with a brush. Up close it spreads into a broad shelf of colour. A dark fold comes down almost vertically to meet it. Along the join, a few small points of light give away the unevenness of the surface.',
+        '隔着一段距离看，这缕黄色细得像是一笔画出来的。镜头拉近，黄色却铺展成一片宽阔的台面。一道深色的褶几乎垂直落下，与它相接。交界处几点细碎的反光，把表面的高低起伏显了出来。',
+        novemberPlate(83,'Eternity, November detail. A dark fold meets the yellow glaze.','11月《永恒》局部，深色褶面与黄釉相接。')),
+      part('A different pace','线条慢了下来',
+        'The studio describes the interlacing lines as a wish for life to flourish. In a pale passage, the eye can follow one of those lines almost without interruption. It forks, narrows and ends in two dark pools, each with a small patch of brown at its centre.',
+        '工作室借纵横交错、连绵不断的线条，寄托生生不息的愿望。在一片浅色里，目光几乎可以一口气走完这样一条线。深蓝色分岔、收细，末端又聚成两汪深色，中央各有一小块褐色。',
+        novemberPlate(74,'Eternity, November detail. Branching blue on a pale ground.','11月《永恒》局部，浅色底上分岔的蓝线。')),
+      part('Two photographs, one title','两次刊出的《永恒》',
+        'In April the studio published an Eternity with a band of red and a sequence of upright folds. In November, red spreads out above the yellow in broad, slanting arcs. The captions give different measurements. The two portfolios share a title and a wish for continuity, but the photographs reward looking at each in turn.',
+        '4月刊出的《永恒》，一道红色横贯一排竖起的褶面。到了11月这组照片里，红色在明黄上方展开，画出宽阔的斜弧。两篇图文题名相同，也都写到对长久的期盼，图注所记尺寸却不同。不妨将两幅全景对照着看。',
+        novemberPlate(76,'Eternity, November detail. Red gathers around small islands of blue.','11月《永恒》局部，红色环绕着一簇簇蓝点。'))
+    ],
+    gallery:[
+      novemberPlate(75,'Eternity, November detail. A pale fan opens between red and deep blue.','11月《永恒》局部，红与深蓝之间展开一片浅色扇形。'),
+      novemberPlate(84,'Eternity, November detail. Blue ridges radiate from a narrow central channel.','11月《永恒》局部，深蓝的棱线从中央细槽向两边伸展。'),
+      novemberPlate(48,'Eternity in its setting. Still from the WeChat player. The archive preserves no moving footage.','《永恒》陈列现场，微信视频封面静帧。存档未保留动态影像。'),
+      novemberPlate(88,'Jingdezhen Porcelain Expo team photograph accompanying the post.','原文所附景德镇瓷博会团队合影。')
+    ],
+    links:[['/journal/eternity-2019/',t('Compare Eternity in April · 330 × 120 cm','对照4月的《永恒》 · 330 × 120厘米')],['/journal/call-of-the-soul-2020/',t('Follow the folds in The Call of the Soul','循着《灵魂的呼唤》的褶面看去')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 9 November 2019','司秋利微信公众号 · 2019年11月9日',null,'司秋利当代陶瓷艺术《永恒》','zh-Hans'),
+      'The November caption reads 310 × 150 cm. The 11 April post gives 330 × 120 cm for a different composition under the same title. The studio posts do not explain the relationship between the two.',
+      '11月图注为310 × 150厘米。4月11日的同名图文构图不同，标注为330 × 120厘米。两篇图文均未说明二者的关系。')]
   },
   {
     id:'love-2019',date:'2019-10-19',category:t('Selected works · Ceramic art','单件与组作 · 陶瓷艺术'),
@@ -694,6 +761,7 @@ export const stories = [
         eternity(71,'Eternity, detail of the blue glaze and gold-coloured specks.','《永恒》局部，蓝釉与金色斑点。'))
     ],
     gallery:[eternity(75,'Eternity, detail of the intersecting lines.','《永恒》局部，交错的线条。')],
+    links:[['/journal/eternity-november-2019/',t('Compare the November portfolio titled Eternity · 310 × 150 cm','对照11月的同名图文《永恒》 · 310 × 150厘米')]],
     sources:[annotated(source('Qiuli Si · WeChat · 11 April 2019','司秋利微信公众号 · 2019年4月11日',null,'司秋利当代陶瓷艺术作品欣赏--永恒','zh-Hans'),'Studio archive, pp. 1–4. Two views of the panel and three details.','工作室存档第1至4页，作品全景两幅，局部三幅。')]
   },
   {
