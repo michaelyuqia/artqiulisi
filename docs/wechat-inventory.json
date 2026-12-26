@@ -445,6 +445,28 @@
       "relevance": "ceramics",
       "note": "Horizontal 270 × 200 cm p1 X59. Details pp1–3 X62 X67 X68 X72. Closing view pp3–4 X73. Team p4 X77 matches wx039 X130. Title 灵魂, prose 心灵. No creation date supplied.",
       "sha256": "1dac3673889e1b69d15e89fd82b45a19e5ab60cfb92c2913cd1811995ab50a54"
+    },
+    {
+      "id": "wx042",
+      "date": "2020-01-09",
+      "title": "司秋利当代陶瓷艺术《雪》",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "snow-2020",
+      "relevance": "museum",
+      "note": "Museum grounds photo essay. Five winter views pp1–3 X56 X58 X63 X64 X68. Still pp3–4 X73, smaller repeat X75 omitted. Group p4 X79 matches wx039 X130. No ceramic work or sculpture attribution inferred.",
+      "sha256": "31891962621fc6f8aededb6c0b3f97b45d861c44ebb21e26612f8e5a4d9107a8"
+    },
+    {
+      "id": "wx043",
+      "date": "2023-02-18",
+      "title": "2022年受景德镇政府委托配合四位老师创作的巨型瓷板画《江山胜景图》",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "rivers-and-mountains-2023",
+      "relevance": "ceramics",
+      "note": "Horizontal 8.7 m × 2.8 m × 16 mm. Partial view p1 X74. Compare QS-C-016 and catalogue p14. Studio credits collaboration in 2022. July 2023 report supports display only.",
+      "sha256": "674c8bd8701dab4eb07cb73fb3dd1bf9e2dfc7be7d0540baf30834478d9e6fb3"
     }
   ],
   "start": "2018-11-01",

@@ -201,7 +201,7 @@ for (const lang of ['en', 'zh']) {
     '</p><time datetime="' + esc(item.date) + '">' + esc(storyDate(item.date)) + '</time></div></a></article>';
   const storyCards = items => '<div class="story-grid">' + items.map(item=>storyCard(item)).join('') + '</div>';
   const families = {
-    selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019','mountains-and-seas-2019','tiankeng-2019','infinite-2019','passion-and-power-2019','feast-2018','butterfly-2019','dragon-and-phoenix-2019','flying-apsaras-2019','happiness-and-longevity-2019','love-2019','eternity-november-2019','call-of-the-soul-2020'],
+    selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019','mountains-and-seas-2019','tiankeng-2019','infinite-2019','passion-and-power-2019','feast-2018','butterfly-2019','dragon-and-phoenix-2019','flying-apsaras-2019','happiness-and-longevity-2019','love-2019','eternity-november-2019','call-of-the-soul-2020','rivers-and-mountains-2023'],
     portfolios:[l('Portfolios & details','作品欣赏与细节')],
     kuanglan:[l('Kuanglan','狂澜系列')],
     space:[l('Space','太空中的风花雪夜系列')],
@@ -216,7 +216,7 @@ for (const lang of ['en', 'zh']) {
     news:[l('Artist & Media','艺术家与媒体'),'jingdezhen-ceramics-expo-2018','laba-biennial-2024'],
     process:[l('Process','工艺与创作'),'porcelain-up-close-2018'],
     interiors:[l('Interiors & Editions','空间与衍生品')],
-    museum:[l('Museum & Events','艺术馆与活动'),'songzhuang-arts-festival-2019','maryland-cultural-exchange-2020','baker-house-announcement']
+    museum:[l('Museum & Events','艺术馆与活动'),'songzhuang-arts-festival-2019','maryland-cultural-exchange-2020','snow-2020','baker-house-announcement']
   };
   const topicPath = key => key ? '/journal/topics/'+key+'/' : '/journal/';
   const topicOf = new Map();
@@ -684,7 +684,8 @@ for (const lang of ['en', 'zh']) {
       scaleDiagram(dimensions,widthFirst) + '<div class="lot-disclosures">' + disclosure('Details','作品详情',details) +
       disclosure('Essay','作品赏析','<p>' + essay + '</p>' + (item.id === 'qs-c-001' ?
         '<p class="source-page">' + arrow(subjectPath(infiniteDetail),l('View the glaze and relief detail','查看釉色与浮雕局部')) +
-        '</p>' : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' +
+        '</p>' : '') + (item.id === 'qs-c-016' ? '<p class="source-page">' +
+        arrow('/journal/rivers-and-mountains-2023/',l('See the landscape up close','近看《江山胜景图》')) + '</p>' : '') + (item.id === 'qs-c-007' ? '<p class="source-page">' +
         arrow('/journal/kindheartedness-vatican-archive/',l('Read the archive story','阅读档案专题')) + '</p>' : ''),true) +
       (item.draft ? '' : disclosure('Digital record & QR code','数字档案与二维码',
         '<p class="kicker">' + l('Catalogue reference','图录编号') + ' · ' + esc(item.id.toUpperCase()) + '</p>' +
