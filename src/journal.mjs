@@ -56,6 +56,13 @@ const passion = (id,en,zh) => picture('/press/selected-2019/2019-05-25X'+id+'.jp
 const wuji = (id,en,zh) => picture('/press/selected-2019/2019-05-27X'+id+'.jpg',en+' · Qiuli Si, WeChat, 27 May 2019',zh+' · 图源：司秋利微信公众号，2019年5月27日');
 const feastJune = (id,en,zh) => picture('/press/selected-2019/2019-06-05X'+id+'.jpg',en+' · Qiuli Si, WeChat, 5 June 2019',zh+' · 图源：司秋利微信公众号，2019年6月5日');
 const wingJune = (id,en,zh) => picture('/press/selected-2019/2019-06-07X'+id+'.jpg',en+' · Qiuli Si, WeChat, 7 June 2019',zh+' · 图源：司秋利微信公众号，2019年6月7日');
+const junePlate = (day,id,en,zh,creditDay=day) => picture(
+  '/press/selected-2019/2019-06-'+day+'X'+id+(day===13 && [81,109].includes(id)?'.png':'.jpg'),
+  en+' · Qiuli Si, WeChat, '+creditDay+' June 2019',zh+' · 图源：司秋利微信公众号，2019年6月'+creditDay+'日');
+const dragonJune = (id,en,zh) => junePlate(13,id,en,zh);
+const flightJune = (id,en,zh) => junePlate(16,id,en,zh);
+// Both source PDFs contain the identical team photograph.
+const expoJune = day => junePlate(13,109,'Archive photograph. The team at the Jingdezhen Porcelain Expo, reproduced in both June portfolios.','资料照片，景德镇瓷博会团队合影。6月13日与16日两篇图文均收录此照。',day);
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -340,6 +347,73 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'flying-apsaras-2019',date:'2019-06-16',category:t('Selected works · Porcelain painting','单件与组作 · 瓷板画'),
+    title:t('Flying Apsaras and the path of a white line','《飞天》里的一道白线'),
+    description:t('A trail of orange rises through the blue of Qiuli Si’s Flying Apsaras. Follow it up the panel and a second, quieter line comes into view, doubling back on itself.','橙色的光点沿着《飞天》的蓝色瓷面斜斜升起。循着它们往上看，旁边还有一条细白的线，走到半途，又折了回来。'),
+    hero:flightJune(41,'Qiuli Si, Flying Apsaras (飞天), framed vertical panel. The caption reads 120 × 240 cm.','司秋利《飞天》，竖幅带框全景，原图注为120 × 240厘米。'),
+    sections:[
+      part('A figure beside the frame','画框旁的人',
+        'The woman in white stands just to the left of the frame. Her head is level with the lower reaches of the painting, where a dark blue fold turns upwards. From there, a scattering of orange and yellow leads the eye almost to the top. The higher it goes, the more room there is between the flecks.',
+        '画框左侧站着一位白衣女子。与她头部齐高的地方，一道深蓝色的褶面向上翻起。从这里出发，橙黄的光点一路引着视线，几乎抵达画面顶端。越往上，点与点之间的空隙越大。',
+        flightJune(60,'Flying Apsaras, detail. A curl of deep blue beneath a cluster of yellow.','《飞天》局部，黄色颗粒下方翻起的深蓝色褶面。')),
+      part('A turn in the blue','蓝色深处的回转',
+        'In the June essay, Si describes porcelain painting as a collaboration between the painter and the heat of the kiln. One photograph makes the distinction hard to draw. A white line bends into an S. Its outer edge is so crisp that it looks cut into the blue. On the inside of the curve, white breaks into a fine spray.',
+        '在6月的图文中，司秋利把瓷板画的形成归于人的创作与火的力量。看到这道弯成S形的白线，很难说清两者的分界在哪里。弧线外沿利落，像是从蓝色里刻出来的，内侧的白却散成一片细点。',
+        flightJune(81,'Flying Apsaras, detail. The white curve widens as it turns.','《飞天》局部，白线在转弯处渐宽。')),
+      part('Where the colour thins','目光停在橙色之间',
+        'The last close view brings a handful of orange marks into focus. Between them, pale blue spreads in fine branching lines. Seen again from across the room, these intervals give the orange its lift. The eye has to leap from one mark to the next.',
+        '最后一幅局部里，几颗橙色清晰可辨。它们之间，浅蓝色分出细密的枝杈。退远再看，正是这些间隔让橙色有了向上的动势，目光从一点跃向下一点。',
+        flightJune(95,'Flying Apsaras, detail. Orange accents on either side of a pale passage.','《飞天》局部，浅蓝色两侧的橙色亮点。'))
+    ],
+    gallery:[
+      flightJune(61,'Flying Apsaras, detail. A loop traced in blue against a speckled white ground.','《飞天》局部，斑驳白底上的蓝色环线。'),
+      flightJune(85,'Flying Apsaras, detail. Blue rises to a narrow lip tipped with yellow.','《飞天》局部，蓝色卷边末端的一抹黄。'),
+      flightJune(86,'Flying Apsaras, detail. Parallel folds cast a deep shadow to the left.','《飞天》局部，并排的褶面在左侧投下浓影。'),
+      flightJune(90,'Flying Apsaras, detail. Fine blue streaks radiate from a dark patch.','《飞天》局部，细蓝纹从暗斑向外散开。'),
+      flightJune(91,'Flying Apsaras, detail. Small facets in violet, ochre and blue.','《飞天》局部，紫、赭、蓝交错的小块面。'),
+      expoJune(16)
+    ],
+    links:[['/journal/mountains-and-flight-2019/',t('The January photographs of Feitian','1月图志中的《飞天》')],['/catalogue/page-16/',t('Compare the catalogue spread for Roaring Waves and Reinvent Yourself as a Butterfly','对照图册中的《狂澜系列》与《化茧成蝶》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 16 June 2019','司秋利微信公众号 · 2019年6月16日',null,'司秋利当代陶瓷艺术《飞天》 SiQiuli Contemporary ceramic art','zh-Hans'),
+      'The June caption on page 2 gives Flying Apsaras and 120 × 240 cm. The 3 January post gives 300 × 150 cm for 飞天. The studio catalogue labels a similar vertical composition Roaring Waves Series. These records do not establish a single set of measurements or a shared identity.',
+      '6月图文第2页标注《飞天》、Flying Apsaras、120 × 240厘米。1月3日同名图文标注300 × 150厘米。工作室图册中构图相近的竖幅题为《狂澜系列》。几份资料尚不足以确认是否为同一件作品，尺寸各依原注。')]
+  },
+  {
+    id:'dragon-and-phoenix-2019',date:'2019-06-13',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
+    title:t('Dragon and Phoenix, a rhythm in gold','《龙凤呈祥》中的金色节奏'),
+    description:t('At one end of Qiuli Si’s blue panel, a band of gold doubles back on itself. At the other, a small knot of red holds the eye. Eleven details show what lies between.','蓝色瓷板的一端，金色回旋成环。另一端，一小团红色牵住目光。十一幅局部照片，带人走过《龙凤呈祥》两端之间的距离。'),
+    hero:dragonJune(41,'Qiuli Si, Dragon and Phoenix (龙凤呈祥), framed horizontal panel. The June caption reads 240 × 120 cm.','司秋利《龙凤呈祥》，横幅带框全景，6月原图注为240 × 120厘米。'),
+    sections:[
+      part('Two creatures, two movements','一边回旋，一边舒展',
+        'The studio closed its New Year greetings with Dragon and Phoenix. Six months later, Si returned to the pair in a portfolio of their own. In the accompanying text, the flight of the dragon and the dance of the phoenix herald peace. In the photograph, two very different movements meet against the blue.',
+        '在工作室的两封新年贺词里，压轴的都是《龙凤呈祥》。近半年后，司秋利专门为这幅瓷板画编发了一组照片。文中写龙飞凤舞，寄托天下祥和的心愿。看画时，可以先从蓝色中两股不同的动势看起。',
+        dragonJune(85,'Dragon and Phoenix, detail. Gold-coloured folds circle a dark opening on the left.','《龙凤呈祥》局部，左侧金色褶面绕着深色空隙回旋。')),
+      part('What looks like a brushstroke','一笔金色，几层薄边',
+        'On the left, the gold curls round a pool of almost black blue. Farther right it runs out in long, parallel strokes. A close view reveals a narrow strip of shadow beneath each one. What seemed at first to be the sweep of a loaded brush is a succession of raised edges.',
+        '左边，金色绕着一汪近黑的深蓝打转。往右看，金色拉长，几笔并排舒展开去。镜头凑近，每一笔下方都压着一道窄窄的阴影。远处看似饱蘸颜料的一笔，到了眼前，分出好几层凸起的薄边。',
+        dragonJune(60,'Dragon and Phoenix, detail. A row of slender ridges converges at the right.','《龙凤呈祥》局部，细长的棱线向右收拢。')),
+      part('A small accent of red','再看右上角',
+        'A photograph first seen in the December portfolio returns here. A red fold with a deep hollow at its centre fills the frame. Find it again in the upper right of the full view. A wide reach of blue separates it from the gold, and a few much smaller red marks lead back across that distance.',
+        '去年12月图志里的一幅特写在这里再次出现。红色向内翻卷，中心凹下去，几乎占满整张照片。回到全景，在右上角才能找到这一小团红。它与金色之间隔着大片蓝，沿途几颗更小的红点，又把视线引了回来。',
+        dragonJune(81,'Dragon and Phoenix, detail. The red curl also appears in the portfolio of 25 December 2018.','《龙凤呈祥》局部，这处红色卷边也见于2018年12月25日的图志。'))
+    ],
+    gallery:[
+      dragonJune(89,'Dragon and Phoenix, detail. A sharp orange lip over deep blue.','《龙凤呈祥》局部，深蓝之上橙色的薄边。'),
+      dragonJune(90,'Dragon and Phoenix, detail. Cream folds flecked with orange.','《龙凤呈祥》局部，乳白褶面上的橙色斑点。'),
+      dragonJune(94,'Dragon and Phoenix, detail. A striped arch over a dark recess.','《龙凤呈祥》局部，带条纹的拱形下方是一处暗凹。'),
+      dragonJune(95,'Dragon and Phoenix, detail. Red gathers inside a yellow fold.','《龙凤呈祥》局部，金黄色折边里的红。'),
+      dragonJune(99,'Dragon and Phoenix, detail. Openings between the amber-coloured edges.','《龙凤呈祥》局部，琥珀色边缘之间的空隙。'),
+      dragonJune(103,'Dragon and Phoenix, detail. Angular fragments beneath a pale ridge.','《龙凤呈祥》局部，浅色棱线下散落的小块面。'),
+      dragonJune(104,'Dragon and Phoenix, detail. White dots punctuate ripples of blue.','《龙凤呈祥》局部，蓝色波纹之间的白点。'),
+      dragonJune(108,'Dragon and Phoenix, detail. Small red marks against streaks of pale blue.','《龙凤呈祥》局部，淡蓝色纹路间的几点红。'),
+      expoJune(13)
+    ],
+    links:[['/works/qs-c-004/',t('Dragon and Phoenix in the Works catalogue','《龙凤呈祥》作品档案')],['/journal/guangzhou-art-fair-2018/',t('At the Guangzhou Art Fair','广州艺博会现场')],['/journal/new-year-panels-2018/',t('The New Year greetings','两封新年贺词')],['/journal/porcelain-up-close-2018/',t('The red fold in December','12月图志中的红色卷边')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 13 June 2019','司秋利微信公众号 · 2019年6月13日',null,'司秋利当代陶瓷艺术《龙凤呈祥》 SiQiuli Contemporary Ceramic Art','zh-Hans'),
+      'Page 1 gives 240 × 120 cm. The studio catalogue (pp. 18–19) and Works record QS-C-004 give 120 × 240 cm for the horizontal painting dated 2018. The December photographs carry a different caption, 300 × 150 cm. Each source’s order and dimensions are retained.',
+      '第1页标注240 × 120厘米。工作室图册第18至19页及作品档案 QS-C-004 将2018年的横幅记为120 × 240厘米。12月照片另标300 × 150厘米。尺寸及排列顺序均按各自来源保留。')]
   },
   {
     id:'butterfly-2019',date:'2019-06-07',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),

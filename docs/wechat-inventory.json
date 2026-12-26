@@ -379,6 +379,28 @@
       "relevance": "ceramics",
       "note": "化茧成蝶 120 × 240 cm in June only. pp1–2 X63 full, p3 X101, pp3–4 X102, pp4–5 X112, p5 X116, pp5–6 X117, p6 X121, pp6–7 X122. Do not merge with square panel or overwrite catalogue units.",
       "sha256": "f6d5276541f0ee2fe4ad5dbf7f43524ece2e6c8826e7dfab2b408fee35aac526"
+    },
+    {
+      "id": "wx036",
+      "date": "2019-06-13",
+      "title": "司秋利当代陶瓷艺术《龙凤呈祥》 SiQiuli Contemporary Ceramic Art",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "dragon-and-phoenix-2019",
+      "relevance": "ceramics",
+      "note": "Horizontal 240 × 120 cm p1 X41. Details p2 X60, p3 X81 (also Dec 25), p4 X85 X89, p5 X90 X94, p6 X95, p7 X99 X103, p8 X104 X108. p9 X109 Expo group. QS-C-004 order reversed. December 300 × 150 cm unresolved.",
+      "sha256": "8476ecd4a67c7481053f676adf93db0ab10349d3fc442964541cf5b43378f275"
+    },
+    {
+      "id": "wx037",
+      "date": "2019-06-16",
+      "title": "司秋利当代陶瓷艺术《飞天》 SiQiuli Contemporary ceramic art",
+      "url": null,
+      "state": "PDF and static photographs checked. Video unavailable (-62), omitted. Permalink unknown.",
+      "candidate": "flying-apsaras-2019",
+      "relevance": "ceramics",
+      "note": "Flying Apsaras vertical 120 × 240 cm p2 X41. Details p3 X60, p4 X61, p5 X81 X85, p6 X86 X90, p7 X91 X95. p8 X96 identical to wx036 X109. January 3 Feitian 300 × 150 cm unresolved. Do not conflate with Roaring Waves.",
+      "sha256": "86d82d966780d3fe6d85c5c028c76a6b4a5d235228ff215836f7d8048b5f9ec2"
     }
   ],
   "start": "2018-11-01",
