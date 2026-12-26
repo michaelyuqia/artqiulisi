@@ -1,0 +1,4 @@
+assets/
+.vercel/
+.env*
+.DS_Store
