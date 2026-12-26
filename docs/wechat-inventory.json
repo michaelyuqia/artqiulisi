@@ -3,7 +3,7 @@
   "checked": "2026-12-24",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Next 2019-01-04 then Jan 5 (similar red/blue covers), Jan 6 (paired room views), then pale pink detail card, date pending. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
+  "cursor": "Next 2019-01-04 (compare checked Jan 5), Jan 6 (paired room views), then pale pink detail card, date pending. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
   "items": [
     {
       "id": "wx001",
@@ -471,6 +471,28 @@
       "relevance": "ceramics",
       "note": "Horizontal 8.7 m × 2.8 m × 16 mm. Partial view p1 X74. Compare QS-C-016 and catalogue p14. Studio credits collaboration in 2022. July 2023 report supports display only.",
       "sha256": "674c8bd8701dab4eb07cb73fb3dd1bf9e2dfc7be7d0540baf30834478d9e6fb3"
+    },
+    {
+      "id": "wx044",
+      "date": "2019-01-05",
+      "title": "司秋利当代陶瓷艺术--作品欣赏",
+      "url": null,
+      "state": "PDF and photographs checked. Permalink unknown.",
+      "candidate": "red-through-blue-2019",
+      "relevance": "ceramics",
+      "note": "Vertical 240 × 120 cm. One full view and nineteen details. No title. Shared team photograph.",
+      "sha256": "524483d4744168ea983c4360d370bb4dd27c8a55de221fc30ddfca5942dbf9fd"
+    },
+    {
+      "id": "wx045",
+      "date": "2019-03-08",
+      "title": "司秋利当代陶瓷艺术馆--作品欣赏",
+      "url": null,
+      "state": "PDF and photographs checked. Permalink unknown.",
+      "candidate": "two-blue-panels-2018",
+      "relevance": "ceramics",
+      "note": "First panel, vertical 300 × 150 cm. One closer framed view and two additional details. Six shared details linked in March orientation.",
+      "sha256": "a8b0e447950064a38a4f57bf5b737121c7bdff44e1628e1d2bc408f7f690b63d"
     }
   ],
   "start": "2018-11-01",

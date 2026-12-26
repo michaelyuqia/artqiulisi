@@ -90,6 +90,13 @@ const decemberView = (id,en,zh) => {
   const ext = id.startsWith('b') || id==='aX66' ? 'png' : 'jpg';
   return picture('/press/december-2018/'+id+'.'+ext,en+' · Qiuli Si, WeChat, '+day+' December 2018',zh+' · 司秋利微信公众号，2018年12月'+day+'日');
 };
+const januaryDetail = (id,en,zh) => picture('/press/portfolios-2019/aX'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 5 January 2019',zh+' · 司秋利微信公众号，2019年1月5日');
+const marchView = (id,en,zh) => picture('/press/portfolios-2019/bX'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 8 March 2019',zh+' · 司秋利微信公众号，2019年3月8日');
+const pairedView = (original,id,turned=false) => ({ ...original,
+  alternate:marchView(id,turned?'See the same detail turned in the March edition':'Open the March edition of this detail',
+    turned?'查看三月原图中的另一朝向':'查看三月刊出的同一局部') });
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -884,6 +891,46 @@ export const stories = [
     sources:[annotated(source('Qiuli Si · WeChat · 7 January 2019','司秋利微信公众号 · 2019年1月7日',null,'司秋利当代陶瓷艺术','zh-Hans'),'Studio archive, pp. 1–8. One framed view and eight details.','工作室存档第1至8页，带框全景一幅，局部八幅。')]
   },
   {
+    id:'red-through-blue-2019', date:'2019-01-05', category:t('Portfolio · Porcelain','作品图志 · 瓷板画'),
+    title:t('A thread of white through red and blue','红与蓝之间的一线白'),
+    description:t('Along the left edge of Qiuli Si’s tall porcelain panel, a white line doubles back on itself. It is fine enough to disappear when you step away. The studio’s photographs let us follow it into the relief.','司秋利这幅竖向瓷板画的左侧，一根白线来回盘绕。稍退几步，它就隐进了浓重的红蓝之间。循着工作室的镜头走近，线条有了起伏。'),
+    hero:januaryDetail(54,'Qiuli Si, porcelain panel, 240 × 120 cm. Full framed view.','司秋利，瓷板画，240 × 120厘米。带框全景。'),
+    sections:[
+      part('An opening in the blue','蓝色里的一处空隙',
+        'Start with the small patch of white near the upper left. Dark strokes cross it, then run into a broad sweep of red. Below them, a much finer line makes a long loop in the blue. For a moment the eye can follow a single mark without meeting another.',
+        '先看左上方那一小片白。几道深色笔触从中穿过，没入大片鲜红。再往下，一根细得多的线在蓝底上绕了一个长圈。满幅交错的笔触到了这里，终于留出一点空隙，目光可以顺着一根线慢慢走。',
+        januaryDetail(87,'The upper left, with a pale loop below the patch of white.','左上局部，白斑下方有一道浅色回环。')),
+      part('A second kind of line','折边也能画出一条线',
+        'Farther down, a dark fold projects from the surface. Light catches its narrow lip and draws a bright contour along it. Just inside that contour is a strip of shadow. Together they describe the thickness of the porcelain more clearly than the frontal view can.',
+        '视线下移，深色的褶皱从瓷面上探出来。光沿着薄薄的折边勾出一道亮线，紧挨着它的内侧却是一带暗影。一明一暗之间，全景中难以分辨的厚度显了出来。',
+        januaryDetail(109,'A raised fold seen along its narrow, illuminated edge.','侧看隆起的褶皱，薄边迎光。')),
+      part('The colour at the edge','再看红蓝交界处',
+        'In the last photograph a pale drop hangs in a field of red. A narrow white border winds down beside it, separating red from blue. Go back to the full panel and that border is almost invisible again. What remains is the impression of two colours pressing against one another.',
+        '最后一幅局部里，一滴浅色悬在红中，旁边一道白边蜿蜒而下，将红与蓝隔开。回到全幅，那道边又几乎看不见了，只觉两种颜色紧紧相抵。',
+        januaryDetail(149,'The last detail in the sequence. A pale teardrop beside a winding white edge.','图组末幅局部，蜿蜒的白边旁是一滴浅色。'))
+    ],
+    gallery:[
+      januaryDetail(83,'A vertical passage from deep blue to a dark projecting form.','纵向局部，从深蓝看到深色凸起。'),
+      januaryDetail(91,'Two narrow strokes above a pool of blue.','蓝色深处上方的两道细痕。'),
+      januaryDetail(95,'A long, narrow view following the loops down the panel.','狭长的局部视图，沿着回环的线条向下看。'),
+      januaryDetail(105,'Small red flecks on the inside of a dark fold.','深色折面内侧散落着红点。'),
+      januaryDetail(113,'A dark pattern within the red.','红色里的深色纹理。'),
+      januaryDetail(117,'A low view beneath an overhanging edge.','低处望向翻起的边沿下方。'),
+      januaryDetail(118,'A yellow glint among dark ridges.','暗色起伏间闪出一点黄。'),
+      januaryDetail(122,'A pale triangular fold beneath a band of red.','红带下方的浅色三角形折面。'),
+      januaryDetail(123,'Dark lines crossing a silver-grey curve.','深色细纹穿过银灰色弧面。'),
+      januaryDetail(127,'A pale crescent in red.','红色中一弯浅色月牙。'),
+      januaryDetail(131,'Yellow flecks on a broad grey surface.','宽阔的灰色面上散着黄点。'),
+      januaryDetail(135,'A pale ridge between red and deep blue.','红与深蓝之间的一道浅色棱脊。'),
+      januaryDetail(136,'Two pale edges separated by shadow.','阴影隔开的两道浅色边缘。'),
+      januaryDetail(140,'Bright fragments against finely mottled red.','细密斑驳的红底上散着亮色小块。'),
+      januaryDetail(144,'Blue shadows between pale facets.','浅色折面之间的蓝色阴影。'),
+      januaryDetail(148,'Touches of yellow along the red and blue boundary.','红蓝交界处的点点黄。')
+    ],
+    links:[['/journal/mountains-and-flight-2019/',t('Two other panels from the first week of January','一月初另两幅瓷板画')],['/journal/two-blue-panels-2018/',t('Blue relief and the Jingdezhen team photograph','蓝色浮雕与景德镇团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 5 January 2019, 01:01','司秋利微信公众号 · 2019年1月5日 01:01',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'The studio gives the dimensions in this order, without a title or year of creation. Its portfolio opens with a full view followed by nineteen details.','原文按此顺序标注画幅，未注明作品名与创作年份。全景之后附十九幅局部。')]
+  },
+  {
     id:'mountains-and-flight-2019', date:'2019-01-03', category:t('2–3 January · Studio portfolios','1月2日至3日 · 工作室图志'),
     title:t('From mountain ranges to a dragon in flight','从《山海经的传说》到《飞天》'),
     description:t('One blue panel draws the eye across a distant mountain range. The other sends it up a trail of gold. Two January portfolios find their starting points in the story of Pangu and the Book of Changes.','一幅引人横览山海，一幅让目光沿着金色的轨迹逐级而上。一月的两组蓝色瓷板画，分别从盘古开天的神话和《易经》中的飞龙说起。'),
@@ -1061,7 +1108,7 @@ export const stories = [
       part('Where the light stops','光线止住的地方',
         'From a few steps away the bright passage down the first panel looks almost continuous. Up close it breaks into separate edges. One curls over like the lip of a shell. Its upper rim takes the light, while the hollow just below it falls into shadow.',
         '隔着几步看，第一幅画面中央的亮色几乎连成一片。走近了，才分得出一道道错落的边缘。其中一处像贝壳的唇口，薄边翻起，迎光的一线很亮，下面的凹处却隐入暗影。',
-        decPlate('06X76','Detail. A striped edge turns back above a dark recess.','局部。带有条纹的边缘翻折，露出下方的暗部。')),
+        pairedView(decPlate('06X76','Detail. A striped edge turns back above a dark recess.','局部。带有条纹的边缘翻折，露出下方的暗部。'),85)),
       part('A diagonal in yellow','循着斜线看',
         'In the second photograph of a complete panel, the eye travels the other way. Follow the yellow from the lower left towards the top right. What seems at first to be a single brushstroke is a succession of upright ridges, each casting a small shadow of its own.',
         '再看第二幅全景，视线转了方向。沿着左下角的黄色向右上方望去，远看像一笔扫过，近看却是一道道立起的棱，每一道都有自己的投影。',
@@ -1069,20 +1116,30 @@ export const stories = [
       part('From colour to relief','从色彩到浮雕',
         'The studio describes a long sequence of painting, sculpting and firing. A photograph taken almost level with the yellow makes the sculpting especially clear. A thin wall rises from a pool of colour. Seen from the front again, it all but disappears into the diagonal.',
         '工作室写到从绘画、塑形到烧成所经历的漫长过程。镜头几乎贴着黄色的表面时，塑形的痕迹格外清楚。一片薄壁从色块间立起，退回正面再看，又几乎融进那道斜线。',
-        decPlate('06X96','Detail. Light catches the tip of a raised yellow plane.','局部。黄色薄壁的尖端接住了光。'))
+        decPlate('06X96','Detail. Light catches the tip of a raised yellow plane.','局部。黄色薄壁的尖端接住了光。')),
+      part('The first panel, three months later','三个月后，再看第一幅',
+        'In March the studio photographed the first panel more tightly within its frame. The orange curl at the left and the dark tip that dips below the blue are still there. The caption gives the dimensions for the first time in this pair of portfolios, 300 × 150 cm.',
+        '三月再刊时，第一幅的画框几乎占满了照片。左侧那道橙色的卷边还在，底部的深色尖角依然探出蓝色之外。这次图注写明画幅为300 × 150厘米。',
+        marchView(55,'The first panel in the March portfolio, 300 × 150 cm. Full framed view.','三月图志中的第一幅瓷板画，画幅300 × 150厘米。带框全景。')),
+      part('Following the orange','循着橙色走近',
+        'The March text draws attention to kiln effects, the changes in colour and surface that occur during firing. Look at the orange on the folded edge. In one photograph it runs in thin streaks across a broad curve. In the next, a little upright catches so much light that its tip appears almost white.',
+        '三月的推文谈到窑变，也就是烧制过程中色泽与表面发生的变化。细看卷边上的橙色，一幅里，细细的橙纹横过宽阔的弧面。换个角度，一小片竖起的薄边迎着光，尖端亮得近乎白色。',
+        marchView(84,'Orange streaks across a pale, curving surface.','浅色弧面上的橙色条纹。'))
     ],
     gallery:[
-      decPlate('06X63','Pale folds tipped with orange against deep blue.','深蓝衬出褶皱边缘的橙色。'),
-      decPlate('06X68','Two dark ledges seen from above.','从上方看两道深色的凸棱。'),
-      decPlate('06X72','A passage of orange dissolves into small flecks.','橙色在边缘散成细点。'),
-      decPlate('06X80','Blue lines follow the bends of a pale ridge.','蓝线沿浅色凸起转折。'),
-      decPlate('06X84','A broken line of pale beads against blue.','蓝底上断续排列的浅色珠点。'),
+      marchView(94,'A small upright form framed by curving ridges.','弧形棱脊围住一处小小的凸起。'),
+      pairedView(decPlate('06X63','Pale folds tipped with orange against deep blue.','深蓝衬出褶皱边缘的橙色。'),93),
+      pairedView(decPlate('06X68','Two dark ledges seen from above.','从上方看两道深色的凸棱。'),98),
+      pairedView(decPlate('06X72','A passage of orange dissolves into small flecks.','橙色在边缘散成细点。'),106,true),
+      pairedView(decPlate('06X80','Blue lines follow the bends of a pale ridge.','蓝线沿浅色凸起转折。'),102,true),
+      pairedView(decPlate('06X84','A broken line of pale beads against blue.','蓝底上断续排列的浅色珠点。'),89,true),
       decPlate('06X92','Yellow edges enclose small pockets of blue.','黄色的边缘围出一小块一小块蓝。'),
       decPlate('06X100','A pale line curls beneath two projecting forms.','两处凸起下方，一根浅色线条回旋。'),
       decPlate('06X104','The team at the Jingdezhen ceramics expo. A photograph shared by both December posts.','景德镇瓷博会团队合影。两篇十二月图志均刊有这张照片。')
     ],
     links:[['/journal/porcelain-up-close-2018/',t('Look across the horizontal panel of 11 December','再看12月11日的横幅瓷板')],['/journal/guangzhou-art-fair-2018/',t('The earlier appearance of the opening photograph','首图在11月的刊载记录')]],
-    sources:[annotated(source('Qiuli Si · WeChat · 6 December 2018','司秋利微信公众号 · 2018年12月6日',null,'司秋利当代陶瓷艺术--新作品欣赏','zh-Hans'),'The 10 am portfolio gives no individual titles or dimensions. The opening view also appeared on 26 November.','上午10时发布。原文未列两幅作品的名称和尺寸，开篇照片亦见于11月26日的推文。')]
+    sources:[annotated(source('Qiuli Si · WeChat · 6 December 2018','司秋利微信公众号 · 2018年12月6日',null,'司秋利当代陶瓷艺术--新作品欣赏','zh-Hans'),'The 10 am portfolio gives no individual titles or dimensions. The opening view also appeared on 26 November.','上午10时发布。原文未列两幅作品的名称和尺寸，开篇照片亦见于11月26日的推文。'),
+      annotated(source('Qiuli Si · WeChat · 8 March 2019, 19:34','司秋利微信公众号 · 2019年3月8日 19:34',null,'司秋利当代陶瓷艺术馆--作品欣赏','zh-Hans'),'The March caption gives 300 × 150 cm for the first panel only. The six details shared with December have links to the March photographs in their original orientations.','三月图注所标的300 × 150厘米仅对应第一幅。两篇共用的六幅局部，可从图注打开三月原图，保留当时的朝向。')]
   },
   {
     id:'jingdezhen-ceramics-expo-2018', date:'2018-11-14', category:t('Interview','访谈'),
