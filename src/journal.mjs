@@ -101,6 +101,10 @@ const blueRings = (id,en,zh) => picture('/press/spring-2019/aX'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 13 March 2019',zh+' · 司秋利微信公众号，2019年3月13日');
 const wavesMay = (id,en,zh) => picture('/press/spring-2019/bX'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 18 May 2019',zh+' · 司秋利微信公众号，2019年5月18日');
+const roarMay = (id,en,zh) => picture('/press/kuanglan-2019/0522-'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 22 May 2019',zh+' · 司秋利微信公众号，2019年5月22日');
+const roarAugust = (id,en,zh) => picture('/press/kuanglan-2019/0822-'+id+(id===70?'.jpg':'.png'),
+  en+' · Qiuli Si, WeChat, 22 August 2019',zh+' · 司秋利微信公众号，2019年8月22日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -893,6 +897,69 @@ export const stories = [
       sailing(113,'Smooth Sailing, pale lines crossing the darker glaze.','《一帆风顺》局部，浅色线条穿过深色釉面。')
     ],
     sources:[annotated(source('Qiuli Si · WeChat · 7 January 2019','司秋利微信公众号 · 2019年1月7日',null,'司秋利当代陶瓷艺术','zh-Hans'),'Studio archive, pp. 1–8. One framed view and eight details.','工作室存档第1至8页，带框全景一幅，局部八幅。')]
+  },
+  {
+    id:'roar-series-august-2019', date:'2019-08-22', category:t('Kuanglan · Porcelain painting','狂澜系列 · 瓷板画'),
+    title:t('Roar Series and the line of pale circles','《狂澜系列》里的一串浅色圆斑'),
+    description:t('A string of pale circles climbs through the blue of Qiuli Si’s porcelain panel. To find its beginning, look just below the picture.','一串浅色圆斑从司秋利的蓝色瓷板上升起。要找它的起点，目光得先越过画面的下沿。'),
+    hero:roarAugust(61,'Qiuli Si, Roar Series (狂澜系列), 147 × 215 cm. The full vertical composition in its frame.','司秋利《狂澜系列》，147 × 215厘米。竖幅，带框全景。'),
+    sections:[
+      part('Where the painting begins','画面从哪里开始',
+        'A dark point dips into the gold of the surround, a little to the left of centre. In the close view, the straight edge of the picture runs behind it. Follow the point back up and the first pale shapes come into focus, each with a thick, irregular rim.',
+        '画面下方偏左，一角深色的瓷探入金色衬边。靠近看，笔直的画边从它背后斜穿而过。沿着尖角往上，最初几块浅色渐渐看清了，四周各有一圈厚薄不匀的深色轮廓。',
+        roarAugust(115,'Detail at the lower edge. The dark point extends over the surround.','下沿局部。深色尖角伸到衬边上。')),
+      part('The space between circles','圆与圆之间',
+        'Some of the circles touch. Others have a sliver of blue between them, just wide enough for a fleck of red or yellow. Seen together, their dark rims draw a single wavering line. Seen close up, each encloses its own little patch of mottled blue.',
+        '有的圆斑彼此相接，有的只隔着一线蓝，恰好容下一点红或黄。退远看，深色边缘连成一道摇曳的线。凑近了，每一圈里又各有一小片深浅不一的蓝。',
+        roarAugust(111,'Detail of the cluster, with scattered red and yellow accents.','圆斑聚集处的局部，红黄两色散落其间。')),
+      part('Blue in the manner of ink','蓝色里的墨韵',
+        'The studio’s August essay draws a parallel between Chinese ink painting and work on porcelain. Look at the blue beside the dark forms. A broad, pale wash narrows into fine threads as it meets the deeper colour. In the full view, that soft passage gives the eye a way out of the dense cluster and into the open blue above.',
+        '八月的图文谈到中国水墨与瓷板画的关系。看深色块面旁的蓝，一大片淡色晕开，与浓蓝相接时又分出丝丝细纹。回到全景，目光正是顺着这片柔和的过渡，离开密集的圆斑，移向上方开阔的蓝。',
+        roarAugust(80,'Detail of a pale wash meeting deep blue.','局部，淡色与浓蓝交汇。'))
+    ],
+    gallery:[
+      roarAugust(81,'A pale line doubles back on itself beside a row of dark marks.','浅色线条在一列深色斑点旁回折。'),
+      roarAugust(103,'A loop of white and grey with small red accents.','灰白色线条盘成一环，其间点着红色。'),
+      roarAugust(107,'Deep blue, a dark branching edge and a few yellow flecks.','深蓝处，枝杈状的暗边与几点黄。'),
+      roarAugust(116,'Two bright touches of yellow and red in an expanse of blue.','大片蓝色中，两处明亮的黄与红。'),
+      roarAugust(120,'Dark angular forms frame a passage of white.','棱角分明的深色块面围出一片白。'),
+      roarAugust(124,'Fine blue curls at the edge of a nearly black pool.','近黑的色块边缘，蓝色细纹打着旋。'),
+      roarAugust(128,'A bright blue band across a darker field.','一带亮蓝横过暗色底面。'),
+      roarAugust(70,'Archival video still. A pale loop beside a white disc.','原文视频静帧。浅色环线与一块白色圆斑。')
+    ],
+    links:[['/series/roaring-waves/',t('The studio catalogue’s Roaring Waves Series','工作室图册中的《狂澜系列》')],['/journal/flying-apsaras-2019/#story-images',t('The Jingdezhen Porcelain Expo team photograph also printed in August','八月图文亦收录的景德镇瓷博会团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 22 August 2019, 20:14','司秋利微信公众号 · 2019年8月22日 20:14',null,'司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art','zh-Hans'),
+      'The August caption gives Roar Series and 147 × 215 cm. The May portfolios show different compositions. The archive preserves a still from the video.',
+      '八月原图注为《狂澜系列》、Roar Series、147 × 215厘米。五月两篇图志所示构图各异。存档中的视频仅留静帧。')]
+  },
+  {
+    id:'roar-may-2019', date:'2019-05-22', category:t('Kuanglan · Ceramic relief','狂澜系列 · 陶瓷浮雕'),
+    title:t('The violet folds of Roar','《狂澜》下沿的紫色褶皱'),
+    description:t('From a distance, the darkest blue in Qiuli Si’s Roar seems to gather at the bottom of the panel. A closer look reveals a succession of folds, each catching light along its crest.','远看司秋利的《狂澜》，最浓的蓝仿佛都沉到了画面下方。走近才看清，那里叠起一道道褶皱，每一道棱上都接住了一线光。'),
+    hero:roarMay(43,'Qiuli Si, Roar (狂澜), 120 × 240 cm. Full view with a figure beside the frame.','司秋利《狂澜》，120 × 240厘米。带框全景，画框旁有人站立。'),
+    sections:[
+      part('A turn at the edge','下沿的一折',
+        'The straight lower edge is easy to follow from the left. Just past the centre, it disappears behind a violet fold. In the close view, one lip curls towards us and another turns away. Between them, a narrow pocket of shadow gives a measure of the relief.',
+        '从左向右看，画面下沿原是一条直线。刚过中点，直线便隐入紫色的褶皱背后。局部照片里，一道卷边朝向观者，另一道向里折去。两层之间那一小片阴影，让人看出浮雕的深浅。',
+        roarMay(93,'Detail of Roar. Points of yellow rise between violet ridges.','《狂澜》局部。紫色棱脊之间，几点黄凸出瓷面。')),
+      part('The quiet around a fold','褶皱周围的静处',
+        'The studio’s account of the title speaks of the freedom of painting and of awe at the energy of the natural world. One of the most animated passages fits into a small stretch of blue. A silver-white form bends sharply back and forth. Around it the colour moves in much longer, gentler curves.',
+        '谈到“狂澜”，原文写下作画时无拘无束的心境，也写对宇宙万物能量的敬畏。画里动势最鲜明的一处，只占了一小片蓝。银白色的形体接连急转，周围的蓝却绕出悠长、舒缓的弧线。',
+        roarMay(69,'Detail of Roar. Silver-white folds against bands of blue.','《狂澜》局部。层层蓝色衬出银白的褶面。')),
+      part('Two views, four days apart','相隔四天的两幅画面',
+        'The studio published a panel of the same stated dimensions on 18 May. Compare the lower edges. In that photograph, a raised form crosses the border on the left. Here it falls to the right, beneath a widening fan of blue.',
+        '5月18日的图志也标注了相同的尺寸。把两幅全景放在一起看，差别就在下沿。前一幅越出画边的部分偏左，这一幅则偏右，向上展开一片扇形的蓝。')
+    ],
+    gallery:[
+      roarMay(70,'A hollow curl of red and cream against pale blue.','浅蓝底上，红与乳白相间的卷边围出一处空隙。'),
+      roarMay(97,'A white curve and a pointed fold on the blue ground.','蓝底上的白色弧线与尖角状褶面。'),
+      roarMay(98,'Circular detail as published, with orange and blue along the ridges.','原文所刊圆形局部，棱脊上橙蓝交错。'),
+      roarMay(75,'Archival video still showing the fold across the lower border.','原文视频静帧，褶皱越过画面下沿。')
+    ],
+    links:[['/series/roaring-waves/',t('The Roaring Waves Series in the catalogue','图册中的《狂澜系列》')],['/journal/two-blue-panels-2018/#story-images',t('The Jingdezhen Porcelain Expo team photograph shared with the December portfolio','与十二月图志共用的景德镇瓷博会团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 22 May 2019, 01:32','司秋利微信公众号 · 2019年5月22日 01:32',null,'司秋利当代陶瓷艺术馆作品欣赏','zh-Hans'),
+      'The caption on the first page gives the title Roar and the dimensions 120 × 240 cm. The circular view is a detail. The archive preserves a video still only.',
+      '首页图注为《狂澜》、Roar、120 × 240厘米。圆形图为作品局部。存档中的视频仅留静帧。')]
   },
   {
     id:'roaring-waves-may-2019', date:'2019-05-18', category:t('Kuanglan · Ceramic relief','狂澜系列 · 陶瓷浮雕'),

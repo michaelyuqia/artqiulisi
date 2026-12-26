@@ -64,14 +64,15 @@
     },
     {
       "id": "wx006",
-      "title": "司秋利当代陶瓷艺术SiQiuli Contemporary ceramic art",
-      "date": null,
+      "title": "司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art",
+      "date": "2019-08-22",
       "url": null,
-      "state": "body text and captions reviewed, media incomplete",
-      "candidate": null,
-      "note": "《狂澜系列》 Roar Series 147 × 215 cm, details, Jingdezhen Porcelain Expo group photo. No expo year assumed. Series comparison only. Page 16 catalogue image is 240 × 120 cm. Verify header, date, permalink, individual images and video. Series edit held on draft PR 12.",
-      "path": "/series/roaring-waves/",
-      "relevance": "ceramics"
+      "state": "PDF and static images checked. Permalink unknown.",
+      "candidate": "roar-series-august-2019",
+      "note": "Roar Series, 147 × 215 cm. Vertical framed view and ten details. No claim of permanence or shared identity with page 16. Jingdezhen group photo already represented. Video still only.",
+      "path": "/journal/roar-series-august-2019/",
+      "relevance": "ceramics",
+      "sha256": "b81b28b2b39063f51a075f06870099374b0edfdcd8a13ebe0632474984aaa92a"
     },
     {
       "id": "wx007",
@@ -515,6 +516,17 @@
       "relevance": "ceramics",
       "note": "Vertical. May gives 120 × 240 cm, catalogue p16 prints 240 × 120 cm. Two views, nine details and one still. No footage.",
       "sha256": "f39fee97ad99ce4ed3d05fee4f73eaf0a3686cb3676b549dcaa9b332cd693a74"
+    },
+    {
+      "id": "wx048",
+      "title": "司秋利当代陶瓷艺术馆作品欣赏",
+      "date": "2019-05-22",
+      "url": null,
+      "state": "PDF and static images checked. Permalink unknown.",
+      "candidate": "roar-may-2019",
+      "note": "Roar, 120 × 240 cm. Full vertical panel and five details including a circular view. Different composition from May 18. Shared team photo. Video still only.",
+      "relevance": "ceramics",
+      "sha256": "2fea07d9c9be3d0355afb07ae39f85b23df7ccadf7ff7698bb7852a579561c7a"
     }
   ],
   "start": "2018-11-01",
