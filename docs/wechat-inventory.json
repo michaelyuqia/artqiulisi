@@ -423,6 +423,28 @@
       "relevance": "ceramics",
       "note": "Vertical 380 × 180 cm p1 X55. Details pp3–9 X86 X106 X110 X114 X118 X122 X126. Group p9 X130 watermarked. Composition and viewer match catalogue p2 QS-C-007 but title differs. No collection claim transferred.",
       "sha256": "e419c3e5bb21b97d126873bb5b16373ded76983864d7260244a9f7b5041ee1b4"
+    },
+    {
+      "id": "wx040",
+      "date": "2019-11-09",
+      "title": "司秋利当代陶瓷艺术《永恒》",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "eternity-november-2019",
+      "relevance": "ceramics",
+      "note": "Horizontal 310 × 150 cm p1 X42. Player still pp1–2 X48, smaller repeat X49 omitted. Details pp2–4 X74 X75 X76 X83 X84. Group p5 X88 matches wx039 X130. April 330 × 120 cm composition differs. Relationship unconfirmed.",
+      "sha256": "e7072f913f08a4296a3c40d2f00e61a4ad5d53b7efebafcab1ad464f98c0e4ec"
+    },
+    {
+      "id": "wx041",
+      "date": "2020-01-07",
+      "title": "司秋利当代陶瓷艺术《灵魂的呼唤》",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "call-of-the-soul-2020",
+      "relevance": "ceramics",
+      "note": "Horizontal 270 × 200 cm p1 X59. Details pp1–3 X62 X67 X68 X72. Closing view pp3–4 X73. Team p4 X77 matches wx039 X130. Title 灵魂, prose 心灵. No creation date supplied.",
+      "sha256": "1dac3673889e1b69d15e89fd82b45a19e5ab60cfb92c2913cd1811995ab50a54"
     }
   ],
   "start": "2018-11-01",
