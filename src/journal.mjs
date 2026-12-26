@@ -75,6 +75,9 @@ const novemberPlate = (id,en,zh) => picture(
 const soulPlate = (id,en,zh) => picture(
   id===77 ? expoTeam : '/press/selected-2019/2020-01-07X'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 7 January 2020',zh+' · 图源：司秋利微信公众号，2020年1月7日');
+const snowPlate = (id,en,zh) => picture(
+  id===79 ? expoTeam : '/press/archive-2020-2023/2020-01-09X'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 9 January 2020',zh+' · 图源：司秋利微信公众号，2020年1月9日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -283,6 +286,59 @@ export const stories = [
       annotated(sinaVatican,'Sina links the coin to Kindheartedness. The numismatic sources use Anima Mundi. The relationship between these titles remains unconfirmed.','新浪刊文将纪念币与《仁爱》联系起来。钱币资料使用 Anima Mundi，两种题名之间的关系尚待核实。'),
       annotated(numista,'Catalogue record with the coin’s metal, size, weight, inscriptions and mintage.','钱币目录条目，记载材质、尺寸、重量、铭文及发行量。'),
     ],
+  },
+  {
+    id:'rivers-and-mountains-2023',date:'2023-02-18',category:t('Selected works · Porcelain painting','单件与组作 · 瓷板画'),
+    title:t('Scenic View of Rivers and Mountains, from ridge to riverbank','《江山胜景图》：8.7米瓷板上的山河'),
+    description:t('A small red sun hangs above a green ridge. Down to the right, a waterfall slips between two cliffs. The distance between them is easier to judge once a figure steps into the picture.','一轮红日悬在青绿的山脊上方，右下方一道瀑布从两崖之间落下。两处相隔多远？看过画前站着人的那张照片，心里才有了尺度。'),
+    hero:picture('/press/archive-2020-2023/2023-02-18X74.png','Scenic View of Rivers and Mountains (江山胜景图), 2022. A partial view of the porcelain panel as published by Qiuli Si on WeChat, 18 February 2023.','《江山胜景图》，2022年，瓷板画。原图所见为画面局部。图源：司秋利微信公众号，2023年2月18日。'),
+    sections:[
+      part('Reading from the water’s edge','从水边看起',
+        'At the lower edge of the landscape, dark trees lean over a reach of blue water. Beyond them the banks begin to dissolve in mist. Follow the pale gaps between the mountains and the eye travels back into the picture, ridge by ridge, until it reaches the sun.',
+        '画面下沿，几株浓墨般的树探向一片蓝色水面。隔水望去，对岸渐渐隐入雾中。循着山间一段段浅色的空隙，目光越过重重山脊，一直走到那轮红日下。'),
+      part('A change of scale','站到画前',
+        'The studio catalogue takes us several steps back. A person stands at the foot of the frame in the Great Hall of the People in Beijing. The landscape spans 8.7 metres and stands 2.8 metres high. The studio’s February account adds a measurement that neither photograph can show from the front. The porcelain is 16 millimetres thick.',
+        '翻到工作室图册里的陈列照，视线往后退了几步。北京人民大会堂里，画框前站着一个人。画面横跨8.7米，高2.8米。2月的图文还记下一个从正面看不到的尺寸：瓷板厚16毫米。',
+        catalogue('/artworks/river-and-mountains.webp','Scenic View of Rivers and Mountains, installation in the Great Hall of the People, Beijing. 870 × 280 cm. Catalogue page 14.','《江山胜景图》在北京人民大会堂的陈列现场，870 × 280厘米。图册第14页。')),
+      part('The Jingdezhen commission','来自景德镇的委托',
+        'The studio records that the Jingdezhen government commissioned the work in 2022 for the 20th National Congress of the Communist Party of China. Its account credits Qiuli Si working with four collaborators. A report on a July 2023 visit by a Jingdezhen delegation places the painting in the Great Hall by name.',
+        '据工作室记载，2022年司秋利受景德镇政府委托，与四位合作者共同创作这幅瓷板画，献礼党的二十大。2023年7月，景德镇代表团赴京的报道也提到人民大会堂内陈列的《江山胜景图》。')
+    ],
+    links:[['/works/qs-c-016/',t('View the work record and scale diagram','查看作品档案与尺寸示意图')],['/catalogue/page-14/',t('Open the studio catalogue at page 14','翻阅工作室图册第14页')]],
+    sources:[
+      annotated(source('Qiuli Si · WeChat · 18 February 2023','司秋利微信公众号 · 2023年2月18日',null,'2022年受景德镇政府委托配合四位老师创作的巨型瓷板画《江山胜景图》','zh-Hans'),
+        'The studio gives the commission, collaboration and dimensions, including thickness. It does not name the four collaborators.','委托、合作及尺寸（含厚度）依工作室图文，原文未列出四位合作者的姓名。'),
+      annotated(source('Dongnan Yanhai Xiaoxitong on Sohu · 19 July 2023','东南沿海消息通 · 搜狐 · 2023年7月19日','https://www.sohu.com/a/704290330_121106994','胡雪梅率队赴国家部委有关单位拜访对接','zh-Hans'),
+        'The account identifies the panel on display in the Great Hall. It gives no list of artists.','报道记述人民大会堂内陈列的同名瓷板画，未列作者名单。')
+    ]
+  },
+  {
+    id:'snow-2020',date:'2020-01-09',category:t('Museum grounds · Photo essay','艺术馆园景 · 影像随笔'),
+    title:t('Snow on the grounds of the ceramics museum','《雪》：陶瓷艺术馆的冬日'),
+    description:t('From across the lake, the first thing to catch the eye is a bright line of silver. In five winter photographs from Qiuli Si’s studio, snow brings the outlines of outdoor sculptures into focus.','隔湖望去，最先映入眼帘的是一道银亮的曲线。司秋利工作室的五张冬日照片里，一场雪勾出了园中雕塑的轮廓。'),
+    hero:snowPlate(56,'Snow (雪). The museum façade and a reflective sculpture seen across the snow.','《雪》，隔着雪地望向艺术馆立面与泛着银光的雕塑。'),
+    sections:[
+      part('Two lines across the white','雪地里的两道线',
+        'In the opening photograph a trail of footprints leads towards the building. Turn to the next picture and the sky has gone grey. A loose line of birds stretches across the white, framed by two slender stems close to the camera.',
+        '第一张照片里，一行脚印朝着远处的建筑延伸。翻到下一张，天空已是一片灰白。镜头前垂下两根细枝，枝条之间，一群鸟在雪地里疏疏地排成一行。',
+        snowPlate(58,'Birds below the tree line, seen between two stems.','隔着两根细枝看林前的鸟群。')),
+      part('Where the snow settles','雪落在哪里',
+        'Snow gathers along the back of a red camel, softening the outlines of its two humps against the sky. In another photograph, a thin cap of white picks out the fingers of a monumental hand. The studio’s winter note invokes 瑞雪丰年, the hope that a good snowfall promises a plentiful harvest.',
+        '一匹红色骆驼背上落满了雪，两座驼峰的弧线几乎融进天色。再看另一张，薄雪却把一只巨手的手指一根根勾了出来。工作室在随图短文里写下“瑞雪丰年”，借这场雪寄托对丰收的期盼。',
+        snowPlate(63,'A red camel sculpture under fresh snow.','新雪覆盖着红色骆驼雕塑。')),
+      part('From the reeds to the treetops','从芦苇到树梢',
+        'By the water, small clumps of snow bend the heads of the reeds. From above, the trees surrounding the lake draw a nearly continuous ring. The same sweep of shoreline is easy to recognise in the green of the museum catalogue’s aerial view.',
+        '水边的芦苇被一小团一小团的雪压弯了穗头。从空中俯瞰，湖边的树连成一道近乎完整的圆环。翻看艺术馆图册里的航拍照，在一片浓绿中，仍能认出这道弧形的湖岸。',
+        snowPlate(64,'Reeds along the water’s edge.','水边的芦苇。'))
+    ],
+    gallery:[
+      snowPlate(68,'A hand holding a tool, with bare trees behind it.','手握工具的雕塑与身后落尽叶子的树木。'),
+      snowPlate(73,'The lake from above. A still preserved in the WeChat player. No footage is available in the archive.','俯瞰湖面。微信视频封面静帧，存档未保留动态影像。'),
+      snowPlate(79,'Jingdezhen Porcelain Expo team photograph appended to the post, taken separately from the winter views.','原文另附的景德镇瓷博会团队合影，与园中雪景分列。')
+    ],
+    links:[['/catalogue/beijing-museum/',t('Compare the grounds in the museum catalogue','对照图册中的北京艺术馆园景')],['/journal/songzhuang-arts-festival-2019/',t('The museum at the Songzhuang Arts Festival','宋庄文化艺术节中的艺术馆')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 9 January 2020','司秋利微信公众号 · 2020年1月9日',null,'司秋利当代陶瓷艺术《雪》','zh-Hans'),
+      'Snow is the title of the photographic sequence. The façade and lake match the Beijing museum catalogue. The post gives no titles, materials or artists for the outdoor sculptures.','《雪》为图文题名。建筑立面与湖岸形态可与北京艺术馆图册对照。原文未注明户外雕塑的题名、材质或作者。')]
   },
   {
     id:'maryland-cultural-exchange-2020', date:'2020-09', category:t('Cultural exchange','文化交流'),
