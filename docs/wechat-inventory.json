@@ -493,6 +493,28 @@
       "relevance": "ceramics",
       "note": "First panel, vertical 300 × 150 cm. One closer framed view and two additional details. Six shared details linked in March orientation.",
       "sha256": "a8b0e447950064a38a4f57bf5b737121c7bdff44e1628e1d2bc408f7f690b63d"
+    },
+    {
+      "id": "wx046",
+      "date": "2019-03-13",
+      "title": "司秋利当代陶瓷艺术馆--作品欣赏",
+      "url": null,
+      "state": "PDF and static images checked. Permalink unknown.",
+      "candidate": "blue-rings-2019",
+      "relevance": "ceramics",
+      "note": "Horizontal 240 × 180 cm. No title. Compare the 270 × 200 cm Call of the Soul without assuming identity.",
+      "sha256": "922c5d237ce4c4c2758d8274d96c1d9e48d636dcbb4997d3be3abfb68fd4de85"
+    },
+    {
+      "id": "wx047",
+      "date": "2019-05-18",
+      "title": "司秋利当代陶瓷艺术馆--《狂澜系列》",
+      "url": null,
+      "state": "PDF and static images checked. Permalink unknown.",
+      "candidate": "roaring-waves-may-2019",
+      "relevance": "ceramics",
+      "note": "Vertical. May gives 120 × 240 cm, catalogue p16 prints 240 × 120 cm. Two views, nine details and one still. No footage.",
+      "sha256": "f39fee97ad99ce4ed3d05fee4f73eaf0a3686cb3676b549dcaa9b332cd693a74"
     }
   ],
   "start": "2018-11-01",
