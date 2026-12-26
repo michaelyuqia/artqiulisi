@@ -202,8 +202,8 @@ for (const lang of ['en', 'zh']) {
   const storyCards = items => '<div class="story-grid">' + items.map(item=>storyCard(item)).join('') + '</div>';
   const families = {
     selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019','mountains-and-seas-2019','tiankeng-2019','infinite-2019','passion-and-power-2019','feast-2018','butterfly-2019','dragon-and-phoenix-2019','flying-apsaras-2019','happiness-and-longevity-2019','love-2019','eternity-november-2019','call-of-the-soul-2020','rivers-and-mountains-2023'],
-    portfolios:[l('Portfolios & details','作品欣赏与细节'),'red-through-blue-2019','two-blue-panels-2018','porcelain-up-close-2018','yellow-in-blue-2018','red-line-2018'],
-    kuanglan:[l('Kuanglan','狂澜系列')],
+    portfolios:[l('Portfolios & details','作品欣赏与细节'),'blue-rings-2019','red-through-blue-2019','two-blue-panels-2018','porcelain-up-close-2018','yellow-in-blue-2018','red-line-2018'],
+    kuanglan:[l('Kuanglan','狂澜系列'),'roaring-waves-may-2019'],
     space:[l('Space','太空中的风花雪夜系列')],
     kindheartedness:[l('Kindheartedness','世界仁爱系列')]
   };

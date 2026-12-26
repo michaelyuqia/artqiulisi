@@ -97,6 +97,10 @@ const marchView = (id,en,zh) => picture('/press/portfolios-2019/bX'+id+'.jpg',
 const pairedView = (original,id,turned=false) => ({ ...original,
   alternate:marchView(id,turned?'See the same detail turned in the March edition':'Open the March edition of this detail',
     turned?'查看三月原图中的另一朝向':'查看三月刊出的同一局部') });
+const blueRings = (id,en,zh) => picture('/press/spring-2019/aX'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 13 March 2019',zh+' · 司秋利微信公众号，2019年3月13日');
+const wavesMay = (id,en,zh) => picture('/press/spring-2019/bX'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 18 May 2019',zh+' · 司秋利微信公众号，2019年5月18日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -482,7 +486,7 @@ export const stories = [
       soulPlate(73,'The Call of the Soul, the studio’s closing view of the composition.','《灵魂的呼唤》，原文末尾的作品全景。'),
       soulPlate(77,'Jingdezhen Porcelain Expo team photograph accompanying the post.','原文所附景德镇瓷博会团队合影。')
     ],
-    links:[['/journal/eternity-november-2019/',t('Another horizontal relief · Eternity in November','另一幅横向浮雕 · 11月的《永恒》')]],
+    links:[['/journal/blue-rings-2019/',t('Compare the untitled March portfolio and its different dimensions','参看尺寸标注不同的三月无题名图志')],['/journal/eternity-november-2019/',t('Another horizontal relief · Eternity in November','另一幅横向浮雕 · 11月的《永恒》')]],
     sources:[annotated(source('Qiuli Si · WeChat · 7 January 2020','司秋利微信公众号 · 2020年1月7日',null,'司秋利当代陶瓷艺术《灵魂的呼唤》','zh-Hans'),
       'The title and measurements follow the January post. Its opening note uses 心灵 in the text and 灵魂 in the title. The publication date does not establish when the relief was made.',
       '题名与尺寸依1月图文。正文用“心灵的呼唤”，标题作《灵魂的呼唤》，此处沿用原题。发布日期并非创作年代的依据。')]
@@ -611,7 +615,7 @@ export const stories = [
       flightJune(91,'Flying Apsaras, detail. Small facets in violet, ochre and blue.','《飞天》局部，紫、赭、蓝交错的小块面。'),
       expoJune(16)
     ],
-    links:[['/journal/mountains-and-flight-2019/',t('The January photographs of Feitian','1月图志中的《飞天》')],['/catalogue/page-16/',t('Compare the catalogue spread for Roaring Waves and Reinvent Yourself as a Butterfly','对照图册中的《狂澜系列》与《化茧成蝶》')]],
+    links:[['/journal/roaring-waves-may-2019/',t('Compare the May portfolio titled Roaring Waves Series','对照五月刊出的《狂澜系列》')],['/journal/mountains-and-flight-2019/',t('The January photographs of Feitian','1月图志中的《飞天》')],['/catalogue/page-16/',t('Compare the catalogue spread for Roaring Waves and Reinvent Yourself as a Butterfly','对照图册中的《狂澜系列》与《化茧成蝶》')]],
     sources:[annotated(source('Qiuli Si · WeChat · 16 June 2019','司秋利微信公众号 · 2019年6月16日',null,'司秋利当代陶瓷艺术《飞天》 SiQiuli Contemporary ceramic art','zh-Hans'),
       'The June caption on page 2 gives Flying Apsaras and 120 × 240 cm. The 3 January post gives 300 × 150 cm for 飞天. The studio catalogue labels a similar vertical composition Roaring Waves Series. These records do not establish a single set of measurements or a shared identity.',
       '6月图文第2页标注《飞天》、Flying Apsaras、120 × 240厘米。1月3日同名图文标注300 × 150厘米。工作室图册中构图相近的竖幅题为《狂澜系列》。几份资料尚不足以确认是否为同一件作品，尺寸各依原注。')]
@@ -889,6 +893,70 @@ export const stories = [
       sailing(113,'Smooth Sailing, pale lines crossing the darker glaze.','《一帆风顺》局部，浅色线条穿过深色釉面。')
     ],
     sources:[annotated(source('Qiuli Si · WeChat · 7 January 2019','司秋利微信公众号 · 2019年1月7日',null,'司秋利当代陶瓷艺术','zh-Hans'),'Studio archive, pp. 1–8. One framed view and eight details.','工作室存档第1至8页，带框全景一幅，局部八幅。')]
+  },
+  {
+    id:'roaring-waves-may-2019', date:'2019-05-18', category:t('Kuanglan · Ceramic relief','狂澜系列 · 陶瓷浮雕'),
+    title:t('Roaring Waves, from the foot of the panel','从画面下沿看《狂澜系列》'),
+    description:t('At the foot of Qiuli Si’s tall blue panel, a fold of ceramic slips across the lower edge. Look up from there and a broken trail of orange leads almost to the top.','司秋利这幅蓝色竖屏的下沿，一片卷曲的陶瓷探出了画面。从这里往上看，断续的橙色几乎一路引到顶端。'),
+    hero:wavesMay(39,'Qiuli Si, Roaring Waves Series (狂澜系列). The May caption gives 120 × 240 cm. Frontal view with a woman beside the frame.','司秋利《狂澜系列》，五月图注为120 × 240厘米。正面全景，画框旁有人站立。'),
+    sections:[
+      part('A change of position','移步侧看',
+        'In the first photograph, a woman stands to the left of the frame. Beside her, a cluster of blue and amber forms reaches down onto the pale surround. Move to the side, as the photographer does in the next view, and the edge of the frame narrows. Small points of light still pick out those folds against the blue.',
+        '第一张照片里，一位女士站在画框左侧。就在她身旁，蓝色与琥珀色交叠成团，向下伸到浅色衬边上。跟着摄影者移到一侧，画框在视野中收窄，几处细小的反光仍把褶皱从蓝色中勾了出来。',
+        wavesMay(74,'The framed work seen obliquely against the vertical slats.','竖向格栅前，侧看带框作品。')),
+      part('What the title asks us to see','“狂澜”二字',
+        'The studio’s text gives the series its English name, Roaring Waves. Its account of the Chinese title, Kuanglan, turns to the act of painting. It speaks of a passion for the work, the freedom to follow it and a sense of awe at the energy of the natural world. In the photographs, movement is easiest to follow in the quietest passages, where fine white strands bend around a few raised points of orange.',
+        '原文把《狂澜系列》译作 Roaring Waves。说起“狂澜”，文字落笔在作画时的心境，写对绘画的热爱、无拘无束的自由，也写对宇宙万物能量的敬畏。照片里，动势反倒在清淡处最容易看清。几缕白色遇到凸起的橙点，便顺势绕出一道弧。',
+        wavesMay(110,'A narrow vertical view of the pale currents and scattered orange accents.','竖向局部，浅色细纹间散落着橙色。')),
+      part('The gap beneath the fold','褶皱下的空隙',
+        'Seen close up, one blue fold has a bright amber rim. A sliver of darkness separates it from the panel behind it. Return to the opening photograph and look just above the lower frame. That small interval of shadow is enough to tell us how far the ceramic has come forward.',
+        '贴近看，一处蓝色褶皱镶着明亮的琥珀色边缘。褶皱与背后的瓷板之间，留着一道暗隙。再看开篇全景，把目光落在下框的上方，便能从这一线阴影里辨出陶瓷向前探出的深度。',
+        wavesMay(126,'A blue projection and the shadow between the two surfaces.','向外探出的蓝色折面与两层之间的暗影。'))
+    ],
+    gallery:[
+      wavesMay(79,'Still from the one-minute video preview in the May post. A fold extends over the lower border.','五月原文所附一分钟视频的预览静帧。卷起的折面越过下沿。'),
+      wavesMay(98,'Dark folds edged with amber and violet.','深色褶皱的边缘泛着琥珀色与紫色。'),
+      wavesMay(102,'A fringe of white above a deep blue hollow.','深蓝凹处上方，白色散成细丝。'),
+      wavesMay(106,'An oval of blue picked out with orange.','蓝色椭圆间点着橙色。'),
+      wavesMay(117,'Fine, pale lines fan out across a mottled blue ground.','浅色细线在斑驳的蓝底上散开。'),
+      wavesMay(118,'White streaks gathering beside a cluster of orange.','一簇橙色旁聚拢的白纹。'),
+      wavesMay(122,'An isolated orange mark beside a pale vertical band.','浅色竖带旁，单独一点橙色。'),
+      wavesMay(130,'The orange mark seen alongside the darker mass of relief.','稍退一步，橙点与深色浮雕一同入画。')
+    ],
+    links:[['/catalogue/page-16/',t('Roaring Waves Series on catalogue page 16','工作室图册第16页的《狂澜系列》')],['/journal/flying-apsaras-2019/',t('A separate June portfolio titled Flying Apsaras','另见六月图志《飞天》')],['/journal/two-blue-panels-2018/',t('The Jingdezhen team photograph shared with earlier portfolios','较早图志中收录的景德镇团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 18 May 2019, 00:50','司秋利微信公众号 · 2019年5月18日 00:50',null,'司秋利当代陶瓷艺术馆--《狂澜系列》','zh-Hans'),
+      'The photograph shows a vertical panel. The May post prints 120 × 240 cm. Page 16 of the studio catalogue lists Roaring Waves Series at 240 × 120 cm. Both orders are preserved. The archived post retains a video still only.',
+      '照片中为竖幅。五月原文标注120 × 240厘米，工作室图册第16页《狂澜系列》标注240 × 120厘米，尺寸顺序各依原载。存档仅保留视频预览静帧。')]
+  },
+  {
+    id:'blue-rings-2019', date:'2019-03-13', category:t('Portfolio · Ceramic relief','作品图志 · 陶瓷浮雕'),
+    title:t('A ring of blue, a scattering of yellow','蓝色的环，散落的黄'),
+    description:t('At a distance, the dark centre of Qiuli Si’s horizontal panel seems to hold together in a single knot. Seven close views show where the blue opens up and light gets in.','远看，司秋利这件横幅瓷板画的深蓝色在中央绾成一个结。移近看，七幅局部一一展开，蓝色的缝隙里透进了光。'),
+    hero:blueRings(55,'Qiuli Si, horizontal ceramic panel, 240 × 180 cm as published. Full view.','司秋利，横幅瓷板画，原文标注240 × 180厘米。全景。'),
+    sections:[
+      part('At the centre','从中心看起',
+        'Follow the yellow. There is very little of it beside the red and blue, yet it draws a path around the centre. Up close, that path breaks into short bars and flecks. Some rest on the crests of the blue ridges. Others have settled in the spaces between them.',
+        '不妨沿着黄色看。比起大片红蓝，黄只占了很小的地方，却在画面中央围出一条路。镜头一近，这条路便断成短线和小点。有的停在蓝色棱脊上，有的落在棱与棱之间。',
+        blueRings(81,'The central rings, with yellow caught between the raised edges.','中央的环形结构，隆起的边缘间散着黄色。')),
+      part('The colour of a hollow','一处凹面的颜色',
+        'The March text associates blue with courage and justice, red with celebration and yellow with ease and joy. One photograph gives blue a remarkable range of its own. A rolled edge darkens almost to black at the lip, then turns pale and luminous inside the curve.',
+        '三月的图文把蓝与勇敢、正义相连，把红写作喜庆，以黄点出轻松与快乐。再看一处翻卷的边缘，单是蓝就有许多层次。卷口浓得近乎墨黑，转到弧面内侧，却透出一汪明亮的浅蓝。',
+        blueRings(77,'A blue lip curves over a lighter hollow.','深蓝的卷边下，凹面泛出浅蓝。')),
+      part('Beyond the rings','环形之外',
+        'At the outer edge, red spreads into the pale ground in branching streaks. From here, look back at the centre. Its outline is surprisingly hard to trace. A dark ridge runs out towards the red, turns and disappears beneath the next fold.',
+        '到了外围，红色分出细细的枝杈，伸进浅色底子里。从这里回望中央，才发现很难一笔勾出那个结的轮廓。一道深色的棱伸向红色，转了个弯，又没入下一层褶皱。')
+    ],
+    gallery:[
+      blueRings(71,'Red channels beneath a dark curved ridge.','深色弧形棱脊下的红色细流。'),
+      blueRings(76,'A narrow fold trailing across blue and red.','一道窄褶横过蓝与红。'),
+      blueRings(85,'Branches of red against pale blue and white.','浅蓝与白之间分岔的红。'),
+      blueRings(86,'The transition from the raised centre to the paler edge.','从隆起的中央过渡到浅色边缘。'),
+      blueRings(90,'A low view along parallel blue ridges.','低处望去，几道蓝色棱脊并行。')
+    ],
+    links:[['/journal/call-of-the-soul-2020/',t('Compare the composition in The Call of the Soul','对照《灵魂的呼唤》的构图')],['/journal/two-blue-panels-2018/',t('Another view of blue relief and the Jingdezhen team photograph','另看蓝色浮雕与景德镇团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 13 March 2019, 01:55','司秋利微信公众号 · 2019年3月13日 01:55',null,'司秋利当代陶瓷艺术馆--作品欣赏','zh-Hans'),
+      'The March post gives no title. The January 2020 portfolio for The Call of the Soul shows a similar arrangement of rings but gives 270 × 200 cm. The two records do not establish whether this is the same object.',
+      '三月原文未列作品名。2020年1月的《灵魂的呼唤》有相近的环形构图，所标尺寸为270 × 200厘米。仅据这两篇图文，尚不能确定是否为同一件作品。')]
   },
   {
     id:'red-through-blue-2019', date:'2019-01-05', category:t('Portfolio · Porcelain','作品图志 · 瓷板画'),
