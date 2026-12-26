@@ -2,3 +2,6 @@ assets/
 .vercel/
 .env*
 .DS_Store
+
+field/
+film-guide.pdf

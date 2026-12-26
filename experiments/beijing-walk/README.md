@@ -17,3 +17,9 @@ The three interior placements are approximate similarity transforms. The two add
 Each scanN.bin consists of little-endian 24-byte records. XYZ float32, three uint8 log radii decoded as exp(value / 16 - 12), one padding byte, normalized XYZW quaternion bytes centered at 128, RGBA bytes. Routes are embedded in index.html with [X,Y,Z,heading,pitch] in radians. The runtime loads 1.webp through 13.webp, three.js, test.js (MediaPipe Tasks Vision), vision.js, the ordered wasm-aa through wasm-ac fragments and hand.task from assets/. Serve JS with a JavaScript MIME type.
 
 Keep this directory separate from the root website build. Use a dedicated protected Vercel project. Never commit private capture or catalog files.
+
+## Filming route and portfolio
+
+Open index.html#route to preview the proposed path. The four legs use the same studio coordinate system as the camera. Select a stage to start there. The outer passages have estimated clearances. Check the actual installation before filming. Side rooms remain unmapped. The right rear partition was shifted in the estimated model to allow passage.
+
+The protected build also uses the field/ photographs and film-guide.pdf. Keep them outside source control. The independent research case study is in portfolio.html. The proposed artist trace and participant comparison have not been implemented.

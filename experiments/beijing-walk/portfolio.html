@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the Kiln — Michael Qia Yu</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c211e;--paper:#f6f3eb;--blue:#183e97;--hair:#c8c7bb;--edge:max(5vw,(100vw - 1480px)/2);--serif:"Times New Roman",Times,serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid #df7339;outline-offset:4px}
+a:hover{color:var(--blue)}h1,h2,h3,p,figure{margin:0}h1,h2,h3{font:400 clamp(44px,5.2vw,92px)/1 var(--serif);letter-spacing:-.038em}
+header,nav,figcaption,.mark,.row,.action,.side,footer{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:21px var(--edge);font-size:14px}
+.mark{gap:13px;font-weight:600;font-size:16px;letter-spacing:-.02em}.mark svg{width:36px;stroke:var(--blue);stroke-width:1.4;fill:none}
+nav{gap:3vw}nav a:hover,.link:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:46% 54%;border-block:1px solid var(--hair)}
+.intro{padding:clamp(56px,6.3vw,120px) 4vw clamp(56px,6.3vw,120px) var(--edge);align-self:center}
+.kicker,figcaption,.num{font:500 11px/1.4 "SFMono-Regular",Menlo,monospace;letter-spacing:.105em;text-transform:uppercase}
+.kicker,.num{color:var(--blue)}
+h1{font-size:min(9.5vw,159px);line-height:.85;margin:3vw 0 2.5vw;letter-spacing:-.042em}
+h1 i{font-weight:normal;color:var(--blue);letter-spacing:-.04em}
+.intro p{font:clamp(22px,2.02vw,36px)/1.21 var(--serif);letter-spacing:-.022em;max-width:19em;text-wrap:pretty}
+.action{margin-top:36px;gap:30px;background:var(--blue);color:white;padding:16px 22px;width:fit-content;font-size:15px;font-weight:500;transition:background .25s}
+.action:hover{background:var(--ink);color:white}
+.go{width:22px;height:22px;flex:none;display:inline-block;transition:transform .23s;stroke:currentColor;stroke-width:1.45;fill:none}
+a:hover .go{transform:translateX(4px)}
+figure{position:relative;background:#182c58;isolation:isolate;overflow:hidden}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;visibility:hidden}
+figure img.active{visibility:visible}
+figcaption{position:absolute;bottom:0;left:0;right:0;color:white;gap:12px;padding:84px 3vw 28px;background:linear-gradient(transparent,#050c1bb8);font-size:10px}
+button{display:grid;place-items:center;cursor:pointer;border-radius:50%;background:#15171933;color:white;border:1px solid #fff9;height:44px;width:44px}
+button:hover{background:white;color:var(--ink)}.side{gap:8px}
+.room{background:#17211f;color:var(--paper);display:grid;grid-template-columns:1.1fr 1fr;gap:7vw;align-items:center;padding:clamp(64px,7vw,120px) var(--edge)}
+.stills{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+.stills img{width:100%;display:block}
+.stills .wide{grid-column:1/-1;aspect-ratio:1.7;object-fit:cover}
+.stills small{grid-column:1/-1;color:#c5ccc3;margin-top:6px;font-size:12px}
+.room .kicker{color:#c9c8b6}
+.room h2,.studies h2,.proposal h2{margin:22px 0 28px}
+.room p{max-width:33em;color:#ced4d1}
+.room a,.link{display:inline-flex;gap:15px;align-items:center;border-bottom:1px solid;padding-bottom:5px;margin-top:29px;font-size:15px}
+.room a:hover{color:#f6cc99}
+.studies,.proposal{margin:0 var(--edge);padding:clamp(62px,7vw,120px) 0}
+.studies h2{margin-bottom:48px}
+.row{display:grid;grid-template-columns:4% 16% 30% 1fr 3%;gap:3%;border-top:1px solid var(--hair);padding:20px 0}
+.thumb{display:block;overflow:hidden;width:100%;aspect-ratio:2/1}.thumb img{width:100%;height:100%;object-fit:cover;display:block}.row:nth-of-type(2) img{transform:scale(2.7);transform-origin:37% 40%}.row:nth-of-type(3) img{transform:scale(1.25)}
+h3{font-size:clamp(24px,2.75vw,50px);letter-spacing:-.035em}
+.row p,.prose p{color:#4d524c;max-width:37em;text-wrap:pretty}
+.row:last-child{border-bottom:1px solid var(--hair)}
+.proposal{border-top:1px solid var(--ink);display:grid;grid-template-columns:43% 1fr;gap:9%;align-items:start}
+.proposal h2{font-size:clamp(38px,4vw,72px);line-height:1.03}
+.prose p{margin:9px 0 27px}.prose h3{font-size:28px}.prose a,.credits a{text-decoration:underline;text-underline-offset:3px}
+.credits{padding:40px var(--edge);background:#e9e7de;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4vw;font-size:14px}.credits p{margin-top:10px}
+footer{font-size:13px}
+@media(max-width:960px){
+.room{gap:4vw}.row{grid-template-columns:5% 20% 1fr 5%;gap:6px 4%}.row p{grid-column:3;grid-row:2}.row .thumb,.row span,.row svg{grid-row:1/3}.row svg{grid-column:4}.row h3{align-self:end}.row p{align-self:start}
+.proposal{gap:6%}.intro{padding-right:3vw}.action{gap:15px;font-size:14px}
+}
+@media(max-width:740px){
+header{padding-block:16px}.mark{font-size:14px;gap:7px}.mark svg{width:29px}nav{gap:18px;font-size:13px}nav a:first-child{display:none}
+.hero,.room,.proposal,.credits{display:block}.hero{position:relative}.intro{padding:42px var(--edge) 36px}
+h1{font-size:clamp(50px,14vw,106px);margin:24px 0 20px}h1 br{display:none}
+.intro p{font-size:23px}.action{margin-top:24px}.kicker{font-size:10px}
+figure{height:clamp(310px,84vw,510px)}figcaption{padding:70px 5vw 18px;letter-spacing:.07em;font-size:9px}
+.room{display:flex;flex-direction:column-reverse;align-items:stretch;gap:32px}
+.row{grid-template-columns:24% 1fr 22px;gap:9px 4%;padding:25px 0}.row span{grid-row:1;grid-column:2}
+.row .thumb{grid-column:1;grid-row:1/3;aspect-ratio:1.22}.row h3{grid-area:2/2}.row p{grid-row:3;grid-column:2/4;font-size:14px}.row svg{grid-column:3}
+.studies h2{margin-bottom:32px}.proposal .link{margin:0 0 44px}.credits div+div{margin-top:24px}
+}
+@media print{.hero,.room,.proposal,.row{break-inside:avoid}.room,.action{color:black;background:white}.room p,.room .kicker,.stills small{color:black}.side,nav{display:none}}
+.floorplan{width:100%;display:block}#field h2{font-size:clamp(33px,4vw,65px)}@media(max-width:740px){#field .kicker{margin-top:24px}}</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H22m-8-8 8 8-8 8"/></symbol></svg>
+<header id="top">
+<a class="mark" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="7" rx="12" ry="4"/><ellipse cx="20" cy="13" rx="15" ry="5"/><ellipse cx="20" cy="20" rx="18" ry="6"/><ellipse cx="20" cy="27" rx="15" ry="5"/><ellipse cx="20" cy="33" rx="11" ry="4"/></svg>Michael Qia Yu</a>
+<nav><a href="#room">Reconstruction</a><a href="#field">Fieldwork</a><a href="#research">Research</a></nav>
+</header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="kicker">Research portfolio &nbsp; / &nbsp; Independent project · 2026</div>
+<h1>After the <br><i>Kiln</i></h1>
+<p>What can a finished ceramic tell us about the hand that made it?</p>
+<a class="action" href="index.html">Enter the Beijing studio <svg class="go" aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+<figure aria-label="Details from the family studio archive">
+<img class="active" src="assets/7.webp" alt="Red and blue ceramic spiral">
+<img src="assets/2.webp" alt="Blue and black glaze above streaks of ochre">
+<img src="assets/4.webp" alt="Blue ceramic relief with a red diagonal">
+<figcaption><span aria-live="polite"><span id="plate">01</span> / 03 &nbsp; Qiuli Si · Ceramic detail</span><div class="side">
+<button aria-label="Previous detail"><svg class="go" style="transform:rotate(180deg)" aria-hidden="true"><use href="#arrow"/></svg></button>
+<button aria-label="Next detail"><svg class="go" aria-hidden="true"><use href="#arrow"/></svg></button>
+</div></figcaption>
+</figure>
+</section>
+<section class="room" id="room" style="background:#29241f">
+<div class="stills"><img class="wide" src="field/0.jpg" alt="Interactive room from the doors">
+<img src="field/1.jpg" alt="Approach"><img src="field/2.jpg" alt="Open doors"><img src="field/3.jpg" alt="Gold and blue">
+<small>Model above · IMG_1741, IMG_1740 and IMG_1743 below</small></div>
+<div><div class="kicker">Study 05 &nbsp; / &nbsp; Beijing</div><h2>Through the doors</h2>
+<p>Stand at the threshold. Look straight ahead at the square blue ceramic, then choose Aisle to face the gold streak on your right. Select it and trace a line. Two seconds later your movement returns.</p>
+<p style="margin-top:16px">The central sightline follows the doorway photograph. Eight of the twelve works use private archive photographs. Four use the installation photographs or footage. The room dimensions, partitions, far wall display and sculpture depths are estimates. Use Detail + for a closer look. Twelve video frames from IMG_1647 aligned with the gold and blue photograph.</p>
+<a href="index.html">Enter the hybrid studio ↗</a>
+</div></section>
+<section class="room">
+<div class="stills">
+<img class="wide" src="field/4.jpg" alt="The exhibition aisle and dark freestanding partition, with a blue and orange ceramic in the foreground">
+<img src="field/5.jpg" alt="First view of the aisle"><img src="field/6.jpg" alt="Camera passing the partition"><img src="field/7.jpg" alt="Camera looking back along the aisle">
+<small>Installation photograph above · Three frames from video-22104 below</small>
+</div>
+<div>
+<div class="kicker">Study 05 &nbsp; / &nbsp; Gaussian splatting</div>
+<h2>Along the aisle</h2>
+<p>As the camera rounds a partition, one ceramic slips out of sight and another comes into view. Switch the scans off to compare the recorded view with the room I modeled from photographs.</p>
+<p style="margin-top:16px">For the main aisle, Brush fitted 209,768 Gaussian splats to 54 camera views over 3,500 training steps. The second training run raised the training resolution from 576 to 1,200 pixels on the long edge. Together the scans use 113 camera poses. Three interior scans blend into the room as the camera moves. Two other scans open separately because their connecting doorways are missing. Look at the edges as you move away from the camera’s path.</p>
+<a href="index.html">Open the viewer <svg class="go" aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+</section>
+<section id="field" class="room" style="background:#e9eee7;color:#183936">
+<div><svg class="floorplan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="进门后左区、右区、蓝白大瓷板、原门返回" font-family="PingFang SC, Hiragino Sans GB, sans-serif"><rect width="900" height="600" rx="20" fill="#f1f3ed"/><path d="M388 457H50V40H850V457H512" fill="#fffdf8" stroke="#384c47" stroke-width="8" stroke-linejoin="round"/><path d="M388 457v70 M512 457v70" stroke="#9f8165" stroke-width="9"/><rect x="316.0" y="71.6" width="24" height="135.2" rx="4" fill="#aeb9b1"/><rect x="316.0" y="328.0" width="24" height="76.8" rx="4" fill="#aeb9b1"/><rect x="560.0" y="64.6" width="24" height="149.2" rx="4" fill="#aeb9b1"/><rect x="706.0" y="100.0" width="24" height="123.2" rx="4" fill="#aeb9b1"/><rect x="706.0" y="328.79999999999995" width="24" height="75.19999999999999" rx="4" fill="#aeb9b1"/><path stroke="#245b94" stroke-width="13" d="M395 42h110"/><path stroke="#ddb444" stroke-width="9" d="M704 332v67"/><path stroke="#b23c24" stroke-width="11" d="M51 295v87"/><text x="450" y="27" text-anchor="middle" font-size="22" fill="#193f39" font-weight="600">蓝白大瓷板</text><text x="572" y="381" text-anchor="middle" font-size="19" fill="#86520d" font-weight="600">金蓝瓷板</text><text x="180" y="354" text-anchor="middle" font-size="19" fill="#a23c21" font-weight="600">红色雕塑</text><polyline points="414.8,552.0 414.8,279.2" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="414.8,552.0 414.8,279.2" fill="none" stroke="#126e65" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 -12L10 0 -12 12Z" fill="#126e65" transform="translate(414.8 481.072) rotate(-90.0)"/><polyline points="414.8,279.2 250,279.2 250,98.0 110.8,98.0 110.8,421.2 250,421.2 250,252.0" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="414.8,279.2 250,279.2 250,98.0 110.8,98.0 110.8,421.2 250,421.2 250,252.0" fill="none" stroke="#ae461e" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(319.216 279.2) rotate(180.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(250.0 174.10399999999998) rotate(-90.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(169.264 98.0) rotate(180.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(110.8 285.456) rotate(90.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(191.536 421.2) rotate(0.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#ae461e" transform="translate(250.0 323.064) rotate(-90.0)"/><polyline points="250,252.0 650,252.0 650,77.6 789.2,77.6 789.2,421.2 650,421.2 650,279.2" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="250,252.0 650,252.0 650,77.6 789.2,77.6 789.2,421.2 650,421.2 650,279.2" fill="none" stroke="#20549d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(530.0 252.0) rotate(0.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(650.0 150.848) rotate(-90.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(730.736 77.6) rotate(0.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(789.2 276.88800000000003) rotate(90.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(708.464 421.2) rotate(180.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#20549d" transform="translate(650.0 338.84) rotate(-90.0)"/><polyline points="650,279.2 472.0,279.2 472.0,104.8 444.8,104.8 444.8,552.0" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="650,279.2 472.0,279.2 472.0,104.8 444.8,104.8 444.8,552.0" fill="none" stroke="#725189" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M-12 -12L10 0 -12 12Z" fill="#725189" transform="translate(546.76 279.2) rotate(180.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#725189" transform="translate(472.0 195.488) rotate(-90.0)"/><path d="M-12 -12L10 0 -12 12Z" fill="#725189" transform="translate(444.8 453.61600000000004) rotate(90.0)"/><circle cx="414" cy="407" r="22" stroke="white" stroke-width="3" fill="#126e65"/><text x="414" y="416" text-anchor="middle" font-size="26" fill="white" font-weight="700">1</text><circle cx="250" cy="185" r="22" stroke="white" stroke-width="3" fill="#ae461e"/><text x="250" y="194" text-anchor="middle" font-size="26" fill="white" font-weight="700">2</text><circle cx="650" cy="185" r="22" stroke="white" stroke-width="3" fill="#20549d"/><text x="650" y="194" text-anchor="middle" font-size="26" fill="white" font-weight="700">3</text><circle cx="472" cy="187" r="22" stroke="white" stroke-width="3" fill="#725189"/><text x="472" y="196" text-anchor="middle" font-size="26" fill="white" font-weight="700">4</text><text x="180" y="202" text-anchor="middle" font-size="25" fill="#ae461e" font-weight="600">左区</text><text x="753" y="210" text-anchor="middle" font-size="20" fill="#20549d" font-weight="600">右区</text><text x="300" y="513" text-anchor="middle" font-size="22" fill="#193f39" font-weight="600">双开门</text><text x="275" y="559" text-anchor="middle" font-size="23" fill="#126e65" font-weight="600">从门外开始</text><text x="590" y="559" text-anchor="middle" font-size="23" fill="#725189" font-weight="600">回到门外</text><rect x="669" y="487" width="14" height="43" rx="2" fill="#aeb9b1"/><text x="744" y="518" text-anchor="middle" font-size="21" fill="#193f39" font-weight="600">展板</text></svg></div>
+<div><div class="kicker" style="color:#1a5545">Fieldwork &nbsp; / &nbsp; Beijing</div>
+<h2>Where the scans meet</h2>
+<p style="color:#183936">The first recordings lost sight of the doorways between rooms. This four-part route gives the Beijing team a way to keep each doorway in view as they pass through. Rehearse the gallery loop in 3D before filming. The route follows the estimated floor plan.</p>
+<a href="index.html#route">Rehearse the route ↗</a><br><a href="film-guide.pdf">北京团队拍摄单 · PDF ↓</a></div>
+</section><section class="proposal" id="research">
+<div>
+<div class="kicker">Next phase &nbsp; / &nbsp; TeleAbsence · Proposed study</div>
+<h2>Can following a gesture bring us closer to the maker?</h2>
+<a class="link" href="https://www.media.mit.edu/groups/tangible-media/applicant-information/">MIT Tangible Media Group <svg class="go" aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+<div class="prose">
+<h3>A trace in the glaze</h3>
+<p>In my family’s studio archive, I can follow a pale line across one of Qiuli Si’s blue ceramics. I can’t tell where the artist paused. Today, a visitor can trace a line and see their own gesture return after two seconds. To learn where Si’s hand actually went, I’d need a recording.</p>
+<h3>One recording, two positions</h3>
+<p>With permission, I’d film Si pointing to a detail on a finished ceramic. One group would trace the recorded gesture in the air where it appears over the actual piece. A second group would trace the same footage on a screen beside it. Both groups would see the same ceramic and hear the same audio.</p>
+<h3>Feeling close and remembering accurately</h3>
+<p>I’d ask viewers how close they felt to the artist, then have them mark the path and pause on a blank outline. I’d compare those marks with the recording. A stronger feeling of connection could coexist with a less accurate memory.</p>
+<h3>Research context</h3>
+<p>The MIT Tangible Media Group’s <a href="https://dspace.mit.edu/handle/1721.1/158451">TeleAbsence</a> inspired me to ask what a physical object can carry across time. This is an independent project. The artist recording and comparison study are still proposals.</p>
+</div>
+</section>
+</main>
+<section class="credits" aria-label="Credits">
+<div><div class="kicker">Direction</div><p>Michael Qia Yu · Cornell University<br>Project direction and family studio materials.</p></div>
+<div><div class="kicker">Studio archive</div><p>Ceramics by Qiuli Si. Studio photographs and video supplied for private study.</p></div>
+<div><div class="kicker">Implementation</div><p>AI-assisted development with Codex. COLMAP camera alignment, Brush Gaussian training, Three.js geometry, WebGL rendering and MediaPipe hand tracking.</p></div>
+</section>
+<footer>After the Kiln &nbsp; / &nbsp; 2026 <a href="#top">Back to top ↑</a></footer>
+<script>
+const plates=[...document.querySelectorAll('figure img')];let index=0;
+document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+plates[index].className='';index=(index+(i?1:-1)+plates.length)%plates.length;plates[index].className='active';document.querySelector('#plate').textContent='0'+(index+1);
+});
+</script>
+</html>
