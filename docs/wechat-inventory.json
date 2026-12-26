@@ -167,20 +167,22 @@
       "date": "2018-12-06",
       "title": "司秋利当代陶瓷艺术--新作品欣赏",
       "url": null,
-      "state": "10:00 header, opening text and first photograph checked. Full sequence not verified.",
-      "candidate": "guangzhou-art-fair-2018",
+      "state": "PDF and photographs checked. Permalink unknown.",
+      "candidate": "two-blue-panels-2018",
       "relevance": "ceramics",
-      "note": "Same opening image as wx012. No additional work inferred."
+      "note": "Two vertical views and nine details. Opening repeats wx012. No titles, sizes or fair attribution. Shared team photograph with wx017.",
+      "sha256": "2334092df723b96f0a73b3ad0630a469efa2b3226d7d0286880c9634bc0eca03"
     },
     {
       "id": "wx017",
       "date": "2018-12-11",
       "title": "司秋利当代陶瓷艺术——新作品",
       "url": null,
-      "state": "23:52 text and captions read, framed view and detail inspected. Remaining photographs not individually matched.",
+      "state": "PDF and photographs checked. Permalink unknown.",
       "candidate": "porcelain-up-close-2018",
       "relevance": "ceramics",
-      "note": "150 × 300 cm newly fired work. No title supplied. 局部细节 belongs with the panel. 景德镇瓷博会团队合影 is a separate caption, not evidence the panel was exhibited."
+      "note": "One horizontal panel, 150 × 300 cm, and 16 details. Team photograph shared with wx016. No exhibition inferred.",
+      "sha256": "56e128b5be44903fb8cd6b6eabe73ba31e83ba29a132079f58a445f1fd9e9ea6"
     },
     {
       "id": "wx018",
