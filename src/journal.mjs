@@ -63,6 +63,10 @@ const dragonJune = (id,en,zh) => junePlate(13,id,en,zh);
 const flightJune = (id,en,zh) => junePlate(16,id,en,zh);
 // Both source PDFs contain the identical team photograph.
 const expoJune = day => junePlate(13,109,'Archive photograph. The team at the Jingdezhen Porcelain Expo, reproduced in both June portfolios.','资料照片，景德镇瓷博会团队合影。6月13日与16日两篇图文均收录此照。',day);
+const fortunePlate = (id,en,zh) => junePlate(22,id,en,zh);
+const lovePlate = (id,en,zh) => picture(
+  '/press/selected-2019/2019-10-19X'+id+([55,130].includes(id)?'.png':'.jpg'),
+  en+' · Qiuli Si, WeChat, 19 October 2019',zh+' · 图源：司秋利微信公众号，2019年10月19日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -222,7 +226,7 @@ export const stories = [
         'The profile follows Si from painting in Beijing to the ceramics team he formed in 2015. It describes a process of building up the surface and painting across it. The team’s experiments included a panel 8.7 metres long, 2.8 metres wide and 16 millimetres thick.',
         '报道从司秋利在北京的绘画经历写到他在2015年组建的陶瓷研究团队。塑形、堆雕、绘画，几种手法在同一块瓷板上展开。团队的试验中，有一块瓷板长8.7米、宽2.8米，厚度为16毫米。'),
     ],
-    links:[['/journal/anima-mundi-coin/',t('The coin record and the title Anima Mundi','纪念币资料中的 Anima Mundi')],['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
+    links:[['/journal/love-2019/',t('Compare the October portfolio titled Love','对照10月题为《爱》的图文')],['/journal/anima-mundi-coin/',t('The coin record and the title Anima Mundi','纪念币资料中的 Anima Mundi')],['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
     sources:[annotated(sinaVatican,'The report covers the 2019 collection, the 2022 visit and the documents and photographs reproduced on this page.','原文报道2019年作品入藏、2022年的访问，以及本页所载相关文献与照片。')],
   },
   {
@@ -347,6 +351,73 @@ export const stories = [
     ],
     links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
     sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+  },
+  {
+    id:'love-2019',date:'2019-10-19',category:t('Selected works · Ceramic art','单件与组作 · 陶瓷艺术'),
+    title:t('Love, from a band of gold to the edge of the panel','《爱》：从一道金黄看到瓷板边缘'),
+    description:t('Above a visitor’s head, a streak of gold runs almost the width of Qiuli Si’s Love. Seven close views follow the colour into the folds and hollows of the relief.','参观者抬头望去，一道金黄几乎横贯《爱》的上部。沿着七张局部照片，目光从这道亮色移向起伏的陶瓷表面。'),
+    hero:lovePlate(55,'Qiuli Si, Love (爱), vertical ceramic relief with a viewer. The October caption reads 380 × 180 cm.','司秋利《爱》，竖幅陶瓷浮雕与观者。10月原图注为380 × 180厘米。'),
+    sections:[
+      part('At the crossing','两道亮色相遇处',
+        'A second line of gold runs down the centre. From where the visitor stands, the two bands seem to meet. Move closer and a ridge of red comes between them. A narrow blue seam follows its edge, cutting into the yellow like a pen stroke.',
+        '顺着横向的金黄往下看，画面中间还有一束金色直落而下。远看两道亮色交会，走近才发现，一脊红色从中穿过。紧贴红色边缘的一线深蓝，像落笔时划进了黄色里。',
+        lovePlate(114,'Love, detail. A red ridge interrupts the yellow band.','《爱》局部，横向的黄色被隆起的红色截断。')),
+      part('Three lines beginning with love','三个“爱”字',
+        'The studio’s October text opens with a thought about giving love. Then the word returns at the beginning of three short lines, each time followed by a pause. There is a similar pleasure in looking for a shape as it recurs. Here a fine line curls back on itself. In another view the curve closes around a patch of blue.',
+        '10月的图文从给予他人以爱写起。接下来的三行短诗，每一行都以“爱”字开头，逗号处稍作停顿，再接下去。翻看局部照片，也能遇见这样似曾相识的起笔。一根细线回转过来，另一个局部中，弧线已将一片蓝围在其中。',
+        lovePlate(86,'Love, detail. A long curve doubles back above a wash of red.','《爱》局部，红色上方，一道长弧折回。'),
+        ),
+      part('The outer contour','轮廓之外',
+        'At the bottom of the photograph a sliver of the dark mount comes into view. Only here does the scale of the close-up become clear. What looked like a line drawn across the blue is the very edge of the ceramic, dipping and rising again.',
+        '照片下方露出一小片深色背板，到这里才看清镜头离作品有多近。那道看似画在蓝色上的曲线，原来就是陶瓷本身的边缘，一路低下去，又缓缓抬起。',
+        lovePlate(126,'Love, detail. The curved edge against the dark backing.','《爱》局部，深色背板衬出弯曲的边缘。'))
+    ],
+    gallery:[
+      lovePlate(106,'Love, detail. An oval enclosing blue and violet.','《爱》局部，椭圆形线条内的蓝与紫。'),
+      lovePlate(110,'Love, detail. Thin strands meet a small knot of red.','《爱》局部，细线在一小团红色处聚拢。'),
+      lovePlate(118,'Love, detail. A red fold meets the outer edge.','《爱》局部，红色褶面延伸到边缘。'),
+      lovePlate(122,'Love, detail. A fleck of yellow beside a dark diagonal.','《爱》局部，深色斜线旁的一点黄色。'),
+      lovePlate(130,'Jingdezhen Porcelain Expo team photograph reproduced with the portfolio.','图文所附景德镇瓷博会团队合影。')
+    ],
+    links:[['/catalogue/page-02/',t('Compare the photograph on catalogue page 2','对照图册第2页的照片')],['/works/qs-c-007/',t('Kindheartedness in the Works archive','作品档案中的《仁爱》')],['/journal/kindheartedness-vatican-archive/',t('The collection history of Kindheartedness','《仁爱》的入藏记录')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 19 October 2019','司秋利微信公众号 · 2019年10月19日',null,'司秋利当代陶瓷艺术《爱》 SiQiuLi Contemporary Ceramic Art 〈love〉','zh-Hans'),
+      'The October portfolio calls the work Love. Catalogue page 2 shows the same composition and viewer with a different framing, with the same dimensions, under the title Kindheartedness (仁爱). The relationship between the two titles remains undocumented. This portfolio follows the October caption.',
+      '10月图文题作《爱》。图册第2页题作《仁爱》，尺寸相同，构图与观者也相符，照片取景范围略有不同。两种题名的关系尚无明确说明，本文沿用10月原题。')]
+  },
+  {
+    id:'happiness-and-longevity-2019',date:'2019-06-22',category:t('Selected works · Ceramic art','单件与组作 · 陶瓷艺术'),
+    title:t('Writing longevity in liquid clay','《福寿齐天》：用瓷浆写一个“寿”字'),
+    description:t('In Qiuli Si’s Happiness and Longevity, a pale line sweeps across a field of crimson and violet. To find the Chinese character at its heart, start with the long horizontal stroke.','司秋利的《福寿齐天》里，一道浅色的线掠过绛红与紫色。要从纵横交错的线条间读出一个“寿”字，不妨从那一长横看起。'),
+    hero:fortunePlate(41,'Qiuli Si, Happiness and Longevity (福寿齐天, Fushou Qitian). Framed vertical panel, captioned 120 × 240 cm.','司秋利《福寿齐天》，竖幅带框全景，原图注为120 × 240厘米。'),
+    sections:[
+      part('A stroke with a shadow','横画下的影子',
+        'Look just below the long stroke. A fine dark line runs alongside it, disappearing as the stroke narrows. Si wrote 寿 (shou, longevity) in ceramic slurry. Where the liquid gathered, the line stands proud of the glaze and casts its own shadow.',
+        '长横下面，贴着笔画走向有一线暗影，到了笔画收细处便渐渐隐去。司秋利用陶瓷料浆书写“寿”字。料浆积得厚的地方，笔画高出釉面，落下自己的影子。',
+        fortunePlate(67,'Happiness and Longevity, detail. The pale horizontal stroke tapers to the right.','《福寿齐天》局部，浅色长横向右渐细。')),
+      part('A wish in pictures','字里有画',
+        'The studio points out two more ways to read the wish in the title. Shouxing, the star god of longevity, appears alongside peaches associated with long life. Seen in a tall, narrow detail, the strokes that describe a figure and those that form a character share the same restless rhythm.',
+        '工作室在图文里还点出了寿星和寿桃。同一个祝愿，既可以读出来，也可以从画中认出来。顺着这张狭长的局部往下看，勾勒人物的线条和构成文字的笔画，时而疾走，时而停驻。',
+        fortunePlate(98,'Happiness and Longevity, detail. Long upward sweeps above a cluster of shorter strokes.','《福寿齐天》局部，长线从密集的短笔间向上挑起。')),
+      part('Between the strokes','笔画之间',
+        'The last photographs turn away from the writing. In one, an orange centre has a pale rim and a halo of fine pink dots. Back in the full view, hundreds of such small shifts in colour give the violet ground its cloudy depth.',
+        '图文快到末尾时，镜头移开了笔画。一点橙色，外面围着浅色的边，再往外是一圈细密的粉红颗粒。回到全景里看，这样细小的色泽变化连成一片，紫色底子也就有了云雾般的深浅。',
+        fortunePlate(118,'Happiness and Longevity, detail. An orange centre ringed in white.','《福寿齐天》局部，白色环绕的橙色斑点。'))
+    ],
+    gallery:[
+      fortunePlate(49,'Happiness and Longevity. Still from the WeChat video player. Footage unavailable.','《福寿齐天》，微信视频封面静帧，未收录视频。'),
+      fortunePlate(90,'Happiness and Longevity, detail. Overlapping loops and scattered dots.','《福寿齐天》局部，环线与飞点交叠。'),
+      fortunePlate(94,'Happiness and Longevity, detail. A small loop within a larger curve.','《福寿齐天》局部，大弧线中的小圆圈。'),
+      fortunePlate(108,'Happiness and Longevity, detail. A pale oval against purple.','《福寿齐天》局部，紫色上的浅色椭圆。'),
+      fortunePlate(109,'Happiness and Longevity, detail. A stroke broadens around a blue spot.','《福寿齐天》局部，蓝点旁铺宽的笔画。'),
+      fortunePlate(113,'Happiness and Longevity, detail. A diagonal tipped with blue.','《福寿齐天》局部，斜线末端的一点蓝。'),
+      fortunePlate(117,'Happiness and Longevity, detail. Crimson dissolves into pale pink.','《福寿齐天》局部，绛红晕入淡粉。'),
+      fortunePlate(122,'Happiness and Longevity, detail. Blue and yellow marks on raised lines.','《福寿齐天》局部，隆起的线条上散落蓝黄两色。'),
+      picture('/press/selected-2019/2019-06-13X109.png','Jingdezhen Porcelain Expo team photograph · Qiuli Si, WeChat, 22 June 2019','景德镇瓷博会团队合影 · 图源：司秋利微信公众号，2019年6月22日')
+    ],
+    links:[['/journal/beijing-art-expo-2018/',t('Fushou Qitian at the Beijing Art Expo','北京艺术博览会上的《福寿齐天》')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 22 June 2019','司秋利微信公众号 · 2019年6月22日',null,'司秋利当代陶瓷艺术 《福寿齐天》 SiQiuli Contemporary ceramic art','zh-Hans'),
+      'The title, measurements and account of the imagery follow the June portfolio. The 2018 Beijing fair report discusses the work under its Chinese title. The photograph of Dragon and Phoenix on that page is a catalogue comparison.',
+      '题名、尺寸和图像释读依据6月图文。2018年北京艺博会报道提及《福寿齐天》，该报道页面的首图《龙凤呈祥》为图册参照。')]
   },
   {
     id:'flying-apsaras-2019',date:'2019-06-16',category:t('Selected works · Porcelain painting','单件与组作 · 瓷板画'),
@@ -783,7 +854,7 @@ export const stories = [
         'Sina Collectibles reports that an American collector acquired two original works and five ceramic panel derivatives at the fair. The reported RMB 1.673 million covers all seven pieces. The report gives no individual price for either original.',
         '据新浪收藏报道，一位美国藏家在展会上购入两件原作和五件瓷板衍生品。报道所列167.3万元人民币为七件合计金额，未单列两件原作各自的价格。'),
     ],
-    links:[['/works/qs-c-004/',t('Dragon and Phoenix · work record','龙凤呈祥 · 作品档案')]],
+    links:[['/journal/happiness-and-longevity-2019/',t('Look closely at Happiness and Longevity','细看《福寿齐天》')],['/works/qs-c-004/',t('Dragon and Phoenix · work record','龙凤呈祥 · 作品档案')]],
     sources:[annotated(expo,'Fair coverage with works shown, a reported sale and photographs of several ceramic panels.','艺博会报道，包含参展作品、成交报道及多件瓷板画照片。')],
   },
 ];
