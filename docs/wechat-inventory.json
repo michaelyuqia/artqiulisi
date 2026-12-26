@@ -401,6 +401,28 @@
       "relevance": "ceramics",
       "note": "Flying Apsaras vertical 120 × 240 cm p2 X41. Details p3 X60, p4 X61, p5 X81 X85, p6 X86 X90, p7 X91 X95. p8 X96 identical to wx036 X109. January 3 Feitian 300 × 150 cm unresolved. Do not conflate with Roaring Waves.",
       "sha256": "86d82d966780d3fe6d85c5c028c76a6b4a5d235228ff215836f7d8048b5f9ec2"
+    },
+    {
+      "id": "wx038",
+      "date": "2019-06-22",
+      "title": "司秋利当代陶瓷艺术 《福寿齐天》 SiQiuli Contemporary ceramic art",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "happiness-and-longevity-2019",
+      "relevance": "ceramics",
+      "note": "Vertical 120 × 240 cm p1 X41. Player still X49 pp1–2. Details pp3–11 X67 X90 X94 X98 X108 X109 X113 X117 X118 X122. Expo group X123 p12 matches wx036 X109. Beijing contextual hero is Dragon and Phoenix.",
+      "sha256": "b6af1bbfd679a9cc1e43fab905f69907ae40511f6ee7ad8e95831546a020759a"
+    },
+    {
+      "id": "wx039",
+      "date": "2019-10-19",
+      "title": "司秋利当代陶瓷艺术《爱》 SiQiuLi Contemporary Ceramic Art < love >",
+      "url": null,
+      "state": "PDF and static photographs checked. No footage. Permalink unknown.",
+      "candidate": "love-2019",
+      "relevance": "ceramics",
+      "note": "Vertical 380 × 180 cm p1 X55. Details pp3–9 X86 X106 X110 X114 X118 X122 X126. Group p9 X130 watermarked. Composition and viewer match catalogue p2 QS-C-007 but title differs. No collection claim transferred.",
+      "sha256": "e419c3e5bb21b97d126873bb5b16373ded76983864d7260244a9f7b5041ee1b4"
     }
   ],
   "start": "2018-11-01",
