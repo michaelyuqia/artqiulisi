@@ -78,6 +78,13 @@ const soulPlate = (id,en,zh) => picture(
 const snowPlate = (id,en,zh) => picture(
   id===79 ? expoTeam : '/press/archive-2020-2023/2020-01-09X'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 9 January 2020',zh+' · 图源：司秋利微信公众号，2020年1月9日');
+const decPlate = (id,en,zh) => {
+  const day=Number(id.slice(0,2));
+  const ext=day===11 && Number(id.slice(3))>=75 ? 'jpg' : 'png';
+  return picture('/press/portfolio-2018/'+id+'.'+ext,en+' · Qiuli Si, WeChat, '+day+' December 2018',zh+' · 司秋利微信公众号，2018年12月'+day+'日');
+};
+const viewpoint = (n,en,zh) => picture('/press/gallery-views/view-'+n+'.jpg',
+  en+' · Studio archive, 3 December 2026',zh+' · 工作室影像档案，2026年12月3日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -108,6 +115,29 @@ export const stories = [
     sources:[source('Artron · Lot 0732','雅昌拍卖图录 · 第0732号拍品','https://auction.artron.net/paimai-art5271870732?platform=tulu&os=android','司秋利 2022年作 幽静','zh-Hans'),
       annotated(source('Qiuli Si · WeChat, 18 December 2026','司秋利微信公众号 · 2026年12月18日',null,'落槌！司秋利当代陶瓷艺术作品《幽静》于上海嘉禾2026秋拍一锤定音','zh-Hans'),'Saleroom and installation photographs, with dimensions of the work.','拍卖现场、作品陈列照及尺寸。'),notice,
       source('Shanghai Jiahe · Evening sale on Artron','上海嘉禾 · 雅昌夜场图录','https://auction.artron.net/special_detail/PZ2101056'),cns]
+  },
+  {
+    id:'gallery-sightlines',date:'2026-12-03',category:t('Gallery walk · Four viewpoints','展厅漫步 · 四个视点'),
+    title:t('Between the panels','瓷板之间'),
+    description:t('Stand beside the red relief and look down the aisle. Move a little to the right and a blue panel comes into view. Four photographs trace how one work leads the eye to the next.','站在红色浮雕旁，沿通道望去。视线稍向右移，另一幅蓝色竖板便露了出来。跟着四张现场照片，看看作品之间怎样彼此引路。'),
+    hero:viewpoint(1,'01 · Across the aisle, a yellow diagonal beyond the red relief.','01 · 隔着通道，红色浮雕的远处是一道斜向的黄。'),
+    viewpoints:['aisle','edge','turn','opening'],
+    sections:[
+      part('Along the frame','沿着框边',
+        'Keep the red folds on your left. Their frame now hides most of the blue around them. The rows of tiles lead towards a long band of colour at the far end of the room. Halfway there, a second frame comes into sight, its base casting a dark line across the floor.',
+        '把红色褶皱留在左手边。换个角度，厚实的外框挡住了大片蓝色。地砖的接缝向里延伸，尽头是一道横向的彩带。目光行至半途，另一座展架显露出来，底座在地面投下一线暗影。',
+        viewpoint(2,'02 · The side of the first frame and the tiled passage.','02 · 第一座展架的侧面与铺砖通道。')),
+      part('Around the corner','转过展架',
+        'The tall blue panel fills the left side of this view. A much narrower gap on the right reveals a red line looping down a pale surface. Notice the two outlines. One follows the straight edge of its frame. The other swells and narrows with each bend.',
+        '蓝色竖板占据视野左侧。右侧的窄隙里，一道红线沿着浅色表面盘旋而下。两件作品的外缘尤其耐看，一边顺着画框笔直落下，一边随着转折时宽时窄。',
+        viewpoint(3,'03 · Blue panel in the foreground, looping red form beyond.','03 · 近处的蓝色竖板与远处回旋的红色。')),
+      part('The opening widens','视野打开',
+        'Find the same red curve again. With more of the back wall visible, a second irregular outline appears beside it. The space between the two foreground frames now holds a small exhibition of its own.',
+        '再找一找刚才那道红色曲线。后墙露出更多，旁边又出现一件轮廓不规则的作品。透过前方两座展架之间的空隙望去，恰好框出一场小展览。',
+        viewpoint(4,'04 · A wider view towards the curtained wall.','04 · 从两座展架之间望向帷幕。'))
+    ],
+    links:[['/journal/two-blue-panels-2018/',t('Look closer at relief in the 2018 portfolio','近看2018年图志里的浮雕细节')]],
+    sources:[annotated(source('Studio photographic archive','工作室摄影档案',null,'Gallery views · 展厅现场','en'),'Four photographs dated 3 December 2026. The sequence follows sightlines through the room.','四张照片拍摄于2026年12月3日，依展厅中的视线变化编排。')]
   },
   {
     id:'shanghai-tai-art-museum', place:'exhibitions', date:'2026-09-16', category:t('Exhibition','展览纪实'),
@@ -901,7 +931,8 @@ export const stories = [
     sections:[
       part('After the fair, a change of distance','展后，镜头走近瓷面',
         'On 11 December, Si’s WeChat account turned back to the kiln. The post 《司秋利当代陶瓷艺术——新作品》 gives the dimensions of a newly fired panel as 150 × 300 cm. In the photograph of the framed work, small rings gather at the left and a pale sweep rises at the right. A close-up brings the eye almost level with the surface. A thin edge doubles back on itself and casts a shadow deep enough to disappear into.',
-        '12月11日，公众号《司秋利当代陶瓷艺术——新作品》把目光带回窑边。这件刚出炉的作品，画幅为150 × 300厘米。看带框的全景，左侧聚着一串串小小的圆环，右侧一道浅色向上扬起。再看标作“局部细节”的特写，视线几乎贴着瓷面，一道薄边翻折回来，底下投出一道深影。'),
+        '12月11日，公众号《司秋利当代陶瓷艺术——新作品》把目光带回窑边。这件刚出炉的作品，画幅为150 × 300厘米。看带框的全景，左侧聚着一串串小小的圆环，右侧一道浅色向上扬起。再看标作“局部细节”的特写，视线几乎贴着瓷面，一道薄边翻折回来，底下投出一道深影。',
+        decPlate('11X64','Qiuli Si, newly fired ceramic panel, 150 × 300 cm. Framed view.','司秋利，新出炉的陶瓷作品，150 × 300厘米，带框全景。')),
       part('A turn of orange','一抹翻卷的橙色',
         'The next morning, the portfolio 《司秋利当代陶瓷艺术》 opened with a vertical image. Si’s name runs down the margin. Against the blue, an orange curl catches the eye first. Follow the little flecks above it and the movement changes direction, fanning out into a pale arc that draws the eye back up the page.',
         '12月12日上午，《司秋利当代陶瓷艺术》以一张竖版图页开篇，右侧竖排着艺术家的名字。蓝色之中，最先映入眼帘的是一抹向内翻卷的橙色。顺着上方零星的亮点看去，目光又从卷曲处散开，沿着一道浅色弧线回到页首。'),
@@ -916,9 +947,62 @@ export const stories = [
         'In the December photograph of Dragon and Phoenix, a red curl is easy to miss against the expanse of blue. The close-up gives it the proportions of a vessel. A bright lip catches the light, then disappears into the shadow of the next fold.',
         '在《龙凤呈祥》的全景中，一点红很容易隐没在大片蓝色里。镜头贴近，那道卷起的红边竟有了器皿口沿的样子。光落在凸起的薄边上，又消失在下一道褶皱的阴影中。'),
     ],
+    galleryTitle:t('11 December · Sixteen details of the 150 × 300 cm panel','12月11日 · 150 × 300厘米瓷板的十六幅局部'),
+    gallery:[
+      decPlate('11X66','Detail of the 150 × 300 cm panel. A pale fold beside two blue rings.','150 × 300厘米瓷板局部。浅色褶皱旁的两枚蓝环。'),
+      decPlate('11X71','A dark ridge seen at a low angle.','低处斜望一道深色凸棱。'),
+      decPlate('11X75','A rounded form shifts from amber to blue.','圆弧表面由琥珀色转入蓝色。'),
+      decPlate('11X79','A red edge curls into a tight spiral.','红色薄边向内紧卷。'),
+      decPlate('11X83','Dark lines cross a pale, folded surface.','深色线条横穿浅色的折面。'),
+      decPlate('11X87','Small open rings cluster on the blue ground.','一簇小环散落在蓝底上。'),
+      decPlate('11X91','Yellow and blue meet along a broken edge.','黄与蓝在参差的边缘交汇。'),
+      decPlate('11X92','A red fold rises behind dark ridges.','深色凸棱后方立起一片红。'),
+      decPlate('11X96','Orange traces the crest of a low fold.','一线橙色勾出低矮的褶脊。'),
+      decPlate('11X100','An oblique view across the broken surface.','斜望高低起伏的瓷面。'),
+      decPlate('11X101','A banded ridge tapers towards the right.','带有条纹的凸棱向右收细。'),
+      decPlate('11X105','A dark line curves around a pale pool.','深色线条绕过一片浅色。'),
+      decPlate('11X106','Two adjacent folds seen from above.','俯看两片相邻的褶皱。'),
+      decPlate('11X110','Fine lines cross an angular patch of white.','细线穿过一块棱角分明的白。'),
+      decPlate('11X111','The shadow under a lifted edge.','翘起的薄边下方投出深影。'),
+      decPlate('11X115','A final view along the ridges of the panel.','沿着瓷面起伏的棱线望去。')
+    ],
+    links:[['/journal/two-blue-panels-2018/',t('Two vertical panels and the shared Jingdezhen team photograph','两幅竖版瓷板与两篇推文共用的景德镇团队合影')]],
     sources:[
+      annotated(source('Qiuli Si · WeChat · 11 December 2018','司秋利微信公众号 · 2018年12月11日',null,'司秋利当代陶瓷艺术——新作品','zh-Hans'),'One framed view and sixteen details. The studio gives the dimensions in this order and supplies no title.','原文按150 × 300厘米标注画幅，未列作品名。全景一张，局部十六张。'),
       annotated(source('Qiuli Si · WeChat · 25 December 2018','司秋利微信公众号 · 2018年12月25日',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'Dragon and Phoenix, full view and details.','《龙凤呈祥》全景及局部。'),
     ],
+  },
+  {
+    id:'two-blue-panels-2018', date:'2018-12-06', category:t('Portfolio · Ceramic relief','作品图志 · 陶瓷浮雕'),
+    title:t('Where blue ends and relief begins','两幅蓝色瓷板，越过边界的两种方式'),
+    description:t('Look first at the lower edge. On one of Qiuli Si’s panels a dark fold dips below the blue rectangle. On the other, a flash of yellow breaks through at the left.','不妨先看下沿。一幅蓝色瓷板的深色褶皱探出底边，另一幅的明黄则从左侧跃出。'),
+    hero:decPlate('06X60','First panel, full view. A pale streak descends between two blues.','第一幅全貌。两片深浅不同的蓝之间，垂下一道亮色。'),
+    sections:[
+      part('Where the light stops','光线止住的地方',
+        'From a few steps away the bright passage down the first panel looks almost continuous. Up close it breaks into separate edges. One curls over like the lip of a shell. Its upper rim takes the light, while the hollow just below it falls into shadow.',
+        '隔着几步看，第一幅画面中央的亮色几乎连成一片。走近了，才分得出一道道错落的边缘。其中一处像贝壳的唇口，薄边翻起，迎光的一线很亮，下面的凹处却隐入暗影。',
+        decPlate('06X76','Detail. A striped edge turns back above a dark recess.','局部。带有条纹的边缘翻折，露出下方的暗部。')),
+      part('A diagonal in yellow','循着斜线看',
+        'In the second photograph of a complete panel, the eye travels the other way. Follow the yellow from the lower left towards the top right. What seems at first to be a single brushstroke is a succession of upright ridges, each casting a small shadow of its own.',
+        '再看第二幅全景，视线转了方向。沿着左下角的黄色向右上方望去，远看像一笔扫过，近看却是一道道立起的棱，每一道都有自己的投影。',
+        decPlate('06X88','Second panel, full view. The diagonal crosses the left edge of the blue field.','第二幅全貌。斜向的黄色越过蓝色画面的左缘。')),
+      part('From colour to relief','从色彩到浮雕',
+        'The studio describes a long sequence of painting, sculpting and firing. A photograph taken almost level with the yellow makes the sculpting especially clear. A thin wall rises from a pool of colour. Seen from the front again, it all but disappears into the diagonal.',
+        '工作室写到从绘画、塑形到烧成所经历的漫长过程。镜头几乎贴着黄色的表面时，塑形的痕迹格外清楚。一片薄壁从色块间立起，退回正面再看，又几乎融进那道斜线。',
+        decPlate('06X96','Detail. Light catches the tip of a raised yellow plane.','局部。黄色薄壁的尖端接住了光。'))
+    ],
+    gallery:[
+      decPlate('06X63','Pale folds tipped with orange against deep blue.','深蓝衬出褶皱边缘的橙色。'),
+      decPlate('06X68','Two dark ledges seen from above.','从上方看两道深色的凸棱。'),
+      decPlate('06X72','A passage of orange dissolves into small flecks.','橙色在边缘散成细点。'),
+      decPlate('06X80','Blue lines follow the bends of a pale ridge.','蓝线沿浅色凸起转折。'),
+      decPlate('06X84','A broken line of pale beads against blue.','蓝底上断续排列的浅色珠点。'),
+      decPlate('06X92','Yellow edges enclose small pockets of blue.','黄色的边缘围出一小块一小块蓝。'),
+      decPlate('06X100','A pale line curls beneath two projecting forms.','两处凸起下方，一根浅色线条回旋。'),
+      decPlate('06X104','The team at the Jingdezhen ceramics expo. A photograph shared by both December posts.','景德镇瓷博会团队合影。两篇十二月图志均刊有这张照片。')
+    ],
+    links:[['/journal/porcelain-up-close-2018/',t('Look across the horizontal panel of 11 December','再看12月11日的横幅瓷板')],['/journal/guangzhou-art-fair-2018/',t('The earlier appearance of the opening photograph','首图在11月的刊载记录')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 6 December 2018','司秋利微信公众号 · 2018年12月6日',null,'司秋利当代陶瓷艺术--新作品欣赏','zh-Hans'),'The 10 am portfolio gives no individual titles or dimensions. The opening view also appeared on 26 November.','上午10时发布。原文未列两幅作品的名称和尺寸，开篇照片亦见于11月26日的推文。')]
   },
   {
     id:'jingdezhen-ceramics-expo-2018', date:'2018-11-14', category:t('Interview','访谈'),
