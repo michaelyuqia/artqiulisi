@@ -47,6 +47,15 @@ export async function staffCall(client,p){
  if(error||data==null)throw error||Error('No confirmation')
  return data
 }
+// A buyer may have answered between visits to the same case. Re-read the
+// existing authorized endpoint even if a prior queue row holds full messages.
+export async function readCase(client,previous,line,contact=''){
+ const current=await staffCall(client,{op:'case',id:previous.id})
+ if(current.id!==previous.id||current.summary||!Number.isSafeInteger(current.rev)||
+  current.rev<previous.rev||!current.lines?.some(item=>item.line===line)||
+  contact&&current.contactId!==contact)throw Error('Stale version')
+ return current
+}
 function el(parent,tag,text='',cls=''){
  const node=document.createElement(tag)
  node.className=cls
@@ -418,10 +427,9 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   const previous=receipts.find(r=>r.id===receiptId)
   return operation(async()=>{
    status('Checking latest messages… · 正在核对最新消息…')
-   const current=await staffCall(client,{op:'case',id:receiptId})
+   const current=await readCase(client,previous,line,contact)
    if(!alive())return
-   const item=current.lines?.find(l=>l.line===line)
-   if(!item||current.id!==receiptId||!Number.isSafeInteger(current.rev)||current.rev<previous.rev)throw Error()
+   const item=current.lines.find(l=>l.line===line)
    // Do not silently drop a specialist form or copy it into a different decision.
    const prior=previous.lines.find(l=>l.line===line)
    if(drafts.size&&(!current.canRespond||closed(item.status)||prior.changed!==item.changed||
@@ -608,12 +616,10 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     if(waiting(l))el(who,'small','Buyer replied · 买家已回复')
     const open=button(card,'Open · 查看',()=>{
      const openDetail=()=>{receiptId=r.id;line=l.line;draw();focus(main.querySelector('h3'))}
-     if(!r.summary)return openDetail()
      return operation(async()=>{
       status('Opening request… · 正在打开…')
-      const current=await staffCall(client,{op:'case',id:r.id})
+      const current=await readCase(client,r,l.line,contact)
       if(!alive())return
-      if(current.id!==r.id||current.summary||!current.lines?.some(x=>x.line===l.line))throw Error()
       receipts=receipts.map(x=>x.id===r.id?current:x)
       status('');openDetail()
       requestAnimationFrame(()=>{if(alive()&&receiptId===r.id)focus(main.querySelector('h3'))})
