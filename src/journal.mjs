@@ -5,6 +5,9 @@ const annotated = (reference,en,zh) => ({ ...reference,note:t(en,zh) });
 const picture = (src, en, zh) => ({ src, caption:t(en,zh) });
 const part = (en,zh,bodyEn,bodyZh,image) => ({title:t(en,zh),body:t(bodyEn,bodyZh),image});
 const catalogue = (image,en,zh) => picture(image,en+' · Studio catalogue',zh+' · 工作室图册');
+const bookletPlate = (id,en,zh) => picture('/press/studio-booklet-2018/X'+id+'.png',
+  en+' · Dadi Art Center, via Qiuli Si on WeChat, 12 December 2018',
+  zh+' · 大地艺术中心，载于司秋利微信公众号，2018年12月12日');
 const nirvana = (id,en,zh) => picture('/press/nirvana-rebirth-2023/'+id+'.jpg',en+' · Qiuli Si, WeChat',zh+' · 图源：司秋利微信公众号');
 const shanghai = (file,en,zh) => {
   const [month,day] = file.split('-');
@@ -12,7 +15,7 @@ const shanghai = (file,en,zh) => {
     en+' · Qiuli Si on WeChat, '+day+(month==='09'?' September':' December')+' 2026',
     zh+' · 图源：司秋利微信公众号，2026年'+Number(month)+'月'+day+'日');
 };
-const notice = annotated(source('TAM · Exhibition announcement, 10 September 2026','TAM 展讯 · 2026年9月10日',null,'TAM 展览丨《丈量之火——司秋利的巨幅陶瓷》将于泰美术馆开展！','zh-Hans'),'Curatorial essay by Du Xiyun and the illustrated entry for Youjing, preserved in the Qiuli Si WeChat archive.','司秋利微信公众号存档，收录杜曦云策展文章及《幽静》图版。');
+const notice = annotated(source('TAM · Exhibition announcement, 10 September 2026','TAM 展讯 · 2026年9月10日',null,'TAM 展览丨《丈量之火——司秋利的巨幅陶瓷》将于泰美术馆开展！','zh-Hans'),'Du Xiyun’s essay, installation views and illustrated checklist. Dimensions follow the captions in their original order. The plate of Youjing accompanies the linked auction story.','司秋利微信公众号存档，含杜曦云策展文章、现场照片及作品图版。尺寸顺序依原图注。《幽静》图版见关联的拍卖报道。');
 const winter = (id,en,zh) => {
   const day = Number(id.slice(0,2));
   return picture('/press/winter-2018/'+id+'.jpg',en+' · Qiuli Si on WeChat, '+day+(day===3?' January 2019':' December 2018'),zh+' · 司秋利微信公众号，'+(day===3?'2019年1月':'2018年12月')+day+'日');
@@ -28,8 +31,6 @@ const jingdezhen = source('Huayu Fashion Commentary, via Sohu','华娱时尚点�
 const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml','当代陶瓷艺术创始人司秋利作品北京艺博会引发关注','zh-Hans');
 const sinaVaticanImage = (file,en,zh) => picture('https://n.sinaimg.cn/spider20230317/'+file+'.png',
   en+' · Xin Shixian, via Sina News',zh+' · 新视线，新浪新闻刊载');
-const coinImage = (file,en,zh) => picture('https://www.numismatica-visual.es/wp-content/uploads/2022/10/'+file+'.jpg',
-  en+' · Numismática Visual',zh+' · Numismática Visual');
 
 const labaImage = (file,en,zh) => picture('https://static.wixstatic.com/media/c11f9d_'+file,
   en+' · John R. Invina / The Beverly Arts',zh+' · John R. Invina 摄，The Beverly Arts 刊载');
@@ -107,6 +108,16 @@ const roarAugust = (id,en,zh) => picture('/press/kuanglan-2019/0822-'+id+(id===7
   en+' · Qiuli Si, WeChat, 22 August 2019',zh+' · 司秋利微信公众号，2019年8月22日');
 const roarSeptember = (id,en,zh) => picture('/press/kuanglan-2019/0924-'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 24 September 2019',zh+' · 司秋利微信公众号，2019年9月24日');
+const surfaceView = (day,id,en,zh) => {
+  const [date,cn] = {'0108a':['8 January','1月8日'],'0108b':['8 January','1月8日'],'0110':['10 January','1月10日'],'0812':['12 August','8月12日']}[day];
+  return picture('/press/process-2019/'+day+'-'+id+'.jpg',en+' · Qiuli Si, WeChat, '+date+' 2019',zh+' · 司秋利微信公众号，2019年'+cn);
+};
+const interiorStudy = (number,en,zh) => {
+  const code = 'sql16'+String(number).padStart(4,'0');
+  return picture('/press/interiors-2019/'+code+(number===1?'.png':'.jpg'),
+    code+' · '+en+' · Qiuli Si, WeChat, 27 July 2019',
+    code+' · '+zh+' · 司秋利微信公众号，2019年7月27日');
+};
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -164,7 +175,7 @@ export const stories = [
   {
     id:'shanghai-tai-art-museum', place:'exhibitions', date:'2026-09-16', category:t('Exhibition','展览纪实'),
     title:t('Measuring Fire: Qiuli Si’s monumental ceramics','丈量之火：司秋利的巨幅陶瓷'),
-    description:t('How do you take in a ceramic painting seven metres tall? At Tai Art Museum in Shanghai, a staircase offered one answer. Curator Du Xiyun brought together more than a decade of Qiuli Si’s experiments with porcelain and fire.','一幅七米高的瓷板画，怎样才能看清它的细部？在上海泰美术馆，一段楼梯给出了答案。策展人杜曦云以尺度为线索，串起司秋利十余年来对瓷与火的探索。'),
+    description:t('How do you take in a ceramic painting seven metres tall? At Shanghai’s Tai Art Museum, the first clue lay in the curve of a boat below it. Curator Du Xiyun brought together more than a decade of Qiuli Si’s experiments with porcelain and fire.','一幅七米高的瓷板画，怎样才能看清它的细部？在上海泰美术馆，不妨先看画下那一弯船身。策展人杜曦云以尺度为线索，串起司秋利十余年来对瓷与火的探索。'),
     hero:picture('https://i2.chinanews.com.cn/simg/ypt/2026/260917/ac5b86b1-f1ef-42ba-9dc0-d304d12d262a_zsite.jpg','Installation view at Tai Art Museum, Shanghai. Image supplied by Tai Art Museum to China News Service.','上海泰美术馆《丈量之火》展览现场。泰美术馆供图，中国新闻网刊载。'),
     facts:[
       [t('Venue','展览地点'),t('Tai Art Museum, Shanghai','上海泰美术馆')],
@@ -176,9 +187,9 @@ export const stories = [
         'In the opening photograph, eight people stand across a stage, each reaching back towards the exhibition title. The characters stretch almost the full width of the group. Behind them, red and blue sweep past the lettering. Qiuli Si’s account published the photograph on 19 September 2026, three days after the opening. The accompanying report looks back over more than ten years of work on the panels.',
         '开幕照里，八个人在台上一字排开，各自伸手触向身后的展览题字。红与蓝从字间穿过，「丈量之火」四个字几乎横跨整排人。9月16日开幕后第三天，司秋利在微信公众号发表《丈量之火｜司秋利巨幅陶瓷艺术展上海泰美术馆启幕》，刊出这张照片，也提到这批巨幅瓷板背后十余年的创作。',
         shanghai('09-19-opening','Opening of Measuring Fire, Tai Art Museum, 16 September 2026.','2026年9月16日，「丈量之火」开幕现场。')),
-      part('Seven metres above the stairs','沿楼梯读《沧游》',
-        'From the foot of the stairs, Cangyou seems to continue below the floor. A faint reflection picks up the blue at the lower edge of the work. Follow the panel upwards and the staircase becomes a ruler, each step marking off a fraction of its seven metres. A visitor climbing the stairs can look straight into passages of colour that were overhead a moment earlier.',
-        '从楼梯下望去，《沧游》仿佛还在向地面以下延伸。深色地面映出了瓷板下缘的一抹蓝。视线向上，一级级台阶恰好成了量尺。沿楼梯缓步上行，方才还要仰头才能看见的色块，渐渐来到眼前。',
+      part('A seven-metre panel above a boat','一叶舟与七米瓷板',
+        'In one view of Cangyou, the boat stretches almost the width of the photograph. From beside the rail, the curve of the hull appears shorter. The shift in angle brings the edge of the porcelain into view. For an instant the seven-metre painting resembles a suspended screen.',
+        '正面看《沧游》，下方的船身几乎横贯照片。移到栏杆旁再看，船身的弧线缩短了，瓷板的边缘也露了出来。高达七米的画，从这里望去像一扇悬空的屏。',
         shanghai('09-19-cangyou','Qiuli Si, Cangyou (沧游), 2023, 700 × 260 cm.','司秋利《沧游》，2023年，700 × 260厘米。')),
       part('A motorcycle for scale','以摩托车为参照',
         'Elsewhere a motorcycle stands beneath a framed ceramic work from 2018. Its wheels give the eye a familiar unit of measurement. In the exhibition announcement, curator Du Xiyun writes about the distance between a gesture in the studio and the mark that emerges from the kiln. Here a viewer can trace that mark across a surface five metres high.',
@@ -213,8 +224,28 @@ export const stories = [
         "Another pair in the studio archive shows Stone from Space (天坑) alone and in its frame. At 120 × 240 cm, the ceramic has a two-to-one span. The frame introduces a second boundary. Compare the space between those edges with the space around the panels in the museum photographs above. These catalogue comparisons are separate from the installation record.",
         "工作室另为《天坑》保留了瓷板和带框两种视图。瓷板尺寸为120 × 240厘米，长边是短边的两倍。画框在瓷板之外又划出一道边界。可以把两者间的留白与上方展厅照片中的墙面空间对照来看。《天坑》与《无极》在此作为图册对照，参展情况以现场文献为准。",
         catalogue("/artworks/tiankeng-frame.webp","Stone from Space (天坑), 2018, framed view. Dimensions refer to the ceramic.","《天坑》，2018年，带框视图。尺寸指瓷板本身。")),
+      {"title":{"en":"The space behind the porcelain","zh":"瓷板背后的空间"},"body":{"en":"In the essay he dated 4 September in Beijing, curator Du Xiyun considers how firing fixes a gesture that once seemed fluid. The installation photographs offer another way to see it. A curved panel stands away from the wall. Its blue edge stays still, but a second outline appears beside it in shadow.","zh":"杜曦云在9月4日写于北京的策展文章中，谈到窑火如何让流动的笔势凝结。展厅照片又给了我们一种看法。一件弯曲的瓷板离墙而立，蓝色的边缘静止不动，旁边的投影却又描出一道轮廓。"},"image":{"src":"/press/tai-2026/2026-09-10-X241.png","caption":{"en":"An irregular edge casts a shadow on the wall. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"不规则的外缘投影在墙上。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}}},
+      {"title":{"en":"Three peaches and a repeated title","zh":"三幅《福寿桃》与两幅《生命》"},"body":{"en":"The illustrated checklist gives three consecutive photographs the title 福寿桃. Each measures 150 cm on a side, yet the contours change at every turn. Elsewhere the same word, 生命, or Life, heads two very different images. In the 2025 plate, slender tendrils escape the edge. In the wide panel dated 2026, pink sweeps across the surface from left to right.","zh":"展讯接连刊出三幅《福寿桃》，尺幅都是150 × 150厘米，外轮廓却各有变化。另两幅图版都题作《生命》。2025年那幅里，细长的线越出作品边缘。到了2026年的横幅，粉色在宽阔的瓷面上由左向右铺开。"},"image":{"src":"/press/tai-2026/2026-09-10-X485.png","caption":{"en":"生命, 2025, 160 × 110 cm. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《生命》，2025年，160 × 110厘米。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}}}
     ],
-    gallery:[shanghai('09-19-gallery','A change of scale in the galleries at Tai Art Museum.','上海泰美术馆展厅中的小幅作品。')],
+    gallery:[{"src":"/press/tai-2026/2026-09-10-X46.png","caption":{"en":"Measuring Fire, exhibition poster, 16 September to 18 December 2026. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"「丈量之火」展览海报，展期为2026年9月16日至12月18日。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X189.png","caption":{"en":"Cangyou above a boat, seen from across the gallery. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"从正面看《沧游》下方的船。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X257.png","caption":{"en":"The sweeping red lines of Shengteng, seen from the side. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"侧看《升腾》中向上扬起的红线。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X277.png","caption":{"en":"Vertical panel in a dark, stepped frame. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"深色阶梯式画框内的竖幅瓷板。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X302.png","caption":{"en":"The upper edge of a horizontal panel against the wall. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"横幅瓷板与墙面之间起伏的上沿。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X313.png","caption":{"en":"Arched blue forms on the gallery wall. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"展墙上一组蓝色拱形。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X326.png","caption":{"en":"Red relief in a deep rectangular frame. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"深框里向外突出的红色浮雕。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X337.png","caption":{"en":"A diagonal in yellow and blue. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"黄与蓝交织的斜线。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X350.png","caption":{"en":"Across the gallery, a curved panel hangs between two rectangular ones. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"隔厅望去，两件矩形作品之间悬着一件弧形瓷板。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X437.png","caption":{"en":"太空中的风花雪月, 2018, 500 × 265 cm. A second view with the motorcycle. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《太空中的风花雪月》，2018年，500 × 265厘米。摩托车与瓷板的另一视角。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X459.png","caption":{"en":"福寿桃, 2026, 150 × 150 cm. First of three plates with this caption. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《福寿桃》，2026年，150 × 150厘米。同题图版之一。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X464.png","caption":{"en":"福寿桃, 2026, 150 × 150 cm. The fold projects towards the right. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《福寿桃》，2026年，150 × 150厘米。同题图版之二，褶面向右翻出。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X469.png","caption":{"en":"福寿桃, 2026, 150 × 150 cm. A dark stroke rises from the base. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《福寿桃》，2026年，150 × 150厘米。同题图版之三，深色笔势从底部升起。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X474.png","caption":{"en":"仁爱之光, 2021, 285 × 200 cm. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《仁爱之光》，2021年，285 × 200厘米。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X479.png","caption":{"en":"生命, 2026, 200 × 400 cm. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《生命》，2026年，200 × 400厘米。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X484.png","caption":{"en":"海之巢, 2024, 110 × 200 cm. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《海之巢》，2024年，110 × 200厘米。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X490.png","caption":{"en":"万象涌动, 2021, 250 × 735 cm. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《万象涌动》，2021年，250 × 735厘米。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      {"src":"/press/tai-2026/2026-09-10-X496.png","caption":{"en":"Cangyou (沧游), 2023, 700 × 260 cm, from the gallery rail. · Tai Art Museum · Qiuli Si, WeChat, 10 September 2026","zh":"《沧游》，2023年，700 × 260厘米，从栏杆旁望去。 · 泰美术馆 · 司秋利微信公众号，2026年9月10日"}},
+      shanghai('09-19-gallery','A change of scale in the galleries at Tai Art Museum.','上海泰美术馆展厅中的小幅作品。')],
     links:[['/works/qs-c-008/',t('Stone from Space · compare both views','《天坑》· 对照两种视图')],['/journal/youjing-shanghai-jiahe-2026/',t('Youjing · from Tai Art Museum to Shanghai Jiahe','《幽静》· 从泰美术馆到上海嘉禾')],['/series/wind-and-snow/',t('Wind and Snow Night Series in Space','太空中的风花雪夜系列')],['/works/qs-c-001/',t('Infinite · work record','无极 · 作品档案')]],
     sources:[
       annotated(cns,'Wang Ji’s opening report covers the panels’ scale and Du Xiyun’s account of viewing them in person.','王笈的开幕报道介绍瓷板尺度及杜曦云对现场观看的解读。'),
@@ -224,6 +255,850 @@ export const stories = [
       annotated(tai,'A listing for the exhibition at Tai Art Museum.','上海泰美术馆本次展览的展讯。'),
       annotated(source('Half Day Off Ceramics · Exhibition overview','半日闲陶艺 · 展览综述','https://www.halfdayoff-studio.com.tw/tao-yi-news/%E4%B8%8A%E6%B5%B7%E6%B3%B0%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%B1%95%E5%87%BA%E5%8F%B8%E7%A7%8B%E5%88%A9%E5%B7%A8%E5%B9%85%E9%AB%98%E6%BA%AB%E7%93%B7%E6%9D%BF%E7%95%AB%E4%B8%88%E9%87%8F%E4%B9%8B%E7%81%AB%E6%8C%91%E6%88%B0%E6%A5%B5%E9%99%90%E5%B0%BA%E5%BA%A6'),'A ceramics studio’s overview focusing on the challenges of large-format porcelain.','陶艺工作室对展览及巨幅瓷板工艺难点的综述。'),
     ],
+  },
+  {
+    "id": "totem-xiamen-2026",
+    "date": "2026-07-09",
+    "category": {
+      "en": "Auction diary · Xiamen",
+      "zh": "拍卖纪事 · 厦门"
+    },
+    "title": {
+      "en": "The dark curve of Totem at Poly Xiamen",
+      "zh": "保利厦门春拍，《图腾》里的一道深色弧线"
+    },
+    "description": {
+      "en": "Qiuli Si’s Totem appeared in Poly Xiamen’s 2026 spring auction. Three close photographs published by the studio trace a single curve through a field of blue, before a fourth shows the ceramic in full.",
+      "zh": "司秋利的《图腾》亮相保利厦门2026年春拍。工作室刊出的三张局部照片，带人循着一道深色弧线穿过蓝色。翻到第四张，才看见整幅作品的轮廓。"
+    },
+    "hero": {
+      "src": "/press/totem-2026/2026-07-09-X52.jpg",
+      "caption": {
+        "en": "Qiuli Si, Totem (图腾), detail. Dark ridges cross a pale blue passage at the right. · Qiuli Si, WeChat, 9 July 2026",
+        "zh": "司秋利《图腾》局部，深色的凸棱横过右侧的浅蓝。 · 司秋利微信公众号，2026年7月9日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Points of light",
+          "zh": "点点亮光"
+        },
+        "body": {
+          "en": "The first photograph takes us so close to the surface that a band of dark blue fills almost the entire height of the image. Look along its edge in the next view. Small orange dots stand out against the paler ground, each with a glint of white on one side. They give a sense of the depth of the glaze even where its colour is faintest.",
+          "zh": "第一张照片里，镜头贴近瓷面，深蓝的一带几乎贯穿上下。到了第二张，沿着蓝色边缘看过去，浅色的底子上散落着橙色小点，一侧各有一点白光。即使在釉色最淡的地方，也能看出表面的深浅。"
+        },
+        "image": {
+          "src": "/press/totem-2026/2026-07-09-X53.jpg",
+          "caption": {
+            "en": "Totem, detail. Points of orange catch the light beside a band of deep blue. · Qiuli Si, WeChat, 9 July 2026",
+            "zh": "《图腾》局部，深蓝一侧的橙色小点闪着光。 · 司秋利微信公众号，2026年7月9日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "The turn at the top",
+          "zh": "弧线转弯处"
+        },
+        "body": {
+          "en": "Higher up, the dense blue line opens into a fan of fine, branching marks. A single stroke reaches towards the top edge. Beneath it, a pool of pale blue leaves just enough space to see where one dark strand crosses another.",
+          "zh": "视线往上，原本紧密的深蓝色线条分出细枝，向两侧散开，其中一笔直挑画面上沿。下方留出一片淡蓝，衬得深色细线彼此交错的地方格外分明。"
+        },
+        "image": {
+          "src": "/press/totem-2026/2026-07-09-X54.jpg",
+          "caption": {
+            "en": "Totem, detail of the upper left. A fine dark line rises from the bend. · Qiuli Si, WeChat, 9 July 2026",
+            "zh": "《图腾》左上部，一道细细的深色线条从弯折处向上挑起。 · 司秋利微信公众号，2026年7月9日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "The length of the curve",
+          "zh": "把弧线连起来"
+        },
+        "body": {
+          "en": "In the full view, those three passages fall into place. From the lower edge, the dark band bends to the right, then sweeps across to the upper left. What looked like separate points of orange in the details now forms a broken line of light along the length of the curve.",
+          "zh": "看到全貌，三处局部便接了起来。深色的长带从下沿升起，向右弯去，再斜掠至左上角。先前在局部里一颗颗分散的橙色小点，这时顺着弧线连成一道断续的光。"
+        },
+        "image": {
+          "src": "/press/totem-2026/2026-07-09-X55.png",
+          "caption": {
+            "en": "Qiuli Si, Totem, full view. The lower edge dips just right of centre. · Qiuli Si, WeChat, 9 July 2026",
+            "zh": "司秋利《图腾》全貌，下沿在中央偏右处微微向下探出。 · 司秋利微信公众号，2026年7月9日"
+          }
+        }
+      }
+    ],
+    "gallery": [],
+    "links": [
+      [
+        "/journal/youjing-shanghai-jiahe-2026/",
+        {
+          "en": "Youjing at Shanghai Jiahe",
+          "zh": "《幽静》亮相上海嘉禾"
+        }
+      ],
+      [
+        "/journal/nirvana-rebirth-2023/",
+        {
+          "en": "Nirvana Rebirth in five photographs",
+          "zh": "从五张照片看《涅槃重生》"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 9 July 2026",
+          "zh": "司秋利微信公众号 · 2026年7月9日"
+        },
+        "headline": "以肌理塑信仰，以釉彩造万象｜当代陶瓷艺术抽象力作《图腾》落槌保利厦门2026春拍",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "The studio’s 9 July post identifies Totem and the spring sale. The three details and the full view come from its photographic sequence.",
+          "zh": "7月9日刊出的工作室图文记载了《图腾》与保利厦门春拍。三张局部与一张全貌均取自原文组图。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miami-art-week-2025",
+    "date": "2025-12-24",
+    "category": {
+      "en": "Exhibitions · Miami Art Week",
+      "zh": "展览与艺博会 · 迈阿密艺术周"
+    },
+    "title": {
+      "en": "Infinite and Stone from Space in the light of Miami Art Week",
+      "zh": "迈阿密艺术周，灯光下的《无极》与《天坑》"
+    },
+    "description": {
+      "en": "A row of spotlights runs the length of Infinite. In the dark around Stone from Space, even the frame is hard to see. Twelve photographs from Miami Art Week in 2025 show how differently the two ceramics met their public.",
+      "zh": "一排射灯照亮整幅《无极》。《天坑》四周暗了下来，连画框也几乎隐去。2025年迈阿密艺术周的十二张照片，记录了观众与这两件陶瓷作品相遇的不同情景。"
+    },
+    "hero": {
+      "src": "/press/miami-2025/2025-12-24-X83.png",
+      "caption": {
+        "en": "Qiuli Si, Infinite (无极), 270 × 530 cm, under a row of spotlights. · Qiuli Si, WeChat, 24 December 2025",
+        "zh": "司秋利《无极》，270 × 530厘米，上方一排射灯照向瓷面。 · 司秋利微信公众号，2025年12月24日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "A painting glimpsed above the crowd",
+          "zh": "越过人群看《无极》"
+        },
+        "body": {
+          "en": "In the empty display, a dark ridge sweeps along the foot of Infinite. When the aisle fills, that ridge all but disappears behind shoulders. From here it is the orange at the upper right that holds the painting together. The colour is still visible from several rows back, long before there is room to follow the relief across its 5.3 metres.",
+          "zh": "画前无人时，可以顺着《无极》下方一道深色的起伏，从一端看到另一端。等通道里站满了人，那道起伏几乎全被肩背挡住。隔着好几排观众，右上方的橙色依旧醒目。要细看这横跨5.3米的浮雕，还得等人群散开一些。"
+        },
+        "image": {
+          "src": "/press/miami-2025/2025-12-24-X98.png",
+          "caption": {
+            "en": "A view of Infinite from the aisle. · Qiuli Si, WeChat, 24 December 2025",
+            "zh": "从通道望向《无极》。 · 司秋利微信公众号，2025年12月24日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "Where the frame falls away",
+          "zh": "画框隐去的地方"
+        },
+        "body": {
+          "en": "In the second installation, the brightest light falls within the frame. White lines thread through the blue of Stone from Space, reaching out from a high point near the centre. With so little else visible, it takes a moment to realise that the blue actually projects above the straight line of the panel.",
+          "zh": "再看《天坑》，最亮的光落在画框之内。画面中央偏上，一道道白线从高处向两侧的蓝色中散开。周围的光线很暗，定睛看一会儿，才发现那一小片蓝真的越过了瓷板平直的上沿。"
+        },
+        "image": {
+          "src": "/press/miami-2025/2025-12-24-X97.png",
+          "caption": {
+            "en": "Qiuli Si, Stone from Space (天坑), 120 × 240 cm. A blue crest rises above the upper edge. · Qiuli Si, WeChat, 24 December 2025",
+            "zh": "司秋利《天坑》，120 × 240厘米，一处蓝色的峰尖越过上沿。 · 司秋利微信公众号，2025年12月24日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "A second silhouette",
+          "zh": "另一道轮廓"
+        },
+        "body": {
+          "en": "A photograph taken from one end of Stone from Space brings the audience back into the picture. Heads and shoulders cast a line of shadows along the pale surround. For the instant of the photograph, the shape of the crowd echoes the uneven edge of the porcelain.",
+          "zh": "镜头移到《天坑》一侧，观众也入了画。光把头和肩的轮廓投在浅色衬板上，连成一排深影。快门按下的这一刻，人影的高低起伏恰好呼应了瓷板参差的边缘。"
+        },
+        "image": {
+          "src": "/press/miami-2025/2025-12-24-X115.png",
+          "caption": {
+            "en": "Visitors cast shadows on the mount beneath Stone from Space. · Qiuli Si, WeChat, 24 December 2025",
+            "zh": "观众的影子投在《天坑》下方的衬板上。 · 司秋利微信公众号，2025年12月24日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/miami-2025/2025-12-24-X103.png",
+        "caption": {
+          "en": "Visitors along the lower edge of Infinite, seen from the left. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "从《无极》左侧看画前的观众。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X108.png",
+        "caption": {
+          "en": "Under the lights at the right end of Infinite. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "《无极》右侧，展灯下的观众。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X109.png",
+        "caption": {
+          "en": "Across the crowd, Stone from Space comes into view on the right. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "隔着人群，右侧可见《天坑》。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X114.png",
+        "caption": {
+          "en": "A conversation in front of Stone from Space. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "观众在《天坑》前交谈。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X120.png",
+        "caption": {
+          "en": "Four visitors in front of Infinite. The panel extends well beyond the group. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "四人在《无极》前合影，瓷板向人群两侧延伸。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X121.png",
+        "caption": {
+          "en": "An open publication beneath the red and orange of Infinite. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "《无极》的红与橙下方，合影者手中摊开一本画册。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X126.png",
+        "caption": {
+          "en": "Two people hold up a page for the camera in front of Infinite. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "两人在《无极》前向镜头展示画册内页。 · 司秋利微信公众号，2025年12月24日"
+        }
+      },
+      {
+        "src": "/press/miami-2025/2025-12-24-X131.png",
+        "caption": {
+          "en": "Outside the Art Basel entrance during Miami Art Week. · Qiuli Si, WeChat, 24 December 2025",
+          "zh": "迈阿密艺术周期间，巴塞尔艺术展入口外的合影。 · 司秋利微信公众号，2025年12月24日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/infinite-2019/",
+        {
+          "en": "Infinite in close detail",
+          "zh": "《无极》局部细读"
+        }
+      ],
+      [
+        "/journal/tiankeng-2019/",
+        {
+          "en": "Ten close views of Stone from Space",
+          "zh": "《天坑》的十幅局部"
+        }
+      ],
+      [
+        "/works/qs-c-001/",
+        {
+          "en": "Infinite in the catalogue",
+          "zh": "《无极》作品档案"
+        }
+      ],
+      [
+        "/works/qs-c-008/",
+        {
+          "en": "Stone from Space in the catalogue",
+          "zh": "《天坑》作品档案"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 24 December 2025",
+          "zh": "司秋利微信公众号 · 2025年12月24日"
+        },
+        "headline": "直击迈阿密艺术周，打破边界的艺术对话，司秋利当代陶瓷艺术作品惊艳亮相国际舞台。",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "The studio’s account of Miami Art Week identifies both works and gives their dimensions. The photographs include a visit to the Art Basel entrance. The account does not identify the fair at which the panels were shown.",
+          "zh": "工作室的迈阿密艺术周回顾为两件作品标明题名与尺寸。照片中有一张摄于巴塞尔艺术展入口外，文中未注明两件作品在哪一场艺博会展出。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "world-kindheartedness-2019",
+    "date": "2019-10-09",
+    "category": {
+      "en": "Kindheartedness · Installation",
+      "zh": "世界仁爱系列 · 陈列"
+    },
+    "title": {
+      "en": "A silhouette against a dark mount",
+      "zh": "深色背板前的轮廓"
+    },
+    "description": {
+      "en": "A full-length view in Qiuli Si’s October portfolio lets the eye travel all the way around the irregular edge of a ceramic relief. Along its base, the blue turns sharply upwards.",
+      "zh": "十月的图文从一幅正面全景开始。沿着深色背板，可以一口气看清瓷板起伏的外缘。到了下方，蓝色突然向上折起。"
+    },
+    "hero": {
+      "src": "/press/series-2019/2019-10-09-X55.jpg",
+      "caption": {
+        "en": "Qiuli Si, 世界仁爱系列, captioned World Benevolent Series, 380 × 180 cm. Front view with the base visible. · Qiuli Si, WeChat, 9 October 2019",
+        "zh": "司秋利《世界仁爱系列》，380 × 180厘米，正面全景可见底座。 · 司秋利微信公众号，2019年10月9日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "A band seen from the front",
+          "zh": "正面看那道竖带"
+        },
+        "body": {
+          "en": "The vertical streak looks almost straight in the opening photograph. Up close its edge breaks into a succession of short, bright steps. White runs beside them, widening as it descends. This is where the eye can measure the distance between a line of colour and a ridge of clay.",
+          "zh": "远看，画面中央的亮色近乎笔直。走近以后，边缘却是一小段一小段的亮痕，如同细密的台阶。紧挨着的一道白越向下越宽。在这里，色线和瓷面起伏之间的距离清晰可见。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-10-09-X73.jpg",
+          "caption": {
+            "en": "A white channel beside the vertical band. · Qiuli Si, WeChat, 9 October 2019",
+            "zh": "竖带旁的一道白色沟壑。 · 司秋利微信公众号，2019年10月9日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "Two October photographs",
+          "zh": "十月的两张全景"
+        },
+        "body": {
+          "en": "Ten days later the studio published a closely related view under the title Love. A visitor stands in front of the lower right corner in that photograph. Here, with the entire mount in view, a slender line can be followed almost to the edge. Both posts give 380 × 180 cm. Neither explains the change in title.",
+          "zh": "十天后，工作室又以《爱》为题刊出一幅构图相近的照片，观者站在作品右下方。回看这幅露出整座背板的全景，循着一根细线，几乎可以一直看到瓷板边缘。两篇图文均标注380 × 180厘米，题名的关系则未作说明。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-10-09-X111.jpg",
+          "caption": {
+            "en": "A fork in the pale line beside the edge of the panel. · Qiuli Si, WeChat, 9 October 2019",
+            "zh": "靠近瓷板边缘，浅色线条分了岔。 · 司秋利微信公众号，2019年10月9日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/series-2019/2019-10-09-X66.jpg",
+        "caption": {
+          "en": "An orange fold beside a band of gold. Still from the 1 min 21 sec clip. · Qiuli Si, WeChat, 9 October 2019",
+          "zh": "橙色卷边与金色带，取自时长1分21秒的视频静帧。 · 司秋利微信公众号，2019年10月9日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-10-09-X95.jpg",
+        "caption": {
+          "en": "Blue borders a narrow ridge of red. · Qiuli Si, WeChat, 9 October 2019",
+          "zh": "一道狭长的红脊，两侧是蓝色。 · 司秋利微信公众号，2019年10月9日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-10-09-X99.jpg",
+        "caption": {
+          "en": "Two bright forms separated by deep blue. · Qiuli Si, WeChat, 9 October 2019",
+          "zh": "两处亮色之间隔着深蓝。 · 司秋利微信公众号，2019年10月9日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-10-09-X103.jpg",
+        "caption": {
+          "en": "A white curve near the red diagonal. · Qiuli Si, WeChat, 9 October 2019",
+          "zh": "红色斜线旁，一道白弧折回。 · 司秋利微信公众号，2019年10月9日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-10-09-X107.jpg",
+        "caption": {
+          "en": "A loop of white above a patch of red. · Qiuli Si, WeChat, 9 October 2019",
+          "zh": "一小片红色上方，白线绕成环。 · 司秋利微信公众号，2019年10月9日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/love-2019/",
+        {
+          "en": "Ten days later, Love",
+          "zh": "十天后的《爱》"
+        }
+      ],
+      [
+        "/works/qs-c-007/",
+        {
+          "en": "Compare the catalogue entry for Kindheartedness",
+          "zh": "对照《仁爱》图册记录"
+        }
+      ],
+      [
+        "/journal/kindheartedness-vatican-archive/",
+        {
+          "en": "Read the collection documents",
+          "zh": "阅读入藏文献"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 9 October 2019",
+          "zh": "司秋利微信公众号 · 2019年10月9日"
+        },
+        "headline": "司秋利当代陶瓷艺术馆 SiQiuLi Contemporary Ceramic Art",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "The series heading and size follow the 9 October post. Its moving image survives here only as a still.",
+          "zh": "系列题名与尺寸据10月9日原文。视频仅存静帧。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "space-july-25-2019",
+    "date": "2019-07-25",
+    "category": {
+      "en": "Space · Porcelain relief",
+      "zh": "太空中的风花雪夜系列 · 瓷板浮雕"
+    },
+    "title": {
+      "en": "A flower built of folded edges",
+      "zh": "一朵花，许多道折边"
+    },
+    "description": {
+      "en": "In the largest of three summer portraits from the Space series, a small cluster opens like a flower. Look closer and each fold casts a shadow on the next.",
+      "zh": "同年夏天这三次刊出的太空系列作品里，这一件尺幅最大。瓷面上一簇小小的卷边像花一样打开，细看，每一道折边的影子都落在旁边。"
+    },
+    "hero": {
+      "src": "/press/series-2019/2019-07-25-X63.jpg",
+      "caption": {
+        "en": "Qiuli Si, Wind and Snow Night Series in Space, upright in a frame, 150 × 300 cm as published. · Qiuli Si, WeChat, 25 July 2019",
+        "zh": "司秋利《太空中的风花雪夜系列》，竖幅带框，原图注150 × 300厘米。 · 司秋利微信公众号，2019年7月25日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Inside the cluster",
+          "zh": "近看花心"
+        },
+        "body": {
+          "en": "The camera looks straight down into a ring of narrow strips. Their ends face different ways. Some catch the light across their entire width, others show only a sliver of red above a deep shadow. The impression of petals comes from the small intervals between them.",
+          "zh": "镜头正对着一圈窄窄的折带。每一片的末端都朝着不同的方向，有的整面受光，有的在深影上方只露出一线红。片与片之间的空隙，让人想起重叠的花瓣。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-07-25-X80.jpg",
+          "caption": {
+            "en": "A cluster of folded strips seen head-on. · Qiuli Si, WeChat, 25 July 2019",
+            "zh": "正面看聚拢的折带。 · 司秋利微信公众号，2019年7月25日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "A line on its own",
+          "zh": "单独的一笔"
+        },
+        "body": {
+          "en": "The text published with these photographs begins with clay, water and fire. A quieter detail makes the connection to drawing especially clear. An S winds down through the blue. Light catches one side of its curve while the other nearly merges with the ground.",
+          "zh": "原文开篇从瓷土、水与火谈起。再看这处疏朗的局部，一笔弯弯曲曲的线自上而下，像在蓝色上写了一个S。一侧的棱边闪着光，另一侧几乎融进底色。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-07-25-X105.jpg",
+          "caption": {
+            "en": "An S-shaped ridge in a wide expanse of blue. · Qiuli Si, WeChat, 25 July 2019",
+            "zh": "大片蓝色中的一道S形凸棱。 · 司秋利微信公众号，2019年7月25日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/series-2019/2019-07-25-X79.jpg",
+        "caption": {
+          "en": "A narrow strip forks at the edge of a brown pool. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "一道细长的线在棕色边缘分叉。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X100.jpg",
+        "caption": {
+          "en": "Pale blue running into a darker band. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "浅蓝向深色带铺开。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X101.jpg",
+        "caption": {
+          "en": "A loop passes over a straight strip. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "一道弯环横过平直的短带。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X109.jpg",
+        "caption": {
+          "en": "Red lips surrounding a bright passage of yellow. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "红色卷边围住一点亮黄。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X113.jpg",
+        "caption": {
+          "en": "A trail of red dots against a cloudy blue. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "云雾般的蓝色里，红点拖出一道痕迹。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X114.jpg",
+        "caption": {
+          "en": "Light on the high edge of a red curl. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "红色卷边的高处迎着光。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X118.jpg",
+        "caption": {
+          "en": "Slender brown curls seen from above. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "俯看细长的褐色卷曲线条。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X122.jpg",
+        "caption": {
+          "en": "A long, dark stem with two orange forms. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "暗色长线旁，两团橙色一大一小。 · 司秋利微信公众号，2019年7月25日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-25-X123.jpg",
+        "caption": {
+          "en": "Orange against a blue and white ground. · Qiuli Si, WeChat, 25 July 2019",
+          "zh": "蓝白相间的底色上浮着几抹橙。 · 司秋利微信公众号，2019年7月25日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/space-july-2019/",
+        {
+          "en": "The studio’s 13 July photographs",
+          "zh": "回看7月13日的图志"
+        }
+      ],
+      [
+        "/series/wind-and-snow/",
+        {
+          "en": "The Space series in the catalogue",
+          "zh": "图册中的太空系列"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 25 July 2019",
+          "zh": "司秋利微信公众号 · 2019年7月25日"
+        },
+        "headline": "司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "The account dates this sequence to 25 July. Eleven close-ups accompany one framed panel.",
+          "zh": "7月25日刊发，带框全景之后是十一幅局部。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "space-july-2019",
+    "date": "2019-07-13",
+    "category": {
+      "en": "Space · Porcelain relief",
+      "zh": "太空中的风花雪夜系列 · 瓷板浮雕"
+    },
+    "title": {
+      "en": "White lines that double back",
+      "zh": "白线回旋处"
+    },
+    "description": {
+      "en": "Two portfolios a month apart give the same dimensions. In the July photograph, a figure beside the frame looks up at a dense weave of red and blue, threaded with white.",
+      "zh": "两期图文相隔一个多月，标注的尺幅相同。七月的照片里，画框旁的观者仰起头，红蓝交织的瓷面上穿行着几道白线。"
+    },
+    "hero": {
+      "src": "/press/series-2019/2019-07-13-X37.jpg",
+      "caption": {
+        "en": "Wind and Snow Night Series in Space, vertical display. The studio gives 120 × 240 cm. · Qiuli Si, WeChat, 13 July 2019",
+        "zh": "《太空中的风花雪夜系列》，竖幅陈列，原图注120 × 240厘米。 · 司秋利微信公众号，2019年7月13日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Following a loop",
+          "zh": "沿着弧线看"
+        },
+        "body": {
+          "en": "The studio chose this view to open its sequence of details. A white line takes a broad turn in the blue. Lower down, another loop cuts into red. Seen together they suggest a single, unbroken gesture. A patch of dark colour makes it hard to join their ends.",
+          "zh": "这组局部照片从一条弧线开始。白线在蓝色里兜了个大圈，往下又有一道弯探入红色。两处看似一气呵成，细看却有一片深色隔在中间，线头难以相接。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-07-13-X76.jpg",
+          "caption": {
+            "en": "Several loops against red and ultramarine. · Qiuli Si, WeChat, 13 July 2019",
+            "zh": "红蓝间接连回旋的曲线。 · 司秋利微信公众号，2019年7月13日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "A thread against red",
+          "zh": "红底上的细线"
+        },
+        "body": {
+          "en": "Further into the sequence the line stretches almost the full height of the photograph. The turn is tighter here. At the base, a second strand passes across the first, a small crossing that is easy to miss in the framed view.",
+          "zh": "再往后翻，白线几乎贯穿照片上下，在下方收紧，绕成一个窄环。另一根细线从环底横穿而过。退到能看见整个画框的位置，这个小小的交点就很难找到了。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-07-13-X96.jpg",
+          "caption": {
+            "en": "An elongated loop with a fine tail. · Qiuli Si, WeChat, 13 July 2019",
+            "zh": "拉长的环线拖出细细的尾端。 · 司秋利微信公众号，2019年7月13日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/series-2019/2019-07-13-X83.jpg",
+        "caption": {
+          "en": "White curling beneath a dark patch. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "深色块面下弯起的白线。 · 司秋利微信公众号，2019年7月13日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-13-X87.jpg",
+        "caption": {
+          "en": "A pale stroke splits just before the red. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "浅色线条在红色前分岔。 · 司秋利微信公众号，2019年7月13日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-13-X88.jpg",
+        "caption": {
+          "en": "A knot of ochre among white flecks. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "白点间一团突起的赭色。 · 司秋利微信公众号，2019年7月13日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-13-X92.jpg",
+        "caption": {
+          "en": "Fine lines crossing a slanted band of blue. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "细线横过倾斜的蓝色带。 · 司秋利微信公众号，2019年7月13日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-13-X100.jpg",
+        "caption": {
+          "en": "A pool of cream edged with deep blue. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "一片乳白，四周围着深蓝。 · 司秋利微信公众号，2019年7月13日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-07-13-X104.jpg",
+        "caption": {
+          "en": "A small dark opening bordered by orange. · Qiuli Si, WeChat, 13 July 2019",
+          "zh": "橙色环绕的深色小孔。 · 司秋利微信公众号，2019年7月13日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/space-june-2019/",
+        {
+          "en": "Compare the red fold in June",
+          "zh": "对照六月的红色褶皱"
+        }
+      ],
+      [
+        "/journal/space-july-25-2019/",
+        {
+          "en": "See the larger July panel",
+          "zh": "看七月另一件更大的瓷板"
+        }
+      ],
+      [
+        "/series/wind-and-snow/",
+        {
+          "en": "The Space series in the catalogue",
+          "zh": "图册中的太空系列"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 13 July 2019",
+          "zh": "司秋利微信公众号 · 2019年7月13日"
+        },
+        "headline": "司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "Eight details follow the full view. The series name and size appear beneath the opening photograph.",
+          "zh": "全景后附八幅局部，系列名与尺寸见首图下方。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "space-june-2019",
+    "date": "2019-06-01",
+    "category": {
+      "en": "Space · Porcelain relief",
+      "zh": "太空中的风花雪夜系列 · 瓷板浮雕"
+    },
+    "title": {
+      "en": "The red fold in a field of blue",
+      "zh": "蓝色深处，一道红色的褶皱"
+    },
+    "description": {
+      "en": "From across the room, red rises through the centre of Qiuli Si’s porcelain panel. Six details bring us close enough to see the blue inside the fold.",
+      "zh": "远看，一抹红从司秋利的瓷板中央升起。顺着六张局部照片走近，才看见红色褶皱里还藏着一层蓝。"
+    },
+    "hero": {
+      "src": "/press/series-2019/2019-06-01-X42.jpg",
+      "caption": {
+        "en": "Qiuli Si, 太空中的风花雪夜, displayed upright, 120 × 240 cm as captioned. · Qiuli Si, WeChat, 1 June 2019",
+        "zh": "司秋利《太空中的风花雪夜》，竖幅陈列，原图注120 × 240厘米。 · 司秋利微信公众号，2019年6月1日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "The turn at the top",
+          "zh": "红色折回的地方"
+        },
+        "body": {
+          "en": "In the photograph of the framed work, a red band twists towards the left. Seen at close quarters, its upper edge turns back on itself. A thin glint on the lip gives way to a recess so dark that the red almost disappears.",
+          "zh": "看整幅作品，红色的长带向左扭转。镜头靠近，才见上沿向内折回。边缘亮起一道细光，再往里便是阴影，深得几乎看不见红。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-06-01-X72.jpg",
+          "caption": {
+            "en": "Looking into the red fold. · Qiuli Si, WeChat, 1 June 2019",
+            "zh": "近看红色褶皱的内侧。 · 司秋利微信公众号，2019年6月1日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "A change of distance",
+          "zh": "远近之间"
+        },
+        "body": {
+          "en": "The studio’s short text imagines weather far out in space. One photograph gives that thought a particularly delicate form. A pale current crosses the blue, thinning out until only a few specks catch the light.",
+          "zh": "原文写起浩瀚太空里人所不知的风花雪夜。翻到这一张，浅色的流线在蓝底上慢慢散开，到最后，只有几粒细点还留着光。"
+        },
+        "image": {
+          "src": "/press/series-2019/2019-06-01-X84.jpg",
+          "caption": {
+            "en": "A wisp of white crosses the transition into deeper blue. · Qiuli Si, WeChat, 1 June 2019",
+            "zh": "一缕白穿过蓝色渐深的地方。 · 司秋利微信公众号，2019年6月1日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/series-2019/2019-06-01-X51.jpg",
+        "caption": {
+          "en": "A pale, pointed shape just above a loop of blue. · Qiuli Si, WeChat, 1 June 2019",
+          "zh": "蓝色弧线上方的浅色尖角。 · 司秋利微信公众号，2019年6月1日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-06-01-X52.jpg",
+        "caption": {
+          "en": "A scatter of orange marks at the edge of a pale blue sweep. · Qiuli Si, WeChat, 1 June 2019",
+          "zh": "淡蓝斜掠而过，边上散落着橙色小点。 · 司秋利微信公众号，2019年6月1日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-06-01-X76.jpg",
+        "caption": {
+          "en": "Small openings along the dark blue ridges. · Qiuli Si, WeChat, 1 June 2019",
+          "zh": "深蓝色隆起间细小的孔隙。 · 司秋利微信公众号，2019年6月1日"
+        }
+      },
+      {
+        "src": "/press/series-2019/2019-06-01-X80.jpg",
+        "caption": {
+          "en": "Dark blue islands in a field of white and rust. · Qiuli Si, WeChat, 1 June 2019",
+          "zh": "白与锈红之间，深蓝连成岛屿。 · 司秋利微信公众号，2019年6月1日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/space-july-2019/",
+        {
+          "en": "A second panel at the same scale",
+          "zh": "再看一件同尺幅的作品"
+        }
+      ],
+      [
+        "/series/wind-and-snow/",
+        {
+          "en": "The Space series in the catalogue",
+          "zh": "图册中的太空系列"
+        }
+      ],
+      [
+        "/journal/guangzhou-art-fair-2018/",
+        {
+          "en": "The panel in the Guangzhou photographs",
+          "zh": "广州艺博会现场的同题图像"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 1 June 2019",
+          "zh": "司秋利微信公众号 · 2019年6月1日"
+        },
+        "headline": "司秋利当代陶瓷艺术《太空中的风花雪夜》 SiQiuli Contemporary Ceramic Art",
+        "language": "zh-Hans",
+        "url": null,
+        "note": {
+          "en": "The 1 June portfolio gives the title and dimensions. The date refers to publication.",
+          "zh": "题名、尺寸据6月1日图文，日期为刊发日。"
+        }
+      }
+    ]
   },
   {
     id:'laba-biennial-2024', date:'2024-08-14', category:t('Recognition','艺术荣誉'),
@@ -262,18 +1137,18 @@ export const stories = [
     id:'kindheartedness-vatican-archive', date:'2023-03-17', category:t('From the archive','档案故事'),
     title:t('Kindheartedness and the Vatican Museums collection','《仁爱》与梵蒂冈博物馆收藏'),
     description:t('A collection certificate, a letter of thanks and photographs of a signing in Italy tell different parts of the story of Kindheartedness. A 2023 report in Sina News dates the relief’s entry into the Vatican Museums to 2019.','一张收藏证书、一封感谢信，以及几幅在意大利签署文件的照片，串起《仁爱》的入藏经过。据新浪新闻2023年刊载的报道，梵蒂冈博物馆于2019年收藏了这件陶瓷浮雕。'),
-    hero:sinaVaticanImage('679/w633h846/20230317/993e-16e9dcbce599b26e70c71898e23396e0','Kindheartedness, 380 × 180 cm, as pictured in the original article','新浪原文所载《仁爱》，380 × 180 厘米'),
+    hero:{"src":"/press/vatican-2023/2023-02-25-X99.jpg","caption":{"en":"The studio’s caption identifies this relief as Kindheartedness, 380 × 180 cm. · Qiuli Si, WeChat, 25 February 2023","zh":"原图注为《仁爱》，380 × 180厘米。 · 司秋利微信公众号，2023年2月25日"}},
     excerpt:{language:'zh-Hans',text:'作品《仁爱》希望传达的元素理念是将人们团结起来、带来和平',translation:'The report describes unity and peace as the work’s central idea.'},
     gallery:[
       sinaVaticanImage('365/w699h466/20230317/3374-ddf732a4efc5998d7904b68bb301d9ba','The artist’s 2022 visit to sign collection paperwork','2022年赴梵蒂冈签署收藏文件'),
       sinaVaticanImage('408/w715h493/20230317/544c-05a04a4cd5e3ae533902c2f941025854','Collection certificate reproduced in the report','报道所刊收藏证书'),
       sinaVaticanImage('690/w612h878/20230317/d66a-189f94ea52a92fd74536d7c1603b62ad','Letter of thanks reproduced in the report','报道所刊感谢信'),
-      sinaVaticanImage('654/w622h832/20230317/48a6-3a14089ba76d68ad03b008c79dcab02c','Si’s interview with Vatican media in the Sistine Chapel','司秋利在西斯廷教堂接受梵蒂冈媒体采访'),
-      sinaVaticanImage('418/w696h522/20230317/c542-cd2eaa5a318630c66435c10604c15c67','Qiuli Si signs collection paperwork in Italy','司秋利在意大利签署收藏文件'),
-      sinaVaticanImage('419/w695h524/20230317/157f-af19f3d748d5e1f46dce34de2e693b73','Signing with the Vatican Museums delegation, as described in the report','报道称，司秋利与梵蒂冈博物馆代表共同签署文件'),
-      sinaVaticanImage('664/w633h831/20230317/ecd1-96e8f61832fecdaed7ab93d0499712b9','The 2022 commemorative issue illustrated in the report','报道所刊2022年纪念币图像'),
-      sinaVaticanImage('418/w697h521/20230317/28cf-6a2c13a8f0a6ac6dc45008698b746cb2','Qiuli Si with Paolo Nicolini, as identified by the report','报道标注为司秋利与Paolo Nicolini的合影'),
-      sinaVaticanImage('422/w698h524/20230317/feb7-98bf2b5f724d945e9191d2d390850ad7','Qiuli Si with the founder of EDI, as identified by the report','报道标注为司秋利与EDI创办人的合影'),
+      {"src":"/press/vatican-2023/2023-02-25-X105.jpg","caption":{"en":"Qiuli Si in the Sistine Chapel, identified by the studio as an interview with Vatican media. · Qiuli Si, WeChat, 25 February 2023","zh":"司秋利在西斯廷教堂，原图注为接受梵蒂冈媒体采访。 · 司秋利微信公众号，2023年2月25日"}},
+      {"src":"/press/vatican-2023/2023-02-25-X114.jpg","caption":{"en":"Signing documents in Italy, as described by the studio. · Qiuli Si, WeChat, 25 February 2023","zh":"工作室记录的意大利签署文件现场。 · 司秋利微信公众号，2023年2月25日"}},
+      {"src":"/press/vatican-2023/2023-02-25-X120.jpg","caption":{"en":"A group portrait following the signing in the studio account. · Qiuli Si, WeChat, 25 February 2023","zh":"工作室图文中的签署现场合影。 · 司秋利微信公众号，2023年2月25日"}},
+      {"src":"/press/vatican-2023/2023-02-25-X127.jpg","caption":{"en":"The presentation case and the 2022 five-euro issue. · Qiuli Si, WeChat, 25 February 2023","zh":"包装盒与2022年的五欧元纪念币。 · 司秋利微信公众号，2023年2月25日"}},
+      {"src":"/press/vatican-2023/2023-02-25-X133.jpg","caption":{"en":"Qiuli Si with Paolo Nicolini, as identified by the studio. · Qiuli Si, WeChat, 25 February 2023","zh":"原文标注为司秋利与保罗·尼克里尼。 · 司秋利微信公众号，2023年2月25日"}},
+      {"src":"/press/vatican-2023/2023-02-25-X135.jpg","caption":{"en":"The second presentation photograph, with the founder of EDI according to the studio. · Qiuli Si, WeChat, 25 February 2023","zh":"另一张合影，原文标注为司秋利与EDI创始人。 · 司秋利微信公众号，2023年2月25日"}}
     ],
     sections:[
       part('The collection and the Vatican visit','入藏与梵蒂冈之行',
@@ -288,9 +1163,11 @@ export const stories = [
       part('From painting to large-scale ceramics','从绘画到巨幅陶瓷',
         'The profile follows Si from painting in Beijing to the ceramics team he formed in 2015. It describes a process of building up the surface and painting across it. The team’s experiments included a panel 8.7 metres long, 2.8 metres wide and 16 millimetres thick.',
         '报道从司秋利在北京的绘画经历写到他在2015年组建的陶瓷研究团队。塑形、堆雕、绘画，几种手法在同一块瓷板上展开。团队的试验中，有一块瓷板长8.7米、宽2.8米，厚度为16毫米。'),
+      {"title":{"en":"What the certificate says","zh":"证书上写了什么"},"body":{"en":"The certificate reproduced on 25 February carries two dates. Its Italian text records the receipt of Anima Mundi on 23 December 2019. The document itself is dated 15 December 2022. A second distinction is easy to miss. The certificate gives 426 × 230 cm, while the next photograph is captioned 仁爱, 380 × 180 cm. The studio has left us two sets of measurements without saying how they relate.","zh":"2月25日刊出的证书里有两个日期。意大利文正文记载，博物馆于2019年12月23日接收了 Anima Mundi。证书落款则是2022年12月15日。还有一处容易忽略的差别。证书写的是426 × 230厘米，紧接着的作品图注却是《仁爱》，380 × 180厘米。原文没有解释两组尺寸的关系。"}}
     ],
     links:[['/journal/love-2019/',t('Compare the October portfolio titled Love','对照10月题为《爱》的图文')],['/journal/anima-mundi-coin/',t('The coin record and the title Anima Mundi','纪念币资料中的 Anima Mundi')],['/works/qs-c-007/',t('Kindheartedness · work record','仁爱 · 作品档案')],['/catalogue/vatican-archive/',t('Vatican visit and documents','梵蒂冈访问与文献')]],
-    sources:[annotated(sinaVatican,'The report covers the 2019 collection, the 2022 visit and the documents and photographs reproduced on this page.','原文报道2019年作品入藏、2022年的访问，以及本页所载相关文献与照片。')],
+    sources:[{"name":{"en":"Qiuli Si · WeChat · 25 February 2023","zh":"司秋利微信公众号 · 2023年2月25日"},"headline":"陶瓷艺术作品《仁爱》被梵蒂冈博物馆收藏，并以作品为主题发行2022年梵蒂冈纪念币","language":"zh-Hans","url":null,"note":{"en":"The studio’s account reproduces the certificate, a photograph of the relief and the signing in Italy. Names follow the original captions.","zh":"工作室原文刊有证书、作品与意大利签署现场照片，人物姓名据原图注。"}},
+      annotated(sinaVatican,'The report covers the 2019 collection, the 2022 visit and the documents and photographs reproduced on this page.','原文报道2019年作品入藏、2022年的访问，以及本页所载相关文献与照片。')],
   },
   {
     id:'nirvana-rebirth-2023', date:'2023-02-28', category:t('Looking closely · Ceramics','作品细读 · 陶瓷'),
@@ -322,18 +1199,20 @@ export const stories = [
     id:'anima-mundi-coin', date:'2022', category:t('Design and objects','设计与物件'),
     title:t('Anima Mundi on a Vatican five-euro coin','一枚梵蒂冈五欧元纪念币上的 Anima Mundi'),
     description:t('At just 32 millimetres across, a silver coin carries the words ANIMA MUNDI. What connects this small object to the work of a ceramic artist in Beijing?','直径仅32毫米的银币上，刻着 ANIMA MUNDI。这枚小小的纪念币，与北京陶瓷艺术家司秋利的作品有怎样的联系？'),
-    hero:coinImage('va5','Reverse of the 2022 Vatican five-euro coin','2022年梵蒂冈五欧元纪念币背面'),
-    gallery:[coinImage('va52','Obverse showing the coat of arms of Pope Francis','纪念币正面的教宗方济各纹章')],
+    hero:{"src":"/press/vatican-2023/2023-02-10-X49.png","caption":{"en":"The reverse, with the inscription ANIMA MUNDI below the relief. · Qiuli Si, WeChat, 10 February 2023","zh":"背面浮雕下方可见铭文 ANIMA MUNDI。 · 司秋利微信公众号，2023年2月10日"}},
+    gallery:[{"src":"/press/vatican-2023/2023-02-10-X51.jpg","caption":{"en":"The arms of Pope Francis on the obverse. · Qiuli Si, WeChat, 10 February 2023","zh":"正面为教宗方济各纹章。 · 司秋利微信公众号，2023年2月10日"}}],
     sections:[
       part('The name on the reverse','币背上的题名',
         'Vatican City issued the coin in 2022, seven years after Pope Francis published Laudato Si’, his letter on care for the natural world. Numista and Numismática Visual trace the design to a work by Qiuli Si that both call Anima Mundi. The name appears on the reverse alongside the opening words of the Canticle of the Creatures.',
         '2022年，教宗方济各发表关怀自然环境的通谕《愿祢受赞颂》七周年之际，梵蒂冈发行了这枚纪念币。Numista 与 Numismática Visual 均将设计灵感追溯到司秋利的一件作品，题名为 Anima Mundi。币背除了这行字，还刻有《受造物颂歌》的开篇词句。'),
       part('The designer and the engraver','设计者与雕刻师',
-        'Turn the coin over and a circular band frames the papal coat of arms. Numista credits Loredana Pancotto with the design and Annalisa Masini with the engraving. The catalogue records 4,300 proof coins, each struck in 18 grams of sterling silver.',
-        '翻到正面，一圈环带围住教宗纹章。据 Numista 目录记载，纪念币由 Loredana Pancotto 设计，Annalisa Masini 雕刻，以925银铸造，每枚重18克，精制币发行量为4,300枚。'),
+        'Turn the coin over and a circular band frames the papal coat of arms. Numista credits Loredana Pancotto with the design and Annalisa Masini with the engraving. The 18-gram disc is sterling silver.',
+        '翻到正面，一圈环带围住教宗纹章。据 Numista 目录记载，纪念币由 Loredana Pancotto 设计，Annalisa Masini 雕刻，以925银铸造，每枚重18克。'),
+      {"title":{"en":"From silver to porcelain","zh":"从一枚银币到一幅瓷板"},"body":{"en":"The studio’s 10 February portfolio moves from the two faces of the coin to a photograph of a visitor standing before a tall relief. A long vertical stroke crossed by a much shorter one is visible in both the coin design and the ceramic. The studio called the source of the design Anima Mundi in that post. Its account of the collection two weeks later uses the title 仁爱.","zh":"2月10日的工作室图文先刊出银币两面，接着是一位观者站在高大浮雕前的照片。一长一短两道线交会，币面与瓷面都能看到这个形状。这篇图文称设计灵感来自 Anima Mundi，两周后谈到入藏经历时，工作室用的却是《仁爱》这个题名。"}}
     ],
     links:[['/journal/kindheartedness-vatican-archive/',t('The collection record for Kindheartedness','《仁爱》的入藏记录')],['/catalogue/vatican-archive/',t('Explore the studio documents','浏览工作室文献')]],
     sources:[
+      {"name":{"en":"Qiuli Si · WeChat · 10 February 2023","zh":"司秋利微信公众号 · 2023年2月10日"},"headline":"通谕“愿主受赞颂”7周年-2022年梵蒂冈银币","language":"zh-Hans","url":null,"note":{"en":"The February post lists 1,500 coins. Numismática Visual gives a maximum of 4,300. The final quantity struck remains uncertain.","zh":"2月图文标注发行量1,500枚，Numismática Visual 列出的发行上限为4,300枚。实际铸造数量待核。"}},
       annotated(coinAnnouncement,'Spanish-language announcement with the release schedule, design and images of both faces.','西班牙语发行报道，含发行时间、设计说明及正反面图像。'),
       annotated(sinaVatican,'Sina links the coin to Kindheartedness. The numismatic sources use Anima Mundi. The relationship between these titles remains unconfirmed.','新浪刊文将纪念币与《仁爱》联系起来。钱币资料使用 Anima Mundi，两种题名之间的关系尚待核实。'),
       annotated(numista,'Catalogue record with the coin’s metal, size, weight, inscriptions and mintage.','钱币目录条目，记载材质、尺寸、重量、铭文及发行量。'),
@@ -438,7 +1317,7 @@ export const stories = [
   {
     id:'guangzhou-art-fair-2018', date:'2018-11-30', category:t('Art fair · Opening day','艺术博览会 · 开幕日'),
     title:t('From a butterfly to a dragon at the Guangzhou Art Fair','从蝶影到龙凤，司秋利在广州艺博会'),
-    description:t('At the 23rd Guangzhou International Art Fair in Pazhou, a butterfly occupied a square just 60 centimetres across. At 2.4 metres wide, Qiuli Si’s Dragon and Phoenix spanned four times that distance.','第23届广州国际艺术博览会在琶洲开幕。司秋利带来的《扑花蝴蝶若知人》是一幅边长60厘米的方形瓷板画。《龙凤呈祥》则横跨2.4米，恰好是前者的四倍。'),
+    description:t('At the 23rd Guangzhou International Art Fair in Pazhou, a butterfly occupied a square just 60 centimetres across. The long edge of Dragon and Phoenix measured four times as much.','第23届广州国际艺术博览会在琶洲开幕。司秋利带来的《扑花蝴蝶若知人》是一幅边长60厘米的方形瓷板画。《龙凤呈祥》的长边达2.4米，恰好是前者的四倍。'),
     hero:catalogue('/artworks/dragon-and-phoenix.webp','Dragon and Phoenix (龙凤呈祥), 2018, 120 × 240 cm. Studio view.','《龙凤呈祥》，2018年，120 × 240厘米。作品图。'),
     sections:[
       part('Nine days before the opening','开幕前九天',
@@ -455,18 +1334,27 @@ export const stories = [
         'The first title in Si’s account of the fair is 天坑, known in the Studio catalogue as Stone from Space. Here the blue draws the eye inwards. Pale threads cross a hollow ringed with broken ridges. In the catalogue photograph even the upper edge rises above the rectangle, a reminder that the silhouette of the porcelain is part of the image.',
         '司秋利在展后记录中列出的第一件作品是《天坑》。同样是蓝，这一次目光却往里走。浅色的线穿过凹处，四周的棱脊断断续续地围拢。看图册中的照片，瓷板上沿有一处隆起，越出了矩形。瓷板自身的轮廓也参与了构图。',
         catalogue('/artworks/tiankeng-panel.webp','Stone from Space (天坑), 2018. The long side measures 240 cm. Catalogue view.','《天坑》，2018年，长边240厘米。图册作品照。')),
-      part('The smaller square','回到小幅方板',
-        'The list moves from six works with a long side of 240 cm to a more intimate group. The title 扑花蝴蝶若知人 appears twice, each time with the same dimensions, 60 × 60 cm. The repeated caption leaves an intriguing question open. Were there two variations on a theme, or two views of one work?',
-        '展后记录开头连续列出六件长边为240厘米的作品，随后尺幅渐小。《扑花蝴蝶若知人》这一题名接连出现两次，尺寸都写作60 × 60厘米。是同一题材的两件变奏，还是同一件作品的两张照片？仅凭图注，还不能下定论。'),
+      {"title":{"en":"Two squares, one title","zh":"两幅方板，一个题名"},"body":{"en":"Two photographs in the closing report carry the same title, 扑花蝴蝶若知人, and the same dimensions, 60 × 60 cm. In one, red fans out across a pale ground. In the other, a dark mass of blue fills much of the square. Six days later the studio booklet printed the two compositions in the opposite order.","zh":"展后报道接连刊出两张题为《扑花蝴蝶若知人》的照片，均标注60 × 60厘米。一张以浅色为底，红色向外舒展。另一张里，一团深蓝占据了画面大半。六天后刊出的工作室图册把这两种构图的顺序调了个个儿。"}},
       part('The blue of a book cover','画册上的一抹蓝',
         'In the opening photograph of Si’s 6 December report, six women in white stand in two groups of three. The gap between them gives a clear view of a long blue panel. Each holds a catalogue upright, its blue cover echoing the tall works on the wall. For a moment the whole arrangement seems to hinge on those small rectangles. The photograph bears the mark of Dadi Art Center.',
-        '12月6日，司秋利的展后报道以一张带有“大地艺术中心”水印的照片开篇。六位身着白裙的女士，三人一组，分立两旁。视线从两组人之间穿过，正好落在一幅蓝色横板上。她们手中竖着的画册，封面也是蓝的，遥遥呼应着墙上的竖幅。展位的布局，仿佛也缩进了这几本画册里。'),
-      part('A record from Pazhou','琶洲现场的记录',
-        'In his WeChat report 司秋利当代陶瓷艺术广州艺博会圆满成功, Si also records an interview with local broadcaster 广视网. The report closes its selection of works with 海熔花, followed by a group portrait of the fair staff. The images here come from the Studio catalogue. The date above marks the opening of the fair.',
-        '司秋利微信公众号刊发的《司秋利当代陶瓷艺术广州艺博会圆满成功》还记下了广视网的现场采访。参展作品的最后一条图注是《海熔花》，紧接着是艺博会工作人员的合影。本文配图来自工作室图册，篇首日期为展会开幕日。'),
+        '12月6日，司秋利的展后报道以一张带有“大地艺术中心”水印的照片开篇。六位身着白裙的女士，三人一组，分立两旁。视线从两组人之间穿过，正好落在一幅蓝色横板上。她们手中竖着的画册，封面也是蓝的，遥遥呼应着墙上的竖幅。展位的布局，仿佛也缩进了这几本画册里。',
+        {"src":"/press/pazhou-2018/2018-12-06-X55.png","caption":{"en":"Catalogues in hand at the Guangzhou fair. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"广州艺博会展位上，六位女士手持画册。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}}),
+      {"title":{"en":"Turning the panel","zh":"瓷板的方向"},"body":{"en":"In the catalogue, Dragon and Phoenix extends from left to right. In the photograph published after the fair, the long side runs vertically. The eye follows a trail of gold from the lower left towards a flash of red near the top. The two photographs offer different ways of reading the same sweep of colour.","zh":"图册里的《龙凤呈祥》横向铺开，展后刊出的照片却把长边竖了起来。视线顺着左下方的一串金色向上移动，直到高处的一点红。同一片色彩，在两张照片里有了不同的走向。"},"image":{"src":"/press/pazhou-2018/2018-12-06-X106.png","caption":{"en":"Dragon and Phoenix (龙凤呈祥), 120 × 240 cm. The fair photograph shows the long side upright. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"《龙凤呈祥》，120 × 240厘米。展会照片中长边竖置。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}}},
+      {"title":{"en":"The last photograph","zh":"最后一张照片"},"body":{"en":"The fair closed on 4 December. In a report two days later, the studio recorded an interview with the local broadcaster 广视网. The sequence of works ends with 海熔花. In the final photograph the staff stand together in front of two illuminated panels.","zh":"艺博会于12月4日闭幕。两天后的工作室报道还记下了广视网的现场采访。作品图版以《海熔花》收尾。最后一张照片中，工作人员站在两件灯光照亮的瓷板前合影。"},"image":{"src":"/press/pazhou-2018/2018-12-06-X150.png","caption":{"en":"The closing group portrait, captioned as fair staff. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"报道末尾的合影，原图注为广州国际艺术博览会工作人员。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}}}
     ],
-    links:[['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
-    sources:[annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
+    gallery:[
+      {"src":"/press/pazhou-2018/2018-12-06-X83.png","caption":{"en":"Visitors at the stand. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"展位内的观众。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X87.png","caption":{"en":"A group pauses beside two tall panels. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"一行观众在两件竖幅瓷板旁停下。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X88.png","caption":{"en":"Looking into the exhibition aisle. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"从展位望向通道。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X92.png","caption":{"en":"Seen across the plants at the front of the stand. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"从展位前的绿植旁望去。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X121.png","caption":{"en":"宇宙洪荒, 120 × 240 cm, in the fair report. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"展后报道中的《宇宙洪荒》，120 × 240厘米。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X124.png","caption":{"en":"太空中的风花雪夜, 120 × 240 cm, as captioned in December. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"《太空中的风花雪夜》，12月图注标为120 × 240厘米。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X128.png","caption":{"en":"海灵系列, 78 × 128 cm, photographed in the frame. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"《海灵系列》，78 × 128厘米，带框现场照。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}},
+      {"src":"/press/pazhou-2018/2018-12-06-X145.png","caption":{"en":"海熔花, captioned 72 × 142 cm here. The December booklet gives 74 × 142 cm for a related image. · Dadi Art Center · Qiuli Si, WeChat, 6 December 2018","zh":"《海熔花》，展后图注为72 × 142厘米，12月图册中相近图像标作74 × 142厘米。 · 大地艺术中心 · 司秋利微信公众号，2018年12月6日"}}
+    ],
+    links:[["/journal/studio-booklet-2018/",{"en":"Compare the two butterfly plates in the December booklet","zh":"对照12月图册里的两幅《扑花蝴蝶若知人》"}],["/journal/porcelain-as-paper-2019/",{"en":"Six fair photographs in the January portfolio","zh":"一月图文再刊的六幅展会照片"}],["/journal/dragon-and-phoenix-2019/",{"en":"Dragon and Phoenix in detail","zh":"细看《龙凤呈祥》"}],["/journal/space-june-2019/",{"en":"A closer view of the Space series","zh":"近看太空系列"}],['/about/',t('Qiuli Si · the invitation portrait','司秋利 · 邀请函中的肖像')],['/works/qs-c-004/',t('Dragon and Phoenix','龙凤呈祥')],['/works/qs-c-008/',t('Stone from Space','天坑')]],
+    sources:[{"name":{"en":"Qiuli Si · WeChat · 6 December 2018","zh":"司秋利微信公众号 · 2018年12月6日"},"headline":"司秋利当代陶瓷艺术广州艺博会圆满成功","language":"zh-Hans","url":null,"note":{"en":"Closing report of the 23rd Guangzhou International Art Fair, with the illustrated checklist and staff portrait. Opening date shown above.","zh":"第23届广州国际艺术博览会展后报道，附作品图版和工作人员合影。页首日期为开幕日。"}},
+      annotated(source('Guangzhou Daily · News archive','广州日报大洋网 · 新闻报道','https://news.dayoo.com/guangzhou/157046_3.shtml','广州文交会昨日开幕 秋季艺博会同步登场','zh-Hans'),'The 1 December 2018 listing records the opening in Pazhou the previous day. The artwork list comes from the separate WeChat report cited above.','2018年12月1日的新闻摘要记录了前一天在琶洲举行的开幕活动。作品清单另据上文所引司秋利微信公众号报道。')],
   },
   {
     id:'call-of-the-soul-2020',date:'2020-01-07',category:t('Selected works · Ceramic relief','单件与组作 · 陶瓷浮雕'),
@@ -932,6 +1820,836 @@ export const stories = [
       '九月原图注为《狂澜系列》、Roar Series、88 × 117厘米。五月与八月的图志呈现了系列中的其他构图。存档中的视频仅留静帧。')]
   },
   {
+    "id": "ceramics-visits-songzhuang-2019",
+    "date": "2019-10-11",
+    "category": {
+      "en": "Museum visits · Songzhuang",
+      "zh": "艺术馆来访 · 宋庄"
+    },
+    "title": {
+      "en": "Standing before Infinite at the Songzhuang museum",
+      "zh": "站在《无极》面前，宋庄艺术馆的来访者"
+    },
+    "description": {
+      "en": "In the photographs of visitors to Qiuli Si’s museum in Beijing, the same red arc appears again and again. It belongs to Infinite, the five-metre porcelain painting around which the groups gather.",
+      "zh": "在北京宋庄司秋利当代陶瓷艺术馆的来访照片里，一道红弧一再出现。那是《无极》里的一笔。几拨客人不约而同地在这幅五米多宽的瓷板画前停了下来。"
+    },
+    "hero": {
+      "src": "/press/songzhuang-archive/2019-10-08-81.png",
+      "caption": {
+        "en": "Qiuli Si, Infinite (无极), seen from across the gallery during the visit from Botswana and Indonesia. · Qiuli Si, WeChat, 8 October 2019",
+        "zh": "博茨瓦纳与印度尼西亚来宾参观时，从展厅另一侧望向司秋利的瓷板画《无极》。 · 司秋利微信公众号，2019年10月8日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "One hand against a field of blue",
+          "zh": "一只手与一片蓝"
+        },
+        "body": {
+          "en": "The studio’s April 2019 report on a visit from Mexico takes us behind a television camera. Qiuli Si is speaking to a reporter from CGTN’s Spanish-language service. In one frame he stands a few steps away from Infinite. In the next he has turned towards the painting, his hand held up to a sweep of blue. What looked like a streak of white from across the room has broken into dozens of separate marks.",
+          "zh": "2019年4月，工作室在记录墨西哥来宾到访时，也拍下了中国国际电视台西班牙语频道采访司秋利的情景。一张照片里，他站在离《无极》几步远的地方。下一张，他转向画面，伸手比到一片蓝色前。隔着展厅看去像是一笔的白色，到眼前已经散成了点点碎痕。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2019-04-19-101.png",
+          "caption": {
+            "en": "Si gestures towards a blue passage on the right of Infinite during the interview. · Qiuli Si, WeChat, 19 April 2019",
+            "zh": "采访中，司秋利抬手指向《无极》右侧的蓝色。 · 司秋利微信公众号，2019年4月19日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "A return to the garden",
+          "zh": "重访园中的一棵树"
+        },
+        "body": {
+          "en": "The visits formed part of Action for Peace, a programme the museum traces to 2016. Guests planted trees or tended those left by earlier visitors. In August the studio described a group from Ecuador watering a tree planted in 2017. Back inside, the group gathered at the edge of a panel. Seen along its length, the relief casts a jagged shadow.",
+          "zh": "这些来访缘于艺术馆自2016年起举办的“为和平付诸行动”活动。来宾在园中种树，也为前人栽下的树浇水。八月的推文里，厄瓜多尔来宾重访一棵2017年种下的树。回到馆内，大家聚到瓷板一侧。贴着板面望去，起伏的浮雕投下参差的阴影。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2019-08-29-121.jpg",
+          "caption": {
+            "en": "Seen from the side, raised forms stand proud of the blue ground. Visitors from Ecuador. · Qiuli Si, WeChat, 29 August 2019",
+            "zh": "厄瓜多尔来宾从侧面近看蓝色瓷面上的起伏。 · 司秋利微信公众号，2019年8月29日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "Room to step back",
+          "zh": "退后几步"
+        },
+        "body": {
+          "en": "An October report shows visitors from Chad well back from the wall. There is room for four people to stand shoulder to shoulder beneath the sweep of Infinite, with blue still visible on either side. In another report, visitors from Botswana and Indonesia have drawn so close that the first thing to come into focus is a narrow lip of gold.",
+          "zh": "十月的报道里，乍得来宾退到离墙几步远的地方。四个人在《无极》前并肩站定，两端还各留着一大片蓝。另一次，博茨瓦纳与印度尼西亚来宾凑近了看，最先映入眼帘的是一道窄窄的金边。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2019-10-02-76.jpg",
+          "caption": {
+            "en": "A group of four in front of Infinite during the visit from Chad. · Qiuli Si, WeChat, 2 October 2019",
+            "zh": "乍得来宾一行四人在《无极》前合影。 · 司秋利微信公众号，2019年10月2日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "Along the edge",
+          "zh": "沿着瓷板的边缘"
+        },
+        "body": {
+          "en": "A photograph in the studio’s 11 October report on a visit from Jordan reverses the usual view. The photographer has turned the camera down the length of a relief. A deep blue ridge fills the foreground, projecting far enough to hide a sliver of the room beyond.",
+          "zh": "10月11日刊出的约旦来宾参观记录中，有一张照片换了个方向。摄影者顺着浮雕的侧边向前拍，一道深蓝的凸棱占据近景，从瓷面探出来，遮住了远处展厅的一角。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2019-10-11-71.jpg",
+          "caption": {
+            "en": "An oblique view of the relief during the visit from Jordan. · Qiuli Si, WeChat, 11 October 2019",
+            "zh": "约旦来宾参观时，从浮雕侧边看向展厅。 · 司秋利微信公众号，2019年10月11日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-81.png",
+        "caption": {
+          "en": "Visitors from Mexico pause opposite a tall vertical panel. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "墨西哥来宾在一幅竖向大画的对面驻足。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-85.png",
+        "caption": {
+          "en": "A view across the gallery towards a red form in relief. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "隔着展厅望向凸起的红色。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-86.png",
+        "caption": {
+          "en": "A visitor follows the line of the relief with her hand. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "观者抬手比出一段浮雕的走向。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-90.png",
+        "caption": {
+          "en": "The group with Si in front of Infinite. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "墨西哥来宾与司秋利在《无极》前合影。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-96.png",
+        "caption": {
+          "en": "The camera crew filming in the gallery. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "展厅里的摄制组。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-04-19-100.png",
+        "caption": {
+          "en": "The interview with CGTN’s Spanish-language service. · Qiuli Si, WeChat, 19 April 2019",
+          "zh": "司秋利接受中国国际电视台西班牙语频道采访。 · 司秋利微信公众号，2019年4月19日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-94.jpg",
+        "caption": {
+          "en": "Watering the tree in the museum grounds during the visit from Ecuador. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "厄瓜多尔来宾在园中浇树。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-104.jpg",
+        "caption": {
+          "en": "The group enters the gallery. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "一行人走进展厅。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-105.jpg",
+        "caption": {
+          "en": "A pause in the long gallery, with Infinite behind the visitors. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "来宾在长厅驻足，身后是《无极》。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-109.jpg",
+        "caption": {
+          "en": "A tall panel seen against the slats of a screen. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "格栅前的竖幅作品。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-113.jpg",
+        "caption": {
+          "en": "Wide panels alternate with vertical paintings. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "横幅大画与竖幅穿插陈列。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-117.jpg",
+        "caption": {
+          "en": "A conversation beside the two upright blue panels. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "两幅蓝色竖幅旁的交谈。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-125.jpg",
+        "caption": {
+          "en": "Visitors gather near the stairs to look at a projecting red form. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "来宾在楼梯旁看瓷面上突起的红色。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-08-29-126.jpg",
+        "caption": {
+          "en": "Visitors from Ecuador with Infinite. · Qiuli Si, WeChat, 29 August 2019",
+          "zh": "厄瓜多尔来宾在《无极》前。 · 司秋利微信公众号，2019年8月29日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-02-63.jpg",
+        "caption": {
+          "en": "Visitors from Chad across the aisle from Infinite. · Qiuli Si, WeChat, 2 October 2019",
+          "zh": "乍得来宾隔着过道观看《无极》。 · 司秋利微信公众号，2019年10月2日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-02-68.jpg",
+        "caption": {
+          "en": "A view down the gallery past a blue panel. · Qiuli Si, WeChat, 2 October 2019",
+          "zh": "从蓝色瓷板旁望向展厅深处。 · 司秋利微信公众号，2019年10月2日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-02-72.jpg",
+        "caption": {
+          "en": "The group turns to the works on the facing wall. · Qiuli Si, WeChat, 2 October 2019",
+          "zh": "一行人转向对面的作品。 · 司秋利微信公众号，2019年10月2日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-08-82.png",
+        "caption": {
+          "en": "The party from Botswana and Indonesia at close range with Infinite. · Qiuli Si, WeChat, 8 October 2019",
+          "zh": "博茨瓦纳与印度尼西亚来宾近看《无极》。 · 司秋利微信公众号，2019年10月8日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-08-83.png",
+        "caption": {
+          "en": "Two upright panels against a screen in the gallery. · Qiuli Si, WeChat, 8 October 2019",
+          "zh": "展厅格栅前的两幅竖作。 · 司秋利微信公众号，2019年10月8日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-08-87.png",
+        "caption": {
+          "en": "Visitors turn to look across the room. · Qiuli Si, WeChat, 8 October 2019",
+          "zh": "来宾回望展厅另一侧。 · 司秋利微信公众号，2019年10月8日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-08-94.png",
+        "caption": {
+          "en": "Si discusses his work in the seating area beside the gallery. · Qiuli Si, WeChat, 8 October 2019",
+          "zh": "司秋利在展厅旁的休息区谈创作。 · 司秋利微信公众号，2019年10月8日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-08-108.png",
+        "caption": {
+          "en": "A presentation of framed pictures, described by the studio as gifts. · Qiuli Si, WeChat, 8 October 2019",
+          "zh": "工作室记载，图中带框画作为赠予来宾的礼物。 · 司秋利微信公众号，2019年10月8日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-11-67.jpg",
+        "caption": {
+          "en": "A conversation in the gallery during the visit from Jordan. · Qiuli Si, WeChat, 11 October 2019",
+          "zh": "约旦来宾在展厅交谈。 · 司秋利微信公众号，2019年10月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-11-75.jpg",
+        "caption": {
+          "en": "The visiting group beneath a sweep of red and blue. · Qiuli Si, WeChat, 11 October 2019",
+          "zh": "红蓝交织的大幅作品前，来宾合影。 · 司秋利微信公众号，2019年10月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-10-11-81.jpg",
+        "caption": {
+          "en": "A commemorative handprint plaque shown in front of a ceramic painting. · Qiuli Si, WeChat, 11 October 2019",
+          "zh": "瓷画前展示留有手印的纪念牌。 · 司秋利微信公众号，2019年10月11日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/journal/infinite-2019/",
+        {
+          "en": "Infinite, from five metres to a single fold",
+          "zh": "《无极》：从五米长卷到一处折痕"
+        }
+      ],
+      [
+        "/journal/songzhuang-museum/",
+        {
+          "en": "From the lake to the galleries at Songzhuang",
+          "zh": "从湖畔走进宋庄的陶瓷展厅"
+        }
+      ],
+      [
+        "/catalogue/past-cultural-events/",
+        {
+          "en": "Visitors in the studio catalogue",
+          "zh": "工作室图册中的来访记录"
+        }
+      ],
+      [
+        "/catalogue/action-for-peace-1/",
+        {
+          "en": "The first Action for Peace gathering",
+          "zh": "首届“为和平付诸行动”活动"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 11 October 2019, 01:42",
+          "zh": "司秋利微信公众号 · 2019年10月11日 01:42"
+        },
+        "url": null,
+        "headline": "约旦大使参加“为和平付诸行动”主题活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The October report from which the side view is drawn. Dates here refer to the studio posts.",
+          "zh": "侧面近照取自约旦来宾参观报道。所列日期为各篇报道的发布日期。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 24 December 2018, 10:00",
+          "zh": "司秋利微信公众号 · 2018年12月24日 10:00"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术举行了四届”为和平付诸行动“活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "A retrospective on the first four gatherings and the practice of planting trees.",
+          "zh": "前四届活动与种植友谊树的回顾。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 19 April 2019, 04:14",
+          "zh": "司秋利微信公众号 · 2019年4月19日 04:14"
+        },
+        "url": null,
+        "headline": "墨西哥大使参加“为和平付诸行动”活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The visit from Mexico, the title of Infinite and the gallery interview.",
+          "zh": "墨西哥来宾参观、《无极》图注及馆内采访。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 29 August 2019, 03:54",
+          "zh": "司秋利微信公众号 · 2019年8月29日 03:54"
+        },
+        "url": null,
+        "headline": "厄瓜多尔大使参加“为和平付诸行动”活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The visit from Ecuador and the tree planted in 2017.",
+          "zh": "厄瓜多尔来宾参观与2017年种下的友谊树。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 2 October 2019, 04:32",
+          "zh": "司秋利微信公众号 · 2019年10月2日 04:32"
+        },
+        "url": null,
+        "headline": "乍得大使参加“为和平付诸行动”主题活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The visit from Chad and the group portrait with Infinite.",
+          "zh": "乍得来宾参观与《无极》前的合影。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 8 October 2019, 04:36",
+          "zh": "司秋利微信公众号 · 2019年10月8日 04:36"
+        },
+        "url": null,
+        "headline": "博茨瓦纳大使参加“为和平付诸行动”活动",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The visit from Botswana and Indonesia. The studio revised this report on 9 December 2022.",
+          "zh": "博茨瓦纳与印度尼西亚来宾到访。2022年12月9日修订。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "credit-china-2019",
+    "date": "2019-02-12",
+    "category": {
+      "en": "Artist interviews · Credit China",
+      "zh": "艺术家访谈 · 信用中国"
+    },
+    "title": {
+      "en": "Qiuli Si on making a surface large enough to paint",
+      "zh": "先做一块足够大的瓷板，司秋利谈瓷上作画"
+    },
+    "description": {
+      "en": "How do you paint a picture five metres wide on porcelain? In a 2019 interview with Deng Lijuan for Credit China, Qiuli Si traced the question back to the workshop, where the challenge began long before the first brushstroke.",
+      "zh": "要画一幅五米宽的瓷板画，从哪里开始？2019年，司秋利在《信用中国》接受邓丽娟采访时，谈起落笔之前，他和团队如何从制坯做起。"
+    },
+    "hero": {
+      "src": "/press/songzhuang-archive/2019-02-08-128.jpg",
+      "caption": {
+        "en": "Qiuli Si with a visitor. The interview preview captions the upright panel 《太空中的风花雪月》, 300 × 150 cm. · Qiuli Si, WeChat, 8 February 2019",
+        "zh": "司秋利与观者。访谈预告将身后的竖幅瓷板画题为《太空中的风花雪月》，标注300 × 150厘米。 · 司秋利微信公众号，2019年2月8日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "A painter in Jingdezhen",
+          "zh": "从绘画走进景德镇"
+        },
+        "body": {
+          "en": "In the studio’s account of the conversation, Si had already spent more than a decade painting when he went to Jingdezhen, the porcelain city in Jiangxi, in 2014. He wanted to paint directly on a ceramic panel. The larger the painting, the more his work as a painter depended on what happened to that slab in the kiln.",
+          "zh": "据工作室刊出的访谈记录，2014年去江西景德镇时，司秋利已有十余年的绘画经历。他想尝试直接在瓷板上作画。画幅越大，他对画面的设想就越取决于坯板入窑后的变化。"
+        }
+      },
+      {
+        "title": {
+          "en": "Before the first mark",
+          "zh": "落笔之前"
+        },
+        "body": {
+          "en": "The February account describes a forming technique the team called 原位固化成型法, in which the material sets in place. The aim was to bring more large panels intact through the successive stages of forming and firing. By 2017, the studio reports, the team had made its first ceramic slab over six metres long.",
+          "zh": "二月的访谈记录提到，团队将研发的制坯方法称作“原位固化成型法”。从制坯到入窑烧成，他们想让更多的大板完整出窑。按工作室的说法，团队在2017年制成了第一块长度超过六米的陶瓷板。"
+        }
+      },
+      {
+        "title": {
+          "en": "The sweep of Feast 2018",
+          "zh": "沿着《圣宴2018》的红色看过去"
+        },
+        "body": {
+          "en": "The studio returned to the interview in March with a photograph of Feast 2018. It is a particularly good view of the entire width of the painting. A procession of reds travels across the lower half of the panel. Near the centre the red breaks off, and blue rushes through the gap to the bottom edge.",
+          "zh": "三月，工作室再次写到这次访谈，配上《圣宴2018》的正面照片。这一张尤其适合横看整幅瓷画。红色沿着画面下半部一路铺开，走到中央附近忽然断了一截。蓝色从缺口间涌出，直抵画面下沿。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2019-03-04-98.png",
+          "caption": {
+            "en": "Qiuli Si, Feast 2018 (圣宴2018), ceramic relief, 520 × 260 cm. Front view. · Qiuli Si, WeChat, 4 March 2019",
+            "zh": "司秋利《圣宴2018》，陶瓷浮雕，520 × 260厘米。正面全景。 · 司秋利微信公众号，2019年3月4日"
+          }
+        }
+      }
+    ],
+    "gallery": [],
+    "links": [
+      [
+        "/journal/feast-2018/",
+        {
+          "en": "Look closely at Feast 2018",
+          "zh": "细看《圣宴2018》"
+        }
+      ],
+      [
+        "/journal/infinite-2019/",
+        {
+          "en": "Infinite, from five metres to a single fold",
+          "zh": "《无极》：从五米长卷到一处折痕"
+        }
+      ],
+      [
+        "/journal/seven-metre-panel-2019/",
+        {
+          "en": "The August account of forming a seven-metre panel",
+          "zh": "八月的七米大板制作记录"
+        }
+      ],
+      [
+        "/journal/jingdezhen-ceramics-expo-2018/",
+        {
+          "en": "The 2018 interview in Jingdezhen",
+          "zh": "2018年景德镇访谈"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 12 February 2019, 09:27",
+          "zh": "司秋利微信公众号 · 2019年2月12日 09:27"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术《信用中国》",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The studio’s written account of Si’s conversation with Deng Lijuan, including his account of the team’s work on large panels.",
+          "zh": "工作室刊出的司秋利与邓丽娟访谈记述，涉及团队研制大幅瓷板的经历。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 8 February 2019, 02:09",
+          "zh": "司秋利微信公众号 · 2019年2月8日 02:09"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The programme preview includes the opening photograph. Its caption uses 月 (moon), distinct from 夜 (night) in another series title.",
+          "zh": "节目预告刊有开篇照片，原图注末字为“月”，与另见的系列名末字“夜”有别。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 4 March 2019, 20:22",
+          "zh": "司秋利微信公众号 · 2019年3月4日 20:22"
+        },
+        "url": null,
+        "headline": "瓷上作画的艺术人生--司秋利 信用中国",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The follow-up gives the dimensions of Feast 2018. The two posts differ on the height of Infinite, recording 260 and 270 cm respectively.",
+          "zh": "后续文章载明《圣宴2018》的尺寸。预告与后续文章标注的《无极》高度分别为260厘米和270厘米。"
+        }
+      },
+      {
+        "name": {
+          "en": "Credit China · Programme index",
+          "zh": "信用中国 · 节目目录"
+        },
+        "url": "https://www.creditcn.net/news_detail/076f8301e3754f488e43ed2414c85783",
+        "headline": "往期节目精彩回顾，经典案例专业指引",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The programme lists Qiuli Si among the guests on 12 February 2019.",
+          "zh": "节目目录将司秋利列为2019年2月12日该期嘉宾。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "songzhuang-museum",
+    "date": "2018-12-22",
+    "category": {
+      "en": "Museum · Architecture and gardens",
+      "zh": "艺术馆 · 建筑与园林"
+    },
+    "title": {
+      "en": "From the lake to the galleries at Songzhuang",
+      "zh": "从湖畔走进宋庄的陶瓷展厅"
+    },
+    "description": {
+      "en": "From the air, a ring of golden elms picks out the edge of a lake. At ground level, a row of timber posts comes into view. Beyond it lie the galleries of Qiuli Si’s ceramics museum in Beijing.",
+      "zh": "从空中看，金叶榆沿着湖岸围成一圈。走到近前，一列原木立柱映入眼帘。穿过它们，便是北京宋庄的司秋利当代陶瓷艺术馆。"
+    },
+    "hero": {
+      "src": "/press/songzhuang-archive/2018-12-22-37.png",
+      "caption": {
+        "en": "The museum and its gardens in Songzhuang, Tongzhou District, Beijing. · Qiuli Si, WeChat, 22 December 2018",
+        "zh": "北京通州宋庄，艺术馆与园林鸟瞰。 · 司秋利微信公众号，2018年12月22日"
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "At the water’s edge",
+          "zh": "临水而建"
+        },
+        "body": {
+          "en": "The studio’s account of the gardens begins with a principle of feng shui. Water lies in front of the building and higher ground shelters it from behind. In the photographs the lake serves another purpose. A stand of trees, reflected almost to its full height, makes a second island beneath the first.",
+          "zh": "工作室在介绍园林布局时谈到风水中“前有照、后有靠”的讲究。馆前有水，背后有高地。看照片，湖水还给了这座园子另一重景致。岛上一丛树木几乎从梢头到根部都映在水里，水面下仿佛又生出一座小岛。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2018-12-22-53.png",
+          "caption": {
+            "en": "Reflections along the wooded shore. · Qiuli Si, WeChat, 22 December 2018",
+            "zh": "湖中树影。 · 司秋利微信公众号，2018年12月22日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "Trees indoors",
+          "zh": "展厅里的树影"
+        },
+        "body": {
+          "en": "The December photographs make it surprisingly hard to say where the garden ends. Light pours through a roof of glass and falls across a stand of bamboo. Two chairs face a low table among the plants. The May photographs show the same play of light farther into the building, where a line of framed pictures rests against the greenery.",
+          "zh": "翻看十二月的照片，很难说园子在哪里结束。日光穿过玻璃顶，洒在一丛竹子上。绿叶之间，两把椅子对着一张矮桌。五月的照片把视线引向展厅深处，光影交错处，一排带框的画紧挨着绿植，斜倚在地面上。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2018-12-22-76.png",
+          "caption": {
+            "en": "A place to sit under the trees inside the museum. · Qiuli Si, WeChat, 22 December 2018",
+            "zh": "艺术馆室内，树下的休息处。 · 司秋利微信公众号，2018年12月22日"
+          }
+        }
+      },
+      {
+        "title": {
+          "en": "The upper gallery",
+          "zh": "走上二层"
+        },
+        "body": {
+          "en": "In its description of the rear of the museum, the studio credits the cave dwellings of northern Shaanxi, known as yaodong. Upstairs, the ceiling curves down towards the works on either side of the passage. The succession of arches gives each panel a stretch of wall to itself.",
+          "zh": "工作室写道，艺术馆后区的设计取法陕北窑洞。走上二层，头顶的弧线向两侧的作品垂落。一道道拱券把视线引向展厅深处，沿途每件作品都有了一段独立的墙面。"
+        },
+        "image": {
+          "src": "/press/songzhuang-archive/2018-12-22-90.jpg",
+          "caption": {
+            "en": "An arched ceiling leads the eye along the upper gallery. · Qiuli Si, WeChat, 22 December 2018",
+            "zh": "拱形顶棚沿着二层展厅向远处延伸。 · 司秋利微信公众号，2018年12月22日"
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-65.png",
+        "caption": {
+          "en": "A second aerial view of the lake and the curve of the tree line. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "另一幅航拍照，湖面与林带的弧线。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-104.png",
+        "caption": {
+          "en": "The entrance to the grounds. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "艺术馆园区大门。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2022-12-09-124.jpg",
+        "caption": {
+          "en": "A stone inscribed with the characters for peace, heping. · Qiuli Si, WeChat, 9 December 2022",
+          "zh": "园中的“和平”石。 · 司秋利微信公众号，2022年12月9日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-124.png",
+        "caption": {
+          "en": "The tree-lined road through the Friendship Forest. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "和平友谊林中的道路。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-128.png",
+        "caption": {
+          "en": "A commemorative plaque bearing a pair of handprints. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "林间留有一双手印的纪念铜版。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-136.png",
+        "caption": {
+          "en": "The far bank seen through reeds. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "隔着芦苇看对岸。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-44.png",
+        "caption": {
+          "en": "The façade seen across the lotus leaves. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "穿过荷叶看艺术馆。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-49.png",
+        "caption": {
+          "en": "The lawn between the building and the water. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "建筑与湖面之间的草坪。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-42.png",
+        "caption": {
+          "en": "Timber posts and glass along the front of the museum. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "艺术馆正面的原木立柱与玻璃。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-81.jpg",
+        "caption": {
+          "en": "A shaft of daylight in the front hall. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "前厅天窗下的一片日光。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-86.jpg",
+        "caption": {
+          "en": "A kitten peers over the rim of a red vessel at reception. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "前台的小猫从一只红罐里探出头。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-62.png",
+        "caption": {
+          "en": "Sunlight on the leaves beneath the glass roof. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "日光落在玻璃顶下的枝叶间。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-141.png",
+        "caption": {
+          "en": "Framed pictures at floor level along a passage. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "过道一侧沿地面陈列的画框。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-142.png",
+        "caption": {
+          "en": "The front hall with seating between the works. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "前厅，作品之间的座席。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-143.png",
+        "caption": {
+          "en": "A seating area seen from above. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "俯看休息区。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-147.png",
+        "caption": {
+          "en": "Palm fronds and bamboo above the water indoors. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "室内水池边的棕榈与竹子。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-151.png",
+        "caption": {
+          "en": "A large panel beside the passage in the rear hall. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "后厅通道旁的大幅作品。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-85.jpg",
+        "caption": {
+          "en": "A row of windows in the rear hall. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "后厅一侧的长窗。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2022-12-09-156.jpg",
+        "caption": {
+          "en": "A view through the arches upstairs. · Qiuli Si, WeChat, 9 December 2022",
+          "zh": "透过楼上的拱门看展厅。 · 司秋利微信公众号，2022年12月9日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2019-05-11-156.png",
+        "caption": {
+          "en": "Daylight reaches the upper gallery from two sides. · Qiuli Si, WeChat, 11 May 2019",
+          "zh": "二层展厅两侧的自然光。 · 司秋利微信公众号，2019年5月11日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-54.jpg",
+        "caption": {
+          "en": "Two black swans at the lake’s edge. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "湖畔的两只黑天鹅。 · 司秋利微信公众号，2018年12月22日"
+        }
+      },
+      {
+        "src": "/press/songzhuang-archive/2018-12-22-58.png",
+        "caption": {
+          "en": "The last light over the water. · Qiuli Si, WeChat, 22 December 2018",
+          "zh": "水面上的暮色。 · 司秋利微信公众号，2018年12月22日"
+        }
+      }
+    ],
+    "links": [
+      [
+        "/catalogue/beijing-museum/",
+        {
+          "en": "The Beijing museum in the studio catalogue",
+          "zh": "工作室图册中的北京艺术馆"
+        }
+      ],
+      [
+        "/journal/snow-2020/",
+        {
+          "en": "The grounds in winter",
+          "zh": "雪中的艺术馆"
+        }
+      ],
+      [
+        "/journal/songzhuang-arts-festival-2019/",
+        {
+          "en": "The museum in the Songzhuang festival programme",
+          "zh": "宋庄文化艺术节中的艺术馆"
+        }
+      ],
+      [
+        "/journal/ceramics-visits-songzhuang-2019/",
+        {
+          "en": "Visitors in front of Infinite",
+          "zh": "《无极》前的来访者"
+        }
+      ]
+    ],
+    "sources": [
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 22 December 2018, 10:00",
+          "zh": "司秋利微信公众号 · 2018年12月22日 10:00"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术馆",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The garden design, the timber and glass façade and the reference to northern Shaanxi. Updated 23 December.",
+          "zh": "园林布局、原木与玻璃立面及陕北窑洞的设计渊源。12月23日修订。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 11 May 2019, 05:13",
+          "zh": "司秋利微信公众号 · 2019年5月11日 05:13"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术馆",
+        "language": "zh-Hans",
+        "note": {
+          "en": "A second set of views follows the path from the gate to the galleries.",
+          "zh": "从大门到前后展厅的另一组照片。"
+        }
+      },
+      {
+        "name": {
+          "en": "Qiuli Si · WeChat · 9 December 2022, 08:33",
+          "zh": "司秋利微信公众号 · 2022年12月9日 08:33"
+        },
+        "url": null,
+        "headline": "司秋利当代陶瓷艺术馆",
+        "language": "zh-Hans",
+        "note": {
+          "en": "The museum profile returned in 2022 with the same sequence of photographs as in May 2019.",
+          "zh": "2022年的场馆介绍沿用了2019年5月的组图。"
+        }
+      }
+    ]
+  },
+  {
     id:'roar-series-august-2019', date:'2019-08-22', category:t('Kuanglan · Porcelain painting','狂澜系列 · 瓷板画'),
     title:t('Roar Series and the line of pale circles','《狂澜系列》里的一串浅色圆斑'),
     description:t('A string of pale circles climbs through the blue of Qiuli Si’s porcelain panel. To find its beginning, look just below the picture.','一串浅色圆斑从司秋利的蓝色瓷板上升起。要找它的起点，目光得先越过画面的下沿。'),
@@ -1218,6 +2936,265 @@ export const stories = [
     sources:[annotated(source('Qiuli Si · WeChat · 21 December 2018, 07:41','司秋利微信公众号 · 2018年12月21日 07:41',null,'司秋利当代陶瓷艺术--新作品欣赏','zh-Hans'),'One full view and thirteen details. The post gives no title or dimensions. The later identification applies to the opening photograph.','全景一张，局部十三张。此篇未标作品名或尺寸，后来的题名仅据全景照核对。')]
   },
   {
+    id:'porcelain-as-paper-2019', date:'2019-01-08', category:t('Process · Porcelain painting','工艺与创作 · 瓷板画'),
+    title:t('When porcelain takes the place of paper','以瓷当纸，画笔能走多远'),
+    description:t('A blue ridge rises above the edge of Qiuli Si’s Stone from Space. In a January essay on painting on porcelain, the studio began with a very different quality of the material, its smooth, flat face.','《天坑》的蓝色峰脊高出画面上沿。谈起瓷板画的魅力，司秋利工作室却从瓷板最平整光洁的一面说起。'),
+    hero:surfaceView('0108a',86,'Qiuli Si, Stone from Space (天坑), porcelain panel. The January caption gives 240 × 120 cm.','司秋利《天坑》，瓷板画。1月原图注为240 × 120厘米。'),
+    sections:[
+      part('Where the brush meets the surface','笔落在瓷面上',
+        'A sheet of paper offers the brush a clear run from one edge to the other. The studio found the same freedom in a flat porcelain panel. Its phrase 以瓷当纸 means to use porcelain as paper. In Stone from Space, fine white lines travel almost the full breadth of the blue. Look again near the top. The lines vanish into a cluster of hollows, each with a lip that casts a shadow.',
+        '一张纸铺开，画笔可以从一端走到另一端。2019年1月，工作室用“以瓷当纸”来形容在平整的瓷板上运笔的自在。看《天坑》，细白的线几乎横贯整片蓝色。目光往上，线条隐入密集的凹穴中，每个洞口都有一圈突起的薄边，在瓷面上投下阴影。'),
+      part('Two squares, one title','同名的两幅方形画面',
+        'The photographs offer a small exercise in looking. Twice the studio gives a square composition the title 扑花蝴蝶若知人, a line that imagines a butterfly among flowers recognising a person. In one view, a red fold draws the eye down towards the lower edge. In the other, a sweep of blue climbs to the right. A change in the balance of colour sends the eye in a new direction.',
+        '《扑花蝴蝶若知人》这一题名在图志里出现了两次。题中那只扑向花间的蝴蝶，仿佛也识得眼前人。第一张照片里，红色的褶面把目光带向下方。翻到另一张，大片蓝色向右上扬起。同样的方幅，色彩的重心一移，视线也跟着转了方向。',
+        surfaceView('0108a',66,'The first photograph captioned 扑花蝴蝶若知人. January gives 100 × 100 cm for both views.','第一张题为《扑花蝴蝶若知人》的照片。1月图志的两处尺寸均标为100 × 100厘米。')),
+      part('Beside a vertical panel','站在竖幅之前',
+        'The essay moves from a small picture set into furniture to a panel that can command a wall. The photographs put people beside the frames. In Flying Apsaras the figure in white stands to the left, her head level with a dark passage of blue. From there, flecks of gold lead the eye high above her.',
+        '从嵌进家具的小画，到撑起一面墙的大幅瓷板，文章写到了画与空间的关系。照片里的人恰好给出了尺度。《飞天》左侧，白衣女子的头部与一片深蓝齐平。顺着那片蓝色往上看，零星的金色一直延伸到远高于人头顶的地方。',
+        surfaceView('0108a',169,'Flying Apsaras (飞天), vertical view. January gives 300 × 150 cm, June 120 × 240 cm.','《飞天》，竖幅。1月图注为300 × 150厘米，6月同名图志为120 × 240厘米。'))
+    ],
+    gallery:[
+      surfaceView('0108a',157,'The second view captioned 扑花蝴蝶若知人, with a broad passage of blue.','第二张题为《扑花蝴蝶若知人》的照片，蓝色在画面右侧铺开。'),
+      surfaceView('0108a',103,'太空中的风花雪夜, vertical view. The January caption gives 240 × 120 cm.','《太空中的风花雪夜》，竖幅。1月图注为240 × 120厘米。'),
+      surfaceView('0108a',139,'Dragon and Phoenix (龙凤呈祥), shown upright. January gives 300 × 150 cm. The June portfolio shows a horizontal composition at 240 × 120 cm.','《龙凤呈祥》，竖向陈列，1月图注为300 × 150厘米。6月同名图志展示横幅，标为240 × 120厘米。'),
+      surfaceView('0108a',149,'Legends of the Mountains and Seas (山海经的传说). January gives 300 × 150 cm, the April portfolio 240 × 120 cm.','《山海经的传说》。1月图注为300 × 150厘米，4月同名图志为240 × 120厘米。'),
+      surfaceView('0108a',161,'Passion and Power (激情与力量). This January photograph is captioned 96 × 108 cm.','《激情与力量》。1月这张照片的图注为96 × 108厘米。')
+    ],
+    links:[
+      ['/journal/guangzhou-art-fair-2018/',t('The butterfly pictures in the Guangzhou fair report','广州艺博会报道中的《扑花蝴蝶若知人》')],
+      ['/journal/tiankeng-2019/',t('Follow the white lines in Stone from Space','沿《天坑》的白线看近处')],
+      ['/journal/mountains-and-seas-2019/',t('The April portfolio of Legends of the Mountains and Seas','四月的《山海经的传说》图志')],
+      ['/journal/flying-apsaras-2019/',t('Flying Apsaras in the June portfolio','六月的《飞天》图志')],
+      ['/journal/dragon-and-phoenix-2019/',t('The horizontal Dragon and Phoenix','横幅《龙凤呈祥》')],
+      ['/journal/two-blue-panels-2018/#story-images',t('The Jingdezhen Expo team photograph shared by both posts','两篇图志共用的景德镇瓷博会团队合影')]
+    ],
+    sources:[annotated(source('Qiuli Si · WeChat · 8 January 2019, 03:42','司秋利微信公众号 · 2019年1月8日 03:42',null,'司秋利当代陶瓷艺术--瓷板画的魅力','zh-Hans'),
+      'Eight framed views. Several photographs also appear in the Guangzhou report of 6 December 2018, which gives 60 × 60 cm for the butterfly images and 96 × 106 cm for Passion and Power. The measurements here follow the January captions in their original order. The identity of individual panels across the two records remains open.',
+      '带框照片八幅。其中数张也见于2018年12月6日广州艺博会报道，当时《扑花蝴蝶若知人》标为60 × 60厘米，《激情与力量》标为96 × 106厘米。本文按1月图注原有次序列出尺寸。两次记录中的实物对应关系尚待确认。')]
+  },
+  {
+    id:'colour-in-the-kiln-2019', date:'2019-01-10', category:t('Process · Firing','工艺与创作 · 窑变'),
+    title:t('The colours a kiln can give to blue','窑火给蓝色添了几重颜色'),
+    description:t('A bright curve near the foot of a blue panel opens into a hollow edged in red. In two January notes, Qiuli Si’s studio invited readers to follow the changes of colour that firing can bring to porcelain.','一片蓝色的下方，亮线卷了起来。靠近看，才发现里面是个镶着红边的空腔。司秋利工作室在一月的两篇短文中，谈到了瓷板经窑火烧成后的色彩变化。'),
+    hero:surfaceView('0108b',70,'Qiuli Si, porcelain painting. The view that opens the studio’s account of firing on the evening of 8 January.','司秋利瓷板画。1月8日晚谈烧制的文章以这幅全景开篇。'),
+    sections:[
+      part('A line with an underside','线条的背面',
+        'Start at the left of the panel. A little above the lower edge, a pale line coils twice against the dark blue. A second line opens out beside it. In the close view these marks have thickness. Beneath a narrow band of white, a red edge curves back into shadow.',
+        '从画面左侧看起。离下沿不远，一道浅色的线在深蓝中打了两个卷，旁边另一道线向外舒展。镜头贴近，线条有了厚度。顺着窄窄的一道白往里看，红色的边缘翻回暗处。',
+        surfaceView('0108b',94,'Detail. Two curls beside a band of pale blue.','局部。浅蓝色带旁的两处卷曲。')),
+      part('Under the glaze','釉下的颜色',
+        'In its note of 8 January, the studio described painting on a porcelain panel, covering the colour with glaze and firing it once at 1,350°C. It drew attention to the way the colour enters the body and the glaze. Look at the pale ridges in these photographs. In places the blue is little more than a wash across the white. In a recess it gathers into a dark pool.',
+        '1月8日晚的短文介绍了一种烧制方法。在瓷板上作画，罩釉后以1350摄氏度高温一次烧成，使色料渗入坯釉。再看照片里起伏的浅色棱线，有些地方的蓝薄得像在白色上轻轻晕开，到了凹处，却积成了一汪深色。',
+        surfaceView('0108b',111,'Detail. A row of pale ridges beneath an arc of deep blue.','局部。深蓝弧线下面，一排浅色的凸棱。')),
+      part('One colour in, a myriad out','入窑一色，出窑万彩',
+        'Two days later the studio turned to yaobian (窑变), the changes in colour that take place in the kiln. It set two pictures one above the other. The eye can use the red curl in the top right to find its bearings. In one picture, narrow white trails cut across a dark ground. In the other, blue fills the spaces between them.',
+        '两天后，工作室用“入窑一色，出窑万彩”写窑变之美。文中两张图片上下相接。先认准右上角那一点卷曲的红，再把目光移向左边。上图的白色细线划过幽暗的底色，到了下图，线与线之间铺满了深浅不同的蓝。',
+        surfaceView('0110',60,'First of the two images in the studio’s note on kiln colour.','窑变短文中的第一张图。')),
+      part('The space between the lines','再看那几道细线',
+        'The studio left the sequence unlabelled. What the second picture makes clear is how much a line can change as the colour around it shifts. Follow the uppermost streak towards the red curl and see where its tip disappears into the blue.',
+        '原文没有标出这两张图各自对应的烧制阶段。第二张图里，周围的颜色稍有深浅之别，那些细线也就时隐时现。循着最上面的一道往右上方看，线梢渐渐融进了蓝色里。',
+        surfaceView('0110',62,'Second image in the pairing. The source gives neither a title nor dimensions.','窑变短文中的第二张图。原文未标题名和尺寸。'))
+    ],
+    gallery:[
+      surfaceView('0108b',86,'Detail. Long, fine loops beside a scatter of gold.','局部。金色斑点旁的细长回环。'),
+      surfaceView('0108b',98,'Detail. A pale lip curves around a dark red hollow.','局部。浅色薄边绕着一处暗红的凹穴。'),
+      surfaceView('0108b',99,'Detail. Red folds nested inside an ochre rim.','局部。赭色边沿内，红色层层折叠。'),
+      surfaceView('0108b',103,'Detail. An open fold viewed from the side.','局部。从侧面看张开的褶面。'),
+      surfaceView('0108b',107,'Detail. A thin strip of red extends beyond a coil.','局部。一缕红色伸出卷边之外。'),
+      surfaceView('0108b',112,'Detail. A pale elbow against a field of blue.','局部。一道浅色折角映在蓝底上。'),
+      surfaceView('0108b',116,'Detail. Dabs of blue along the inside of a ring.','局部。环形内侧的点点蓝色。'),
+      surfaceView('0108b',117,'Detail. Two slender lines trail from a pale form.','局部。浅色块面拖出两道细线。'),
+      surfaceView('0108b',121,'Detail. A white bead beside a broad, pale curve.','局部。一道宽弧旁有一粒白点。'),
+      surfaceView('0108b',125,'Detail. Rings of white in a passage of pale blue.','局部。浅蓝色里散布着白色的圆环。')
+    ],
+    links:[
+      ['/journal/jingdezhen-ceramics-expo-2018/',t('Qiuli Si on painting with fire in Jingdezhen','景德镇访谈中的瓷与火')],
+      ['/journal/porcelain-as-paper-2019/',t('The studio’s earlier essay on painting on porcelain','同日清晨的《瓷板画的魅力》')],
+      ['/journal/dragon-and-phoenix-2019/',t('Compare the curl of red in Dragon and Phoenix','对照《龙凤呈祥》里的红色卷边')],
+      ['/journal/two-blue-panels-2018/#story-images',t('The Jingdezhen Expo photograph shared with these notes','这两篇短文所附的景德镇瓷博会合影')]
+    ],
+    sources:[
+      annotated(source('Qiuli Si · WeChat · 8 January 2019, 20:15','司秋利微信公众号 · 2019年1月8日 20:15',null,'司秋利当代陶瓷艺术','zh-Hans'),'One opening image and twelve details. The temperature and sequence describe the method set out in this note. Individual firing records are unavailable.','全景一幅、局部十二幅。文中温度与工序据当晚短文所述，未见逐件烧制记录。'),
+      annotated(source('Qiuli Si · WeChat · 10 January 2019, 03:05','司秋利微信公众号 · 2019年1月10日 03:05',null,'司秋利当代陶瓷艺术','zh-Hans'),'The two images accompany a discussion of kiln colour. Their order follows the original post. The studio gives no before-and-after labels.','原文以两幅图谈窑变，本文依原序排列。原文未指明哪幅为入窑前或出窑后。')
+    ]
+  },
+  {
+    id:'seven-metre-panel-2019', date:'2019-08-12', category:t('Process · Scale','工艺与创作 · 尺度'),
+    title:t('Seven metres of porcelain, seen at arm’s length','七米瓷板，走近细看'),
+    description:t('In an outdoor photograph the wheels beneath the frame gives a first sense of the size of Qiuli Si’s porcelain painting. Sixteen close views reveal the smaller structures that hold its sweeping diagonals together.','室外的照片里，画框下的轮子让人初识这幅巨型瓷板画的尺度。再看十六幅局部，横贯画面的斜线渐渐分解成细小的褶皱与凸棱。'),
+    hero:surfaceView('0812',64,'Qiuli Si, porcelain painting in a wheeled frame. The studio gives the picture dimensions as 715 × 265 cm.','司秋利瓷板画，置于带轮支架上。工作室记载画面尺寸为715 × 265厘米。'),
+    sections:[
+      part('A line across the courtyard','庭院里的一道斜线',
+        'The photograph takes in a flight of steps on the left and a strip of lawn on the right. Between them stretches a blue panel. Trace a line from the dense red forms near its lower left corner. As the eye travels up and across the porcelain, the red thins to a scatter of small marks against blue.',
+        '画面左边露出几级台阶，右边留出一带草地。中间横着一整幅蓝色瓷板画。从左下方密集的红色起笔处看过去，目光沿着斜线向右上方移动，成片的红逐渐散成蓝底上的点点细痕。',
+        surfaceView('0812',106,'Detail. The diagonal breaks into streaks of red, blue and yellow.','局部。斜向的色带散开，露出红、蓝、黄的细痕。')),
+      part('The weight of the picture','画有多重',
+        'In its account of 12 August 2019, the studio recalled a long period of trials and put the weight of the panel at 1,830 kilograms. The metal support beneath the frame helps to explain how such a painting could move. Higher up, narrow ridges project from the surface. The light catches their tops, leaving a second set of lines in shadow.',
+        '2019年8月12日，工作室在文章中回顾了反复试制的过程，记下瓷板画的重量为1830公斤。再看框底的金属支架，便能想象这样一幅画如何挪动。把目光移到瓷面上，一道道窄棱高出底面。棱顶迎着光，旁边又落下一组深色的线。',
+        surfaceView('0812',101,'Detail. Raised edges cross a field of small red and blue fragments.','局部。突起的棱线横过细碎的红蓝色块。')),
+      part('Yellow at the far end','远端的黄色',
+        'From a distance a band of yellow runs towards the right edge. In close view it separates into flat flecks and angular pieces. One of the smallest has caught the light on a single face. The dark patch directly below tells us how far it stands out from the blue.',
+        '退远看，黄色连成一片，向画面右缘延伸。靠近些，这片黄分成了薄薄的斑点与带棱角的小块。有一块只亮出朝光的一面，底下一点浓影，显出它离蓝色底面还有一段距离。',
+        surfaceView('0812',137,'Detail. Yellow fragments and their shadows on blue.','局部。蓝底上的黄色小块与投影。'))
+    ],
+    gallery:[
+      surfaceView('0812',92,'Detail. Slivers of white on a boundary between red and blue.','局部。红蓝交界处的白色薄片。'),
+      surfaceView('0812',93,'Detail. A broken circle of red and white.','局部。红白两色连成一圈断续的弧线。'),
+      surfaceView('0812',97,'Detail. A branching ridge touched with gold.','局部。带金色的凸棱向两侧分开。'),
+      surfaceView('0812',105,'Detail. Red ridges stretching across a mottled ground.','局部。斑驳底色上的红色长棱。'),
+      surfaceView('0812',110,'Detail. A forked line on a bed of fine grains.','局部。细密颗粒上分叉的线条。'),
+      surfaceView('0812',111,'Detail. Fine parallel grooves inside a broad fold.','局部。宽褶里并排的细槽。'),
+      surfaceView('0812',115,'Detail. Red meets a pale band beneath a sweep of blue.','局部。一片蓝色下，红色与浅色带相接。'),
+      surfaceView('0812',119,'Detail. A narrow red strip curves back over itself.','局部。细长的红色带子向后翻卷。'),
+      surfaceView('0812',123,'Detail. A blue projection above red and white.','局部。红白两色上方，一抹蓝色向外探出。'),
+      surfaceView('0812',124,'Detail. The orange edge of a deep red hollow.','局部。深红色凹穴的橙色边沿。'),
+      surfaceView('0812',128,'Detail. White ripples between bands of dark blue and red.','局部。深蓝与红之间的白色波纹。'),
+      surfaceView('0812',129,'Detail. A broad patch of vermilion flecked with yellow.','局部。朱红色块上散落着点点黄。'),
+      surfaceView('0812',133,'Detail. Interlaced loops among bright yellow fragments.','局部。亮黄碎块之间交错的线圈。')
+    ],
+    links:[
+      ['/works/qs-c-001/',t('Another wide panel in the catalogue, Infinite','图册中的另一幅宽幅瓷板画《无极》')],
+      ['/exhibitions/shanghai-tai-art-museum/',t('How visitors saw monumental ceramics at Tai Art Museum','在泰美术馆如何看巨幅陶瓷')],
+      ['/journal/dragon-and-phoenix-2019/#story-images',t('The Jingdezhen Expo team photograph also printed with this account','这篇文章所附的景德镇瓷博会团队合影')]
+    ],
+    sources:[annotated(source('Qiuli Si · WeChat · 12 August 2019, 01:49','司秋利微信公众号 · 2019年8月12日 01:49',null,'司秋利当代陶瓷艺术-世界最大瓷版画','zh-Hans'),
+      'The studio supplied the dimensions and weight. Its headline makes a claim to a world record that remains unverified. No individual title is given. The photographs comprise one full view and sixteen details.',
+      '尺寸和重量据工作室原文。标题中的世界纪录说法尚未得到独立核实。原文未另列作品题名，刊有全景一幅、局部十六幅。')]
+  },
+  {
+    id:'ceramics-in-interiors-2019', date:'2019-07-27', category:t('Interiors · Decorative ceramics','空间与衍生品 · 陶瓷装饰画'),
+    title:t('A porcelain picture in a room','让瓷画走进一间屋子'),
+    description:t('What catches the eye first, a red fold in a picture or an orange cushion on a sofa? In 2019 Qiuli Si’s studio tried out ways of seeing a ceramic image in the company of furniture, textiles and light.','先映入眼帘的是画里一道红色的褶，还是沙发上一只橙色靠垫？2019年，司秋利工作室把陶瓷装饰画放进不同的室内情境，看画的颜色怎样与家具、织物和光线相互呼应。'),
+    hero:interiorStudy(1,'A fold of red inside a ring of yellow. The first design in the studio’s series of decorative ceramic derivatives.','黄色环绕着一道红褶。工作室陶瓷衍生品装饰画图录的第一款。'),
+    sections:[
+      part('An echo below the frame','从画框到沙发',
+        'In a room study published on 6 January, the studio imagined this red and yellow square above a white sofa. A cushion at either end picked up the orange where the two colours met. Five days later the same setting opened a second sequence. Move on one picture and the palette has changed. Above the carved back of a sofa, bright yellow fans out over black.',
+        '1月6日的搭配示意图里，这幅红黄相间的方画挂在白色沙发上方。红与黄交接处的一抹橙，恰好落在沙发两端的靠垫上。五天后，工作室又以同一场景开篇。往下翻一页，色调便换了。沙发雕花靠背上方，一片明黄在黑底上呈扇形散开。',
+        interiorStudy(2,'Yellow lines against black. The studio paired this square design with an ornate sofa back.','黑色衬着明黄的线条。配图中，方画下方是雕花沙发靠背。')),
+      part('A detail becomes a picture','局部入框',
+        'By July, the studio had arranged its designs in pairs of images. Each framed view was followed by a suggested setting. Look closely at number 19. The long loops in the blue also appear in a January close-up of a porcelain painting. Here the white mount sets a limit to their reach. What once drew attention to a small passage of relief now fills the frame.',
+        '到了7月，工作室将每款装饰画的带框图和空间示意图配成一对。细看第19款，蓝色里的几道细长回环，也出现在1月刊出的一幅瓷板画局部照片里。如今，四周的一圈白边界定了画面的范围。原本用来细看浮雕起伏的一处局部，恰好铺满了整个画框。',
+        interiorStudy(19,'Loops of blue and white picked out against gold. Compare the January photograph in the essay on kiln colour.','蓝白细线在金色旁回环。可与一月谈窑变的文章所收局部照片对看。')),
+      part('The width of a wall','一面墙的宽窄',
+        'A doorway leaves a narrow strip of wall to either side. A sofa offers a long horizontal line. The July sequence plays with both proportions. In one of the widest designs, a wave of red travels nearly the length of the picture before turning sharply upwards. In the studio’s proposed setting, a low white sofa repeats the straight line of the frame beneath that last upward flick.',
+        '门边往往只留下一窄条墙面，沙发靠背却能画出一条长长的横线。7月图录里的画幅也有窄有宽。一幅横向舒展的装饰画里，红色起伏着穿过大半画面，在右端陡然上扬。工作室为它配了一张低矮的白沙发，靠背与画框下沿平行，恰好衬出红色收尾的一挑。',
+        interiorStudy(27,'A red arc turning sharply at the right edge of a horizontal design.','横幅右侧，红色弧线陡然转向。'))
+    ],
+    gallery:[
+      interiorStudy(3,'A dark blue fan against white.','白底上扇形铺开的深蓝。'),
+      interiorStudy(4,'A pale diagonal through dark blue pools.','深蓝之间斜穿而过的一道浅色。'),
+      interiorStudy(5,'A pink fold at the centre of a dark circle.','深色圆心里的一道粉色褶面。'),
+      interiorStudy(6,'White arcs above a deep blue edge.','深蓝边缘上方的白色弧线。'),
+      interiorStudy(7,'A spray of gold above a tapering streak of blue.','细长的蓝色尖端上方，金色散开。'),
+      interiorStudy(8,'Red at the lower left, orange at the upper right.','左下方的红与右上方的橙。'),
+      interiorStudy(9,'Orange opening out beside a narrow band of black.','窄窄的黑色旁，橙色向外舒展。'),
+      interiorStudy(10,'A broad blue stroke between red and black.','红与黑之间的一道宽蓝。'),
+      interiorStudy(11,'Green crossed by fine dark lines.','几道暗线穿过绿色。'),
+      interiorStudy(12,'A rising diagonal of red and pale blue.','红与浅蓝斜向上升。'),
+      interiorStudy(13,'A red fold below a spray of blue and yellow.','蓝黄交错处下方的红褶。'),
+      interiorStudy(14,'A pale oval suspended in blue.','悬在蓝色中的浅色椭圆。'),
+      interiorStudy(15,'A fine white loop over violet.','紫色之上的白色细圈。'),
+      interiorStudy(16,'A patch of white over pink and brown.','粉色与棕色上方的一片白。'),
+      interiorStudy(17,'Slender verticals beside a burst of yellow.','一片明黄旁的纤细竖线。'),
+      interiorStudy(18,'A turquoise curl between red and black.','红黑相间处的一道青绿卷边。'),
+      interiorStudy(20,'Red flecks above a dark, curving band.','深色弯带上方的红点。'),
+      interiorStudy(21,'Yellow and white sweeping across a tall blue field.','黄白两色掠过狭长的蓝色画面。'),
+      interiorStudy(22,'A tapering blue shape below streaks of pink.','粉色细痕下方，蓝色渐渐收窄。'),
+      interiorStudy(23,'Blue lines spreading into a dark corner.','伸向暗角的蓝色细线。'),
+      interiorStudy(24,'A white crest in a field of dark blue.','深蓝中的一道白色峰脊。'),
+      interiorStudy(25,'A glow of yellow in the upper left corner.','左上角泛起的一片黄。'),
+      interiorStudy(26,'A pale loop above broken bands of ochre.','断续的赭色带上方有一道浅色回环。'),
+      interiorStudy(28,'A web of fine lines over blue.','蓝色上的细线网。'),
+      interiorStudy(29,'A narrow strip of turquoise above dark curves.','深色弧线上方的一带青绿。'),
+      interiorStudy(30,'Red points beneath a sweep of pale blue.','浅蓝色带下方的红点。'),
+      interiorStudy(31,'Fine white lines crossing red and blue.','细白的线穿过红蓝两色。'),
+      interiorStudy(32,'A long, low band of blue-grey.','横向延伸的一带灰蓝。'),
+      interiorStudy(33,'Layers of brown and grey rising towards the centre.','棕灰色层层向中央隆起。'),
+      interiorStudy(34,'Warm brown above a deep pool of blue.','深蓝之上的暖棕色。'),
+      interiorStudy(35,'Light and shadow meeting on a diagonal.','明暗交接处的一道斜线。'),
+      interiorStudy(36,'A patch of red beneath a pale arch.','浅色拱形下的一片红。'),
+      interiorStudy(37,'A dark horizontal dissolving into grey.','深色横线淡入灰色。'),
+      interiorStudy(38,'Black marks suspended in a wash of pink.','粉色晕染中散落的黑痕。'),
+      interiorStudy(39,'A narrow rise of turquoise against white.','白色中升起一道青绿。'),
+      interiorStudy(40,'White breaking through brown and black.','棕黑之间透出的白色。'),
+      interiorStudy(41,'Fine dark branches against pale yellow.','浅黄色上的深色细枝。'),
+      interiorStudy(42,'An orange curve linking two grey forms.','一道橙色弧线连起两片灰。'),
+      interiorStudy(43,'A pale blue curl below warm brown.','暖棕色下的一道浅蓝弯弧。'),
+      interiorStudy(44,'An orange sweep turning back on itself.','一道折回的橙色。'),
+      interiorStudy(45,'A white edge high in a column of blue.','狭长蓝色画幅上方的一道白边。'),
+      interiorStudy(46,'A pale grey field darkening towards the base.','由浅入深，灰色沉向下方。'),
+      interiorStudy(47,'Yellow lines running diagonally across deep blue.','明黄的线斜穿过深蓝。'),
+      interiorStudy(48,'A red curl above a scatter of orange.','红色卷曲处下方散落着橙色。'),
+      interiorStudy(49,'Fine brown loops over turquoise.','青绿色上的棕色细圈。'),
+      interiorStudy(50,'Dark clusters on a ground of red.','红底上成簇的深色斑点。'),
+      interiorStudy(51,'Orange rising from the white at the foot of a narrow panel.','窄幅底部，橙色从一片白中升起。'),
+      interiorStudy(52,'A pale blue crown above a thin dark line.','深色细线上方的一片浅蓝。'),
+      interiorStudy(53,'A dark V above a band of white and blue.','蓝白色带上方的深色折角。'),
+      interiorStudy(54,'A spray of white lines above a deep blue field.','深蓝色上方散开一片白色细线。'),
+      interiorStudy(55,'A dark curve across a warm peach ground.','暖桃色底面上的深色弧线。')
+    ],
+    links:[
+      ['/journal/colour-in-the-kiln-2019/#story-images',t('The blue loops in the January close-up','一月局部照片中的蓝色回环')],
+      ['/journal/guangzhou-art-fair-2018/',t('Decorative ceramics in the Guangzhou invitation','广州艺博会邀请函里的陶瓷衍生品')],
+      ['/editions/',t('The studio’s guide to editions','工作室衍生品介绍')]
+    ],
+    sources:[
+      annotated(source('Qiuli Si · WeChat · 6 January 2019, 00:19','司秋利微信公众号 · 2019年1月6日 00:19',null,'司秋利当代陶瓷艺术','zh-Hans'),'Room studies for bedrooms, living and dining areas and an entrance hall.','卧室、客厅、餐厅和玄关的搭配示意。'),
+      annotated(source('Qiuli Si · WeChat · 11 January 2019, 02:03','司秋利微信公众号 · 2019年1月11日 02:03',null,'司秋利当代陶瓷艺术','zh-Hans'),'A second sequence of room studies opens with two settings also shown on 6 January.','第二组空间示意图前两幅也见于1月6日的文章。'),
+      annotated(source('Qiuli Si · WeChat · 27 July 2019, 01:04','司秋利微信公众号 · 2019年7月27日 01:04',null,'司秋利当代陶瓷艺术--陶瓷衍生品装饰画','zh-Hans'),'All 55 framed illustrations come from the July catalogue of decorative derivatives. The codes belong to that catalogue. The accompanying room studies suggest settings and do not establish installations or dimensions.','本文收录7月陶瓷衍生品装饰画图录全部55款带框图，沿用原文编号。空间配图仅作搭配示意，无法据此确定实际安装地点或尺寸。')
+    ]
+  },
+  {
+    id:'studio-booklet-2018', date:'2018-12-12', category:t('Studio portfolio · Artist’s booklet','作品图志 · 艺术家图册'),
+    title:t('Two butterflies in Qiuli Si’s December booklet','一本图册里的两幅《扑花蝴蝶若知人》'),
+    description:t('Twice, a few pages apart, the same title appears beneath a square of blue. A red fold in one and a delicate curve of light in the other tell two quite different stories.','翻过几页，同一个题名再次出现在一方蓝色下。两幅画都是六十厘米见方，一幅以红色的褶面夺人目光，另一幅最动人的地方却是一线微光。'),
+    hero:bookletPlate(83,'Qiuli Si, 扑花蝴蝶若知人, 60 × 60 cm. The second of the two illustrations, on page 13.','司秋利《扑花蝴蝶若知人》，60 × 60厘米。图册第13页，同题图版中的第二幅。'),
+    sections:[
+      part('A wing in shadow','暗处的翅膀',
+        'On page 11 a dark, ribbed shape rises towards the upper right. The blue is so deep that the eye can lose the outline of a wing. What brings it back into focus is a small S of light on the left. Beneath the picture is a line in Chinese, 扑花蝴蝶若知人, a wish that the butterfly alighting on a flower might know the human heart.',
+        '翻到第11页，深蓝色的棱纹斜斜伸向右上方。颜色太深，翅膀的轮廓几乎融进了背景。左侧一道细光弯成了一个小小的S，才让那片暗影重新有了边界。下方的题名像一句未说完的心愿，扑向花朵的蝴蝶，若也能懂得人心……',
+        bookletPlate(75,'Qiuli Si, 扑花蝴蝶若知人, 60 × 60 cm. The framed composition on page 11.','司秋利《扑花蝴蝶若知人》，60 × 60厘米。第11页，带框全景。')),
+      part('A crane between the two','两只蝴蝶之间，一只鹤',
+        'For a page the butterfly gives way to a red-crowned crane. A thin white arc sweeps down from the right. Turn the page again and the first title returns. This time a broad red fold stands out against blue, with a little cream-coloured scroll near the lower right. The studio’s photographs from the Guangzhou fair show these two compositions in the opposite order.',
+        '两幅同题画之间，夹着一页《梦境中的丹顶鹤》。一道白色细弧从右侧划下。再翻一页，又是《扑花蝴蝶若知人》。这一次，蓝底上凸起一大块鲜红的褶面，右下角还有一小卷乳白色。把图册同广州艺博会的现场照片并排看，两幅画出现的次序恰好相反。',
+        bookletPlate(79,'Qiuli Si, 梦境中的丹顶鹤 (Red-crowned Crane in Dream), 90 × 88 cm. Page 12.','司秋利《梦境中的丹顶鹤》，90 × 88厘米。第12页。')),
+      part('From ink to fired clay','从水墨到瓷板',
+        'In the opening pages Si recalls arriving in Songzhuang in 2008. He wanted his paintings to last, he writes, and began experimenting with porcelain. He describes learning to work with the heat of the kiln while drawing on the techniques of Chinese ink painting. The first work he chose to illustrate after this account is an ink painting. In Asking the Way, soft greys gradually give way to a pool of black.',
+        '卷首的《艺术感言》中，司秋利回忆起2008年来到宋庄的经历。为了让绘画保存得更久，他选了陶瓷，和团队一起反复试验。他写到如何一点点掌握火候，又把中国传统水墨画的技法带到瓷板上。有意思的是，紧接着这段自述的，恰是一幅水墨画。《问道》中，淡灰渐渐沉入一片浓黑。',
+        bookletPlate(43,'Qiuli Si, Asking the Way (问道), 136 × 68 cm. The ink painting on page 3 is titled Question Taoism in the booklet’s English caption.','司秋利《问道》，136 × 68厘米。第3页的水墨作品，图册英文题作 Question Taoism。')),
+      part('Where the blue casts a shadow','蓝色投下的影子',
+        'On page 10 a broad band of blue folds out over the surface of Passion and Power. A sharp glint catches its upper edge. Just below it, the dark patch is the shadow of a projecting lip. Look back at the pale curve in the first butterfly and it, too, begins to stand clear of the blue.',
+        '第10页的《激情与力量》里，一道宽阔的蓝从画面翻了出来。上沿闪过一点亮光，下面紧贴着一片暗色，正是翘起的边缘投下的影子。回头再看第一幅《扑花蝴蝶若知人》，那一线弧光也像是从蓝色里立了起来。',
+        bookletPlate(71,'Qiuli Si, Passion and Power (激情与力量), 90 × 106 cm as printed on page 10. Other captions differ.','司秋利《激情与力量》，第10页标注90 × 106厘米。其他图文所记尺寸有异。')),
+    ],
+    galleryTitle:t('The cover and further plates','封面与其他图版'),
+    gallery:[
+      bookletPlate(36,'Cover of 司秋利当代陶瓷艺术. The illustration has no separate title or dimensions.','《司秋利当代陶瓷艺术》封面。封面图未单列作品名和尺寸。'),
+      bookletPlate(38,'Portrait of Qiuli Si with his biographical note and artist’s statement, page 2.','第2页，司秋利肖像、艺术简历与《艺术感言》。'),
+      bookletPlate(47,'Qiuli Si, Feast 2018 (圣宴2018), 520 × 260 cm. Page 4.','司秋利《圣宴2018》，520 × 260厘米。第4页。'),
+      bookletPlate(51,'Qiuli Si, 太空中的风花雪夜, 120 × 240 cm. A red ridge extends above the blue panel, page 5.','司秋利《太空中的风花雪夜》，120 × 240厘米。第5页，红色的棱脊高出蓝色画面的上沿。'),
+      bookletPlate(55,'Qiuli Si, Vast Universe (宇宙洪荒), 120 × 240 cm. Page 6.','司秋利《宇宙洪荒》，120 × 240厘米。第6页。'),
+      bookletPlate(59,'Qiuli Si, Stone from Space (天坑). The caption on page 7 gives 240 × 120 cm.','司秋利《天坑》，第7页标注240 × 120厘米。'),
+      bookletPlate(63,'Qiuli Si, Elf in the Sea Series (海灵系列), 78 × 128 cm. Page 8.','司秋利《海灵系列》，78 × 128厘米。第8页。'),
+      bookletPlate(67,'Qiuli Si, Volcano in the Sea (海熔花), 74 × 142 cm as printed on page 9.','司秋利《海熔花》，第9页标注74 × 142厘米。'),
+      bookletPlate(87,'Heaven and Earth (天地玄黄), 100 × 100 cm. Page 14, a yellow fold against black.','《天地玄黄》，100 × 100厘米。第14页，黑底上的黄色褶面。'),
+      bookletPlate(91,'Heaven and Earth Are Moved (天地动容), 100 × 100 cm. Page 15, red against yellow.','《天地动容》，100 × 100厘米。第15页，黄色衬出红色。'),
+      picture('/press/portfolio-2018/06X104.png','Jingdezhen Porcelain Expo team photograph appended to the booklet · Qiuli Si on WeChat, 12 December 2018','图册后附的景德镇瓷博会团队合影 · 司秋利微信公众号，2018年12月12日')
+    ],
+    links:[['/journal/guangzhou-art-fair-2018/',t('See the two butterfly compositions at the Guangzhou fair','去广州艺博会现场看这两幅同题画')],['/works/qs-c-023/',t('Asking the Way in the Works catalogue','查阅《问道》作品档案')],['/journal/porcelain-up-close-2018/',t('Look closely at the folds in the December portfolios','走近12月图志里的瓷面褶痕')]],
+    sources:[
+      annotated(source('Qiuli Si · WeChat · 12 December 2018','司秋利微信公众号 · 2018年12月12日',null,'司秋利当代陶瓷艺术','zh-Hans'),
+        'The booklet bears the Dadi Art Center mark. Dimensions follow its captions in the order printed. The accompanying group photograph is identified separately as the Jingdezhen Porcelain Expo team.',
+        '图册印有大地艺术中心标识。尺寸沿用原注顺序。册后所附合影另标为景德镇瓷博会团队合影。'),
+      annotated(source('Qiuli Si · WeChat · 6 December 2018','司秋利微信公众号 · 2018年12月6日',null,'司秋利当代陶瓷艺术广州艺博会圆满成功','zh-Hans'),
+        'The Guangzhou report gives 96 × 106 cm for Passion and Power and 72 × 142 cm for Volcano in the Sea. Both differ from the booklet. Similar compositions alone cannot establish the identity or measurements of the objects.',
+        '广州展后记录将《激情与力量》标为96 × 106厘米，《海熔花》标为72 × 142厘米，均与图册有出入。仅凭画面相似，尚不能确定是否为同一实物或核定尺寸。'),
+      annotated(source('Qiuli Si · WeChat · 18 November 2018','司秋利微信公众号 · 2018年11月18日',null,'司秋利当代陶瓷艺术','zh-Hans'),
+        'The earlier portfolio lists Asking the Way on Xuan paper and identifies the illustrations of 天地玄黄 and 天地动容 as derivatives. The December captions give no medium for those two images.',
+        '11月的作品选将《问道》列为宣纸作品，将《天地玄黄》和《天地动容》所示图版列为衍生品。12月图册没有另注这两幅的材质。')
+    ],
+  },
+  {
     id:'porcelain-up-close-2018', date:'2018-12-11', category:t('11–25 December · Studio portfolios','12月11日至25日 · 工作室图志'),
     title:t('The porcelain surface, up close','走近瓷面'),
     description:t('A strip of ceramic curls back on itself. The shadow beneath it is almost black. In December 2018 the studio brought the camera level with the surface of a newly fired panel.','一片薄瓷向内翻卷，下方的阴影近乎墨黑。2018年12月，工作室将镜头移到几乎与新出窑的瓷板齐平的位置。'),
@@ -1261,7 +3238,7 @@ export const stories = [
       decPlate('11X111','The shadow under a lifted edge.','翘起的薄边下方投出深影。'),
       decPlate('11X115','A final view along the ridges of the panel.','沿着瓷面起伏的棱线望去。')
     ],
-    links:[['/journal/yellow-in-blue-2018/',t('The yellow fold in thirteen details','细看一折黄的十三幅局部')],['/journal/red-line-2018/',t('Both red and white portfolios','两篇红白瓷板图志')],['/journal/two-blue-panels-2018/',t('Two vertical panels and the shared Jingdezhen team photograph','两幅竖版瓷板与两篇推文共用的景德镇团队合影')]],
+    links:[['/journal/studio-booklet-2018/',t('Turn the pages of the 12 December booklet','翻阅12月12日的图册')],['/journal/yellow-in-blue-2018/',t('The yellow fold in thirteen details','细看一折黄的十三幅局部')],['/journal/red-line-2018/',t('Both red and white portfolios','两篇红白瓷板图志')],['/journal/two-blue-panels-2018/',t('Two vertical panels and the shared Jingdezhen team photograph','两幅竖版瓷板与两篇推文共用的景德镇团队合影')]],
     sources:[
       annotated(source('Qiuli Si · WeChat · 11 December 2018','司秋利微信公众号 · 2018年12月11日',null,'司秋利当代陶瓷艺术——新作品','zh-Hans'),'One framed view and sixteen details. The studio gives the dimensions in this order and supplies no title.','原文按150 × 300厘米标注画幅，未列作品名。全景一张，局部十六张。'),
       annotated(source('Qiuli Si · WeChat · 25 December 2018','司秋利微信公众号 · 2018年12月25日',null,'司秋利当代陶瓷艺术--作品欣赏','zh-Hans'),'Dragon and Phoenix, full view and details.','《龙凤呈祥》全景及局部。'),

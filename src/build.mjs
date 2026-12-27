@@ -202,21 +202,21 @@ for (const lang of ['en', 'zh']) {
   const storyCards = items => '<div class="story-grid">' + items.map(item=>storyCard(item)).join('') + '</div>';
   const families = {
     selected:[l('Selected works','单件与组作'),'nirvana-rebirth-2023','mountains-and-flight-2019','new-year-panels-2018','smooth-sailing-2019','eternity-2019','mountains-and-seas-2019','tiankeng-2019','infinite-2019','passion-and-power-2019','feast-2018','butterfly-2019','dragon-and-phoenix-2019','flying-apsaras-2019','happiness-and-longevity-2019','love-2019','eternity-november-2019','call-of-the-soul-2020','rivers-and-mountains-2023'],
-    portfolios:[l('Portfolios & details','作品欣赏与细节'),'blue-rings-2019','red-through-blue-2019','two-blue-panels-2018','porcelain-up-close-2018','yellow-in-blue-2018','red-line-2018'],
+    portfolios:[l('Portfolios & details','作品欣赏与细节'),'studio-booklet-2018','blue-rings-2019','red-through-blue-2019','two-blue-panels-2018','porcelain-up-close-2018','yellow-in-blue-2018','red-line-2018'],
     kuanglan:[l('Kuanglan','狂澜系列'),'roar-series-september-2019','roar-series-august-2019','roar-may-2019','roaring-waves-may-2019'],
-    space:[l('Space','太空中的风花雪夜系列')],
-    kindheartedness:[l('Kindheartedness','世界仁爱系列')]
+    space:[l('Space','太空中的风花雪夜系列'),'space-june-2019','space-july-2019','space-july-25-2019'],
+    kindheartedness:[l('Kindheartedness','世界仁爱系列'),'world-kindheartedness-2019']
   };
   const familyOf = id => Object.keys(families).find(key=>families[key].slice(1).includes(id));
   const topics = {
     works:[l('Works','陶瓷作品'),...Object.values(families).flatMap(group=>group.slice(1))],
-    shows:[l('Exhibitions & Fairs','展览与艺博会'),'shanghai-tai-art-museum','guangzhou-art-fair-2018','beijing-art-expo-2018'],
-    sales:[l('Auctions','拍卖'),'youjing-shanghai-jiahe-2026'],
+    shows:[l('Exhibitions & Fairs','展览与艺博会'),'miami-art-week-2025','shanghai-tai-art-museum','guangzhou-art-fair-2018','beijing-art-expo-2018'],
+    sales:[l('Auctions','拍卖'),'totem-xiamen-2026','youjing-shanghai-jiahe-2026'],
     collections:[l('Collections & Coins','馆藏与纪念币'),'kindheartedness-vatican-archive','anima-mundi-coin'],
-    news:[l('Artist & Media','艺术家与媒体'),'jingdezhen-ceramics-expo-2018','laba-biennial-2024'],
-    process:[l('Process','工艺与创作')],
-    interiors:[l('Interiors & Editions','空间与衍生品')],
-    museum:[l('Museum & Events','艺术馆与活动'),'gallery-sightlines','songzhuang-arts-festival-2019','maryland-cultural-exchange-2020','snow-2020','baker-house-announcement']
+    news:[l('Artist & Media','艺术家与媒体'),'credit-china-2019','jingdezhen-ceramics-expo-2018','laba-biennial-2024'],
+    process:[l('Process','工艺与创作'),'porcelain-as-paper-2019','colour-in-the-kiln-2019','seven-metre-panel-2019'],
+    interiors:[l('Interiors & Editions','空间与衍生品'),'ceramics-in-interiors-2019'],
+    museum:[l('Museum & Events','艺术馆与活动'),'songzhuang-museum','ceramics-visits-songzhuang-2019','gallery-sightlines','songzhuang-arts-festival-2019','maryland-cultural-exchange-2020','snow-2020','baker-house-announcement']
   };
   const topicPath = key => key ? '/journal/topics/'+key+'/' : '/journal/';
   const topicOf = new Map();
@@ -240,7 +240,7 @@ for (const lang of ['en', 'zh']) {
     const entries = active ? archive.filter(item=>(topicOf.get(item.id)===active || (active==='process' && processLinks.includes(item.id)))&&(!family||familyOf(item.id)===family)) : archive;
     const tabs = Object.entries(topics).map(([key,[name,...ids]],i)=>
       '<a href="'+link(topicPath(key))+'"'+(active===key?' aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+
-      '<span>'+name+'</span><small>'+(key==='process'?processLinks.length:ids.length)+'</small></a>').join('');
+      '<span>'+name+'</span><small>'+(ids.length+(key==='process'?processLinks.length:0))+'</small></a>').join('');
     const years = [...new Set(entries.map(item=>item.date.slice(0,4)).filter(Boolean))];
     const latest = entries.filter(isReport).slice(0,3);
     const featured = entries.find(item=>item.id===lead);
@@ -931,6 +931,17 @@ for (const lang of ['en', 'zh']) {
     const family = familyOf(item.id);
     const trail = family ? ' / <a href="'+link(familyPath(family))+'">'+families[family][0]+'</a>' : '';
     const companions = {
+      'space-june-2019':['space-july-2019', 'space-july-25-2019', 'guangzhou-art-fair-2018'],
+      'space-july-2019':['space-june-2019', 'space-july-25-2019', 'red-through-blue-2019'],
+      'space-july-25-2019':['space-june-2019', 'space-july-2019', 'porcelain-as-paper-2019'],
+      'world-kindheartedness-2019':['love-2019', 'kindheartedness-vatican-archive', 'anima-mundi-coin'],
+      'miami-art-week-2025':['infinite-2019', 'tiankeng-2019', 'shanghai-tai-art-museum'],
+      'totem-xiamen-2026':['youjing-shanghai-jiahe-2026', 'shanghai-tai-art-museum', 'tiankeng-2019'],
+      'studio-booklet-2018':['guangzhou-art-fair-2018', 'butterfly-2019', 'porcelain-up-close-2018'],
+      'ceramics-in-interiors-2019':['porcelain-as-paper-2019', 'colour-in-the-kiln-2019', 'songzhuang-museum'],
+      'credit-china-2019':['seven-metre-panel-2019', 'porcelain-as-paper-2019', 'colour-in-the-kiln-2019'],
+      'songzhuang-museum':['ceramics-visits-songzhuang-2019', 'snow-2020', 'songzhuang-arts-festival-2019'],
+
       'roar-series-september-2019':['roar-series-august-2019','roar-may-2019','roaring-waves-may-2019'],
       'roaring-waves-may-2019':['roar-may-2019','roar-series-august-2019','roar-series-september-2019'],
       'roar-may-2019':['roaring-waves-may-2019','roar-series-august-2019','roar-series-september-2019'],
