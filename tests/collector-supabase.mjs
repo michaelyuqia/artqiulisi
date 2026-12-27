@@ -146,6 +146,7 @@ async function main(){
   const choices=[staff,backup.client]
   const claims=await Promise.allSettled(choices.map(c=>rpc(c,claim)))
   assert.equal(claims.filter(r=>r.status==='fulfilled').length,1)
+  assert.match(claims.find(r=>r.status==='rejected').reason.message,/Stale version|Already assigned/)
   const lead=choices[claims.findIndex(r=>r.status==='fulfilled')]
   const note=await rpc(lead,{op:'note',id:row.id,rev:2,line:1,status:'review',text:'PRIVATE-TEST'})
   const response=publication(note,note.lines[0],'needs_info','Please confirm the wall.')
@@ -158,6 +159,25 @@ async function main(){
   await rpc(a,{op:'reply',id:row.id,line:1,rev:own.rev,text:'Lobby wall'})
   const updated=await rpc(lead,{op:'case',id:row.id})
   assert.equal(updated.lines[0].messages.at(-1).text,'Lobby wall')
+  check('find the oldest of 51 receipts from page one after a buyer reply')
+  await db.query(`with recent as (
+   insert into registry.buyer_receipts(buyer,contact,retry_key,project,snapshots,created)
+   select buyer,contact,gen_random_uuid(),project,snapshots,now() from registry.buyer_receipts,
+    generate_series(1,50) where id=$1 returning id,buyer)
+   insert into registry.buyer_events(receipt,rev,actor,op) select id,1,buyer,'submit' from recent`,[row.id])
+  const params={op:'queue',index:true,compact:true,desk:true,day:'2026-12-26',limit:20}
+  const first=await rpc(lead,params)
+  assert.equal(first.total,51)
+  assert.equal(first.rows.length,20)
+  assert.equal(first.counts.waiting,1)
+  assert.equal(first.matches[0].id,row.id)
+  assert.equal(first.counts.unassigned,50)
+  assert.doesNotMatch(JSON.stringify(first),/PRIVATE-TEST|Lobby wall/)
+  assert.deepEqual((await rpc(lead,{...params,filter:'waiting'})).matches,[{id:row.id,line:1}])
+  const find={op:'history',index:true,search:true,query:row.id.toUpperCase(),filter:'all'}
+  assert.deepEqual((await rpc(a,find)).rows.map(r=>r.id),[row.id])
+  assert.deepEqual((await rpc(b,find)).rows,[])
+  await denied(rpc(b,params))
   check('withdrawn access and preserved history')
   await decide('hide')
   await invisible(a)

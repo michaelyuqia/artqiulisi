@@ -642,7 +642,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   })
  }
  function state(s){
-  const v={submitted:['Submitted','已提交'],review:['Studio review','工作室审核'],artist:['Artist review','艺术家审核'],technical:['Technical review','技术核对'],rights:['Rights review','授权核对'],needs_info:['Your answer needed','待您补充'],replied:['Studio replied','工作室已回复'],declined:['Declined','未通过'],closed:['Closed','已结束'],withdrawn:['Withdrawn','已撤回']}
+  const v={submitted:['Submitted','已提交'],review:['Studio review','工作室审核'],management:['Management review','管理审核'],artist:['Artist review','艺术家审核'],technical:['Technical review','技术核对'],rights:['Rights review','授权核对'],needs_info:['Your answer needed','待您补充'],replied:['Studio replied','工作室已回复'],declined:['Declined','未通过'],closed:['Closed','已结束'],withdrawn:['Withdrawn','已撤回']}
   return t(...(v[s]||v.review))
  }
  function overall(r){

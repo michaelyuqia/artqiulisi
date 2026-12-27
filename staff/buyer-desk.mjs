@@ -79,7 +79,7 @@ function changed(){throw Error('Queue changed')}
 // Collect only authorized compact pages, then filter and page for display.
 // The original queue uses a 21st lookahead row. During a rolling upgrade,
 // verify that multi-page legacy reads agree before exposing any totals.
-export async function readQueue(client,{contact='',alive=()=>true,progress=()=>{}}={}){
+export async function readQueue(client,{contact='',alive=()=>true,progress=()=>{},initial}={}){
  let previous=null
  for(let attempt=0;attempt<3;attempt++){
   let before=null,stamp,legacy,expected
@@ -87,8 +87,9 @@ export async function readQueue(client,{contact='',alive=()=>true,progress=()=>{
   try{
    for(;;){
     if(!alive())return null
-    const data=await staffCall(client,{op:'queue',index:true,compact:true,contact:contact||null,before,...(stamp?{stamp}:{})})
+    const data=initial??await staffCall(client,{op:'queue',index:true,compact:true,contact:contact||null,before,...(stamp?{stamp}:{})})
     if(!alive())return null
+    initial=undefined
     const old=Array.isArray(data)
     if(before&&legacy!==old)changed()
     legacy=old
@@ -124,6 +125,61 @@ export async function readQueue(client,{contact='',alive=()=>true,progress=()=>{
   }
  }
  changed()
+}
+// New SQL filters and counts the full authorized set, then returns only a
+// page of matching line references. Never derive overall counts from the page.
+export async function readDeskPage(client,{contact='',filter='all',query='',day=today(),prior=null,
+ alive=()=>true,progress=()=>{}}={}){
+ const scope={contact:contact||null,filter,query:query.trim(),day}
+ let refreshed=false
+ if(prior&&JSON.stringify(scope)!==prior.scope){
+  prior=null;refreshed=true
+ }
+ for(let attempt=0;attempt<2;attempt++){
+  if(!alive())return null
+  try{
+   const data=await staffCall(client,{op:'queue',index:true,compact:true,desk:true,...scope,limit:20,
+    ...(prior?{before:prior.cursor,stamp:prior.stamp}:{})})
+   if(!alive())return null
+   if(data.desk!==true){
+    if(prior)changed()
+    if(data.matches||data.total!=null)throw Error('Invalid queue')
+    const receipts=await readQueue(client,{contact,alive,progress,initial:data})
+    return receipts?{receipts,refreshed}:null
+   }
+   const {rows,matches,counts,total,more,stamp}=data
+   if(!stamp||typeof stamp!=='string'||!Array.isArray(rows)||!Array.isArray(matches)||
+      rows.length>20||matches.length>20||!Number.isSafeInteger(total)||total<0||
+      daily.some(k=>!Number.isSafeInteger(counts?.[k])||counts[k]<0))throw Error('Invalid queue')
+   if(prior&&(prior.stamp!==stamp||prior.total!==total||daily.some(k=>prior.counts[k]!==counts[k])))changed()
+   const map=new Map((prior?.receipts||[]).map(r=>[r.id,r]))
+   const batch=new Map()
+   for(const item of rows){
+    const r=deskSummary(item)
+    if(contact&&contact!==r.contactId)throw Error('Invalid queue')
+    if(map.has(r.id)&&map.get(r.id).rev!==r.rev)changed()
+    batch.set(r.id,r);map.set(r.id,r)
+   }
+   // One multi-item receipt may appear on both sides of a page boundary.
+   const lines=prior?[...prior.rows]:[]
+   const seen=new Set(lines.map(x=>x.r.id+'/'+x.l.line))
+   for(const {id,line} of matches){
+    const r=batch.get(id),l=r?.lines[line-1]
+    if(!l||l.line!==line||seen.has(id+'/'+line))changed()
+    seen.add(id+'/'+line)
+    const match=flags(r,l,day)
+    const rank=match.waiting?0:match.due?1:match.unassigned?2:match.closed?4:3
+    lines.push({r,l,s:l.snapshot,item:itemFor(r,l),rank})
+   }
+   if(lines.length>total||more!==(lines.length<total)||more&&!matches.length)changed()
+   return {desk:true,receipts:[...map.values()],rows:lines,counts,total,more,stamp,day,
+    scope:JSON.stringify(scope),cursor:matches.at(-1),refreshed}
+  }catch(e){
+   if(e?.message!=='Queue changed'||attempt)throw e
+   prior=null;refreshed=true
+   progress(0,attempt,true)
+  }
+ }
 }
 function nextStep(r,l,day){
  if(!r.coordinator)return 'Claim project · 认领项目'
@@ -449,6 +505,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  const feedback=el(details,'p','','bq-status')
  feedback.setAttribute('role','status');feedback.tabIndex=-1
  const main=el(details,'div')
+ let page=null,requestId=0,searchTimer
  let visible=20,checkedAt,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=salonOnly,loaded=false
  const canLeave=()=>!busy&&(!dirty||confirm('Discard unsaved text? 放弃未保存的内容？'))
  main.oninput=e=>{
@@ -469,6 +526,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  }
  function status(text){feedback.textContent=text}
  function view(){
+  clearTimeout(searchTimer);requestId++
   host.closest('#crm')?.querySelector('[data-buyer-return]')?.remove()
   dirty=editingLinks=false
   queue.setAttribute('aria-pressed',String(!offers))
@@ -484,7 +542,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   }catch(e){
    if(!alive())return
    if(['42501','PGRST301','PGRST303'].includes(e?.code)){
-    receipts=[];loaded=false;receiptId=null;view()
+    page=null;receipts=[];loaded=false;receiptId=null;view()
     status('Access unavailable. Check your account. · 无法访问，请核对账户。')
    }else if(!offers&&!loaded){
     status('Unable to verify the entire queue. Refresh to retry. · 无法核对完整列表，请刷新重试。')
@@ -507,7 +565,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  function load(){
   return operation(async()=>{
    view()
-   receipts=[]
+   page=null;receipts=[]
    loaded=false
    status('Loading… · 加载中…')
    if(offers){
@@ -518,14 +576,15 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    }else{
     let moved=false
     visible=20
-    const result=await readQueue(client,{contact,alive,progress:(n,attempt,changed)=>{
+    const result=await readDeskPage(client,{contact,filter,query,alive,progress:(n,attempt,changed)=>{
      if(changed)moved=true
      status(moved?'Activity changed. Refreshing the list… · 咨询有更新，正在重新载入…':
       attempt?'Verifying all requests… · 正在核对全部咨询…':
       'Checking older requests… · 正在核对更早的咨询… '+n)
     }})
     if(!alive()||!result)return
-    receipts=result
+    receipts=result.receipts
+    page=result.desk?result:null
     checkedAt=new Date()
     draw()
     status(moved?'Activity changed. Updated the list. · 咨询有更新，已重新载入。':'')
@@ -709,10 +768,10 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   receiptId=null
   heading(main,'Daily desk · 今日工作台')
   el(main,'small','Item counts follow your contact and search. Dates use this device’s calendar. · 以下按咨询明细计数，随联系人和搜索范围更新。日期以本机为准。')
-  if(checkedAt)dated(main,'Last full check · 上次核对全部咨询',date(checkedAt))
+  const timestamp=el(main,'div')
   const shortcuts=el(main,'div','','bq-daily')
   const bar=row(main)
-  const search=field(bar,'Contact, work or reference · 联系人、作品或编号','input',{type:'search',value:query})
+  const search=field(bar,'Contact, work or reference · 联系人、作品或编号','input',{type:'search',value:query,maxLength:160})
   const state=select(bar,'Queue · 咨询状态',filters);state.value=filter
   if(contact){
    literal(bar,contacts.find(x=>x.id===contact)?.email||contact)
@@ -722,7 +781,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   for(const key of daily){
    const choose=button(shortcuts,'',()=>{
     state.value=state.value===key?'all':key
-    show()
+    change()
    })
    const value=el(choose,'strong')
    el(choose,'span',filters[key])
@@ -732,26 +791,74 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   count.setAttribute('role','status')
   const list=el(main,'section','','bq-list')
   const more=button(main,'Load older requests · 显示更多咨询',()=>{
+   if(server)return update(true)
    const start=visible
    visible+=20
    show()
    list.children[start]?.querySelector('button')?.focus()
   })
-  function show(){
-   if(search.value!==query||state.value!==filter)visible=20
+  let server=!!page?.desk
+  function change(delay=0){
+   visible=20
    query=search.value;filter=state.value
+   if(!server){show();return}
+   clearTimeout(searchTimer)
+   const token=++requestId
+   // Leave the input active. Superseded reads cannot repaint this view.
+   pending()
+   searchTimer=setTimeout(()=>{if(token===requestId&&alive())update(false)},delay)
+  }
+  function pending(){
+   status('')
+   more.hidden=true
    list.replaceChildren()
-   const day=today()
-   const {rows,counts}=queueView(receipts,{filter,contact,query,day})
+   count.textContent='Checking matching items… · 正在核对匹配的咨询…'
+   for(const [key,{choose,value}] of totals){
+    value.textContent='—'
+    choose.setAttribute('aria-pressed',String(filter===key))
+   }
+  }
+  async function update(append){
+   const token=++requestId,prior=append?page:null
+   const active=()=>token===requestId&&alive()&&list.isConnected
+   const start=prior?.rows.length||0
+   pending()
+   try{
+    const result=await readDeskPage(client,{contact,filter,query,prior,alive:active})
+    if(!active()||!result)return
+    receipts=result.receipts
+    page=result.desk?result:null
+    server=!!page
+    checkedAt=new Date()
+    show()
+    if(result.refreshed)status('Activity changed. Updated from the first item. · 咨询有更新，已从首条重新载入。')
+    if(append)list.children[result.refreshed?0:start]?.querySelector('button')?.focus()
+   }catch(e){
+    if(!active())return
+    page=null;receipts=[]
+    if(['42501','PGRST301','PGRST303'].includes(e?.code)){
+     loaded=false;view()
+     status('Access unavailable. Check your account. · 无法访问，请核对账户。')
+    }else{
+     count.textContent='Unable to verify these results. Refresh to retry. · 暂时无法核对结果，请刷新重试。'
+    }
+   }
+  }
+  function show(){
+   list.replaceChildren()
+   timestamp.replaceChildren()
+   if(checkedAt)dated(timestamp,'Last full check · 上次核对全部咨询',date(checkedAt))
+   const day=page?.day||today()
+   const {rows,counts,total=rows.length}=page||queueView(receipts,{filter,contact,query,day})
    for(const [key,{choose,value}] of totals){
     value.textContent=counts[key]
     choose.setAttribute('aria-pressed',String(filter===key))
    }
-   const showing=Math.min(rows.length,visible)
-   count.textContent='Showing '+showing+' of '+rows.length+(rows.length===1?' item':' items')+' · 已显示 '+showing+' 条，共 '+rows.length+' 条'
-   more.hidden=rows.length<=visible
-   if(!rows.length)el(list,'p',receipts.length?'No matching items · 未找到匹配咨询':'No requests yet · 暂无咨询')
-   for(const {r,l,s,item,rank} of rows.slice(0,visible)){
+   const showing=server?rows.length:Math.min(rows.length,visible)
+   count.textContent='Showing '+showing+' of '+total+(total===1?' item':' items')+' · 已显示 '+showing+' 条，共 '+total+' 条'
+   more.hidden=showing>=total
+   if(!rows.length)el(list,'p',receipts.length||query||contact||filter!=='all'?'No matching items · 未找到匹配咨询':'No requests yet · 暂无咨询')
+   for(const {r,l,s,item,rank} of rows.slice(0,showing)){
     const card=el(list,'div','','bq-item')
     if(rank<3)card.dataset.action=['reply','due','unassigned'][rank]
     const identity=el(card,'div')
@@ -788,16 +895,23 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     open.setAttribute('aria-label','Open / 查看 '+title(s)+' #'+l.line+' / '+r.id)
    }
   }
-  state.onchange=search.oninput=show
+  state.onchange=()=>change()
+  search.oninput=()=>change(250)
   show()
  }
  function detail(r,l){
   const item=itemFor(r,l),s=l.snapshot
   const tools=row(main)
-  button(tools,'← Back to list · 返回列表',()=>{
+  button(tools,'← Back to list · 返回列表',async()=>{
    if(!canLeave())return
-   receipts=receipts.map(x=>x.id===r.id?deskSummary(x):x)
-   receiptId=null;draw()
+   receiptId=null
+   if(page){
+    await load()
+    if(!alive()||!loaded)return
+   }else{
+    receipts=receipts.map(x=>x.id===r.id?deskSummary(x):x)
+    draw()
+   }
    const prev=[...main.querySelectorAll('[data-ref]')].find(x=>x.dataset.ref===r.id+'/'+l.line)
    ;(prev||main.querySelector('input')).focus()
   })

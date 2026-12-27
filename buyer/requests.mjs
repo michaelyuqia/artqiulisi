@@ -2,9 +2,11 @@ import {node,button,field} from './model.mjs'
 
 // History contains only buyer-visible titles and statuses in immutable submission
 // order. Never search the internal CRM case or prefetch message bodies.
+const queryLimit=200
+const titleOnly=query=>Array.from(query).slice(0,queryLimit).join('')
 const done=status=>['closed','withdrawn','declined'].includes(status)
 export function matchingItems(receipt,{query='',filter='all'}={}){
- const key=query.trim().toLowerCase()
+ const key=titleOnly(query).trim().toLowerCase()
  const matchesId=receipt.id.toLowerCase().includes(key)
  return receipt.lines.flatMap(({status,snapshot},i)=>{
   if(filter==='closed'?!done(status):filter!=='all'&&status!==filter)return []
@@ -25,46 +27,60 @@ export function publicSummary(page,limit=12){
    return {snapshot:{en,zh},status}
   })}
  })
- return {rows,more:page.more,stamp:page.stamp}
+ return {rows,more:page.more,stamp:page.stamp,search:page.search===true}
 }
 
 // Bounded cursor reads keep backpressure on the existing service. An older
 // server has no revision stamp, so check the head again after traversing.
-export async function scanRequests(fetchPage,previous=null,current=()=>true){
+export async function scanRequests(fetchPage,previous=null,current=()=>true,criteria={}){
+ const query=titleOnly(criteria.query??'').trim(),filter=criteria.filter||'all'
+ const search=query||filter!=='all'?{search:true,query,filter}:{}
+ const scope=JSON.stringify(search)
+ if(previous&&previous.scope!==scope)throw Error('History changed')
  const rows=previous?[...previous.rows]:[],ids=new Set(rows.map(r=>r.id))
- let stamp=previous?.stamp,head=previous?.head
+ let stamp=previous?.stamp,head=previous?.head,assisted=previous?.assisted
  for(let page=0;page<20;page++){
   if(!current())return null
-  const params={index:true,before:rows.at(-1)?.id??null}
+  const params={index:true,...search,before:rows.at(-1)?.id??null}
   if(stamp!=null)params.stamp=stamp
   const result=publicSummary(await fetchPage(params),100)
   if(!current())return null
-  if(!rows.length){stamp=result.stamp;head=JSON.stringify(result)}
-  if(result.stamp!==stamp)throw Error('History changed')
+  if(!rows.length){
+   stamp=result.stamp;assisted=result.search
+   if(stamp==null)head=JSON.stringify(result)
+  }
+  if(result.stamp!==stamp||result.search!==assisted||assisted&&!stamp)throw Error('History changed')
   for(const row of result.rows){
    if(ids.has(row.id))throw Error('History changed')
    ids.add(row.id)
    rows.push(row)
   }
+  // New servers filter before the page limit. Wait for a user request
+  // before retrieving the next matching page, even for a common title.
+  if(assisted)return {rows,more:result.more,stamp,assisted,scope}
   if(!result.more){
    if(stamp==null&&rows.length>result.rows.length){
-    const latest=publicSummary(await fetchPage({index:true,before:null}),100)
+    const latest=publicSummary(await fetchPage({index:true,...search,before:null}),100)
     if(!current())return null
     if(head!==JSON.stringify(latest))throw Error('History changed')
    }
-   return {rows,more:false,stamp,head}
+   return {rows,more:false,stamp,head,assisted,scope}
   }
  }
- return {rows,more:true,stamp,head}
+ return {rows,more:true,stamp,head,assisted,scope}
 }
 
 export function requestList(host,{requests,older,t,state,overall,search,open,loadMore,fetchPage,denied}){
  const controls=node('div',null,'request-controls')
- const label=field(t('Artwork title or receipt number','作品名或咨询编号'),'lookup',search.query,'search')
+ const label=field(t('Artwork title or receipt number','作品名或咨询编号'),'lookup',search.query,'search',queryLimit)
  const input=label.lastChild
  input.autocomplete='off'
  const status=node('label',t('Item status','项目状态')),select=node('select')
- for(const [key,name] of [['all',t('All items','全部项目')],['needs_info',state('needs_info')],['replied',state('replied')],['submitted',state('submitted')],['review',state('review')],['artist',state('artist')],['technical',state('technical')],['rights',state('rights')],['closed',t('Completed or withdrawn','已结束或撤回')]]){
+ const statuses=['needs_info','replied','submitted','review','management','artist','technical','rights']
+ for(const [key,name] of [
+  ['all',t('All items','全部项目')],...statuses.map(key=>[key,state(key)]),
+  ['closed',t('All completed or withdrawn','已结束或撤回')],['withdrawn',state('withdrawn')],['declined',state('declined')]
+ ]){
   const item=node('option',name)
   item.value=key
   select.append(item)
@@ -88,13 +104,13 @@ export function requestList(host,{requests,older,t,state,overall,search,open,loa
  let index=null,pending=false,failed=false,limit=12
  const filtering=()=>!!search.query.trim()||search.filter!=='all'
  const current=()=>list.isConnected&&filtering()
- let run=0
+ let run=0,timer
  async function extend(){
   if(pending||!current())return
   const id=++run,valid=()=>current()&&id===run
   pending=true;failed=false;draw()
   try{
-   const found=await scanRequests(fetchPage,index,valid)
+   const found=await scanRequests(fetchPage,index,valid,search)
    if(!valid())return
    index=found
   }catch(e){
@@ -104,18 +120,25 @@ export function requestList(host,{requests,older,t,state,overall,search,open,loa
   }
   if(valid()){pending=false;draw()}
  }
- function render(){
-  search.query=input.value
+ function render(event){
+  clearTimeout(timer)
+  run++;pending=false;index=null;failed=false;limit=12
+  search.query=titleOnly(input.value)
   search.filter=select.value
-  limit=12
-  if(!filtering()){run++;pending=false;index=null;failed=false}
-  if(older&&filtering()&&!pending&&!index&&!failed)extend()
-  else draw()
+  if(!older||!filtering())return draw()
+  if(event?.type!=='input')return extend()
+  // Keep typing fluid and show matches already on screen while waiting.
+  // No query, message or draft content goes into a URL or local storage.
+  pending=true;draw()
+  if(!event.isComposing)timer=setTimeout(()=>{
+   pending=false
+   extend()
+  },230)
  }
  function draw(){
   const active=filtering(),source=active&&index?index.rows:requests
   const partial=active&&older&&(!index||index.more)
-  retry.hidden=!partial||pending
+  retry.hidden=!partial||pending||index?.assisted===true
   retry.textContent=failed?t('Retry full search','重新搜索全部咨询'):t('Continue searching older requests','继续搜索更早的咨询')
   count.setAttribute('aria-busy',String(pending))
   list.replaceChildren()
@@ -147,17 +170,25 @@ export function requestList(host,{requests,older,t,state,overall,search,open,loa
    list.append(card)
   }
   const n=list.childElementCount
-  if(partial)count.textContent=failed?t('Search interrupted or history changed. These results are incomplete.','搜索中断或记录有变动，结果不完整。'):
+  if(partial&&index?.assisted&&!pending)count.textContent=t(n+' matches shown. More available.', '已显示 '+n+' 条匹配结果，还有更多。')
+  else if(partial)count.textContent=failed?t('Search interrupted or history changed. These results are incomplete.','搜索中断或记录有变动，结果不完整。'):
    pending?t('Checking earlier requests…','正在核对更早的咨询…'):t('Search paused. Continue for complete results.','搜索已暂停，请继续查询以获得完整结果。')
   else if(!active&&older)count.textContent=t('Showing the latest '+n+'. Search covers all requests.','已显示最近 '+n+' 条，可搜索全部咨询。')
   else count.textContent=n?t(n+' of '+total+' requests',n+' / '+total+' 条咨询'):t('No matching requests.','未找到匹配的咨询。')
-  if(active?n<total:older)host.append(next);else next.remove()
+  if(active?n<total||index?.assisted&&index.more:older)host.append(next);else next.remove()
   next.textContent=active?t('Show more matches','查看更多匹配结果'):t('Load older requests','加载更早的咨询')
-  next.onclick=active?()=>{
-   limit+=12;draw()
-   list.children[n]?.querySelector('button')?.focus()
+  next.disabled=active&&pending
+  next.onclick=active?async()=>{
+   limit+=12
+   if(n===total&&index?.assisted&&index.more){
+    const generation=run+1
+    await extend()
+    if(run!==generation||!current())return
+   }else draw()
+   const first=list.children[n]?.querySelector('button')||count
+   first.focus()
   }:loadMore
  }
- input.oninput=select.onchange=render
+ input.oninput=input.oncompositionend=select.onchange=render
  render()
 }

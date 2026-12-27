@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {queueView,readQueue} from '../staff/buyer-desk.mjs'
+import {queueView,readQueue,readDeskPage} from '../staff/buyer-desk.mjs'
 
 const day='2026-12-26'
 const created='2026-11-01T12:45:00Z'
@@ -151,4 +151,92 @@ test('Isolated Studio SQL finds an old follow-up and buyer reply even after an i
  assert.equal(rows[0].r.id,id)
  assert.equal(rows[0].l.status,'technical')
  assert.equal(queueView(result,{day,query:id}).counts.actions,1)
+})
+
+function deskIndex(source,adjust=()=>{}){
+ const calls=[]
+ const rpc=async(name,{p})=>{
+  calls.push(p)
+  assert.equal(name,'qs_buyer')
+  assert.equal(p.desk,true)
+  assert.equal(p.limit,20)
+  const {rows,counts}=queueView(source,p)
+  const start=p.before?rows.findIndex(({r,l})=>r.id===p.before.id&&l.line===p.before.line)+1:0
+  const page=rows.slice(start,start+20)
+  const response={data:{desk:true,stamp:'one',counts,total:rows.length,more:start+page.length<rows.length,
+   rows:structuredClone([...new Set(page.map(x=>x.r))]),matches:page.map(({r,l})=>({id:r.id,line:l.line}))}}
+  adjust(response,p,calls.length)
+  return response
+ }
+ return {calls,rpc}
+}
+
+test('Desk uses a single ranked page with global counts and supports a receipt spanning pages',async()=>{
+ const rows=receipts(51)
+ incoming(rows.at(-1))
+ // Device created timestamps are identical. The twentieth ranked row has two lines.
+ const split=rows.find(r=>r.id==='00020')
+ split.lines.push({...split.lines[0],line:2});split.project.items.push(item)
+ const rpc=deskIndex(rows)
+ const first=await readDeskPage(rpc,{day})
+ assert.equal(rpc.calls.length,1)
+ assert.equal(first.total,52)
+ assert.equal(first.counts.mine,52)
+ assert.equal(first.rows.length,20)
+ assert.equal(first.rows[0].r.id,'00001')
+ assert.deepEqual(first.cursor,{id:split.id,line:1})
+ const next=await readDeskPage(rpc,{day,prior:first})
+ assert.equal(rpc.calls.length,2)
+ assert.equal(rpc.calls[1].stamp,'one')
+ assert.deepEqual(rpc.calls[1].before,first.cursor)
+ assert.equal(next.rows.length,40)
+ assert.equal(next.receipts.length,39)
+ assert.equal(next.rows[20].l.line,2)
+ assert.equal(next.rows[20].r.id,split.id)
+ const last=await readDeskPage(rpc,{day,prior:next})
+ assert.equal(last.rows.length,52)
+ assert.equal(last.more,false)
+ const narrow=await readDeskPage(rpc,{day,filter:'waiting',query:' 旧山景 ',prior:first})
+ assert.equal(narrow.rows.length,1)
+ assert.equal(rpc.calls.at(-1).before,undefined)
+ assert.equal(rpc.calls.at(-1).query,'旧山景')
+ assert.equal(narrow.counts.actions,1)
+ assert.doesNotMatch(JSON.stringify(next),/Private reply|Staff only|Private notes/)
+})
+
+test('Desk replaces a changed snapshot with page one and never mixes rows or accepts wrong contacts',async()=>{
+ for(const adjust of [
+  r=>{r.data.stamp='new'},
+  r=>{r.error={message:'Queue changed'}},
+  r=>{r.data.matches[1]=r.data.matches[0]},
+  r=>{r.data.counts.due=1}
+ ]){
+  const rpc=deskIndex(receipts(51),(result,p,i)=>{if(i===2)adjust(result)})
+  const first=await readDeskPage(rpc,{day})
+  const next=await readDeskPage(rpc,{day,prior:first})
+  assert.equal(rpc.calls.length,3)
+  assert.equal(next.refreshed,true)
+  assert.equal(next.rows.length,20)
+  assert.equal(rpc.calls[2].before,undefined)
+  assert.equal(rpc.calls[2].stamp,undefined)
+ }
+ const invalid=deskIndex(receipts(3),r=>{r.data.rows[0].contactId='b'})
+ await assert.rejects(readDeskPage(invalid,{contact:'a'}),/Invalid queue/)
+ const revoked=deskIndex(receipts(1),r=>{r.error={code:'42501'}})
+ await assert.rejects(readDeskPage(revoked),e=>e.code==='42501')
+ assert.equal(revoked.calls.length,1)
+ let active=true
+ const stale=deskIndex(receipts(7),()=>{active=false})
+ assert.equal(await readDeskPage(stale,{alive:()=>active}),null)
+})
+
+test('Desk reuses the first authorized response when the server still has an earlier queue contract',async()=>{
+ for(const legacy of [false,true]){
+  const source=receipts(7)
+  const rpc=client(source,{legacy})
+  const first=await readDeskPage(rpc,{day})
+  assert.equal(rpc.calls.length,1)
+  assert.equal(first.receipts.length,7)
+  assert.equal(first.desk,undefined)
+ }
 })

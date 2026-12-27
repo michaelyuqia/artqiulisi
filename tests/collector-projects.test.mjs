@@ -103,3 +103,41 @@ test('Client brief includes room, quantity and version, excluding contact, note 
  for(const changed of [[],[{...offer,version:5}],[{...offer,audience:'collector'}],[{...offer,maxCm:100}]])
   assert.throws(()=>briefItems(input,changed),/Selection changed/)
 })
+
+test('Server-assisted title search requests one matching page, passes the stamp and rejects a changed scope',async()=>{
+ const criteria={query:' Other ',filter:'review'}
+ const calls=[]
+ const server=async params=>{
+  calls.push(params)
+  return {search:true,stamp:'stable',rows:params.before?rows.slice(49,50):rows.slice(0,49),more:!params.before}
+ }
+ const first=await scanRequests(server,null,undefined,criteria)
+ assert.deepEqual(calls,[{index:true,before:null,search:true,query:'Other',filter:'review'}])
+ assert.equal(first.more,true)
+ const second=await scanRequests(server,first,undefined,criteria)
+ assert.equal(second.more,false)
+ assert.equal(second.rows.length,50)
+ assert.equal(calls[1].before,rows[48].id);assert.equal(calls[1].stamp,'stable')
+ await assert.rejects(scanRequests(server,first,undefined,{...criteria,filter:'management'}),/changed/)
+ await assert.rejects(scanRequests(server,first,undefined,{...criteria,query:'蓝'}),/changed/)
+ assert.equal(calls.length,2)
+ await assert.rejects(scanRequests(async p=>({...await server(p),stamp:'different'}),first,undefined,criteria),/changed/)
+ await assert.rejects(scanRequests(async p=>({...await server(p),search:false}),first,undefined,criteria),/changed/)
+})
+
+test('Search never transmits other state and legacy servers retain the same caller-scoped item filters',async()=>{
+ const calls=[]
+ const legacy=async args=>{
+  calls.push(args)
+  return {rows:rows.slice(50),more:false}
+ }
+ await scanRequests(legacy,null,undefined,{query:'  ',filter:'all',notes:'staff'})
+ assert.deepEqual(calls.pop(),{index:true,before:null})
+ await scanRequests(legacy,null,undefined,{query:'蓝'.repeat(210),filter:'management',messages:['buyer']})
+ assert.deepEqual(calls.pop(),{index:true,before:null,search:true,filter:'management',query:'蓝'.repeat(200)})
+ for(const status of ['management','artist','technical','rights','withdrawn','declined']){
+  const receipt={id:'private',lines:[...rows[50].lines,{snapshot:{en:'Other',zh:'其他'},status}]}
+  assert.deepEqual(matchingItems(receipt,{query:'蓝',filter:status}),[])
+  assert.deepEqual(matchingItems(receipt,{query:'其他',filter:status}),[2])
+ }
+})

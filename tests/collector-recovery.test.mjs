@@ -12,6 +12,7 @@ import {digest,key} from './buyer-preview/catalogue09.mjs'
 import {migration as admin} from '../scripts/salon-admin.mjs'
 import {migration} from '../scripts/collector-service.mjs'
 import {newLine} from '../buyer/model.mjs'
+import {displayFile} from '../buyer/media.mjs'
 import {projectCommand,projectIndex,briefItems} from '../buyer/projects.mjs'
 import {matchingItems} from '../buyer/requests.mjs'
 import {queueRows} from '../staff/buyer-desk.mjs'
@@ -106,19 +107,23 @@ test('Tier 3 project, two-way replies, separate object and database recovery, re
  db=new PGlite({loadDataDir:snapshot})
  const restored=sessions(db)
  const objects=new Map()
- const fetchPhoto=async who=>{
-  if(!await restored.media(who))return null
-  const bytes=objects.get(key)
-  return bytes&&sha(bytes)===digest?bytes:null
- }
+ const fetchPhoto=who=>displayFile({storage:{from:bucket=>({
+  async download(path){
+   assert.equal(bucket,'show-images')
+   const bytes=objects.get(path)
+   return bytes&&await restored.media(who)
+    ?{data:new Blob([bytes],{type:'image/webp'})}
+    :{error:Error('Unavailable')}
+  }
+ })}},key)
  assert.deepEqual(await counts(db),totals)
  assert.equal(await restored.media('collector'),true)
- assert.equal(await fetchPhoto('collector'),null)
+ await assert.rejects(fetchPhoto('collector'),/Image unavailable/)
  objects.set(key,Buffer.from('unrelated test bytes'))
- assert.equal(await fetchPhoto('collector'),null)
+ await assert.rejects(fetchPhoto('collector'),/Image mismatch/)
  objects.set(key,gunzipSync(archive))
- assert.equal(sha(await fetchPhoto('collector')),digest)
- assert.equal(await fetchPhoto('other'),null)
+ assert.equal(sha(new Uint8Array(await (await fetchPhoto('collector')).arrayBuffer())),digest)
+ await assert.rejects(fetchPhoto('other'),/Image unavailable/)
  const history=await restored.a({op:'history',index:true})
  assert.equal(history.rows.length,1)
  assert.deepEqual(matchingItems(history.rows[0],{query:'天坑',filter:'all'}),[1])

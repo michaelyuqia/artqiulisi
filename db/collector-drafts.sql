@@ -60,6 +60,9 @@ if op in ('project_create','project_draft','project_save','project_submit','draf
     if found then
      if named.name is distinct from label then raise exception 'Retry conflict';end if;
     else
+     if lower(label) in ('default draft','默认草稿') or exists(
+       select from registry.buyer_projects bp where bp.buyer=v_caller and lower(bp.name)=lower(label))
+       then raise exception 'Duplicate project name';end if;
      insert into registry.buyer_projects(buyer,create_key,name,draft)
       values(v_caller,retry,label,jsonb_build_object('locale',p->>'locale','kind','commercial',
        'items','[]'::jsonb,'saved','[]'::jsonb,'org','','city','')) returning * into named;

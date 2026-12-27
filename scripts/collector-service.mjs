@@ -9,7 +9,9 @@ const fragment=name=>readFileSync(new URL('../db/collector-'+name+'.sql',import.
 const body=salon().split('create or replace function public.qs_buyer(p jsonb) returns jsonb')[1].split('as $$')[1].split('$$;')[0]
 const anchor=" if op='catalog' then"
 if(body.split(anchor).length!==2)throw Error('Recheck Salon baseline')
-const next=body.replace(anchor,()=>fragment('index')+'\n'+fragment('drafts')+'\n'+anchor)
+const index=fragment('index').replace('/* STAFF PAGE */',()=>fragment('desk'))
+ .replaceAll('/* COMPACT RECEIPT */',()=>fragment('summary'))
+const next=body.replace(anchor,()=>index+'\n'+fragment('drafts')+'\n'+anchor)
 const hash=sql=>createHash('sha256').update(sql).digest('hex')
 export const fingerprints={before:hash(body),after:hash(next)}
 export function migration(reverse=false){
