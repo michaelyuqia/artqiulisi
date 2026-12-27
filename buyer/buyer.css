@@ -145,3 +145,11 @@ main>.row{margin:12px 0}
 .salon-login:hover{background:#275853}
 nav a{display:inline-flex;align-items:center;padding-inline:10px;text-underline-offset:4px}
 @media(max-width:760px){.salon-entry{grid-template-columns:1fr;gap:20px;padding:14px 0 24px}}
+
+.request-controls{display:grid;grid-template-columns:2fr 1fr auto;align-items:end;gap:12px;margin-top:1rem}
+.request-controls label{margin:0}
+.request-controls button{align-self:end}
+.request-count{font-size:.92rem;margin:1rem 0}
+.request-line,.request-jump{display:block;width:100%;text-align:left;padding:12px 0;margin-top:10px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.request-jump{padding:12px 14px;color:#173942;background:#edf5f1;border-color:#abc9be}
+@media(max-width:700px){.request-controls{grid-template-columns:1fr}.request-controls button{justify-self:start}}

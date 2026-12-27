@@ -1,3 +1,4 @@
+import {requestList} from './requests.mjs'
 import {displayKey,displayFile} from './media.mjs'
 import {node as n,button as b,field,studySizes,finishes,fitsPurpose,issue,newLine,measure,frameName,lineProblem} from './model.mjs'
 import {configure} from './study.mjs'
@@ -22,11 +23,16 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  let user,active=false,epoch=0,busy=false,project=clean(lang),dirty=false,offers=[],requests=[],older=false,receipt=null,rev=0
  let page='home',arg,trail=[],pending=null,conflict=null,next='home',queryText='',filter=0,dimension='all',preferred=0
  const urls=[],messages=new Map()
+ const historySearch={query:'',filter:'all'}
+ function clearHistory(){
+  requests=[];older=false;receipt=null
+  historySearch.query='';historySearch.filter='all'
+ }
  let disposed=false,editing=false,firstPaint=true,waitingForReceipt=false
  const sync=()=>studio?.status(dirty||editing||[...messages.values()].some(Boolean),busy)
  function expired(){
   if(disposed)return
-  disposed=true;epoch++;busy=false;clear();messages.clear();offers=[];project=clean(lang);user=null;active=false
+  disposed=true;epoch++;busy=false;clear();messages.clear();clearHistory();offers=[];project=clean(lang);user=null;active=false
   nav.inert=host.inert=false;host.removeAttribute('aria-busy')
   studio.status(false,false)
   host.append(p(t('Collector session unavailable. Sign back in through Studio.','藏家会话已失效，请重新登录工作室。')))
@@ -53,7 +59,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(studio)return expired()
   if(user)remember(null)
   if(!demo)offers=[]
-  epoch++;busy=false;user=null;active=false;dirty=false;project=clean(lang);requests=[];older=false;receipt=null;rev=0;messages.clear()
+  epoch++;busy=false;user=null;active=false;dirty=false;project=clean(lang);clearHistory();rev=0;messages.clear()
   trail=[];pending=null;conflict=null;arg=null;next='home';queryText='';preferred=filter=0;dimension='all';deep=''
   nav.inert=host.inert=false;host.removeAttribute('aria-busy');show('home')
  }
@@ -225,7 +231,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
     feature.append(art(lead),caption)
     intro.append(copy,feature);host.append(intro)
    }else host.append(choices)
-   host.append(b(t('Explore all works →','浏览全部作品 →'),()=>go('browse'),'link'))
+   host.append(box(b(t('Explore all works →','浏览全部作品 →'),()=>go('browse'),'link'),
+    b(t('View requests and Studio replies →','查看咨询与工作室回复 →'),()=>track(),'link')))
    if(!offers.length)empty()
    return
   }
@@ -602,21 +609,29 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   const summary=requests.find(x=>x.id===value.id)
   if(summary)summary.lines.forEach((x,i)=>{x.status=value.lines[i].status})
  }
- function track(id,append=false){
+ function track(id,append=false,target=0){
   run(async()=>{
    if(id){
     const fromList=page==='track'
     const current=await fetchReceipt(id)
     updateReceipt(current)
     if(fromList)go('receipt',id);else show('receipt',id)
+    if(target)requestAnimationFrame(()=>{
+     if(disposed||page!=='receipt'||receipt!==current)return
+     const article=host.querySelector('[data-receipt-line="'+target+'"]')
+     const point=Array.from(article?.querySelectorAll('.message')||[]).at(-1)||article
+     point?.focus()
+     point?.scrollIntoView({block:'center'})
+    })
     return
    }
    const offset=append?requests.length:0
    await fetchHistory(append)
    trail=[];show('track',null)
    if(append)requestAnimationFrame(()=>{
-    if(page==='track'){
-     const first=host.querySelectorAll('article button')[offset]
+    if(!disposed&&page==='track'){
+     const next=[...host.querySelectorAll('article[data-request-index]')].find(a=>Number(a.dataset.requestIndex)>=offset)
+     const first=next?.querySelector('button')||host.querySelector('.request-count')
      first?.focus();first?.scrollIntoView({block:'center'})
     }
    })
@@ -625,14 +640,9 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  function historyList(){
   host.append(heading(t('My requests','我的咨询')),b(t('Refresh','刷新'),()=>track()))
-  if(!requests.length)host.append(p(t('No inquiries submitted yet.','还没有提交咨询。')))
-  for(const r of requests){
-   const a=n('article',null,'panel')
-   const open=action(t('View receipt','查看回执'),()=>track(r.id))
-   open.setAttribute('aria-label',open.textContent+' · '+title(r.lines[0].snapshot)+' · '+r.id)
-   a.append(n('h2',overall(r)),p(new Date(r.created).toLocaleString()+' · '+r.id),p(r.lines.map(l=>title(l.snapshot)).join(' / ')),open);host.append(a)
-  }
-  if(older)host.append(b(t('Load older requests','加载更早的咨询'),()=>track(null,true)))
+  if(!requests.length){host.append(p(t('No inquiries submitted yet.','还没有提交咨询。')));return}
+  requestList(host,{requests,older,t,state,overall,search:historySearch,
+   open:(id,line)=>track(id,false,line),loadMore:()=>track(null,true)})
  }
  function thread(){
   const r=receipt?.id===arg?receipt:null
@@ -641,6 +651,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    n('h2',overall(r)),p(t('Keep this reference. Return to My requests to check Studio replies and answer questions.','请保留咨询编号。返回“我的咨询”查看工作室回复并补充信息。')),b(t('Refresh messages','刷新消息'),()=>track(r.id)),p(disclaimer()))
   for(const line of r.lines){
    const a=n('article',null,'panel'),key=r.id+':'+line.line
+   a.dataset.receiptLine=String(line.line)
+   a.tabIndex=-1
    a.append(n('small',line.line+' / '+state(line.status),'eyebrow'))
    if(r.inactive?r.inactive.includes(line.line):offer(line.snapshot.id)?.version!==line.snapshot.version)
     a.append(p(t('As submitted. This version is no longer in the current catalog.','以下为提交时的记录，此版本已不在当前目录中。')))
