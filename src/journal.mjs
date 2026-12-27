@@ -105,6 +105,8 @@ const roarMay = (id,en,zh) => picture('/press/kuanglan-2019/0522-'+id+'.jpg',
   en+' · Qiuli Si, WeChat, 22 May 2019',zh+' · 司秋利微信公众号，2019年5月22日');
 const roarAugust = (id,en,zh) => picture('/press/kuanglan-2019/0822-'+id+(id===70?'.jpg':'.png'),
   en+' · Qiuli Si, WeChat, 22 August 2019',zh+' · 司秋利微信公众号，2019年8月22日');
+const roarSeptember = (id,en,zh) => picture('/press/kuanglan-2019/0924-'+id+'.jpg',
+  en+' · Qiuli Si, WeChat, 24 September 2019',zh+' · 司秋利微信公众号，2019年9月24日');
 export const stories = [
   {
     id:'youjing-shanghai-jiahe-2026', date:'2026-12-17', category:t('Auction diary · Shanghai','拍卖纪事 · 上海'),
@@ -897,6 +899,37 @@ export const stories = [
       sailing(113,'Smooth Sailing, pale lines crossing the darker glaze.','《一帆风顺》局部，浅色线条穿过深色釉面。')
     ],
     sources:[annotated(source('Qiuli Si · WeChat · 7 January 2019','司秋利微信公众号 · 2019年1月7日',null,'司秋利当代陶瓷艺术','zh-Hans'),'Studio archive, pp. 1–8. One framed view and eight details.','工作室存档第1至8页，带框全景一幅，局部八幅。')]
+  },
+  {
+    id:'roar-series-september-2019', date:'2019-09-24', category:t('Kuanglan · Ceramic relief','狂澜系列 · 陶瓷浮雕'),
+    title:t('A curl of red above the arch','《狂澜系列》里越过拱顶的一抹红'),
+    description:t('In Qiuli Si’s September photographs, a strip of red curls over the arched edge of a blue ceramic panel. Seven close-ups follow the changes in the surface below.','九月的《狂澜系列》图志里，一道红色的卷边探出蓝色瓷板的拱顶。沿着这道红往下看，七张近照展现了瓷面上细微的起伏。'),
+    hero:roarSeptember(74,'Qiuli Si, Roar Series (狂澜系列), 88 × 117 cm. The upright panel in its rectangular frame.','司秋利《狂澜系列》，88 × 117厘米。竖幅作品带框全景。'),
+    sections:[
+      part('Two outlines','两道轮廓',
+        'The frame gives the eye a straight line to measure against. Inside it, the blue of the panel rises to a shallow arch. Just as the curve reaches its highest point, a red fold breaks through. Follow it down and to the right, and the narrow strip opens into a broad ridge pierced by dark hollows.',
+        '外框的上沿平直，衬出框内蓝色瓷板微微隆起的弧线。弧线到了最高处，一道红色褶边越出轮廓。视线顺着红色往右下方移，窄窄的一线逐渐铺成一片隆起的红，其间露出深暗的孔隙。',
+        roarSeptember(124,'Detail of the red ridge. Small openings let the blue show through.','红色隆起处的局部，孔隙间透出蓝色。')),
+      part('The depth of a fold','卷边有多深',
+        'In the text that accompanied the photographs, the studio likened the relief to the uneven face of a rock. A turn of the camera brings that comparison into focus. Light catches a thin brown rim. Just inside its shadow, a spot of yellow gives a glimpse of the depth of the fold.',
+        '随图刊出的短文写到岩石表面的深浅起伏。镜头靠近，一道棕褐色的薄边迎着光卷起，内侧落下一片浓影。暗处露出的一点黄，让人看出这道卷边有多深。',
+        roarSeptember(89,'Detail of a hollow fold with a glint of yellow inside.','卷边局部，内侧亮着一点黄。')),
+      part('Where the blue thins','蓝色渐淡处',
+        'The studio also drew on the language of Chinese ink painting. Look just below the fold, where white threads divide and rejoin in the blue. In the closest view, the threads run past a small yellow square. Its crisp shadow brings the eye back to the physical surface of the ceramic.',
+        '原文也谈到中国水墨的笔法。卷边下方，蓝色由浓转淡，白色细纹在其间时分时合。再看近处，几缕白纹从一小块方形的黄色旁流过。黄块下方一道清晰的影子，又把目光带回瓷面的起伏。',
+        roarSeptember(111,'White tracery and a raised yellow square against blue.','蓝地上的白色细纹与凸起的黄色方块。'))
+    ],
+    gallery:[
+      roarSeptember(88,'A fine web of white spreads above a dark oblong form.','深色长条形块面上方，白色细纹铺成一片网。'),
+      roarSeptember(115,'Side view of the angular folds along the right edge.','从侧面看右缘棱角分明的褶皱。'),
+      roarSeptember(119,'Small yellow projections cast short shadows over the pale blue.','浅蓝色上，几处黄色突起投下短短的影子。'),
+      roarSeptember(123,'A violet edge catches the light beside a cluster of yellow.','几块黄色旁，一道泛紫的边缘映着光。'),
+      roarSeptember(81,'Archival video still. The framed work seen between vertical slats.','原文视频静帧。竖向格栅之间的带框作品。')
+    ],
+    links:[['/series/roaring-waves/',t('Roaring Waves Series in the studio catalogue','工作室图册中的《狂澜系列》')],['/journal/flying-apsaras-2019/#story-images',t('The Jingdezhen Porcelain Expo team photograph shared by the June and September portfolios','六月与九月图志共同收录的景德镇瓷博会团队合影')]],
+    sources:[annotated(source('Qiuli Si · WeChat · 24 September 2019, 03:30','司秋利微信公众号 · 2019年9月24日 03:30',null,'司秋利当代陶瓷艺术馆 SiQiuLi Contemporary Ceramic ART','zh-Hans'),
+      'The September caption gives Roar Series and 88 × 117 cm. The May and August photographs show other compositions in the series. The archive preserves only a still from the video.',
+      '九月原图注为《狂澜系列》、Roar Series、88 × 117厘米。五月与八月的图志呈现了系列中的其他构图。存档中的视频仅留静帧。')]
   },
   {
     id:'roar-series-august-2019', date:'2019-08-22', category:t('Kuanglan · Porcelain painting','狂澜系列 · 瓷板画'),
