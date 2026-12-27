@@ -1,9 +1,9 @@
 {
   "account": "司秋利",
-  "checked": "2026-12-24",
+  "checked": "2026-12-26",
   "complete": false,
   "policy": "Exclude legacy contact information. No redistribution of WeChat media without clearance. Keep event dates distinct from post dates. Null means unknown. Truncated titles end in ….",
-  "cursor": "Next 2019-01-04 (compare checked Jan 5), Jan 6 (paired room views), then pale pink detail card, date pending. Preserve earlier gaps: Nov 1–13 index, Nov 15 stale copy, variant URLs, removed videos (-62). Do not repeat checked bodies. Need public links or exports for outstanding images. Times as displayed in WeChat.",
+  "cursor": "The dated PDF collection has been reviewed through 26 December 2026. This is not a complete index of the WeChat account. Earlier gaps include the November index, missing photographs and unavailable video. Recheck only with new evidence.",
   "items": [
     {
       "id": "wx001",
@@ -45,11 +45,12 @@
       "date": "2026-09-10",
       "display": "9月10日",
       "url": null,
-      "state": "PDF reviewed, incomplete images",
+      "state": "PDF and static images checked.",
       "candidate": "shanghai-tai-art-museum",
-      "note": "27 pages. Du Xiyun essay and p17 Youjing plate (also youjing-shanghai-jiahe-2026). Need re-export for placeholders pp9,10,14,16,19,21,23–26.",
+      "note": "Replacement export includes the illustrated checklist and the installation views. The Youjing plate also appears in the auction feature.",
       "relevance": "ceramics",
-      "sha256": "d8b4bcea615b032cd4434124c74e9b50b39cf6db5a8d9f0f4502069b57d4bbd8"
+      "sha256": "0d1fc03a5995eb9295bd7ccc71f601e3286b669a26b793d09794d4565a774af2",
+      "previousSha256": "d8b4bcea615b032cd4434124c74e9b50b39cf6db5a8d9f0f4502069b57d4bbd8"
     },
     {
       "id": "wx005",
@@ -116,10 +117,11 @@
       "title": "司秋利当代陶瓷艺术广州艺博会圆满成功",
       "date": "2018-12-06",
       "url": null,
-      "state": "body and captions read, partial photographs, three videos removed (-62)",
+      "state": "PDF and static images checked.",
       "relevance": "ceramics",
       "candidate": "guangzhou-art-fair-2018",
-      "note": "Opening 2018-11-30 per Guangzhou Daily index. 00:24 header verified. Opening photograph marked 大地艺术中心 shows six women with blue catalogues. Report says Dec 4, invitation says Dec 3. URL unavailable. Closing day conflicts with trade listings, omitted. 11 caption entries, 10 distinct titles. No WeChat photographs reused."
+      "note": "Closing report, 17 photographs. Six repeat in the January portfolio. Three videos unavailable.",
+      "sha256": "87c5236622f89816b0048aeca1b908dd28c808b9d6754fb7569596dee9a6b227"
     },
     {
       "id": "wx012",
@@ -190,10 +192,11 @@
       "date": "2018-12-12",
       "title": "司秋利当代陶瓷艺术",
       "url": null,
-      "state": "10:00 text and opening plate checked, remaining image sequence pending.",
-      "candidate": "porcelain-up-close-2018",
+      "state": "PDF and static images checked.",
+      "candidate": "studio-booklet-2018",
       "relevance": "ceramics",
-      "note": "Vertical design with orange curl against blue, artist name in margin. No individual title or dimensions established. Do not transfer dimensions from wx017 or assume identity with wx012."
+      "note": "Illustrated studio booklet, including works on paper and related designs.",
+      "sha256": "f5cbdde7d91d9e77688357f115a7eefc4e5969227fc26d58bdeff2aa3003bd9d"
     },
     {
       "id": "wx019",
@@ -222,10 +225,11 @@
       "date": "2018-12-24",
       "title": "司秋利当代陶瓷艺术举行了四届”为和平付诸行动“活动",
       "url": null,
-      "state": "10:00 header and first two photographs checked. Full image sequence and permalink pending.",
-      "candidate": null,
-      "relevance": "pending",
-      "note": "Peace inscription, group and birds. Ceramic connection unconfirmed. Hold."
+      "state": "PDF and static images checked.",
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "relevance": "ceramics",
+      "note": "Anniversary portfolio used as context for visits to the studio.",
+      "sha256": "f675744e7cb6405bb93e9812af88a235a96dea73e08ef86dd3993b13049421be"
     },
     {
       "id": "wx022",
@@ -297,7 +301,7 @@
       "relevance": "ceramics",
       "note": "Separate submission. Keep chronological cursor. 2023-02-28 Nirvana Rebirth.pdf SHA256 3080fc6eb3495daaaec22679d39e11b859076a11bef982c330da4402afd8b933. Pages 2–4, X54 X82 X83 X87 X88 (lead), one work. Watermarks retained. Exclude 01:40 poster, QR and footer. No dimensions or work date stated."
     },
-  {
+    {
       "id": "wx028",
       "date": "2019-01-07",
       "title": "司秋利当代陶瓷艺术",
@@ -538,6 +542,292 @@
       "note": "Roar Series, 88 × 117 cm. Arched panel, seven details and one video still. Shared Jingdezhen team photograph linked in the June portfolio.",
       "relevance": "ceramics",
       "sha256": "1fbc93b779ae8d56f55aa7362a0b6a0191ea594272e6da617365b72ffebafe45"
+    },
+    {
+      "id": "wx050",
+      "title": "司秋利当代陶瓷艺术馆",
+      "date": "2018-12-22",
+      "url": null,
+      "candidate": "songzhuang-museum",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "7ed084163fd7df975b981deace68072f399e452b41be8ee75832f996c9ddd153",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx051",
+      "title": "司秋利当代陶瓷艺术",
+      "date": "2019-01-06",
+      "url": null,
+      "candidate": "ceramics-in-interiors-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "3dca80f4153f1efe74ee1709416e338a7eb577a5c0a986e8f07d433e73cdd2d4",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx052",
+      "title": "司秋利当代陶瓷艺术--瓷板画的魅力",
+      "date": "2019-01-08",
+      "url": null,
+      "candidate": "porcelain-as-paper-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "b62ac3ee5a21830ca6ae5bd3cad1158b5ea6ec19792c30b6f9b3cbeeb2396196",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx053",
+      "title": "司秋利当代陶瓷艺术",
+      "date": "2019-01-08",
+      "url": null,
+      "candidate": "colour-in-the-kiln-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "b906b48b10536a938fbf98b22d9b33bf9a7a27607b865c17f010d706ab2b9187",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx054",
+      "title": "司秋利当代陶瓷艺术",
+      "date": "2019-01-10",
+      "url": null,
+      "candidate": "colour-in-the-kiln-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "799a273b064ccf4351e2cabdc1d2e8387de3c4f5049cb71101d3e79cd4bdd571",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx055",
+      "title": "司秋利当代陶瓷艺术",
+      "date": "2019-01-11",
+      "url": null,
+      "candidate": "ceramics-in-interiors-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "9a4416dcb0bc5b11c36ff40c7d4334e49f136498b59e3b68f73b20cc98cf04e0",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx056",
+      "title": "司秋利当代陶瓷艺术",
+      "date": "2019-02-08",
+      "url": null,
+      "candidate": "credit-china-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "6b67a1fbd4a96d205ae4f2392374e299508145459c9153d5aa6b4881c3042b9c",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx057",
+      "title": "司秋利当代陶瓷艺术《信用中国》",
+      "date": "2019-02-12",
+      "url": null,
+      "candidate": "credit-china-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "3aafb6ed147bb99ad47a88219146769afcf2b7042117d90c14455cfb03931900",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx058",
+      "title": "瓷上作画的艺术人生--司秋利 信用中国",
+      "date": "2019-03-04",
+      "url": null,
+      "candidate": "credit-china-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "1910ffd6f8fd822d384e237251e6f1f69f51c64daa7eb59bcc6dbf844baa9663",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx059",
+      "title": "墨西哥大使参加“为和平付诸行动”活动",
+      "date": "2019-04-19",
+      "url": null,
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "f68a64a493f11f1ea14ac809731449025de95b92848e3e096371337658551a07",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx060",
+      "title": "司秋利当代陶瓷艺术馆",
+      "date": "2019-05-11",
+      "url": null,
+      "candidate": "songzhuang-museum",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "eb59a16da06c49122f85cffcc4d608c47639afc580ed50caf7e6da47afb7199f",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx061",
+      "title": "司秋利当代陶瓷艺术《太空中的风花雪夜》 SiQiuli Contemporary Ceramic Art",
+      "date": "2019-06-01",
+      "url": null,
+      "candidate": "space-june-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "6f411be2e32b4137380bf75c76fb56b5338a092a76dbcf25b4bc11f09b29b136",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx062",
+      "title": "司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art",
+      "date": "2019-07-13",
+      "url": null,
+      "candidate": "space-july-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "da7dc7a83a64e3a26cac34fb4545e7e7ec219815bf9f60aa704c90beb1d78752",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx063",
+      "title": "司秋利当代陶瓷艺术 SiQiuli Contemporary ceramic art",
+      "date": "2019-07-25",
+      "url": null,
+      "candidate": "space-july-25-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "4ed858bad6a9a12acc56b7a321c501134d2dd6a7c66a5e2655ba81436efea514",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx064",
+      "title": "司秋利当代陶瓷艺术--陶瓷衍生品装饰画",
+      "date": "2019-07-27",
+      "url": null,
+      "candidate": "ceramics-in-interiors-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "24ea1fd659afc0ef4ce59370fb88535ab1bddd41d5693a3b8087651c4c3aa8eb",
+      "note": "One decorative series. Both exports were compared. Room backgrounds omitted."
+    },
+    {
+      "id": "wx065",
+      "title": "司秋利当代陶瓷艺术-世界最大瓷版画",
+      "date": "2019-08-12",
+      "url": null,
+      "candidate": "seven-metre-panel-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "a6906a447d05726242f2f5085979c71a2a157ddb0aee4baec7ad0ed5983e7bbe",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx066",
+      "title": "厄瓜多尔大使参加“为和平付诸行动”活动",
+      "date": "2019-08-29",
+      "url": null,
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "b786cf451aa2500ce9dcacd4cea964d7cfa58f104a0e2a078bec2b69f3e09c97",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx067",
+      "title": "乍得大使参加“为和平付诸行动”主题活动",
+      "date": "2019-10-02",
+      "url": null,
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "bd16b1f4c58e3bf9572e2c73656379fa10990ea2f0d4a1e7d6a861860ca9b134",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx068",
+      "title": "博茨瓦纳大使参加“为和平付诸行动”活动",
+      "date": "2019-10-08",
+      "url": null,
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "059c3c7432314d8781bac11c9e13f0a05bfe2289425c50c432622f32359e7d42",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx069",
+      "title": "司秋利当代陶瓷艺术馆 SiQiuLi Contemporary Ceramic Art",
+      "date": "2019-10-09",
+      "url": null,
+      "candidate": "world-kindheartedness-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "3a1aa8ee9274cbe0f64680c36f10cf50f672d957fd7e9d3690bbcb93c7091ab6",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx070",
+      "title": "约旦大使参加“为和平付诸行动”主题活动",
+      "date": "2019-10-11",
+      "url": null,
+      "candidate": "ceramics-visits-songzhuang-2019",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "f6fe82e7cb1275c4c62bcc87ffa323f1bd3241177ffe3721fb8455142bee4ac3",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx071",
+      "title": "司秋利当代陶瓷艺术馆",
+      "date": "2022-12-09",
+      "url": null,
+      "candidate": "songzhuang-museum",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "dada8f2aa42ba7a2ac263b9b3dc360ac51569e76776b08eb9df5c38a4a4ec7b0",
+      "note": "Dated portfolio or report, linked to its canonical bilingual article."
+    },
+    {
+      "id": "wx072",
+      "title": "通谕“愿主受赞颂”7周年-2022年梵蒂冈银币",
+      "date": "2023-02-10",
+      "url": null,
+      "candidate": "anima-mundi-coin",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "309d859b7d54a1aef3123050cda5eff856b4e08216d463924b24e6ef95fafbf9",
+      "note": "Coin images and inscriptions. Reported mintage differs from the published maximum."
+    },
+    {
+      "id": "wx073",
+      "title": "陶瓷艺术作品《仁爱》被梵蒂冈博物馆收藏，并以作品为主题发行2022年梵蒂冈纪念币",
+      "date": "2023-02-25",
+      "url": null,
+      "candidate": "kindheartedness-vatican-archive",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "dee47f30ae7344293ad9f1cc53adb41d7b54806e65aaee84f3766fb941abddb2",
+      "note": "The certificate and the adjacent caption give different titles and measurements."
+    },
+    {
+      "id": "wx074",
+      "title": "直击迈阿密艺术周，打破边界的艺术对话，司秋利当代陶瓷艺术作品惊艳亮相国际舞台。",
+      "date": "2025-12-24",
+      "url": null,
+      "candidate": "miami-art-week-2025",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "79975cde01514a95442f6a5f82393c52c461011d84c237931b7411d6a8da4c89",
+      "note": "Art Week, Miami. No specific fair affiliation inferred."
+    },
+    {
+      "id": "wx075",
+      "title": "以肌理塑信仰，以釉彩造万象｜当代陶瓷艺术抽象力作《图腾》落槌保利厦门2026春拍",
+      "date": "2026-07-09",
+      "url": null,
+      "candidate": "totem-xiamen-2026",
+      "state": "PDF and static images checked.",
+      "relevance": "ceramics",
+      "sha256": "9f8fed29a93d9a350f4f534fd59bf30bc7709d6ccbc7b1507c1175217a7c02f2",
+      "note": "Four photographs of one relief. The reported result is not independently confirmed."
     }
   ],
   "start": "2018-11-01",
