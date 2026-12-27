@@ -27,6 +27,7 @@ const sinaVatican = source('Sina News · Xin Shixian','新浪新闻 · 新视线
 const numista = source('Numista · 2022 Vatican five-euro issue','Numista · 2022年梵蒂冈五欧元纪念币','https://en.numista.com/346316');
 const coinAnnouncement = source('Numismática Visual · Issue announcement','Numismática Visual · 发行报道','https://www.numismatica-visual.es/2022/10/emision-sorpresa-de-una-nueva-moneda-euro-de-vaticano/','Emisión sorpresa de una nueva moneda euro de Vaticano','es');
 const culture = source('Sina Collectibles · Songzhuang festival programme','新浪收藏 · 宋庄文化艺术节展讯','https://collection.sina.cn/yejie/2019-09-30/detail-iicezzrq9336931.d.html','为国庆献礼：艺术之光十一届中国宋庄艺术节将举行','zh-Hans');
+const jingdezhenPhotos = source('China News Service · Jingdezhen expo photo report','中国新闻网 · 景德镇陶博会图集','https://www.chinanews.com/tp/2018/10-18/8653386.shtml');
 const jingdezhen = source('Huayu Fashion Commentary, via Sohu','华娱时尚点评 · 搜狐','https://www.sohu.com/a/275299603_100126774','陶瓷世界的诗人 ——访著名瓷板画艺术家司秋利','zh-Hans');
 const expo = source('Sina Collectibles · Beijing Art Expo report','新浪收藏 · 北京艺术博览会报道','https://collection.sina.com.cn/cpsc/2018-09-18/doc-ifxeuwwr5704253.shtml','当代陶瓷艺术创始人司秋利作品北京艺博会引发关注','zh-Hans');
 const sinaVaticanImage = (file,en,zh) => picture('https://n.sinaimg.cn/spider20230317/'+file+'.png',
@@ -3291,7 +3292,14 @@ export const stories = [
     title:t('Painting with fire: a 2018 interview from Jingdezhen','以火作画：景德镇的一篇2018年访谈'),
     description:t('What happens to a painter’s brushstroke in a kiln? At the Jingdezhen International Ceramics Expo, Qiuli Si discussed the journey from splashed ink to porcelain.','一笔落下，入窑后会有怎样的变化？在景德镇国际陶瓷博览会期间，司秋利谈起从泼墨到瓷板画的探索。'),
     hero:catalogue('/artworks/infinite.webp','Infinite, a large ceramic panel from 2018','《无极》，2018年大尺幅陶瓷作品'),
-    gallery:[picture('https://i2.chinanews.com/simg/2018/181018/89910600.jpg','Opening of the 2018 Jingdezhen International Ceramics Expo · Jiang Tao / China News Service','2018年景德镇国际陶瓷博览会开幕 · 姜涛 摄，中国新闻网刊载')],
+    // The publisher serves 89910600.jpg within its photo report but rejects external embeds.
+    galleryReport:{
+      source:jingdezhenPhotos,
+      title:t('Opening day in Jingdezhen','景德镇陶博会开幕日'),
+      caption:t('Jingdezhen International Ceramics Expo, 18 October 2018. Photograph by Jiang Tao for China News Service.',
+        '2018年10月18日，景德镇国际陶瓷博览会开幕。中新社记者姜涛摄。'),
+      label:t('View the opening photograph at China News Service','在中国新闻网查看开幕现场照片'),
+    },
     sections:[
       part('Ceramics as a painted surface','瓷板作为绘画表面',
         'In the interview published on Sohu, Si discusses how he adapted brushwork and splashed ink to ceramic panels. He describes high-temperature firing as part of the act of painting, with molten material introducing variations in colour and surface. The interview traces his shift toward ceramics to his desire for a more durable medium and recounts the trial and error of developing large panels.',
@@ -3320,7 +3328,7 @@ export const stories = [
     sources:[
       annotated(jingdezhen,'The original interview includes Si’s remarks about high-temperature firing and the 5.2 × 2.6 metre panel at the fair.','原访谈收录司秋利对高温烧制的看法，并介绍陶博会上的5.2 × 2.6米瓷板。'),
       annotated(source('Yidao Academy, via Sohu · On ceramic technique','艺道书院 · 当代陶瓷艺术的创新','https://www.sohu.com/a/257941043_713703'),'A separate profile about the development of his ceramic techniques.','另一篇介绍其陶瓷技法发展经过的报道。'),
-      annotated(source('China News Service · Jingdezhen expo photo report','中国新闻网 · 景德镇陶博会图集','https://www.chinanews.com/tp/2018/10-18/8653386.shtml'),'Jiang Tao’s photographs of the opening and other booths at the same fair.','姜涛拍摄的同届陶博会开幕及其他展位。'),
+      annotated(jingdezhenPhotos,'Jiang Tao’s photographs of the opening and other booths at the same fair.','姜涛拍摄的同届陶博会开幕及其他展位。'),
     ],
   },
   {
