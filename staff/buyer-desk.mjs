@@ -8,7 +8,7 @@ const labels={
 }
 const decisions={proceed:'Proceed to discussion · 可继续商议',changes:'Request changes · 需要调整',decline:'Decline · 婉拒'}
 const frames={off:'Artwork only preview · 仅预览作品',A:'Demo A, dark · 示例 A 深色',B:'Demo B, light wood · 示例 B 浅木色',C:'Demo C, warm metal · 示例 C 暖金属色',consult:'Frame advice · 需要装框建议'}
-const filters={all:'All items · 全部咨询',mine:'My open items · 我负责的项目',waiting:'Buyer replied · 买家已回复',due:'Due or overdue · 今日及逾期',scheduled:'Follow-up planned · 待跟进',unlinked:'Check contact · 待核对联系人',submitted:labels.submitted,assigned:'Assigned · 已分配',needs_info:labels.needs_info,management:labels.management,artist:labels.artist,technical:labels.technical,rights:labels.rights,ready:'Review recorded · 已有审核记录',closed:labels.closed}
+const filters={all:'All items · 全部咨询',actions:'Needs attention · 待处理',unassigned:'Unassigned · 待认领',mine:'My open items · 我负责的项目',waiting:'Buyer replied · 买家已回复',due:'Due or overdue · 今日及逾期',scheduled:'Follow-up planned · 待跟进',unlinked:'Check contact · 待核对联系人',submitted:labels.submitted,assigned:'Assigned · 已分配',needs_info:labels.needs_info,management:labels.management,artist:labels.artist,technical:labels.technical,rights:labels.rights,ready:'Review recorded · 已有审核记录',closed:labels.closed}
 const closed=status=>['closed','declined','withdrawn'].includes(status)
 const subset=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,obj[k]]))
 const join=(...xs)=>xs.filter(x=>x!=null&&x!=='').join(' / ')
@@ -23,18 +23,117 @@ const itemFor=(r,l)=>r.project.items[l.line-1]
 const kind=(item,s)=>item.intent==='usage'?'Image use · 图像使用':({1:'T1 Original · T1 原作',2:'T2 Edition interest · T2 收藏版意向',3:'T3 Edition interest · T3 限量版意向'})[s.tier]
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 const waiting=l=>!closed(l.status)&&l.messages?.at(-1)?.by==='buyer'
-export function queueRows(receipts,{contact='',filter='all',query=''}={}){
+const daily=['actions','waiting','due','unassigned','mine']
+function flags(r,l,day){
+ const open=!closed(l.status)
+ const due=open&&!!l.followUp&&l.followUp<=day
+ const unassigned=open&&!r.coordinator
+ const replied=waiting(l)
+ return {all:true,mine:open&&r.canRespond,waiting:replied,due,unassigned,
+  actions:replied||due||unassigned,scheduled:open&&!!l.followUp,closed:!open,
+  unlinked:!r.contactId,assigned:open&&!!r.coordinator,ready:!!l.review?.length&&l.status==='review'}
+}
+const compare=(a,b)=>a===b?0:a<b?-1:1
+// New buyer activity first. Break ties deterministically, including same-time submissions.
+function priority(a,b){
+ return a.rank-b.rank||
+  (a.rank===1?compare(a.l.followUp,b.l.followUp):0)||
+  b.activity-a.activity||compare(a.r.id,b.r.id)||a.l.line-b.l.line
+}
+export function queueView(receipts,{contact='',filter='all',query='',day=today()}={}){
  const key=query.trim().toLowerCase()
- return receipts.flatMap(r=>r.lines.flatMap(l=>{
-  if(contact&&r.contactId!==contact)return []
-  const item=itemFor(r,l),s=l.snapshot
-  const match={all:true,mine:r.canRespond&&!closed(l.status),waiting:waiting(l),
-   due:!!l.followUp&&!closed(l.status)&&l.followUp<=today(),scheduled:!!l.followUp&&!closed(l.status),closed:closed(l.status),unlinked:!r.contactId,
-   assigned:!!r.coordinator&&!closed(l.status),ready:!!l.review?.length&&l.status==='review'}
-  if(!(Object.hasOwn(match,filter)?match[filter]:l.status===filter))return []
-  if(!join(r.id,r.person,r.email,r.project.org,s.id,s.source,s.en,s.zh,l.archive?.code,l.archive?.series,item.placement,r.coordinator).toLowerCase().includes(key))return []
-  return [{r,l,item,s}]
- }))
+ const counts=Object.fromEntries(daily.map(k=>[k,0]))
+ const rows=[]
+ for(const r of receipts){
+  if(contact&&r.contactId!==contact)continue
+  for(const l of r.lines){
+   const item=itemFor(r,l),s=l.snapshot
+   if(key&&!join(r.id,r.person,r.email,r.project.org,r.project.city,s.id,s.source,s.en,s.zh,l.archive?.code,l.archive?.series,item.placement,r.coordinator).toLowerCase().includes(key))continue
+   const match=flags(r,l,day)
+   for(const k of daily)if(match[k])counts[k]++
+   if(!(Object.hasOwn(match,filter)?match[filter]:l.status===filter))continue
+   const rank=match.waiting?0:match.due?1:match.unassigned?2:match.closed?4:3
+   const activity=Date.parse(l.messages?.at(-1)?.at||r.created)||0
+   rows.push({r,l,item,s,rank,activity})
+  }
+ }
+ return {rows:rows.sort(priority),counts}
+}
+export const queueRows=(receipts,options)=>queueView(receipts,options).rows
+
+// An index never needs private text, message bodies or a full project.
+// Older Studio versions return a larger object even with compact:true.
+function deskSummary(r){
+ if(!r?.id||!Number.isSafeInteger(r.rev)||!r.lines?.length||r.lines.length!==r.project?.items?.length)throw Error('Invalid queue')
+ const project={...subset(r.project,['org','city']),items:r.project.items.map(i=>subset(i,['intent','placement']))}
+ const lines=r.lines.map((l,i)=>{
+  if(l.line!==i+1||!l.status||!l.snapshot)throw Error('Invalid queue')
+  const last=l.messages?.at(-1)
+  return {...subset(l,['line','status','changed','followUp']),snapshot:subset(l.snapshot,['id','source','en','zh','tier']),
+   archive:l.archive&&subset(l.archive,['code','series']),review:l.review?.length?[true]:[],
+   messages:last?[subset(last,['by','at'])]:[],lastBuyerAt:l.lastBuyerAt||l.messages?.findLast(m=>m.by==='buyer')?.at}
+ })
+ return {...subset(r,['id','rev','created','contactId','person','email','coordinator','canRespond']),summary:true,project,lines}
+}
+function changed(){throw Error('Queue changed')}
+// Collect only authorized compact pages, then filter and page for display.
+// The original queue uses a 21st lookahead row. During a rolling upgrade,
+// verify that multi-page legacy reads agree before exposing any totals.
+export async function readQueue(client,{contact='',alive=()=>true,progress=()=>{}}={}){
+ let previous=null
+ for(let attempt=0;attempt<3;attempt++){
+  let before=null,stamp,legacy,expected
+  const found=new Map()
+  try{
+   for(;;){
+    if(!alive())return null
+    const data=await staffCall(client,{op:'queue',index:true,compact:true,contact:contact||null,before,...(stamp?{stamp}:{})})
+    if(!alive())return null
+    const old=Array.isArray(data)
+    if(before&&legacy!==old)changed()
+    legacy=old
+    if(!old&&(!data.stamp||typeof data.stamp!=='string'||before&&data.stamp!==stamp))changed()
+    stamp=old?undefined:data.stamp
+    const rows=old?data:data.rows
+    if(!Array.isArray(rows)||rows.length>(old?21:100)||!old&&typeof data.more!=='boolean')throw Error('Invalid queue')
+    if(expected&&(expected.id!==rows[0]?.id||expected.rev!==rows[0]?.rev))changed()
+    expected=old?rows[20]:null
+    const page=old?rows.slice(0,20):rows
+    for(const r of page){
+     if(found.has(r.id))changed()
+     found.set(r.id,deskSummary(r))
+    }
+    const more=old?!!expected:data.more
+    if(!more)break
+    if(!page.length)throw Error('Invalid queue')
+    before=page.at(-1).id
+    progress(found.size,attempt)
+   }
+   const items=[...found.values()].filter(r=>!contact||r.contactId===contact)
+   if(!legacy||!before)return items
+   if(previous&&previous.size===found.size&&items.every(r=>{
+    const prior=previous.get(r.id)
+    return prior?.rev===r.rev&&prior.contactId===r.contactId&&prior.coordinator===r.coordinator
+   }))return items
+   if(previous)progress(0,attempt,true)
+   previous=found
+  }catch(error){
+   if(error?.message!=='Queue changed')throw error
+   progress(0,attempt,true)
+   previous=null
+  }
+ }
+ changed()
+}
+function nextStep(r,l,day){
+ if(!r.coordinator)return 'Claim project · 认领项目'
+ if(waiting(l))return 'Review reply · 查看买家回复'
+ if(l.followUp&&l.followUp<=day)return 'Check follow-up · 处理跟进'
+ if(l.changed)return 'Verify reference · 核对作品资料'
+ if(l.status==='needs_info')return 'Await buyer · 等待买家'
+ if(l.status==='replied')return l.followUp?'Follow up as planned · 按计划跟进':'Check next step · 确认下一步'
+ if(['management','artist','technical','rights'].includes(l.status))return 'Check decision · 核对审核意见'
+ return 'Review request · 审阅咨询'
 }
 // Build publication from allowlisted fields, never from a staff note or raw receipt.
 export function publication(r,l,status,draft){
@@ -47,6 +146,15 @@ export async function staffCall(client,p){
  if(error||data==null)throw error||Error('No confirmation')
  return data
 }
+// A buyer may have answered between visits to the same case. Re-read the
+// existing authorized endpoint even if a prior queue row holds full messages.
+export async function readCase(client,previous,line,contact=''){
+ const current=await staffCall(client,{op:'case',id:previous.id})
+ if(current.id!==previous.id||current.summary||!Number.isSafeInteger(current.rev)||
+  current.rev<previous.rev||!current.lines?.some(item=>item.line===line)||
+  contact&&current.contactId!==contact)throw Error('Stale version')
+ return current
+}
 function el(parent,tag,text='',cls=''){
  const node=document.createElement(tag)
  node.className=cls
@@ -55,6 +163,12 @@ function el(parent,tag,text='',cls=''){
  return node
 }
 const literal=(p,t,tag='p')=>el(p,tag,t,'literal')
+// Keep the value outside the translated label so a language switch retains the date.
+function dated(p,label,value,cls=''){
+ const line=el(p,'small','',cls)
+ el(line,'span',label)
+ literal(line,' '+value,'span')
+}
 const row=p=>el(p,'div','','bq-row')
 const button=(p,text,fn,cls='ghost')=>{
  const b=el(p,'button',text,cls)
@@ -116,9 +230,18 @@ function attachment(parent,client,image,loaded){
    const data=await displayFile(client,image)
    if(!box.isConnected)return
    const img=document.createElement('img'),url=URL.createObjectURL(data)
-   img.alt='';img.onload=()=>{URL.revokeObjectURL(url);loaded?.()}
+   // Decoding can finish before the load event in a background tab.
+   // Verify the current preview exactly once, never a replaced image.
+   let verified=false
+   const ready=()=>{
+    if(verified||!box.isConnected||img.parentNode!==box||!img.complete||!img.naturalWidth)return
+    verified=true
+    loaded?.()
+   }
+   img.alt='';img.onload=()=>{URL.revokeObjectURL(url);ready()}
    img.onerror=()=>{URL.revokeObjectURL(url);retry()}
    img.src=url;box.replaceChildren(img)
+   if(loaded&&img.decode)img.decode().then(ready,()=>{})
   }catch{retry()}
  }
  const retry=()=>{box.replaceChildren();button(box,'Image unavailable. Retry · 图片暂不可用，重试',load)}
@@ -229,8 +352,12 @@ function workflow(p,r,l,item,save){
   const payload=publication(r,l,status.value,body.value)
   show.hidden=false;show.replaceChildren()
   heading(show,'Buyer will see · 买家将看到')
+  literal(show,join(title(l.snapshot),r.id,'#'+l.line),'small')
   el(show,'strong',labels[payload.status]);literal(show,payload.text)
-  choices(show,'Publish private reply · 确认发送私信',()=>save(payload))
+  choices(show,'Publish private reply · 确认发送私信',()=>{
+   if(payload.text===body.value.trim()&&payload.status===status.value)return save(payload)
+   show.hidden=true;show.replaceChildren();body.focus()
+  })
  })
  publicForm.dataset.op='publish'
  const status=select(publicForm,'Buyer status · 买家可见状态',subset(labels,['needs_info','replied','declined','closed']))
@@ -322,7 +449,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
  const feedback=el(details,'p','','bq-status')
  feedback.setAttribute('role','status');feedback.tabIndex=-1
  const main=el(details,'div')
- let more=false,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=salonOnly,loaded=false
+ let visible=20,checkedAt,busy=false,dirty=false,receiptId=null,line=1,receipts=[],filter='all',contact='',query='',offers=salonOnly,loaded=false
  const canLeave=()=>!busy&&(!dirty||confirm('Discard unsaved text? 放弃未保存的内容？'))
  main.oninput=e=>{
   const form=e.target.closest('form')
@@ -336,7 +463,10 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   if(receiptId&&!offers)return refreshCase()
   if(canLeave())load()
  })
- details.ontoggle=()=>{if(details.open&&!loaded)load()}
+ details.ontoggle=()=>{
+  if(!details.open&&!receiptId&&!offers&&!dirty&&!busy)loaded=false
+  if(details.open&&!loaded)load()
+ }
  function status(text){feedback.textContent=text}
  function view(){
   host.closest('#crm')?.querySelector('[data-buyer-return]')?.remove()
@@ -354,8 +484,10 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   }catch(e){
    if(!alive())return
    if(['42501','PGRST301','PGRST303'].includes(e?.code)){
-    receipts=[];view()
+    receipts=[];loaded=false;receiptId=null;view()
     status('Access unavailable. Check your account. · 无法访问，请核对账户。')
+   }else if(!offers&&!loaded){
+    status('Unable to verify the entire queue. Refresh to retry. · 无法核对完整列表，请刷新重试。')
    }else if(e?.message==='Selection changing, retry'||e?.message==='Selection changed or approval required'){
     status('Refresh and verify the current image and approval before retrying. · 请刷新并核对最新图片与核准状态后重试。')
    }else if(['Stale version','Selection changed','Closed line','Already assigned'].includes(e?.message)){
@@ -372,24 +504,33 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
    feedback.focus()
   }finally{main.inert=nav.inert=busy=false}
  }
- function load(append=false){
+ function load(){
   return operation(async()=>{
-   if(!append)view()
+   view()
+   receipts=[]
+   loaded=false
    status('Loading… · 加载中…')
-   const data=await staffCall(client,offers?{op:'sources'}:{
-    op:'queue',compact:true,contact:contact||null,before:append?receipts.at(-1).id:null
-   })
-   if(!alive())return
-   if(offers)renderOffers(data)
-   else{
-    if(!Array.isArray(data))throw Error()
-    more=data.length>20
-    const page=data.slice(0,20)
-    receipts=append?[...receipts,...page]:page
+   if(offers){
+    const data=await staffCall(client,{op:'sources'})
+    if(!alive())return
+    renderOffers(data)
+    status('')
+   }else{
+    let moved=false
+    visible=20
+    const result=await readQueue(client,{contact,alive,progress:(n,attempt,changed)=>{
+     if(changed)moved=true
+     status(moved?'Activity changed. Refreshing the list… · 咨询有更新，正在重新载入…':
+      attempt?'Verifying all requests… · 正在核对全部咨询…':
+      'Checking older requests… · 正在核对更早的咨询… '+n)
+    }})
+    if(!alive()||!result)return
+    receipts=result
+    checkedAt=new Date()
     draw()
-    if(append)requestAnimationFrame(()=>{if(alive())focus(main.querySelector('.bq-count')||feedback)})
+    status(moved?'Activity changed. Updated the list. · 咨询有更新，已重新载入。':'')
    }
-   loaded=true;status('')
+   loaded=true
   })
  }
  function captureDrafts(except){
@@ -418,10 +559,9 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   const previous=receipts.find(r=>r.id===receiptId)
   return operation(async()=>{
    status('Checking latest messages… · 正在核对最新消息…')
-   const current=await staffCall(client,{op:'case',id:receiptId})
+   const current=await readCase(client,previous,line,contact)
    if(!alive())return
-   const item=current.lines?.find(l=>l.line===line)
-   if(!item||current.id!==receiptId||!Number.isSafeInteger(current.rev)||current.rev<previous.rev)throw Error()
+   const item=current.lines.find(l=>l.line===line)
    // Do not silently drop a specialist form or copy it into a different decision.
    const prior=previous.lines.find(l=>l.line===line)
    if(drafts.size&&(!current.canRespond||closed(item.status)||prior.changed!==item.changed||
@@ -565,31 +705,55 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   view()
   const r=receipts.find(x=>x.id===receiptId)
   const l=r?.lines.find(x=>x.line===line)
-  if(l){detail(r,l);return}
+  if(l&&!r.summary){detail(r,l);return}
   receiptId=null
+  heading(main,'Daily desk · 今日工作台')
+  el(main,'small','Item counts follow your contact and search. Dates use this device’s calendar. · 以下按咨询明细计数，随联系人和搜索范围更新。日期以本机为准。')
+  if(checkedAt)dated(main,'Last full check · 上次核对全部咨询',date(checkedAt))
+  const shortcuts=el(main,'div','','bq-daily')
   const bar=row(main)
   const search=field(bar,'Contact, work or reference · 联系人、作品或编号','input',{type:'search',value:query})
   const state=select(bar,'Queue · 咨询状态',filters);state.value=filter
   if(contact){
    literal(bar,contacts.find(x=>x.id===contact)?.email||contact)
-   button(bar,'Clear contact · 清除联系人筛选',()=>{contact='';load()})
+   button(bar,'Clear contact · 清除联系人筛选',()=>{contact='';visible=20;load()})
   }
-  if(more){
-   el(main,'p','Search and counts cover loaded requests. Older requests are available. · 搜索及计数仅含已加载的咨询，可继续加载。')
-   button(main,'Load older requests · 加载更早咨询',()=>load(true))
+  const totals=new Map()
+  for(const key of daily){
+   const choose=button(shortcuts,'',()=>{
+    state.value=state.value===key?'all':key
+    show()
+   })
+   const value=el(choose,'strong')
+   el(choose,'span',filters[key])
+   totals.set(key,{choose,value})
   }
   const count=el(main,'p','','bq-count')
   count.setAttribute('role','status')
   const list=el(main,'section','','bq-list')
+  const more=button(main,'Load older requests · 显示更多咨询',()=>{
+   const start=visible
+   visible+=20
+   show()
+   list.children[start]?.querySelector('button')?.focus()
+  })
   function show(){
+   if(search.value!==query||state.value!==filter)visible=20
    query=search.value;filter=state.value
    list.replaceChildren()
-   const rows=queueRows(receipts,{filter,contact,query})
-   const needs=rows.filter(({r,l})=>!r.coordinator&&!closed(l.status)).length
-   count.textContent=rows.length+(rows.length===1?' item, ':' items, ')+needs+' unassigned · '+rows.length+' 条，'+needs+' 条待认领'
+   const day=today()
+   const {rows,counts}=queueView(receipts,{filter,contact,query,day})
+   for(const [key,{choose,value}] of totals){
+    value.textContent=counts[key]
+    choose.setAttribute('aria-pressed',String(filter===key))
+   }
+   const showing=Math.min(rows.length,visible)
+   count.textContent='Showing '+showing+' of '+rows.length+(rows.length===1?' item':' items')+' · 已显示 '+showing+' 条，共 '+rows.length+' 条'
+   more.hidden=rows.length<=visible
    if(!rows.length)el(list,'p',receipts.length?'No matching items · 未找到匹配咨询':'No requests yet · 暂无咨询')
-   for(const {r,l,s,item} of rows){
+   for(const {r,l,s,item,rank} of rows.slice(0,visible)){
     const card=el(list,'div','','bq-item')
+    if(rank<3)card.dataset.action=['reply','due','unassigned'][rank]
     const identity=el(card,'div')
     literal(identity,join(formatContact(r),r.project.city),'strong')
     literal(identity,join(date(r.created),r.id,'#'+l.line),'small')
@@ -598,22 +762,23 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
     el(identity,'small',confirmedLink(r))
     const what=el(card,'div')
     literal(what,title(s),'strong');el(what,'small',kind(item,s))
+    if(item.placement)literal(what,item.placement,'small')
     if(l.archive)literal(what,join(l.archive.code,l.archive.series),'small')
     if(l.changed)el(what,'small','Version changed · 版本已变更','bq-warn')
     const who=el(card,'div')
     el(who,'strong',labels[l.status])
     if(r.coordinator)literal(who,r.coordinator,'small')
     else if(!closed(l.status))el(who,'small','Needs an owner · 待认领','bq-warn')
-    if(l.followUp&&!closed(l.status))el(who,'small','Follow up · 跟进 '+l.followUp,l.followUp<=today()?'bq-warn':'')
-    if(waiting(l))el(who,'small','Buyer replied · 买家已回复')
+    if(l.followUp&&!closed(l.status))dated(who,'Follow up · 跟进',l.followUp,l.followUp<=day?'bq-warn':'')
+    if(waiting(l))el(who,'small','Buyer replied · 买家已回复','bq-warn')
+    if(l.lastBuyerAt)dated(who,'Last buyer message · 买家来信',date(l.lastBuyerAt))
+    if(!closed(l.status))el(who,'small',nextStep(r,l,day),'bq-next')
     const open=button(card,'Open · 查看',()=>{
      const openDetail=()=>{receiptId=r.id;line=l.line;draw();focus(main.querySelector('h3'))}
-     if(!r.summary)return openDetail()
      return operation(async()=>{
       status('Opening request… · 正在打开…')
-      const current=await staffCall(client,{op:'case',id:r.id})
+      const current=await readCase(client,r,l.line,contact)
       if(!alive())return
-      if(current.id!==r.id||current.summary||!current.lines?.some(x=>x.line===l.line))throw Error()
       receipts=receipts.map(x=>x.id===r.id?current:x)
       status('');openDetail()
       requestAnimationFrame(()=>{if(alive()&&receiptId===r.id)focus(main.querySelector('h3'))})
@@ -631,6 +796,7 @@ export function mountBuyerDesk(host,client,valid,contacts=[],{reviewOnly=false,o
   const tools=row(main)
   button(tools,'← Back to list · 返回列表',()=>{
    if(!canLeave())return
+   receipts=receipts.map(x=>x.id===r.id?deskSummary(x):x)
    receiptId=null;draw()
    const prev=[...main.querySelectorAll('[data-ref]')].find(x=>x.dataset.ref===r.id+'/'+l.line)
    ;(prev||main.querySelector('input')).focus()

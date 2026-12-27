@@ -1,0 +1,44 @@
+name: Collector rehearsal
+on:
+  push:
+    branches: [review/collector-service-20261226]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.repository == 'michaelyuqia/artqiulisi' && github.ref == 'refs/heads/review/collector-service-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci
+      - name: Start an empty local Supabase stack outside the checkout
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/collector-lab"
+          cd "$RUNNER_TEMP/collector-lab"
+          npx --yes supabase@3.8.0 init --yes
+          npx --yes supabase@3.8.0 start --exclude realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta > /dev/null
+      - name: Test isolated sign-ins, media, CRM and revocation
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/collector-lab"
+          npx --yes supabase@3.8.0 status -o json | node "$GITHUB_WORKSPACE/tests/collector-supabase.mjs"
+      - name: Offline application and bilingual build checks
+        run: |
+          npm test
+          npm run validate
+          npm run build
+          node scripts/check-collecting-guide.mjs
+          npm run check-links
+

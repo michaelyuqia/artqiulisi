@@ -1,4 +1,5 @@
-export const presets={2:[150,180,240],3:[80,120,200]}
+export const tier3MaxCm=200
+export const presets={2:[150,180,240],3:[80,120,tier3MaxCm]}
 export const cm=(n,u)=>u==='in'?n*2.54:n
 export const measure=(n,u='cm')=>n==null?'—':Number(cm(n,u).toFixed(4))+' cm / '+(cm(n,u)/2.54).toFixed(2)+' in'
 export const newLine=(o,intent='physical')=>({
@@ -14,7 +15,7 @@ export function issue(o,x){
  const fixed=o.tier===1||x.intent==='usage'
  if(fixed&&(x.size!==null||x.frame!=='off'))return 'changed'
  for(const k of ['size','wallWidth','wallHeight'])if(x[k]!==null&&(!Number.isFinite(x[k])||x[k]<=0))return k
- if(o.tier===3&&x.size!==null&&cm(x.size,x.unit)>200)return 'cap'
+ if(o.tier===3&&x.size!==null&&cm(x.size,x.unit)>tier3MaxCm)return 'cap'
  if(x.size!==null&&ceiling(o)&&cm(x.size,x.unit)>ceiling(o))return 'limit'
  if(![...finishes(o),'off','consult'].includes(x.frame))return 'changed'
  return ''
@@ -46,7 +47,40 @@ export function field(label,key,value='',type='text',max=240){
  if(type==='number'){i.step='any';i.inputMode='decimal'}else i.maxLength=max
  l.append(i);return l
 }
-export const ceiling=o=>o.tier===3?Math.min(200,o.maxCm??200):o.maxCm
+export const ceiling=o=>o.tier===3?Math.min(tier3MaxCm,o.maxCm??tier3MaxCm):o.maxCm
 export const studySizes=o=>presets[o.tier].filter(n=>!ceiling(o)||n<=ceiling(o))
 export const finishes=o=>['A','B','C'].filter(k=>!o.frames||o.frames.includes(k))
 export const fitsPurpose=(o,kind)=>!o?.audience||o.audience==='both'||o.audience===kind
+
+// A wall study uses recorded axes in cm, not the bounds of an image file.
+// For editions only, estimate at the documented ratio. The Studio still
+// confirms proportions, frame and clearance. The work is never turned.
+export function wallStudy(o,x){
+ const width=Number(o.width),height=Number(o.height)
+ const physical=x.intent==='physical'
+ const known=physical&&[width,height].every(v=>Number.isFinite(v)&&v>0)
+ const wall=v=>Number.isFinite(v)&&v>0?cm(v,x.unit):null
+ const w=wall(x.wallWidth),h=wall(x.wallHeight)
+ const length=o.tier===1?Math.max(width,height):wall(x.size)
+ const axes=known&&length>0
+ const scale=axes?length/Math.max(width,height):null
+ const panelWidth=axes?width*scale:null,panelHeight=axes?height*scale:null
+ const flagged=[]
+ if(w&&panelWidth>w+1e-7)flagged.push('width')
+ if(h&&panelHeight>h+1e-7)flagged.push('height')
+ return {panelWidth,panelHeight,flagged,
+  orientation:!known?'unknown':width===height?'square':width>height?'landscape':'portrait',
+  review:!axes||!w||!h||flagged.length>0}
+}
+
+export function wallAdvice(o,x,t){
+ const {panelWidth:w,panelHeight:h,flagged,orientation,review}=wallStudy(o,x)
+ const direction={landscape:t('Landscape','横幅'),portrait:t('Portrait','竖幅'),square:t('Square','方形'),unknown:t('Orientation to confirm','方向待确认')}[orientation]
+ const size=w&&h?[o.tier===1?t('Recorded width × height','原作宽 × 高'):t('Estimated width × height at the reference ratio','按参考比例估算宽 × 高'),measure(w), '×',measure(h)].join(' '):''
+ let advice=t('Confirm the frame and clearance with the Studio.','外框尺寸与安装净空须由工作室确认。')
+ if(flagged.length){
+  const axis=flagged.length===2?t('width and height','宽度和高度'):flagged[0]==='width'?t('width','宽度'):t('height','高度')
+  advice=t('The work exceeds the usable wall '+axis+'. Request a site review.','作品超出墙面可用'+axis+'，请联系工作室评估现场。')
+ }else if(review)advice=t('Measurements are incomplete. Ask the Studio to confirm the orientation and wall fit.','尺寸信息尚不完整，请联系工作室确认作品方向及墙面适配情况。')
+ return [direction,size,advice].filter(Boolean).join(' · ')
+}
