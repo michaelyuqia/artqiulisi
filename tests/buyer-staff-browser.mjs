@@ -143,6 +143,12 @@ export async function runStaffScenario(root){
  await click('Preview reply')
  await click('Publish private')
  ok(l.messages.length===1&&l.messages[0].text===draft.value&&!JSON.stringify(calls.find(x=>x.op==='publish')).includes('PRIVATE'),'explicit private publish')
+ await click('← Back to list')
+ l.messages.push({by:'buyer',at,text:'The library, please.'})
+ l.status='review';r.rev++
+ const beforeOpen=calls.length
+ await click('Open')
+ ok(calls[beforeOpen]?.op==='case'&&get('.bq-grid').textContent.includes('The library, please.'),'reopening refreshes buyer replies')
  await click('Inquiry paths')
  const offer=get('.buyer-desk form')
  const [id,slug]=offer.querySelectorAll('input:not([type=checkbox])')

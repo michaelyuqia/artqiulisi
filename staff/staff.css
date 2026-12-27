@@ -1208,3 +1208,42 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #crm .bq-links input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;margin:0 .6rem}
 #crm .bq-links :focus-visible{outline:3px solid #286967;outline-offset:3px}
 @media(max-width:600px){#crm .bq-links .bq-row{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+/* Daily inquiry queue. Counts are per line across the active search. */
+#crm .buyer-desk .bq-daily {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+ gap:8px;
+ margin-block:16px;
+}
+#crm .buyer-desk .bq-daily button {
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-start;
+ align-items:flex-start;
+ gap:6px;
+ min-width:0;
+ padding:14px;
+ line-height:1.4;
+ text-align:left;
+ font-variant-numeric:tabular-nums;
+}
+#crm .buyer-desk .bq-daily button[aria-pressed=false] {
+ background:white;
+ border:1px solid #cbd9d6;
+ color:#214942;
+}
+#crm .buyer-desk .bq-daily button:hover { box-shadow:inset 0 0 0 2px #448272 }
+#crm .buyer-desk .bq-daily strong { font:500 1.8rem/1.1 Georgia,serif; color:inherit }
+#crm .buyer-desk .bq-daily span { font-size:.88rem; color:inherit }
+#crm .buyer-desk .bq-item[data-action] { border-inline-start:3px solid #97723a; padding-inline:14px; background:#fffdf7 }
+#crm .buyer-desk .bq-item[data-action=reply] { border-color:#317165; background:#eff7f3 }
+#crm .buyer-desk .bq-item .bq-next { margin-top:6px; color:#163e38; font-weight:600 }
+#crm .buyer-desk .bq-item small { margin-top:4px; line-height:1.5 }
+#crm .buyer-desk .bq-count { font-variant-numeric:tabular-nums }
+#crm .buyer-desk button[hidden] { display:none }
+@media (max-width:560px){
+ #crm .buyer-desk .bq-daily { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ #crm .buyer-desk .bq-daily button { padding:10px }
+ #crm .buyer-desk .bq-daily button:first-child { grid-column:1/-1; flex-direction:row; align-items:center; gap:12px }
+}

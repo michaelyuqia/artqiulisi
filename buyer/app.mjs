@@ -1,5 +1,7 @@
+import {requestList,publicSummary} from './requests.mjs'
 import {displayKey,displayFile} from './media.mjs'
-import {node as n,button as b,field,studySizes,finishes,fitsPurpose,issue,newLine,measure,frameName,lineProblem} from './model.mjs'
+import {node as n,button as b,field,studySizes,finishes,fitsPurpose,issue,newLine,measure,frameName,lineProblem,wallAdvice,tier3MaxCm} from './model.mjs'
+import {projectCommand,projectIndex,projectsMenu,briefItems,briefPanel} from './projects.mjs'
 import {configure} from './study.mjs'
 const closed=s=>['withdrawn','closed','declined'].includes(s)
 const clean=locale=>({locale,kind:'collector',org:'',city:'',items:[],saved:[]})
@@ -20,13 +22,20 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  const object=o=>'T'+o.tier+' · '+tier(o)
  const disclaimer=()=>t('An inquiry reserves nothing and grants no rights. All options need studio confirmation.','咨询不构成预订或授权。所有选项均待工作室确认。')
  let user,active=false,epoch=0,busy=false,project=clean(lang),dirty=false,offers=[],requests=[],older=false,receipt=null,rev=0
+ let projects=null,projectId=null,creating=null
  let page='home',arg,trail=[],pending=null,conflict=null,next='home',queryText='',filter=0,dimension='all',preferred=0
  const urls=[],messages=new Map()
+ const historySearch={query:'',filter:'all'}
+ function clearHistory(){
+  projects=null;projectId=null;creating=null
+  requests=[];older=false;receipt=null
+  historySearch.query='';historySearch.filter='all'
+ }
  let disposed=false,editing=false,firstPaint=true,waitingForReceipt=false
  const sync=()=>studio?.status(dirty||editing||[...messages.values()].some(Boolean),busy)
  function expired(){
   if(disposed)return
-  disposed=true;epoch++;busy=false;clear();messages.clear();offers=[];project=clean(lang);user=null;active=false
+  disposed=true;epoch++;busy=false;clear();messages.clear();clearHistory();offers=[];project=clean(lang);user=null;active=false
   nav.inert=host.inert=false;host.removeAttribute('aria-busy')
   studio.status(false,false)
   host.append(p(t('Collector session unavailable. Sign back in through Studio.','藏家会话已失效，请重新登录工作室。')))
@@ -53,7 +62,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(studio)return expired()
   if(user)remember(null)
   if(!demo)offers=[]
-  epoch++;busy=false;user=null;active=false;dirty=false;project=clean(lang);requests=[];older=false;receipt=null;rev=0;messages.clear()
+  epoch++;busy=false;user=null;active=false;dirty=false;project=clean(lang);clearHistory();rev=0;messages.clear()
   trail=[];pending=null;conflict=null;arg=null;next='home';queryText='';preferred=filter=0;dimension='all';deep=''
   nav.inert=host.inert=false;host.removeAttribute('aria-busy');show('home')
  }
@@ -65,7 +74,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  window.addEventListener('pagehide',()=>clear(),listeners)
  if(studio){
   studio.signal.addEventListener('abort',()=>{
-   disposed=true;epoch++;subscription?.data?.subscription?.unsubscribe();clear()
+   disposed=true;epoch++;clearHistory();messages.clear();offers=[];project=clean(lang);subscription?.data?.subscription?.unsubscribe();clear()
   },{once:true})
   studio.localized(value=>{
    if(disposed||lang===value)return
@@ -185,7 +194,10 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   }
   if(conflict){resolveDraft();return}
   if(user&&!active&&where!=='register'){page='register';register();return}
-  const render={home,account,browse:gallery,saved:gallery,detail,compare,configure:study,review,login,register,track:historyList,receipt:thread}
+  if(active&&projects&&['home','account','browse','saved','review'].includes(page)){
+   host.append(projectsMenu({projects,id:projectId,t,switchTo:switchProject,create:name=>switchProject(null,name)}))
+  }
+  const render={brief,home,account,browse:gallery,saved:gallery,detail,compare,configure:study,review,login,register,track:historyList,receipt:thread}
   ;(render[page]||home)()
   if(studio&&firstPaint){firstPaint=false;return}
   if(studio)nav.scrollIntoView({block:'start'})
@@ -218,14 +230,15 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    const lead=offers.find(o=>displayKey(o.image))
    if(lead&&!client.layoutOnly){
     const intro=n('div',null,'collection-intro'),copy=n('section')
-    copy.append(...host.childNodes,choices)
+    copy.append(...[...host.childNodes].filter(child=>!child.classList?.contains('project-switcher')),choices)
     const feature=n('figure'),caption=n('figcaption')
     const open=b(t('View artwork →','查看作品 →'),()=>go('detail',lead.id),'link')
     caption.append(n('span',title(lead)+'  ·  '+tier(lead)),open)
     feature.append(art(lead),caption)
     intro.append(copy,feature);host.append(intro)
    }else host.append(choices)
-   host.append(b(t('Explore all works →','浏览全部作品 →'),()=>go('browse'),'link'))
+   host.append(box(b(t('Explore all works →','浏览全部作品 →'),()=>go('browse'),'link'),
+    b(t('View requests and Studio replies →','查看咨询与工作室回复 →'),()=>track(),'link')))
    if(!offers.length)empty()
    return
   }
@@ -326,7 +339,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  function describe(o){
   return [null,t('Fixed original. One work. Viewing and acquisition by inquiry.','原作仅一件，观看与收藏均需咨询。'),
    t('Proposed ceramic edition with individual artist review. Any mark or minor adjustment is discretionary.','拟由艺术家逐件审核的陶瓷典藏版。加印或微调由艺术家决定。'),
-   t('Numbered edition interest. Up to 200 cm / 78.74 in before framing. Quantity needs review.','编号限量版意向。装框前最长边不超过 200 cm / 78.74 in，数量待核实。')][o.tier]
+   t('Numbered edition. Maximum longest side before framing · ','编号限量版。装框前最长边上限 · ')+measure(tier3MaxCm)+t('. Quantity needs review.','。数量待核实。')][o.tier]
  }
  function compare(){
   host.append(heading(t('Compare works','比较作品')),p(t('Different titles may show different compositions. Edition formats and finishes are studies only.','不同标题可能对应不同构图。版次尺寸和配框仅供参考。')))
@@ -425,7 +438,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   user=check.data.user
   const access=await rpc('account')
   if(!access.collector){if(studio)return expired();show('register',null);return}
-  const draft=await rpc('draft')
+  const draft=await readDraft(null)
+  projects=projectIndex(draft)
   offers=await rpc('catalog')
   active=true;rev=draft.rev
   if(draft.project&&dirty){conflict=draft;show('review',null);return}
@@ -456,7 +470,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(JSON.stringify(latest)===JSON.stringify(offers)&&!failed)return
   offers=latest
   if(page==='configure'&&arg?.current)arg.x=arg.current()
-  if(['detail','configure','browse','home','saved','compare','review'].includes(page)&&!pending)show()
+  if(['detail','configure','browse','home','saved','compare','review','brief'].includes(page)&&!pending)show()
   if(failed)notice(t('Cannot verify visibility. Refresh to retry.','暂时无法确认可见范围，请刷新重试。'),true)
  }
  if(studio)studio.refresh=refreshCatalog
@@ -465,6 +479,51 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   if(!studio&&demo)offers=await rpc('catalog')
   await identify(id)
  },()=>{clear();host.append(heading(t('Temporarily unavailable','暂时无法加载')),p(t('Check your connection. Saved records have not been cleared.','请检查网络。已保存记录未被清空。')),action(t('Retry','重试'),boot))})}
+ async function readDraft(id=projectId){
+  const draft=await rpc(...projectCommand('draft',id))
+  projectIndex(draft,id)
+  return draft
+ }
+ function switchProject(id,name=''){
+  if(dirty||editing||waitingForReceipt){
+   if(page!=='review')go('review',null)
+   return notice(t('Save your current draft before changing projects.','切换项目前，请先保存当前草稿。'),true)
+  }
+  if(!name&&id===projectId)return
+  run(async()=>{
+   let draft
+   if(name){
+    if(creating?.name!==name)creating={name,key:crypto.randomUUID(),locale:lang}
+    draft=await rpc('project_create',creating)
+    if(!draft.projectId||draft.name!==name)throw Error('Unexpected project')
+    id=draft.projectId
+   }else draft=await readDraft(id)
+   const index=projectIndex(draft,id)
+   const latest=await rpc('catalog')
+   if(!Array.isArray(latest))throw Error('Invalid catalogue')
+   projects=index;projectId=id;creating=null;offers=latest;rev=draft.rev
+   project={...clean(lang),...draft.project};pending=null;conflict=null
+   trail=[];preferred=filter=0;queryText='';dimension='all';deep=''
+   show(project.items.length?'review':'browse',null)
+   notice(t('Opened project · ','已打开项目 · ')+(draft.name||t('Default draft','默认草稿')))
+  },()=>notice(t('Could not open this project. Your current draft is unchanged. Retry to check the saved project.','无法打开此项目，当前草稿保持不变。请重试以核对已保存项目。'),true))
+ }
+ function openBrief(){
+  run(async()=>{
+   offers=await rpc('catalog')
+   if(invalid()){
+    show('review',null)
+    return notice(t('Review the changed selections before opening the brief.','请核对变更的作品后再查看简报。'),true)
+   }
+   go('brief')
+  })
+ }
+ function brief(){
+  if(invalid()||!project.items.length)return show('review',null)
+  const items=briefItems(project,offers)
+  host.append(briefPanel({items,name:projects?.find(row=>row.id===projectId)?.name||t('Default draft','默认草稿'),
+   revision:rev,draft:dirty,org:project.org,city:project.city,t,close:back}))
+ }
  function resolveDraft(){
   const cloud=conflict
   host.append(heading(t('Choose a draft','选择草稿')),p(t('A different revision is on file. Keeping this tab replaces the saved version only on your next save or submission.','存在其他版本。保留本页时，只有下次保存或提交才会替换已保存的版本。')))
@@ -487,7 +546,8 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    a.append(p(t('Documented reference','原作参考')+' · '+dimensions(o)))
    if(o.tier>1)a.append(p(t('Preference','意向')+' · '+(x.size==null?t('Size open','尺寸待定'):measure(x.size,x.unit))+' · '+frameName(x.frame,t)+' × '+x.quantity))
    if(x.wallWidth||x.wallHeight)a.append(p(t('Wall','墙面')+' · '+measure(x.wallWidth,x.unit)+' × '+measure(x.wallHeight,x.unit)+' · '+t('Fit to confirm','适配待确认')))
-   if(x.placement)a.append(p(x.placement))
+   if(x.placement)a.append(p(t('Location · ','位置 · ')+x.placement))
+   if(x.wallWidth||x.wallHeight)a.append(n('p',wallAdvice(o,x,t),'fit-advice'))
   }
   if(x.notes)a.append(p(x.notes))
  }
@@ -515,6 +575,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   host.append(fields,p(disclaimer()),p(active?t('Private replies here for ','站内私信将发送至 ')+user.email:t('Sign in to save or send.','登录后可保存或发送。')))
   if(invalid())host.append(p(t('Review changed references. Remove unavailable ones from Saved and Inquiry before continuing.','请核对有变化的作品，并移除收藏和咨询中已下架的项目。')))
   const row=box(saveButton())
+  if(active&&project.kind==='commercial'&&project.items.length&&!invalid())row.append(b(t('Preview bilingual brief','预览双语简报'),openBrief))
   if(project.items.length)row.append(action(active?t('Send project inquiry','发送项目咨询'):t('Sign in to continue','登录后继续'),()=>active?write(true):enter('review')))
   host.append(row)
  }
@@ -529,11 +590,13 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   scrollTo(0,0)
  }
  async function checkReceipt(){
-  const {id}=await rpc('lookup',{key:pending.key})
-  const draft=await rpc('draft')
+  const {id,projectId:found}=await rpc('lookup',{key:pending.key})
+  const target=id?(found??null):projectId
+  const draft=await readDraft(target)
   if(id)receipt=await fetchReceipt(id)
   remember(null)
   if(id){
+   projects=projectIndex(draft,target);projectId=target
    rev=draft.rev
    project={...clean(lang),...draft.project}
    dirty=false;pending=null;trail=[];next='home'
@@ -548,14 +611,20 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  function write(send){
   if(!active||busy)return
   if(invalid()||send&&!project.items.length)return notice(t('Resolve all flagged references before continuing.','请先核对全部异常项目。'),true)
-  const copy=structuredClone(project),body=JSON.stringify(copy)
+  const copy=structuredClone(project),body=JSON.stringify({projectId,copy})
   if(send&&pending?.body!==body)pending={body,key:crypto.randomUUID()}
   if(send)remember(pending.key)
   run(async()=>{
-   const result=await rpc(send?'submit':'save',{rev,project:copy,...(send?{key:pending.key}:{})})
-   dirty=false
-   if(!send){rev=result.rev;if(page==='account')show();notice(t('Draft saved to your account.','草稿已保存至账户。'));return}
-   remember(null);rev++;pending=null;receipt=result
+   const result=await rpc(...projectCommand(send?'submit':'save',projectId,{rev,project:copy,...(send?{key:pending.key}:{})}))
+   if((result.projectId??null)!==projectId)throw Error('Project mismatch')
+   if(!send){
+    const index=projectIndex(result,projectId)
+    if(index)projects=index
+    dirty=false;rev=result.rev
+    if(page==='account')show()
+    notice(t('Draft saved to your account.','草稿已保存至账户。'));return}
+   if(!result.id||!result.lines?.length)throw Error('Missing receipt')
+   dirty=false;remember(null);rev++;pending=null;receipt=result
    project={...clean(lang),saved:copy.saved,kind:copy.kind};trail=[];show('receipt',result.id)
    notice(t('Inquiry received. The studio will review each line.','已收到咨询，工作室将逐项核对。'))
   },e=>{
@@ -564,7 +633,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
     const stale=e.message==='Stale version'
     offers=[];clear();host.append(heading(t('Review changes','核对变更')),p(t('Nothing was resubmitted. Check My requests if a receipt was interrupted.','未重新提交。若确认中断，请查阅我的咨询。')),
      action(t('Refresh records','刷新记录'),()=>run(async()=>{
-      offers=await rpc('catalog');const draft=await rpc('draft')
+      offers=await rpc('catalog');const draft=await readDraft()
       if(stale)conflict=draft
       show('review',null)
      })))
@@ -573,7 +642,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   })
  }
  function state(s){
-  const v={submitted:['Submitted','已提交'],review:['Studio review','工作室审核'],artist:['Artist review','艺术家审核'],technical:['Technical review','技术核对'],rights:['Rights review','授权核对'],needs_info:['Your answer needed','待您补充'],replied:['Studio replied','工作室已回复'],declined:['Declined','未通过'],closed:['Closed','已结束'],withdrawn:['Withdrawn','已撤回']}
+  const v={submitted:['Submitted','已提交'],review:['Studio review','工作室审核'],management:['Management review','管理审核'],artist:['Artist review','艺术家审核'],technical:['Technical review','技术核对'],rights:['Rights review','授权核对'],needs_info:['Your answer needed','待您补充'],replied:['Studio replied','工作室已回复'],declined:['Declined','未通过'],closed:['Closed','已结束'],withdrawn:['Withdrawn','已撤回']}
   return t(...(v[s]||v.review))
  }
  function overall(r){
@@ -585,9 +654,7 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  async function fetchHistory(append=false){
   const before=append?requests.at(-1)?.id:null
-  const result=await rpc('history',{before})
-  if(!Array.isArray(result.rows)||result.rows.length>12||typeof result.more!=='boolean'||
-   result.more&&!result.rows.length||result.rows.some(r=>!r.id||!r.lines?.length))throw Error('Invalid page')
+  const result=publicSummary(await rpc('history',{before}))
   const merged=append?[...requests,...result.rows]:result.rows
   if(new Set(merged.map(r=>r.id)).size!==merged.length)throw Error('Repeated receipt')
   requests=merged;older=result.more
@@ -602,21 +669,29 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
   const summary=requests.find(x=>x.id===value.id)
   if(summary)summary.lines.forEach((x,i)=>{x.status=value.lines[i].status})
  }
- function track(id,append=false){
+ function track(id,append=false,target=0){
   run(async()=>{
    if(id){
     const fromList=page==='track'
     const current=await fetchReceipt(id)
     updateReceipt(current)
     if(fromList)go('receipt',id);else show('receipt',id)
+    if(target)requestAnimationFrame(()=>{
+     if(disposed||page!=='receipt'||receipt!==current)return
+     const article=host.querySelector('[data-receipt-line="'+target+'"]')
+     const point=Array.from(article?.querySelectorAll('.message')||[]).at(-1)||article
+     point?.focus()
+     point?.scrollIntoView({block:'center'})
+    })
     return
    }
    const offset=append?requests.length:0
    await fetchHistory(append)
    trail=[];show('track',null)
    if(append)requestAnimationFrame(()=>{
-    if(page==='track'){
-     const first=host.querySelectorAll('article button')[offset]
+    if(!disposed&&page==='track'){
+     const next=[...host.querySelectorAll('article[data-request-index]')].find(a=>Number(a.dataset.requestIndex)>=offset)
+     const first=next?.querySelector('button')||host.querySelector('.request-count')
      first?.focus();first?.scrollIntoView({block:'center'})
     }
    })
@@ -625,23 +700,26 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
  }
  function historyList(){
   host.append(heading(t('My requests','我的咨询')),b(t('Refresh','刷新'),()=>track()))
-  if(!requests.length)host.append(p(t('No inquiries submitted yet.','还没有提交咨询。')))
-  for(const r of requests){
-   const a=n('article',null,'panel')
-   const open=action(t('View receipt','查看回执'),()=>track(r.id))
-   open.setAttribute('aria-label',open.textContent+' · '+title(r.lines[0].snapshot)+' · '+r.id)
-   a.append(n('h2',overall(r)),p(new Date(r.created).toLocaleString()+' · '+r.id),p(r.lines.map(l=>title(l.snapshot)).join(' / ')),open);host.append(a)
-  }
-  if(older)host.append(b(t('Load older requests','加载更早的咨询'),()=>track(null,true)))
+  if(!requests.length){host.append(p(t('No inquiries submitted yet.','还没有提交咨询。')));return}
+  requestList(host,{requests,older,t,state,overall,search:historySearch,
+   open:(id,line)=>track(id,false,line),loadMore:()=>track(null,true),fetchPage:params=>rpc('history',params),denied:invalidate})
  }
  function thread(){
   const r=receipt?.id===arg?receipt:null
   if(!r){host.append(p(t('This inquiry is unavailable.','无法查看此咨询。')));return}
-  host.append(heading(t('Inquiry receipt','咨询回执')),p(r.id+' · '+new Date(r.created).toLocaleString()),p([kind(r.project.kind),r.project.org,r.project.city].filter(Boolean).join(' · ')),
+  host.append(heading(t('Inquiry receipt','咨询回执')),p(r.id+' · '+new Date(r.created).toLocaleString()),p([r.projectName,kind(r.project.kind),r.project.org,r.project.city].filter(Boolean).join(' · ')),
    n('h2',overall(r)),p(t('Keep this reference. Return to My requests to check Studio replies and answer questions.','请保留咨询编号。返回“我的咨询”查看工作室回复并补充信息。')),b(t('Refresh messages','刷新消息'),()=>track(r.id)),p(disclaimer()))
   for(const line of r.lines){
    const a=n('article',null,'panel'),key=r.id+':'+line.line
+   a.dataset.receiptLine=String(line.line)
+   a.tabIndex=-1
    a.append(n('small',line.line+' / '+state(line.status),'eyebrow'))
+   if(!closed(line.status)){
+    const hint=line.status==='needs_info'?t('The Studio has a question. Please reply below.','工作室需要补充信息，请在下方回复。'):
+     line.status==='replied'?t('Read the Studio reply below. You can continue the conversation here.','请查看下方的工作室回复，您可在此继续交流。'):
+     t('Awaiting Studio review. You can add a private message below.','待工作室核对。您可以在下方补充私信。')
+    a.append(n('p',hint,'next-step'))
+   }
    if(r.inactive?r.inactive.includes(line.line):offer(line.snapshot.id)?.version!==line.snapshot.version)
     a.append(p(t('As submitted. This version is no longer in the current catalog.','以下为提交时的记录，此版本已不在当前目录中。')))
    summary(a,line.snapshot,r.project.items[line.line-1])
@@ -660,13 +738,13 @@ export async function mount(client,demo=false,reauthenticate=null,studio=null){
    for(const m of line.messages)a.append(Object.assign(n('strong',(m.by==='studio'?t('Studio','工作室'):t('You','您'))+' · '+new Date(m.at).toLocaleString(),'message'),{tabIndex:-1}),p(m.text))
    if(!closed(line.status)){
     const answer=field(t('Private reply or requested change','私信回复或提出修改'),'answer',messages.get(key),'textarea',2000)
-    answer.lastChild.oninput=e=>messages.set(key,e.target.value)
+    answer.lastChild.oninput=e=>{messages.set(key,e.target.value);sync()}
     const send=withdraw=>{
      const text=withdraw?'':answer.lastChild.value.trim()
      if(!withdraw&&!text){notice(t('Enter a message first.','请填写回复。'),true);answer.lastChild.focus();return}
      run(async()=>{
       const updated=await rpc(withdraw?'withdraw':'reply',{id:r.id,rev:r.rev,line:line.line,text,recent:true})
-      messages.delete(key);updateReceipt({...updated,inactive:r.inactive});show('receipt',r.id)
+      messages.delete(key);updateReceipt({...updated,inactive:r.inactive,projectName:r.projectName,projectId:r.projectId});show('receipt',r.id)
       notice(withdraw?t('Item withdrawn.','此项已撤回。'):t('Reply recorded. Your original request is unchanged.','回复已记录，原咨询保持不变。'))
      },()=>notice(t('Update unconfirmed. Refresh messages and review the latest status before retrying.','更新未确认。请刷新消息，核对最新状态后再重试。'),true))
     }

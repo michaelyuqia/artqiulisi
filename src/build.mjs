@@ -2,6 +2,8 @@ import { readFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+import { tier3MaxCm } from '../buyer/model.mjs';
+const tier3Inches = (tier3MaxCm / 2.54).toFixed(2);
 import { artworkImageInfo } from './webp.mjs';
 import { bakerHouseAnnouncement, stories } from './journal.mjs';
 import { catalogueSections, spreads, subjectGroups } from './brochure.mjs';
@@ -861,7 +863,9 @@ for (const lang of ['en', 'zh']) {
     [
       [l('Original works','原作'),l('Explore the unique ceramic works and see their dimensions in a gallery setting.','浏览独立原作，在模拟展墙中感受作品的实际尺度。'),'infinite','/works/qs-c-001/'],
       [l('Collector Atelier','私人定制'),l('Tier 2 commissions can be made in a single panel up to 2 m on the longest side. Larger works, including 7 m installations, use joined panels. The studio reviews each design.','第二档定制可制作长边不超过 2 米的单片。更大的作品可分片拼接，包括 7 米的大型陈设。具体尺寸和拼接方案由工作室确认。'),'dragon-and-phoenix',inquiriesPath],
-      [l('Studio editions','限量收藏'),l('Tier 3 sizes are open for discussion. Above 2 m, joined panels are required. Ask the studio about edition numbers, signatures and certificates.','第三档可自定尺寸，长边超过 2 米需分片拼接。具体版数、签名和收藏证书请咨询工作室。'),'river-and-mountains',inquiriesPath],
+      [l('Studio editions','限量收藏'),l(
+        `Tier 3 works measure up to ${tier3MaxCm} cm (${tier3Inches} in) on the longest side, excluding the frame. Some works have a lower limit. The Studio confirms the frame and overall dimensions.`,
+        `第三档限量作品的画面长边最长为 ${tier3MaxCm} 厘米（约 ${tier3Inches} 英寸），不含外框。部分作品可选尺寸更小。装框方案及成品外径由工作室确认。`),'river-and-mountains',inquiriesPath],
       [l('Art in everyday life','日用艺术'),l('Explore how a ceramic motif might translate to a smaller object or a gift.','了解陶瓷作品中的图案如何走进日用器物和礼品。'),'spirit',inquiriesPath]
     ].map(([name,copy,img,target],i)=>'<details name="collecting"'+(i?'':' open')+'><summary><small>0'+(i+1)+'</small>'+name+'</summary><p>'+copy+'</p><a href="'+link(target)+'">'+(i?l('Contact the studio','联系工作室'):l('View work','查看作品'))+' ↗</a><figure><img loading="lazy" src="/artworks/'+img+'-960.webp" alt=""><figcaption>'+l('Artwork detail · For illustration','作品局部 · 示意图')+'</figcaption></figure></details>').join('')+'</div></section>'+
     atelier+'<p class="wrap edition-intro">'+l('The studio plans to introduce flat ceramic editions in May 2027.','工作室计划于 2027 年 5 月推出平面陶瓷版次。')+'</p>'+
@@ -1006,25 +1010,33 @@ for (const lang of ['en', 'zh']) {
     '<input name="' + name + '" type="' + type + '" autocomplete="' + autocomplete +
     '" data-mail-label="' + esc(name === 'catalogue' ? l('Catalogue ID','档案编号') : label) + '"' +
     (name === 'catalogue' ? '' : ' required') + '></label>';
-  const formTitle = l('Send an inquiry','发送咨询');
+  const formTitle = l('Open email draft','起草邮件');
+  const trackedInquiry = sandbox ? '' :
+    '<section class="salon-inquiry" aria-labelledby="track-title"><p class="kicker">' +
+    l('The Collector’s Salon','藏家雅集') + '</p><h2 id="track-title">' +
+    l('A private conversation','与工作室私信交流') + '</h2><p>' +
+    l('Sign in to ask about works available to you. After you submit, you can follow your receipt and read Studio replies in the Salon.',
+      '登录后可就向您开放的作品发起咨询。提交后，您可在藏家雅集中凭回执跟进进度，查看工作室的回复。') +
+    '</p><a class="arrow" href="/studio/?entry=collector' + (lang==='zh'?'&amp;lang=zh':'') + '">' +
+    l('Track an inquiry in the Salon','进入藏家雅集，提交并跟进咨询') + ' <span aria-hidden="true">↗</span></a></section>';
   const inquiryForm = '<form class="inquiry-form" id="form" action="' + esc(inquiryEmail()) +
     '" method="post" enctype="text/plain" aria-labelledby="form-title" aria-describedby="form-note"><h2 id="form-title">' +
-    formTitle + '</h2>' + inquiryFields.slice(0,2).map(inquiryField).join('') +
+    l('Send an email','邮件咨询') + '</h2>' + inquiryFields.slice(0,2).map(inquiryField).join('') +
     '<label>' + l('Topic','咨询事项') + '<select name="topic" data-mail-label="' + l('Topic','咨询事项') + '">' +
     [l('Artwork','作品'),l('Exhibitions & institutions','展览与机构合作'),l('Press','媒体')].map(topic =>
       '<option>' + esc(topic) + '</option>').join('') + '</select></label>' + inquiryField(inquiryFields[2]) +
     '<label>' + l('Message','留言') + '<textarea name="message" rows="6" required data-mail-label="' + l('Message','留言') +
     '"></textarea></label><p id="form-note" class="muted">' +
-    l('Your message opens in your email app; nothing is stored on this site.','提交后将打开您的邮件应用，本网站不会保存任何信息。') +
+    l('Send the draft in your email app. This site saves no copy and issues no tracking number.','请在邮件应用中发送草稿。本网站不保存邮件，也不生成咨询回执。') +
     '</p><button type="submit">' + formTitle + '</button></form>';
   await page(inquiriesPath,l('Inquiries','联系咨询'),
     heading(l('Qiuli Si Studio','司秋利工作室'),l('Inquiries','联系咨询'),
       l('Reach out about artworks, exhibitions, institutional collaborations, or press.','欢迎联系工作室，咨询作品、展览、机构合作或媒体事宜。')) +
-    '<section class="wrap section inquiry-layout"><div class="inquiry-contact"><p class="kicker">' +
+    '<section class="wrap section inquiry-layout"><div>' + trackedInquiry + '<div class="inquiry-contact"><p class="kicker">' +
     l('Studio contact','工作室联系人') + '</p><h2>' + esc(studioContact.name) + '</h2><dl>' +
     '<div><dt>' + l('Email','电子邮件') + '</dt><dd><a href="' + esc(inquiryEmail()) + '">' + esc(studioContact.email) +
     '</a></dd></div><div><dt>' + l('Phone','电话') + '</dt><dd><a href="tel:' + esc(studioContact.phone) + '">' +
-    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
+    esc(studioContact.phoneLabel) + '</a></dd></div></dl></div></div><div>' + inquiryForm + '<div class="inquiry-topics"><h2>' +
     l('What can we help with?','请选择咨询事项') + '</h2><ul>' +
     inquiryTopics.map(([topic,description]) => '<li><a href="' + esc(inquiryEmail(topic)) + '"><span><strong>' +
       esc(topic) + '</strong><span>' + esc(description) + '</span></span><span aria-hidden="true">↗</span></a></li>').join('') +

@@ -1,6 +1,8 @@
 // Translate interface labels only. Keep form values, evidence and artwork records intact.
 const toggle=document.getElementById('locale')
-let zh=(localStorage.getItem('studio-language')||navigator.language).startsWith('zh')
+const entryParams = new URLSearchParams(globalThis.location?.search)
+const entryLanguage = entryParams.get('entry') === 'collector' && entryParams.get('lang') === 'zh' ? 'zh' : ''
+let zh=(entryLanguage||localStorage.getItem('studio-language')||navigator.language).startsWith('zh')
 const custom={
  'Studio archive':'工作室档案','Photography':'摄影上传','Collector':'藏家','Checking connection…':'正在连接…',
  'Signed out.':'已退出。','Active':'已启用','Disabled':'已停用',
