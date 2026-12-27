@@ -891,7 +891,8 @@ for (const lang of ['en', 'zh']) {
     const parentLabel = item.place === 'exhibitions' ? l('Exhibitions','展览') : l('Journal & Press','故事与媒体');
     const facts = item.facts ? '<dl class="story-facts">' + item.facts.map(([key,value]) =>
       '<div><dt>' + txt(key) + '</dt><dd>' + txt(value) + '</dd></div>').join('') + '</dl>' : '';
-    const hasGallery = Boolean(item.gallery?.length);
+    const report = item.galleryReport;
+    const hasGallery = Boolean(item.gallery?.length || report);
     const sectionId = index => 'story-section-' + (index + 1);
     const walk = item.viewpoints ? '<nav class="editorial-prose editorial-contents" aria-label="'+l('Viewpoints','视点')+'"><p>'+l('Choose a viewpoint','选择视点')+'</p><ul>'+
       item.viewpoints.map((key,i)=>'<li><a href="#view-'+key+'">0'+(i+1)+' · '+(i?txt(item.sections[i-1].title):l('Across the aisle','隔着通道'))+'</a></li>').join('')+
@@ -909,7 +910,9 @@ for (const lang of ['en', 'zh']) {
       esc(item.excerpt.language) + '">' + esc(item.excerpt.text) + '</blockquote><figcaption>' +
       (lang === 'en' && item.excerpt.translation ? esc(item.excerpt.translation) + ' · ' : '') +
       '<a href="' + esc(item.sources[0].url) + '">' + txt(item.sources[0].name) + '</a></figcaption></figure>' : '';
-    const gallery = hasGallery ? '<section id="story-images" class="editorial-gallery"><h2 class="editorial-prose">' +
+    const gallery = report ? '<section id="story-images" class="editorial-prose editorial-section"><h2>' +
+      txt(report.title) + '</h2><p>' + txt(report.caption) + '</p><a href="' + esc(report.source.url) + '"><u>' +
+      txt(report.label) + '</u> <span aria-hidden="true">↗</span></a></section>' : hasGallery ? '<section id="story-images" class="editorial-gallery"><h2 class="editorial-prose">' +
       (item.galleryTitle ? txt(item.galleryTitle) : l('In photographs','影像选辑')) + '</h2><div class="editorial-gallery-grid">' +
       item.gallery.map(picture => figure(picture)).join('') + '</div></section>' : '';
     const links = item.links?.length ? '<section class="editorial-prose editorial-links"><h2>' +

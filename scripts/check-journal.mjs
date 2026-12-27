@@ -24,6 +24,13 @@ for(const s of stories){
    assert(html.includes('id="story-section-'+(i+1)+'"'))
    assert(html.includes(section.body[lang].split(/[&'"<>]/)[0].slice(0,28)))
   }
+  if(s.galleryReport){
+   const {source,caption,label}=s.galleryReport
+   assert(!s.gallery?.length && s.sources.some(ref=>ref.url===source.url))
+   const section=html.split('id="story-images"')[1]?.split('</section>')[0]
+   assert(section?.includes('href="'+source.url+'"') && section.includes(caption[lang]) && section.includes(label[lang]))
+   assert(!section.includes('<img') && html.includes('href="#story-images"'))
+  }
   for(const f of figures){
    assert(f.caption[lang]&&html.includes(f.src.replaceAll('&','&amp;')),f.src)
    if(f.src.startsWith('/')){
