@@ -49,7 +49,7 @@ test('100 private drafts, 400 files and one failed transfer retried without dupl
  const files=Array.from({length:100},(_,i)=>String(i+1).padStart(6,'0')).flatMap(id=>['-front.jpg','-back.jpg','.weba','.txt'].map(ext=>file(id+ext)))
  const {items,invalid}=groupUploads(files)
  assert.equal(items.length,100);assert.equal(invalid.length,0)
- const drafts=new Map(),objects=new Set()
+ const drafts=new Map(),objects=new Map()
  let interrupted=false
  const deps={user:'me',hash:async f=>f.name,active:()=>true,
   rpc:async ({p_action,p_id,p_data})=>{
@@ -59,14 +59,14 @@ test('100 private drafts, 400 files and one failed transfer retried without dupl
    drafts.set(id,{id,author:'me',details:p_data,files:[]})
    return {id}
   },
-  client:{storage:{from:bucket=>({upload:async(path,f,options)=>{
+  client:{storage:{from:bucket=>({download:async path=>({data:objects.get(path)}),upload:async(path,f,options)=>{
    if(f.name==='000012-back.jpg'&&!interrupted){interrupted=true;return {error:{statusCode:'500'}}}
    assert.equal(options.upsert,false)
    assert.equal(objects.has(path),false)
    assert.equal(bucket,f.name.endsWith('.weba')?'studio-docs':'archive-private')
    const item=drafts.get(path.split('/')[2])
    assert.ok(f.name.startsWith(item.details.reference))
-   objects.add(path);item.files.push({path})
+   objects.set(path,f);item.files.push({path})
    return {}
   }})}}
  }

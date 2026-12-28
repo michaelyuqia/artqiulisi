@@ -103,18 +103,29 @@ export async function saveGroup(item,{rpc,client,user,hash,active}){
   const ext=extension(f)
   if(ext==='txt')continue
   const part=item.parts?.find(p=>p.file===f)
-  const path=['intake',user,item.id,(part?.digest||await hash(f))+'.'+ext].join('/')
+  const digest=part?.digest||await hash(f)
+  const path=['intake',user,item.id,digest+'.'+ext].join('/')
   check()
   item.paths.add(path)
-  if(known.has(path))continue
-  const shot=part?.select?.value||classify(f.name)
-  const {error}=await client.storage.from(docs.test(ext)?'studio-docs':'archive-private').upload(path,f,{upsert:false,metadata:{original_name:f.name.slice(0,255),shot,credit:'',card:'My uploads'}})
-  if(error&&String(error.statusCode)!=='409')throw Error('upload')
+  const bucket=client.storage.from(docs.test(ext)?'studio-docs':'archive-private')
+  if(!known.has(path)){
+   const shot=part?.select?.value||classify(f.name)
+   const {error}=await bucket.upload(path,f,{upsert:false,metadata:{original_name:f.name.slice(0,255),shot,credit:'',card:'My uploads'}})
+   if(error&&String(error.statusCode??error.status)!=='409'&&error.error!=='Duplicate')throw Error('upload')
+  }
+  // An object name alone cannot confirm a successful retry.
+  check()
+  const {data,error}=await bucket.download(path,{}, {cache:'no-store'})
+  check()
+  if(error||!data)throw Error('verify')
+  if(data.size!==f.size||await hash(data)!==digest)throw Error('checksum')
+  check()
   known.add(path)
  }
  check()
  const result=await rpc({p_action:'get',p_id:item.id})
  check()
+ if(result.author!==user||result.card||trashed(result))throw Error('locked')
  if([...item.paths].some(path=>!result.files.some(f=>f.path===path)))throw Error('verify')
  item.text=description
  return result
@@ -261,7 +272,7 @@ export function batchIntake(root,access){
      }
     }catch(e){
      row.status='failed'
-     row.note.textContent=['4000','UTF-8'].includes(e.message)?t('请检查文本编码或长度','Check text encoding or length'):t('保存失败，可重试','Save failed, retry')
+     row.note.textContent=e.message==='checksum'?t('文件校验失败，原文件未覆盖，请检查后新建草稿','Checksum failed. No overwrite. Check the file and create a new draft.'):['4000','UTF-8'].includes(e.message)?t('请检查文本编码或长度','Check text encoding or length'):t('保存失败，可重试','Save failed, retry')
     }
     if(!signal.aborted)summary()
    }

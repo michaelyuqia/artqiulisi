@@ -28,7 +28,7 @@ test('skip archived and renamed copies, reassign deselected items, preserve save
 test('manual category reaches storage and hash is reused',async()=>{
  const file={name:'front.jpg',size:3},item=groupUploads([file]).items[0],files=[]
  item.parts=[{file,digest:a,select:{value:'detail'}}]
- await saveGroup(item,{user:'me',active:()=>true,rpc:async()=>({id:'1',author:'me',files}),client:{storage:{from:()=>({upload:async(path,f,opts)=>{
+ await saveGroup(item,{hash:async stored=>{assert.notEqual(stored,file);return a},user:'me',active:()=>true,rpc:async()=>({id:'1',author:'me',files}),client:{storage:{from:()=>({download:async()=>({data:{size:3}}),upload:async(path,f,opts)=>{
  assert.equal(opts.metadata.shot,'detail');assert.equal(opts.upsert,false);files.push({path});return {}
  }})}}})
  assert.equal(files[0].path,'intake/me/1/'+a+'.jpg')
