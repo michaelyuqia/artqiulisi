@@ -104,7 +104,11 @@ async function panel(item) {
   }
   if (who === 'archivist')
     html += form('assign', 'Assign test photographer', '', asset);
-  if (['archivist', 'artist', 'reviewer'].includes(who)) {
+  if (who === 'admin') {
+    html += form('assign-reviewer', 'Assign reviewer · 分配审核员', '', asset);
+    html += form('unassign-reviewer', 'Remove reviewer · 移除审核员', '', asset);
+  }
+  if (['archivist', 'artist', 'reviewer', 'admin'].includes(who)) {
     const r = id ? await call('read', { id }) : {};
     html += photo(r.display_id);
     if (r.credit) html += '<p>' + esc(r.shot) + ' · ' + esc(r.credit) + '</p>';
@@ -195,6 +199,8 @@ async function panel(item) {
             asset,
             id,
           );
+      }
+      if (who === 'admin') {
         if (state === 'confirm')
           html += form(
             'publish',
@@ -263,7 +269,7 @@ async function render() {
             field('zh', '系列名'),
         ) +
         '</section>';
-    if (who === 'reviewer') {
+    if (who === 'admin') {
       html += form('build', 'Rebuild local preview');
       for (const live of await call('live'))
         html += form(

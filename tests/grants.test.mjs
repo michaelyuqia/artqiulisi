@@ -1,0 +1,116 @@
+import {isolated} from './buyer-visibility.mjs'
+import {newLine} from '../buyer/model.mjs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+test('restricted buyer work: grant, deny, revoke and expire',async t=>{
+ const {db,user,portal,rpc,q,decide,entries,curate,live,show,change}=await isolated(t)
+ const digest='9'.repeat(64),source='intake/'+digest+'.webp',key='buyer/'+digest+'.webp',card='SYNTHETIC-PRIVATE'
+ await curate({...show,op:'withdraw',previous:live.id})
+ await q('select public.qs_save_folder($1,0,$2)',[card,{title:'测试',titleEn:'Test private',unit:'cm',width:'120',height:'240',description:'STAFF ONLY',medium:'Ceramic'}])
+ await db.exec('reset role')
+ await db.query("insert into storage.objects(bucket_id,name,user_metadata) values('archive-private',$1,$2),('show-images',$3,'{}')",[source,{card},key])
+ await user(1)
+ const revision=await q("select public.qs_check_photo($1,0,$2,'front','accepted','') v",[source,card])
+ const inspect=await q("select public.qs_registration($1,'inspect','{}') v",[card])
+ const {code}=await q("select public.qs_registration($1,'create',$2) v",[card,{token:inspect.token,confirmed:true,kind:'O',series:'QS-TEST',reason:'sample only'}])
+ const candidate=(await rpc({op:'sources'})).sources.find(s=>s.code===code)
+ assert.equal(candidate.image,key)
+ const offer={op:'offer',code,image:key,token:candidate.token,id:'private-study',source:'test-private',tier:1,termsEn:'Study',termsZh:'测试',usage:false,version:0,confirmed:true}
+ const work=await rpc(offer)
+ assert.equal(work.image,key)
+ const canRead=async(k=key,op='storage.object.get_authenticated')=>{
+  await db.query("select set_config('test.operation',$1,false)",[op])
+  return q("select exists(select from storage.objects where name=$1) v",[k])
+ }
+ const catalog=()=>rpc({op:'catalog'})
+ for(const n of [2,3]){
+  await user(n);await portal({op:'apply',role:'collector',person:'Test '+n})
+  assert.deepEqual(await catalog(),[]);assert.equal(await canRead(),false)
+ }
+ await user(1);await decide(work.id,'approve')
+ await user(2);assert.deepEqual(await catalog(),[]);assert.equal(await canRead(),false)
+ await user(1);await decide(work.id,'open')
+ await db.exec("set role anon")
+ assert.equal(await canRead(),false)
+ assert.deepEqual(await q('select public.qs_show(false) v'),[])
+ assert.equal(await q('select public.qs_visible_image($1) v',[key]),false)
+ await user(5);assert.equal(await canRead(),false)
+ await user(2)
+ assert.deepEqual(await catalog(),[],'private rendition must start closed')
+ assert.equal(await canRead(),false)
+ const A=await q('select auth.uid() v')
+ const access=(action,member=A,until=null)=>q('select public.qs_artwork_access($1,$2,$3,$4) v',[code,action,member,until])
+ const denied=e=>e.code==='42501'
+ await assert.rejects(access('grant'),denied)
+ await user(1)
+ await access('grant')
+ await user(2)
+ const visible=await catalog()
+ assert.equal(visible.length,1)
+ assert.doesNotMatch(JSON.stringify(visible),/STAFF ONLY|intake|token|SYNTHETIC-PRIVATE/)
+ assert.equal(await canRead(),true)
+ assert.equal(await canRead(source),false)
+ for(const op of ['','object.list','object.sign','object.get_authenticated_info'])assert.equal(await canRead(key,op),false)
+
+ await user(3)
+ const count=(await catalog()).length, readable=await canRead()
+ console.log('Second registered collector, no individual grant: catalog rows',count,'display object visible',readable)
+ assert.equal(count,0,'An open buyer offer cannot serve as an A-only grant')
+ assert.equal(readable,false)
+ const B=await q('select auth.uid() v')
+ assert.deepEqual(await rpc({op:'catalog',reference:work.id}),[])
+ const send={op:'submit',rev:0,key:crypto.randomUUID(),project:{kind:'collector',locale:'en',items:[newLine(work)]}}
+ await assert.rejects(rpc(send),/Selection changed/)
+ await assert.rejects(access('grant',B),denied)
+ await assert.rejects(access('share',null),denied)
+ await assert.rejects(db.query('select * from registry.artwork_access'),denied)
+ await user(4);await assert.rejects(access('grant'),denied)
+ await user(1);await assert.rejects(access('share',null),/Audience already set/)
+ await assert.rejects(access('grant',A,'2000-01-01'),/Invalid access/)
+ await assert.rejects(access('grant',await q('select auth.uid() v')),/Active collector/)
+ await user(2)
+ const receipt=await rpc(send)
+ const sid=await q("select current_setting('test.sid') v")
+ await user(1);await access('revoke')
+ await user(2)
+ assert.equal(await q("select current_setting('test.sid') v"),sid)
+ assert.deepEqual(await catalog(),[]);assert.equal(await canRead(),false)
+ assert.deepEqual((await rpc({op:'receipt',id:receipt.id})).inactive,[1])
+ await user(1);await access('grant',B)
+ await user(3);assert.equal(await canRead(),true);assert.equal((await catalog()).length,1)
+ await user(2);assert.equal(await canRead(),false)
+ await user(1)
+ await access('grant',B,await q("select now()+interval '1 second' v"))
+ await user(3);assert.equal(await canRead(),true)
+ await new Promise(r=>setTimeout(r,1200))
+ assert.deepEqual(await catalog(),[]);assert.equal(await canRead(),false)
+ await user(1);await access('grant')
+ const second=await (async()=>{
+ const digest='8'.repeat(64),source='intake/'+digest+'.webp',key='buyer/'+digest+'.webp',card='SECOND-PRIVATE'
+
+ await q('select public.qs_save_folder($1,0,$2)',[card,{title:'测试',titleEn:'Test private',unit:'cm',width:'120',height:'240',description:'STAFF ONLY',medium:'Ceramic'}])
+ await db.exec('reset role')
+ await db.query("insert into storage.objects(bucket_id,name,user_metadata) values('archive-private',$1,$2),('show-images',$3,'{}')",[source,{card},key])
+ await user(1)
+ const revision=await q("select public.qs_check_photo($1,0,$2,'front','accepted','') v",[source,card])
+ const inspect=await q("select public.qs_registration($1,'inspect','{}') v",[card])
+ const {code}=await q("select public.qs_registration($1,'create',$2) v",[card,{token:inspect.token,confirmed:true,kind:'O',series:'QS-TEST',reason:'sample only'}])
+ const candidate=(await rpc({op:'sources'})).sources.find(s=>s.code===code)
+ assert.equal(candidate.image,key)
+ const offer={op:'offer',code,image:key,token:candidate.token,id:'second-study',source:'second-private',tier:1,termsEn:'Study',termsZh:'测试',usage:false,version:0,confirmed:true}
+ const work=await rpc(offer)
+ assert.equal(work.image,key)
+
+ await decide(work.id,'approve');await decide(work.id,'open')
+ await q("select public.qs_artwork_access($1,'grant',$2) v",[code,B])
+ return {key,work}
+ })()
+ for(const [actor,yes,no] of [[2,key,second.key],[3,second.key,key]]){
+  await user(actor)
+  assert.deepEqual((await catalog()).map(x=>x.image),[yes])
+  assert.equal(await canRead(yes),true);assert.equal(await canRead(no),false)
+ }
+ console.log('PASS two collectors, two simultaneous grants, opposite exclusions')
+ await user(1);await decide(work.id,'hide')
+ await user(2);assert.deepEqual(await catalog(),[]);assert.equal(await canRead(),false)
+})

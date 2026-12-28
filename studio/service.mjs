@@ -50,15 +50,32 @@ export function studio(db, root) {
             action,
           );
         const { asset, id } = input;
+        const assignedReview = async (work) => has('reviewer') && !!(await one(
+          'select 1 from registry.review_assignments where user_id=$1 and asset_id=$2 for share',
+          userId, work,
+        ));
+        const canInspect = async (work) => has('admin','archivist','artist') || await assignedReview(work);
+        if (action === 'assign-reviewer' || action === 'unassign-reviewer') {
+          allow('admin');
+          const result = action === 'assign-reviewer'
+            ? await one(`insert into registry.review_assignments(user_id,asset_id,assigned_by)
+                select user_id,$1,$3 from registry.staff where role='reviewer' and active and user_id=$2
+                on conflict do nothing returning user_id`,asset,input.reviewer,userId)
+            : await one('delete from registry.review_assignments where asset_id=$1 and user_id=$2 returning user_id',asset,input.reviewer);
+          requireThat(result,'Invalid or unchanged reviewer assignment');
+          await log(asset);
+          return true;
+        }
         if (action === 'session') return { roles };
         if (action === 'live') {
-          allow('reviewer');
+          allow('admin');
           return rows(`select a.code,x.revision_id from (select distinct on(asset_id) * from registry.releases order by asset_id,id desc) x
     join registry.assets a on a.id=x.asset_id where x.action='publish'`);
         }
         if (action === 'list') {
           allow(
             'archivist',
+            'admin',
             'photographer',
             'reviewer',
             'artist',
@@ -68,9 +85,10 @@ export function studio(db, root) {
             `select a.id,a.code,a.kind,r.id revision,r.version,
    coalesce((select action from registry.decisions where revision_id=r.id order by id desc limit 1),'draft') state
    from registry.assets a left join lateral(select * from registry.revisions where asset_id=a.id order by version desc limit 1) r on true
-   where $1 or exists(select 1 from registry.assignments where user_id=$2 and asset_id=a.id) order by a.code`,
-            has('archivist', 'reviewer', 'artist', 'commercial'),
-            userId,
+   where $1 or ($3 and exists(select 1 from registry.assignments where user_id=$2 and asset_id=a.id))
+      or ($4 and exists(select 1 from registry.review_assignments where user_id=$2 and asset_id=a.id)) order by a.code`,
+            has('admin', 'archivist', 'artist', 'commercial'),
+            userId, has('photographer'), has('reviewer'),
           );
         }
         if (action === 'register') {
@@ -205,7 +223,7 @@ export function studio(db, root) {
           return true;
         }
         if (action === 'photos') {
-          allow('archivist', 'reviewer', 'artist');
+          requireThat(await canInspect(asset));
           return rows(
             "select id,shot,credit,captured from registry.media where asset_id=$1 and variant='display' order by created_at desc",
             asset,
@@ -266,7 +284,7 @@ export function studio(db, root) {
           );
           requireThat(r);
           if (action === 'read') {
-            allow('archivist', 'reviewer', 'artist');
+            requireThat(await canInspect(r.asset_id));
             const photo = await one(
               'select credit,shot from registry.media where id=$1',
               r.display_id,
@@ -284,7 +302,9 @@ export function studio(db, root) {
                 id,
               )
             )?.action || 'draft';
+          if (action === 'return') requireThat(await assignedReview(r.asset_id));
           if (action === 'withdraw') {
+            allow('admin');
             const current = await one(
               'select revision_id from registry.releases where asset_id=$1 order by id desc limit 1',
               r.asset_id,
@@ -320,10 +340,13 @@ export function studio(db, root) {
             submit: ['archivist', ['draft']],
             return: ['reviewer', ['submit']],
             confirm: ['artist', ['submit']],
-            publish: ['reviewer', ['confirm']],
-            withdraw: ['reviewer', ['publish']],
+            publish: ['admin', ['confirm']],
+            withdraw: ['admin', ['publish']],
           }[action];
           allow(role);
+          if (action === 'publish') {
+            requireThat(!(await one('select 1 from registry.media where id=$1 and uploaded_by=$2', r.display_id, userId)));
+          }
           requireThat(from.includes(state), 'Invalid transition');
           if (action !== 'withdraw')
             requireThat(
@@ -421,7 +444,7 @@ export function studio(db, root) {
           requireThat(
             file &&
               (file.variant === 'display'
-                ? has('artist', 'reviewer', 'archivist')
+                ? await canInspect(file.asset_id)
                 : await one(
                     'select 1' + viewing + ' and r.client_image=$2',
                     userId,

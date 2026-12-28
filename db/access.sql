@@ -36,7 +36,10 @@ begin
   from registry.staff s join auth.users u on u.id=s.user_id) end,
  'jobs',case when my_roles && array['admin','reviewer'] then
  (select coalesce(jsonb_agg(jsonb_build_object('id',j.release_id,'state',j.state,'deployment',j.deployment_id)),'[]'::jsonb)
- from registry.jobs j) end);
+ from registry.jobs j join registry.releases rel on rel.id=j.release_id
+ where 'admin'=any(my_roles) or exists(
+   select from registry.review_assignments ra where ra.user_id=auth.uid() and ra.asset_id=rel.asset_id
+ )) end);
 end $$;
 revoke all on function public.qs_staff_workspace() from public,anon;
 grant execute on function public.qs_staff_workspace() to authenticated;

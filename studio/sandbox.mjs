@@ -21,6 +21,7 @@ export async function sandbox() {
     'photographer',
     'artist',
     'reviewer',
+    'admin',
     'commercial',
   ]) {
     people[role] = randomUUID();

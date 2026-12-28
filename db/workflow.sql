@@ -16,6 +16,13 @@ create table staff (
  active boolean not null default true, primary key(user_id,role)
 );
 create table assignments(user_id uuid not null,asset_id uuid references assets,primary key(user_id,asset_id));
+-- A photography assignment must never grant review access.
+create table review_assignments(
+ user_id uuid not null, asset_id uuid references assets, assigned_by uuid not null,
+ assigned_at timestamptz not null default now(),primary key(user_id,asset_id)
+);
+alter table review_assignments enable row level security;
+revoke all on review_assignments from public;
 create table clients(id uuid primary key default gen_random_uuid(), label text not null);
 create table members(client_id uuid references clients,user_id uuid not null,active boolean not null default true,primary key(client_id,user_id));
 create table media (

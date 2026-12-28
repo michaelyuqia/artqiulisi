@@ -81,13 +81,14 @@ const server = createServer(async (req, res) => {
     const { role, action, input = {} } = JSON.parse(body);
     if (!Object.hasOwn(box.people, role)) return send(null, 403);
     if (action === 'upload') input.bytes = Buffer.from(input.bytes, 'base64');
+    if (action === 'assign-reviewer' || action === 'unassign-reviewer') input.reviewer = box.people.reviewer;
     if (action === 'assign') input.photographer = box.people.photographer;
     if (action === 'invite') input.client = box.clients[input.client];
     const changes = ['publish', 'withdraw', 'build'].includes(action);
     if (changes && busy) return send({ error: 'Build in progress' }, 409);
     if (changes) busy = true;
     try {
-      if (action === 'build' && role !== 'reviewer') return send(null, 403);
+      if (action === 'build' && (role !== 'admin' || !(await box.run(box.people[role], 'session')).roles.includes('admin'))) return send(null, 403);
       const result =
         action === 'build'
           ? true

@@ -8,6 +8,7 @@ export async function install09(data,open){
  const {db,user,rpc}=data
  await db.exec(testStorage)
  await db.exec(migration09)
+ await db.exec(readFileSync(new URL('../db/artwork-access.sql',import.meta.url),'utf8'))
  return controls09(data,open)
 }
 export const testStorage=`reset role;

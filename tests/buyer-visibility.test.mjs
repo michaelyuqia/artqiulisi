@@ -50,6 +50,7 @@ test('09 • private WebP is independent of the website, scoped by session, evid
  assert.equal(candidate.image,key)
  const offer={op:'offer',code,image:key,token:candidate.token,id:'private-study',source:'test-private',tier:1,termsEn:'Study',termsZh:'测试',usage:false,version:0,confirmed:true}
  const work=await rpc(offer)
+ await q("select public.qs_artwork_access($1,'share',null) v",[code])
  assert.equal(work.image,key)
  const canRead=async(k=key,op='storage.object.get_authenticated')=>{
   await db.query("select set_config('test.operation',$1,false)",[op])
@@ -78,7 +79,8 @@ test('09 • private WebP is independent of the website, scoped by session, evid
  const send={op:'submit',rev:0,key:crypto.randomUUID(),project:{kind:'collector',locale:'en',items:[newLine(work)]}}
  const result=await rpc(send)
  assert.equal((await rpc(send)).id,result.id)
- await user(3);await assert.rejects(rpc({op:'receipt',id:result.id}),denied)
+ await user(3);assert.equal((await catalog()).length,1);assert.equal(await canRead(),true)
+ await assert.rejects(rpc({op:'receipt',id:result.id}),denied)
  await user(1);const hide=await change(work.id,'hide')
  await db.exec('begin');await rpc(hide);assert.deepEqual(await catalog(),[]);await db.exec('rollback')
  await user(2);assert.equal(await canRead(),true)

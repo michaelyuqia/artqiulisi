@@ -31,6 +31,10 @@ test('staff, private storage, signed revision, publication and two-client access
   );
   await call('photographer', 'upload', file);
   const [{ id: display_id }] = await call('archivist', 'photos', { asset });
+  const assignment = { asset, reviewer: box.people.reviewer };
+  await assert.rejects(call('reviewer', 'photo', { id: display_id }));
+  await assert.rejects(call('reviewer', 'assign-reviewer', assignment));
+  await call('admin', 'assign-reviewer', assignment);
   const clean = await call('reviewer', 'photo', { id: display_id });
   assert.equal((await sharp(clean).metadata()).exif, undefined);
   const master = (
@@ -54,7 +58,11 @@ test('staff, private storage, signed revision, publication and two-client access
   await call('archivist', 'submit', { id });
   await assert.rejects(call('archivist', 'confirm', { id, note: 'test' }));
   await call('artist', 'confirm', { id, note: 'synthetic confirmation' });
-  await call('reviewer', 'publish', { id, note: 'test display rights' });
+  await assert.rejects(call('reviewer', 'publish', { id, note: 'test display rights' }));
+  await call('admin', 'publish', { id, note: 'test display rights' });
+  await call('admin', 'unassign-reviewer', assignment);
+  await assert.rejects(call('reviewer', 'read', { id }));
+  await assert.rejects(call('reviewer', 'photo', { id: display_id }));
   const invite = await call('commercial', 'invite', {
     id,
     client: box.clients.A,
@@ -83,7 +91,8 @@ test('staff, private storage, signed revision, publication and two-client access
     html,
     /synthetic confirmation|test display rights|125.00|token_hash/,
   );
-  await call('reviewer', 'withdraw', { id });
+  await assert.rejects(call('reviewer', 'withdraw', { id }));
+  await call('admin', 'withdraw', { id });
   await preview(box);
   await assert.rejects(access(path));
   await assert.rejects(access(dir + '/studio-images/test-ab-o-001.webp'));
