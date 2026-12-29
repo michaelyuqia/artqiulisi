@@ -1208,3 +1208,13 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #crm .bq-links input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;margin:0 .6rem}
 #crm .bq-links :focus-visible{outline:3px solid #286967;outline-offset:3px}
 @media(max-width:600px){#crm .bq-links .bq-row{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+#files .media-choice { display:flex; flex-direction:column; gap:6px; min-width:0 }
+#files .media-choice > button:first-child { flex:1; width:100% }
+#files .results button.studio-cover, .album button.studio-cover {
+ display:block; width:100%; min-height:44px; padding:9px; border-radius:12px;
+ text-align:center; font-size:14px; line-height:1.4; overflow-wrap:anywhere;
+}
+#files .results button.studio-cover[data-chosen=true], .album button.studio-cover[data-chosen=true] {
+ color:#154d40; background:#d8f1e5; border:1px solid #478272;
+}

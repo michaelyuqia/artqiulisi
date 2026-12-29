@@ -1,3 +1,4 @@
+import {attachCovers,coverControls} from './studio-cover.mjs'
 import {inMediaBin,folderDialog as confirmFolderMove} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
 import {heifOptions,heifName} from './heif.mjs'
@@ -342,7 +343,7 @@ async function listFolders(offset = 0) {
     if(new Set(folders.map(f=>f.card)).size!==folders.length)return retry();
     const removed=folders.filter(inMediaBin);
     folders=folders.filter(f=>!inMediaBin(f));
-    await Promise.all([classify(folders),loadNumbers(client,[...folders,...removed])]);
+    await Promise.all([classify(folders),loadNumbers(client,[...folders,...removed]),attachCovers(client,folders)]);
     if(seq!==librarySeq)return;
     if(admin&&!personal){
       trash.textContent='文件夹回收站 ('+removed.length+') · Folder trash ('+removed.length+')';
@@ -381,10 +382,10 @@ async function listFolders(offset = 0) {
     const frame = textNode('span', '');
     frame.className = 'cover';
     frame.append(textNode('i', ''));
-    const path = f.info.coverPath;
-    if (f.total && /^[a-f0-9]{64}[.]webp$/.test(path)) {
+    const manual=f.studioCover, path=manual?.path||f.info.coverPath;
+    if (f.total && (manual || /^[a-f0-9]{64}[.]webp$/.test(path))) {
       frame.loadPreview = async () => {
-        const front = f.total > 1 && frontPhotos.get(f.card);
+        const front = !manual && f.total > 1 && frontPhotos.get(f.card);
         let photo;
         if (front) {
           const preferred='intake/'+front+'.webp';
@@ -401,7 +402,11 @@ async function listFolders(offset = 0) {
         img.onload = () => {
           if (seq === librarySeq) frame.replaceChildren(img);
         };
-        const cover = photo || await oriented(data, f.info.coverTurns);
+        if(manual){
+          if(await hash(data)!==path.split('/').pop().split('.')[0])return;
+          img.onerror=()=>{if(seq===librarySeq)frame.textContent='无法预览封面 · Preview unavailable'};
+        }
+        const cover = photo || await oriented(data, manual?.turns??f.info.coverTurns).catch(()=>data);
         if (seq !== librarySeq || !frame.isConnected) return;
         img.src = URL.createObjectURL(cover);
         thumbs.push(img.src);
@@ -613,6 +618,7 @@ folderForm.onsubmit = async (e) => {
 };
 function photoGrid(items, offset, seq) {
   const grid = el('files').querySelector('.results');
+  const addCover=admin&&!personal&&folder?coverControls(client,folder.card,grid):null;
   grid.replaceChildren();
   if (!items.length) grid.textContent = 'No files in this selection · 暂无素材';
   observer = new IntersectionObserver((entries) => {
@@ -641,9 +647,12 @@ function photoGrid(items, offset, seq) {
     b.dataset.state = f.status;
     b.setAttribute('aria-haspopup','dialog');
     if(admin&&!personal)b.append(textNode('small','Preview / Edit / Delete · 预览 / 修改 / 删除'));
-    grid.append(b);
+    if(addCover){
+      const tile=document.createElement('article');
+      tile.className='media-choice';tile.append(b);addCover(tile,f);grid.append(tile);
+    }else grid.append(b);
     if (
-      /\.(jpg|jpeg|webp|png)$/i.test(f.path) &&
+      /\.(jpg|jpeg|webp|png|heic|heif)$/i.test(f.path) &&
       Number(f.bytes) > 64 &&
       Number(f.bytes) <= 2500000
     ) {

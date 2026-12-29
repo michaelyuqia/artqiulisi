@@ -1,3 +1,4 @@
+import {attachCovers,coverControls} from './studio-cover.mjs'
 import {collectorDesk} from './collector.mjs'
 import {inFolderBin,folderDialog} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
@@ -433,7 +434,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    return
   }
   const byCard=new Map(items.filter(x=>x.card).map(x=>[x.card,x]));
-  const [,indexed]=await Promise.all([classify(folders),loadNumbers(client,folders).catch(()=>false)]);if(seq!==turn)return;
+  const [,indexed]=await Promise.all([classify(folders),loadNumbers(client,folders).catch(()=>false),attachCovers(client,folders)]);if(seq!==turn)return;
   controls(sorting,folders,sort,()=>{offset=0;render()});
   albums=folders.map(f=>({...f,coverage:coverage(f,indexed),source:byCard.get(f.card)}));
   if(admin)top.append(btn('证书与历史佐证 · Evidence library',()=>proofLibrary(
@@ -509,8 +510,8 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    batch.begin(bar,albums,list);
    if(!list.length)grid.append(el('p','暂无匹配档案。可切换筛选条件，或新建提交。'));
    for(const f of list.slice(offset,offset+12)){
-    const card=el('article',null,'album'),cover=f.info.coverPath?fileFrame({path:f.info.coverPath,label:f.info.title}):el('div',f.total?'摄影 · '+f.total:'待补素材','photo-frame');
-    if(!f.info.coverPath&&+f.total){
+    const card=el('article',null,'album'),manual=f.studioCover,cover=manual||f.info.coverPath?fileFrame({path:manual?.path||f.info.coverPath,label:f.info.title}):el('div',f.total?'摄影 · '+f.total:'待补素材','photo-frame');
+    if(!manual&&!f.info.coverPath&&+f.total){
      const io=new IntersectionObserver(entries=>{
       if(!entries.some(e=>e.isIntersecting))return;
       io.disconnect();
@@ -669,6 +670,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const body=block(gallery,actions);body.className='review-body';
   show(back,header,body);
   root.scrollIntoView({block:'start'});
+  const addCover=admin?coverControls(client,card,grid):null
   for(const x of files){
    const tile=el('article',null,'album'),frame=fileFrame(x),check=el('input');
    check.type='checkbox';check.disabled=true;
@@ -683,7 +685,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    const label=field(accepted?'已通过 · Approved':pending?'选用 · Select':x.flag==='reshoot'||x.status==='returned'?'待补拍 · Reshoot':'待核对 · Check in Media',check);
    label.prepend(el('strong',shotLabel(x.shot)));
    const name=el('small',photoName(x),'literal');
-   tile.append(frame,label,name);
+   tile.append(frame,label,name);addCover?.(tile,x);
    if(admin){
     const remove=btn('删除素材 · Delete media',()=>change('remove_media',x))
     remove.classList.add('archive-danger');remove.setAttribute('aria-label',remove.textContent+' '+photoName(x))
