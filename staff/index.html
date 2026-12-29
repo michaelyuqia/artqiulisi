@@ -103,7 +103,7 @@
                 <label>Photo credit / source · 摄影或资料来源<input name="credit" maxlength="120"></label>
                 <label>View · 本批次拍摄角度<select id="view-type"></select></label>
                 <label id="add-material">Drag files here or choose files · 拖入或选择文件
-                  <input type="file" id="materials" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.mp4,.mov,.webm,.glb,.pdf,.mp3,.m4a,.wav,.ogg,.opus,.weba">
+                  <input type="file" id="materials" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/heic,image/heif,.tif,.tiff,.mp4,.mov,.webm,.glb,.pdf,.mp3,.m4a,.wav,.ogg,.opus,.weba">
                   <small>Photos, video, audio, GLB, PDF · 单件上限 50 MB</small>
                 </label>
 
@@ -240,10 +240,10 @@
                     type="file"
                     name="file"
                     multiple
-                    accept=".jpg,.jpeg,.webp,.png,.tif,.tiff,.mp4,.mov,.webm"
+                    accept=".jpg,.jpeg,.webp,.png,.heic,.heif,image/heic,image/heif,.tif,.tiff,.mp4,.mov,.webm"
                   />
                   <small
-                    >JPEG · PNG · WebP · TIFF · MP4 · MOV · WebM　/　50 MB per
+                    >JPEG · PNG · WebP · HEIC · HEIF · TIFF · MP4 · MOV · WebM　/　50 MB per
                     file · 单个文件上限</small
                   ></label
                 >

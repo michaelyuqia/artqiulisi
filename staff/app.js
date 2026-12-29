@@ -1,5 +1,6 @@
 import {inMediaBin,folderDialog as confirmFolderMove} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
+import {heifOptions,heifName} from './heif.mjs'
 import {readShoot} from './shoot-media.mjs'
 import {memberPortal} from './member-portal.mjs'
 import {storyPanel} from './story-panel.mjs'
@@ -924,6 +925,7 @@ async function review(f, offset, afterSave) {
     player.src = previewURL;
   } else if (!/\.tiff?$/i.test(f.path)) {
     el('preview').onerror = () => {
+      if(active()&&heifName(f.path))el('playback').textContent='请下载原图 · HEIC preview unavailable. Download original.';
       el('preview').hidden = true;
     };
     el('preview').src = previewURL;
@@ -1454,7 +1456,7 @@ function enqueue(files) {
     const invalid =
       !file.size ||
       file.size > 50000000 ||
-      !/\.(jpg|jpeg|png|webp|tiff?|mov|mp4|webm)$/i.test(file.name);
+      !/\.(jpg|jpeg|png|webp|heic|heif|tiff?|mov|mp4|webm)$/i.test(file.name);
     const item = { file, line, invalid };
     queue.push(item);
     if (!invalid && !/\.tiff?$/i.test(file.name)) {
@@ -1469,6 +1471,7 @@ function enqueue(files) {
         thumb.alt = '';
       }
       item.url = URL.createObjectURL(file);
+      if(heifName(file.name))thumb.onerror=()=>thumb.replaceWith(textNode('small','可上传原图 · Preview unavailable'))
       thumb.src = item.url;
       line.append(thumb);
     }
@@ -1555,8 +1558,12 @@ el('upload').onsubmit = async (e) => {
           '.' +
           ext;
         if (v !== version) return;
+        let options
+        try { options=await heifOptions(file) } catch(e){ state.textContent=e.message; continue }
+        if(v!==version)return
         state.textContent = 'Uploading · 上传中';
         const { error } = await bucket().upload(path, file, {
+          ...options,
           upsert: false,
           metadata: {
             original_name: file.name,
@@ -1983,8 +1990,8 @@ function displayFiles(){
    if(id!==seqId)return;
    const u=URL.createObjectURL(data);urls.push(u);return u;
   }
-  if(/\.(jpeg|jpg|webp|png)$/i.test(f.path)&&box.children.length<6){
-    const img=document.createElement('img');img.alt='Preview';line.append(img);
+  if(/\.(jpeg|jpg|webp|png|heic|heif)$/i.test(f.path)&&box.children.length<6){
+    const img=document.createElement('img');img.alt='Preview';img.onerror=()=>img.replaceWith(textNode('small','请下载原图 · Preview unavailable'));line.append(img);
     read().then(u=>{if(u)img.src=u}).catch(()=>img.remove());
   }
   if(audioFile(f.path)){
@@ -2066,8 +2073,8 @@ async function addFiles(files){
   for(const file of files){
     if(id!==seqId)return;
     const ext=file.name.split('.').pop().toLowerCase();
-    const docs=/^(heic|heif|glb|pdf|mp3|m4a|wav|ogg|opus|weba)$/.test(ext);
-    if(!file.size||file.size>50000000||!docs&&!/^(jpg|jpeg|webp|tif|tiff|png|mp4|mov|webm)$/.test(ext)){
+    const docs=/^(glb|pdf|mp3|m4a|wav|ogg|opus|weba)$/.test(ext);
+    if(!file.size||file.size>50000000||!docs&&!/^(heic|heif|jpg|jpeg|webp|tif|tiff|png|mp4|mov|webm)$/.test(ext)){
       errors.push(file.name+' · Unsupported or over 50 MB');continue;
     }
     msg.textContent='Uploading · 上传中 '+file.name;
@@ -2075,8 +2082,11 @@ async function addFiles(files){
     if(seqId!==id)return;
     if(audioFile(path))audios.set(path,file);
     if(entry.files.some(f=>f.path===path))continue;
+    let options
+    try { options=await heifOptions(file) } catch(e){ errors.push(file.name+' · '+e.message); continue }
+    if(seqId!==id)return
     const {error}=await client.storage.from(docs?'studio-docs':'archive-private').upload(path,file,{
-      upsert:false,metadata:{original_name:file.name.slice(0,255),shot,credit:intake.elements.credit.value.trim(),card:'My uploads'}
+      ...options,upsert:false,metadata:{original_name:file.name.slice(0,255),shot,credit:intake.elements.credit.value.trim(),card:'My uploads'}
     });
     if(error&&String(error.statusCode)!=='409')errors.push(file.name+' · Upload failed');else added++;
   }

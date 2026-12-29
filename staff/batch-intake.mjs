@@ -1,8 +1,9 @@
 import {trashed} from './draft-trash.mjs'
 import {decodeVoice,formatSpeech} from './local-voice.mjs'
 import {audioFile} from './submission-voice.mjs'
-const docs=/^(heic|heif|glb|pdf|mp3|m4a|wav|ogg|opus|weba)$/
-const media=/^(jpg|jpeg|webp|tif|tiff|png|mp4|mov|webm)$/
+import {heifName,heifOptions} from './heif.mjs'
+const docs=/^(glb|pdf|mp3|m4a|wav|ogg|opus|weba)$/
+const media=/^(heic|heif|jpg|jpeg|webp|tif|tiff|png|mp4|mov|webm)$/
 const extension=f=>f.name.split('.').pop().toLowerCase()
 const shots={
  signature:['签名',/签名|落款|印章|signature|seal/i],
@@ -108,7 +109,9 @@ export async function saveGroup(item,{rpc,client,user,hash,active}){
   item.paths.add(path)
   if(known.has(path))continue
   const shot=part?.select?.value||classify(f.name)
-  const {error}=await client.storage.from(docs.test(ext)?'studio-docs':'archive-private').upload(path,f,{upsert:false,metadata:{original_name:f.name.slice(0,255),shot,credit:'',card:'My uploads'}})
+  const options=await heifOptions(f)
+  check()
+  const {error}=await client.storage.from(docs.test(ext)?'studio-docs':'archive-private').upload(path,f,{...options,upsert:false,metadata:{original_name:f.name.slice(0,255),shot,credit:'',card:'My uploads'}})
   if(error&&String(error.statusCode)!=='409')throw Error('upload')
   known.add(path)
  }
@@ -222,7 +225,7 @@ export function batchIntake(root,access){
   status.textContent=t('正在检查可见档案…','Checking visible records…')
   try{
    const parts=rows.flatMap(r=>r.parts)
-   const index=await visibleHashes({...deps,allowed},parts.some(p=>docs.test(extension(p.file))))
+   const index=await visibleHashes({...deps,allowed},parts.some(p=>heifName(p.file.name)||docs.test(extension(p.file))))
    let n=0
    for(const p of parts){
     if(!allowed())throw Error('closed')

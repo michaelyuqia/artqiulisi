@@ -97,7 +97,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   credit.value='';title.required=credit.required=true;
   const picker=el('input');picker.type='file';picker.className='shoot-file';picker.multiple=true;picker.accept=formats;
   const drop=field('选择照片或视频，或拖入此处 · Choose or drop photos and videos',picker);drop.className='shoot-drop';
-  drop.append(el('small','JPG / PNG / WebP / TIFF / MP4 / MOV / WebM — 每个文件最多 200 MB · JPG / PNG / WebP / TIFF / MP4 / MOV / WebM — 200 MB per file'));
+  drop.append(el('small','JPG / PNG / WebP / HEIC / HEIF / TIFF / MP4 / MOV / WebM — 每个文件最多 200 MB · JPG / PNG / WebP / HEIC / HEIF / TIFF / MP4 / MOV / WebM — 200 MB per file'));
   const tray=el('div',null,'shoot-tray'),report=el('p','','flow-status'),send=el('button','提交审核 · Submit for review','primary'),history=el('div',null,'flow-history');
   const discard=btn('放弃本次填写 · Discard',async()=>{
    if(busy)return

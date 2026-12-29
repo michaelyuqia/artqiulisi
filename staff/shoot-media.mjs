@@ -1,15 +1,16 @@
 // A single private archive record points to immutable parts under the same author and draft.
 const partSize=25_000_000, limit=200_000_000
-const kinds={jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',png:'image/png',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'}
+import {heifOptions} from './heif.mjs'
+const kinds={heic:'image/heic',heif:'image/heif',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',png:'image/png',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'}
 const typeFor=name=>Object.hasOwn(kinds,name.split('.').pop().toLowerCase())&&name.includes('.')?kinds[name.split('.').pop().toLowerCase()]:null
 export const accepts=file=>!!typeFor(file.name)&&file.size>0&&file.size<=limit
 export const video=name=>typeFor(name)?.startsWith('video/')
-export const formats=Object.keys(kinds).map(x=>'.'+x).join(',')
+export const formats=Object.keys(kinds).map(x=>'.'+x).concat('image/heic','image/heif').join(',')
 const prefix='QS-SHOOT-V1:'
 const duplicate=e=>String(e?.statusCode??e?.status)==='409'||e?.error==='Duplicate'
 export async function uploadShoot(client,path,file,metadata,progress){
  if(!accepts(file))throw Error('文件格式或大小不符 · Unsupported format or size')
- const opts={upsert:false,metadata,contentType:typeFor(file.name)}
+ const opts={...await heifOptions(file),upsert:false,metadata,contentType:typeFor(file.name)}
  const archive=client.storage.from('archive-private')
  if(file.size<=50_000_000)return archive.upload(path,file,opts)
  const parts=client.storage.from('shoot-parts')
