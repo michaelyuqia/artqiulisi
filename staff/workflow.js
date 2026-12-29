@@ -1,3 +1,4 @@
+import {artworkCategory} from './artwork-category.mjs'
 import {preview as photoPreview} from './heif-preview.mjs'
 import {attachCovers,coverControls} from './studio-cover.mjs'
 import {collectorDesk} from './collector.mjs'
@@ -594,7 +595,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   status.textContent='';
   const {statements,...info}=r.data,f={card,rev:r.rev,info},selected=new Set();
   await loadNumbers(client,[f]);if(seq!==turn)return;
-  const meta=[memo(f),info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
+  const meta=()=>[memo(f),info.titleEn,info.year,info.medium,info.specs,info.height&&info.width?info.height+' × '+info.width+' '+info.unit:''].filter(Boolean).join(' · ');
   const grid=el('div',null,'flow-grid'),actions=row(),hint=el('p',message,'flow-status');
   const reason=el('textarea')
   reason.rows=3;reason.maxLength=500;reason.placeholder='例如：请补拍右下角签名，避免反光。'
@@ -647,8 +648,20 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   const back=row(btn('← 全部档案',dashboard),btn('摄影档案 · 调整角度或退回',()=>media(f)));
   if(submitted)back.append(btn('原始提交 · Original submission',()=>details(source.id)));
   if(r.code&&(!r.visibility||r.visibility==='active'))back.append(btn(r.code+' ↗',()=>record(r.code)));
-  const identity=block(el('h2',info.title||card,'literal'),el('div',meta||'作品资料待补充','literal'),
+  const summaryLine=el('div',meta()||'作品资料待补充','literal')
+  const identity=block(el('h2',info.title||card,'literal'),summaryLine,
    el('small',[source?.email,submitted?.details.reference,card].filter(Boolean).join(' · '),'literal'));
+  if(admin)identity.append(artworkCategory({
+   f,active:()=>turn===seq&&identity.isConnected,
+   load:async()=> (await pages(p_offset=>rpc('qs_folders',{p_query:'',p_offset}),24,seq)).filter(x=>!inFolderBin(x)),
+   save:args=>rpc('qs_set_artwork_series',args),
+   updated:()=>{
+    r.rev=f.rev;r.data.series=info.series
+    summaryLine.textContent=meta()||'作品资料待补充'
+    completeness.replaceChildren(...checklist(info).childNodes)
+    hint.textContent='已保存文件夹分类 · Folder categories saved'
+   }
+  }))
   const header=block(identity,add);header.className='review-head';
   grid.className='review-grid';
   const tools=row(el('strong','核对素材 · Review media'),el('small',r.files.length+' / '+files.length+' 已通过 · '+r.files.length+' / '+files.length+' approved'));
@@ -663,7 +676,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   }else grid.classList.add('large');
   const gallery=block(tools,grid);
   actions.className='review-panel';
-  actions.append(checklist(info));
+  const completeness=checklist(info);actions.append(completeness);
   if(interviewStatus(f))actions.append(btn('访谈录音与审核 · Interview and review',()=>edit(f)));
   const description=submitted?.details.context||info.description;
   if(description)actions.append(el('strong','作品说明 · Description'),el('p',description,'literal'));

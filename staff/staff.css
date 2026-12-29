@@ -1218,3 +1218,15 @@ dialog.proof-book{width:min(790px,94vw);max-height:90dvh;padding:clamp(18px,4vw,
 #files .results button.studio-cover[data-chosen=true], .album button.studio-cover[data-chosen=true] {
  color:#154d40; background:#d8f1e5; border:1px solid #478272;
 }
+
+.review-head .art-category {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;overflow-wrap:anywhere}
+.art-category>span {font-size:14px;color:#335751}
+#desk .category-picker {box-sizing:border-box;width:min(460px,94vw);max-height:88dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:18px;color:inherit;background:white}
+.category-picker::backdrop {background:#152f3455}
+.category-picker h3 {margin:0 0 8px}
+.category-picker p {font-size:14px;color:#435c59}
+.category-list {max-height:34dvh;overflow:auto;margin-bottom:16px}
+.category-list label {display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+#desk .category-list input {width:20px;height:20px;flex:none;accent-color:#17544b;margin:4px}
+.category-picker>label input {display:block;width:100%;margin-top:6px}
+.category-picker .flow-row {justify-content:flex-end}
