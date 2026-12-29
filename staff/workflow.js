@@ -1,3 +1,4 @@
+import {preview as photoPreview} from './heif-preview.mjs'
 import {attachCovers,coverControls} from './studio-cover.mjs'
 import {collectorDesk} from './collector.mjs'
 import {inFolderBin,folderDialog} from './folder-bin.mjs'
@@ -65,11 +66,13 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
   img.alt=photoName(f);if(img.tagName==='VIDEO'){img.controls=true;img.playsInline=true;img.preload='auto'}
   img.onerror=()=>{
    const link=el('a','下载原件 · Download original')
-   link.href=img.src;link.download=photoName(f)
+   link.href=url(data);link.download=photoName(f)
    container.replaceChildren(el('small','无法预览 · Preview unavailable'),link)
   };
   img.onload=img.onloadeddata=()=>{container.dataset.ready='yes'};
-  img.src=url(data);container.replaceChildren(img);
+  const display=await photoPreview(data,f.path,()=>turn===seq&&container.isConnected,f.small?820:2400)
+  if(turn!==seq||!container.isConnected)return
+  img.src=url(display);container.replaceChildren(img);
   if(img.tagName==='IMG')img.onclick=()=>{
    const d=el('dialog',null,'flow-full'),big=img.cloneNode();d.append(btn('Close · 关闭',()=>d.close()),big,el('p',photoName(f)));
    d.onclose=()=>d.remove();root.append(d);d.showModal();
@@ -129,7 +132,10 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     if(video(item.file.name)){img.controls=true;img.playsInline=true;img.preload='metadata'}
     else img.alt='待上传'
     img.onerror=()=>img.replaceWith(el('small','本机无法预览，仍可上传 · Preview unavailable. Upload supported.'))
-    img.src=item.url;
+    if(/\.hei[cf]$/i.test(item.file.name)){
+     item.preview??=photoPreview(item.file,item.file.name,()=>staged.includes(item)&&turn===seq,720)
+     item.preview.then(blob=>{if(img.isConnected&&turn===seq)img.src=url(blob)})
+    }else img.src=item.url;
     const name=input('文件名 · File name',230),angle=option([['','选择角度'],...shots],item.shot);
     name.value=item.name;name.required=angle.required=true;
     name.oninput=()=>item.name=name.value;angle.onchange=()=>{item.shot=angle.value;summary()};
@@ -510,7 +516,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
    batch.begin(bar,albums,list);
    if(!list.length)grid.append(el('p','暂无匹配档案。可切换筛选条件，或新建提交。'));
    for(const f of list.slice(offset,offset+12)){
-    const card=el('article',null,'album'),manual=f.studioCover,cover=manual||f.info.coverPath?fileFrame({path:manual?.path||f.info.coverPath,label:f.info.title}):el('div',f.total?'摄影 · '+f.total:'待补素材','photo-frame');
+    const card=el('article',null,'album'),manual=f.studioCover,cover=manual||f.info.coverPath?fileFrame({path:manual?.path||f.info.coverPath,label:f.info.title,small:true}):el('div',f.total?'摄影 · '+f.total:'待补素材','photo-frame');
     if(!manual&&!f.info.coverPath&&+f.total){
      const io=new IntersectionObserver(entries=>{
       if(!entries.some(e=>e.isIntersecting))return;
@@ -518,7 +524,7 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
       if(!cover.isConnected||turn!==seq)return;
       rpc('qs_folder_images',{p_card:f.card,p_query:'',p_status:'',p_offset:0}).then(fs=>{
        const first=fs.find(x=>x.status!=='returned'&&x.flag!=='reshoot');
-       if(first&&cover.isConnected&&seq===turn)cover.replaceWith(fileFrame(first));
+       if(first&&cover.isConnected&&seq===turn)cover.replaceWith(fileFrame({...first,small:true}));
       }).catch(()=>{});
      });io.observe(cover);
     }
@@ -532,6 +538,14 @@ export function workspace({client,root,role,user,views,hash,proofs,edit,register
     for(const b of admin?[modify,reviewWork,remove]:[reviewWork]){
      b.setAttribute('aria-label',b.textContent+' '+(f.info.title||f.card))
      actions.append(b)
+    }
+    if(admin&&+f.total){
+     const choose=btn('选择封面 · Choose cover',async()=>{
+      await open(f.card,f.source)
+      root.querySelector('.studio-cover[data-chosen=true],.studio-cover')?.scrollIntoView({block:'center'})
+     })
+     choose.setAttribute('aria-label',choose.textContent+' '+(f.info.title||f.card))
+     card.append(choose)
     }
     card.append(actions)
     card.insertBefore(checklist(f.info,true),card.lastChild);batch.bind(card,f);grid.append(card);

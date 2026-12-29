@@ -23,8 +23,9 @@ export async function buildStaff() {
     process.env.SUPABASE_PUBLISHABLE_KEY,
   );
   await mkdir('dist/studio', { recursive: true });
-  for (const name of ['index.html', 'staff.css'])
+  for (const name of ['index.html', 'staff.css', 'heif-worker.js'])
     await copyFile('staff/' + name, 'dist/studio/' + name);
+  if(process.env.VERCEL)await import('./studio-heif.mjs');
   await writeFile('dist/studio/config.json', JSON.stringify(config));
   await build({
     entryPoints: ['staff/app.js'],define:{__QS_SALON_ONLY__:String(!privateInquiries)},

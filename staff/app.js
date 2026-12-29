@@ -1,3 +1,4 @@
+import {preview as photoPreview} from './heif-preview.mjs'
 import {attachCovers,coverControls} from './studio-cover.mjs'
 import {inMediaBin,folderDialog as confirmFolderMove} from './folder-bin.mjs'
 import {archiveDialog} from './archive-actions.mjs'
@@ -181,7 +182,7 @@ const bucket = () => client.storage.from('archive-private');
 const isVideo = (name) => /\.(mp4|mov|webm)$/i.test(name);
 let personal = null;
 let admin = false,
-  previewURL,
+  originalURL,previewURL,
   request = 0,
   selected;
 const views = {
@@ -406,7 +407,8 @@ async function listFolders(offset = 0) {
           if(await hash(data)!==path.split('/').pop().split('.')[0])return;
           img.onerror=()=>{if(seq===librarySeq)frame.textContent='无法预览封面 · Preview unavailable'};
         }
-        const cover = photo || await oriented(data, manual?.turns??f.info.coverTurns).catch(()=>data);
+        const decoded=await photoPreview(data,path,()=>seq===librarySeq&&frame.isConnected,820)
+        const cover = photo || await oriented(decoded, manual?.turns??f.info.coverTurns).catch(()=>decoded);
         if (seq !== librarySeq || !frame.isConnected) return;
         img.src = URL.createObjectURL(cover);
         thumbs.push(img.src);
@@ -654,12 +656,13 @@ function photoGrid(items, offset, seq) {
     if (
       /\.(jpg|jpeg|webp|png|heic|heif)$/i.test(f.path) &&
       Number(f.bytes) > 64 &&
-      Number(f.bytes) <= 2500000
+      Number(f.bytes) <= (heifName(f.path)?50000000:2500000)
     ) {
       frame.loadPreview = async () => {
         const { data, error } = await readShoot(client,f.path);
         if (error || !data || seq !== request) return;
-        const image = await oriented(data, f.turns);
+        const decoded=await photoPreview(data,f.path,()=>seq===request&&frame.isConnected,820)
+        const image = await oriented(decoded, f.turns).catch(()=>decoded);
         if (seq !== request || !frame.isConnected) return;
         const url = URL.createObjectURL(image);
         thumbs.push(url);
@@ -822,7 +825,7 @@ function clearReview() {
   el('player').load();
   el('player').hidden = true;
   el('playback').textContent = '';
-  URL.revokeObjectURL(previewURL);
+  URL.revokeObjectURL(previewURL);URL.revokeObjectURL(originalURL);
   el('preview').removeAttribute('src');
   el('download').removeAttribute('href');
   el('preview').hidden = el('download').hidden = true;
@@ -912,11 +915,12 @@ async function review(f, offset, afterSave) {
     return;
   }
   if (!active()) return;
-  const display = await oriented(blob, f.turns);
+  const decoded=await photoPreview(blob,f.path,active,2800)
+  const display = await oriented(decoded, f.turns).catch(()=>decoded);
   if (!active()) return;
   previewURL = URL.createObjectURL(display);
-  el('download').href = previewURL;
-  el('download').download = f.turns ? f.card + '-preview.webp' : f.path.split('/').pop();
+  el('download').href = heifName(f.path)?(originalURL=URL.createObjectURL(blob)):previewURL;
+  el('download').download = f.turns&&!heifName(f.path) ? f.card + '-preview.webp' : f.path.split('/').pop();
   el('download').hidden = false;
   el('feedback').textContent =
     previewOnly
@@ -1481,7 +1485,11 @@ function enqueue(files) {
       }
       item.url = URL.createObjectURL(file);
       if(heifName(file.name))thumb.onerror=()=>thumb.replaceWith(textNode('small','可上传原图 · Preview unavailable'))
-      thumb.src = item.url;
+      if(heifName(file.name))photoPreview(file,file.name,()=>queue.includes(item),720).then(blob=>{
+        if(!thumb.isConnected||!queue.includes(item))return
+        URL.revokeObjectURL(item.url);item.url=URL.createObjectURL(blob);thumb.src=item.url
+      })
+      else thumb.src = item.url;
       line.append(thumb);
     }
     const select = document.createElement('select');
@@ -1994,14 +2002,15 @@ function displayFiles(){
  releasePreviews();const id=seqId,box=el('attachments');box.replaceChildren();
  for(const f of entry.files){
   const line=document.createElement('article'),name=f.label||f.path.split('/').pop();
-  async function read(){
-   const data=await checkedFile(f);
+  async function read(thumb=false){
+   const raw=await checkedFile(f)
+   const data=thumb?await photoPreview(raw,f.path,()=>id===seqId,820):raw;
    if(id!==seqId)return;
    const u=URL.createObjectURL(data);urls.push(u);return u;
   }
   if(/\.(jpeg|jpg|webp|png|heic|heif)$/i.test(f.path)&&box.children.length<6){
     const img=document.createElement('img');img.alt='Preview';img.onerror=()=>img.replaceWith(textNode('small','请下载原图 · Preview unavailable'));line.append(img);
-    read().then(u=>{if(u)img.src=u}).catch(()=>img.remove());
+    read(true).then(u=>{if(u)img.src=u}).catch(()=>img.remove());
   }
   if(audioFile(f.path)){
    line.className='audio-row';
