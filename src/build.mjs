@@ -397,20 +397,20 @@ for (const lang of ['en', 'zh']) {
     '</span><span>' + esc(name(record)) + '</span></a>' : '<span></span>';
   const homeFeatures = [
     {
+      id:'exhibition', name:l('Exhibition view','展览现场'), title:l('Shanghai','上海展厅'),
+      deck:l('Four works by Qiuli Si, seen across the gallery.','隔着展厅的回廊，望见司秋利的四件作品。'),
+      path:storyPath(shanghai), action:l('Read the Shanghai exhibition story','阅读上海展览专题'),
+      image:'/images/shanghai-installation.webp',
+      alt:l('Four artworks on a white gallery wall, with a curved blue and red relief at the center.','白墙上陈列四件作品，中央是一件蓝红相间的弧形浮雕。'),
+      caption:l('Installation view · Shanghai','展览现场 · 上海'),
+    },
+    {
       id:'work', name:l('Selected work','作品精选'), title:artName(featuredWork),
       deck:l('Gold-toned relief rises from a field of cobalt glaze in this wide ceramic panel by Qiuli Si.','司秋利的这幅宽幅瓷板上，金色浮雕从钴蓝釉面中隆起。'),
       meta:workFacts(featuredWork), path:workPath(featuredWork), action:l('View the work','查看作品'),
       image:safeImage(featuredWork.image), alt:choose(featuredWork.imageAlt) || artName(featuredWork),
       film:featuredWork.image === '/artworks/dragon-and-phoenix.webp' ? '/films/dragon-and-phoenix.mp4' : '',
       caption:l('Motion study from the studio catalogue photograph','据工作室图册照片制作的动态影像'),
-    },
-    {
-      id:'exhibition', name:l('Shanghai exhibition','上海展览'), title:l('Measuring Fire','丈量之火'),
-      deck:l('Inside the Tai Art Museum exhibition of Qiuli Si’s monumental ceramic panels.','走进上海泰美术馆，近观司秋利的巨幅瓷板作品。'),
-      meta:l('Tai Art Museum, Shanghai · 2026','上海泰美术馆 · 2026'),
-      path:storyPath(shanghai), action:l('Read the exhibition story','阅读展览专题'),
-      image:shanghai.hero.src, alt:choose(shanghai.hero.caption),
-      caption:l('Installation view · Tai Art Museum / China News Service','展览现场 · 泰美术馆供图，中国新闻网刊载'),
     },
     {
       id:'archive', name:l('Studio catalogue','工作室图册'), title:l('The studio archive','工作室档案'),

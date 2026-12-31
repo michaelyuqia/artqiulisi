@@ -1244,3 +1244,15 @@ html:has(.journal-viewer[open]) { overflow:hidden; }
   .journal-archive #archive-tools label {flex:1 1 28%}
   .journal-archive #archive-tools output {margin-left:auto}
 }
+
+/* Keep the hanging works visible above the lower caption area. */
+.home-slide--exhibition .home-media img { object-position:50% 62%; }
+.home-slide--exhibition .home-media:after {
+ background:linear-gradient(0deg,rgba(6,19,17,.86),rgba(6,19,17,.36) 30%,transparent 62%),linear-gradient(90deg,rgba(6,19,17,.44),transparent 58%);
+}
+.home-slide--exhibition .home-slide-copy { padding-bottom:clamp(40px,5vh,72px); }
+.home-slide--exhibition .home-deck { margin-block:0 18px; }
+@media(max-width:700px){
+ .home-slide--exhibition .home-media img { object-position:51% center; }
+ .home-slide--exhibition .home-slide-copy { padding-bottom:50px; }
+}
